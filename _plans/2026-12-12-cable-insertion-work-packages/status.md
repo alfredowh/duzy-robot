@@ -2,7 +2,7 @@
 state: open
 title: Cable insertion modular work packages and tracks
 started: 2026-12-12
-last_report: none
+last_report: 2026-12-12
 ---
 
 # Status
@@ -25,5 +25,6 @@ last_report: none
 - [ ] **P14** Agentic repair in sim (ANTS-style fallback): Primitive API frozen (the same calls P2 uses); one recorded failure reproduced in sim (`subtasks/13-p14-agentic-repair-in-sim-ants-style-fallbac.md`)
 - [ ] **P15** Demo UI: twin view and live status panel (extends P11): start/stop, headless Isaac Sim frames, status panel; for the 2026-12-13 17:00 pitch. REMINDER: alfredo handles this 2026-12-13 morning (`subtasks/15-p15-demo-ui-twin-view-and-status-panel.md`)
 - [ ] **P16** v3 real2sim twin and disagreement monitor (KIT-ADR-006, PROPOSED): scene opens, null run, SimCell, prim-update benchmark, L0 monitor (`subtasks/16-p16-v3-real2sim-twin-and-disagreement-monitor.md`)
-- [ ] **P17** On-demand cloud GPU for the twin: `twin-gpu up/down` (Brev duzy-gpu), idle auto-stop, laptop relays cell traffic; used only if the laptop is too slow (`subtasks/17-p17-on-demand-cloud-gpu-for-the-twin.md`)
+- [~] **P17** On-demand cloud GPU for the twin: `twin-gpu up/down` (Brev duzy-gpu), idle auto-stop, laptop relays cell traffic; used only if the laptop is too slow (`subtasks/17-p17-on-demand-cloud-gpu-for-the-twin.md`)
 - [ ] **P12** Eval, demo and pitch (PM): Organiser questions answered; first good run recorded as backup video (`subtasks/14-p12-eval-demo-and-pitch-pm.md`)
+- [ ] **D2** Day-2 plan and fallbacks (plan.md, last section): status round 08:30, checks 09:30 / 11:00 / 13:00, freeze 15:00

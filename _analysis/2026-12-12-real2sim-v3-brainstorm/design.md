@@ -181,3 +181,21 @@ Fits the mirror mode: rehearsal is not time-critical, so the internet round trip
 **Newton, found 2026-12-12 evening:** the local Isaac Sim 6.0.0 ships an experimental Newton app
 (`isaac-sim.newton.sh` -> `apps/isaacsim.exp.full.newton.kit`). So Newton as a physics backend is already on this
 laptop; cables are still not part of it (research A). A starting point for the after-pitch Newton check.
+
+## 12. Physics calibration after the first sim -> real run (alfredo, 2026-12-12: "if we notice some physics gap on robot
+arm and rigid objects, we can measure the physics manually ... or run some calibration processes")
+
+Measure only what the v3 pick depends on, cheapest first. Every robot motion that is new (static poses, sweeps) runs
+with someone at the e-stop (rule 01).
+
+| Gap | How | Effort |
+|---|---|---|
+| arm tracking (commanded -> measured) | fit dead time + lag per joint from `/robot/servo_applied` vs `/robot/state` (null run / first run); tune the Isaac Sim drive gains until sim replays the same curve | logs only |
+| arm effort (gravity, friction) | 6-8 static poses, read `effort` -> link masses and centres of mass by least squares (the URDF has none); slow per-joint sweeps -> Coulomb + viscous friction | ~30 min at the cell |
+| object mass, size | kitchen scale; calipers vs CAD | 10 min, no robot |
+| friction (plug, holder, board) | tilt test: raise a surface until the part slides, mu = tan(theta) | 10 min, no robot |
+| plug pull-out force from its holder | luggage scale by hand; then cross-check with the estimated wrench during the first pick | 10 min |
+| geometry (board, table pose) | touch 3 points with the TCP vs cam1 (KIT-ADR-005) | 15 min |
+| automatic fit (after the pitch) | replay the logged trajectory in sim, optimise gains / friction / masses against the log (CMA-ES); with Newton (differentiable) gradient-based: a concrete Newton use case | later |
+
+The fitted values go into the twin (scene parameters next to `code/sim/cable_scene/layout.yaml`) and set the L0 bands.

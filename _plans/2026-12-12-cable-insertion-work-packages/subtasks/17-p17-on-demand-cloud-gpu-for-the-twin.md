@@ -27,3 +27,8 @@ Only if the laptop (RTX A5500, Isaac Sim 6.0.0) shows a latency or runtime probl
 - Checked without starting the instance: syntax, `status` against Brev, the watchdog's three paths in dry-run mode.
 - Open, at the first real `up`: does `shutdown -h` inside the instance stop billing (Brev shows STOPPED)?; install
   Isaac Sim there (driver 565, run the compatibility check); end-to-end `up` -> frames -> `down`.
+
+## Live test 2026-12-12 19:03-19:15 (~USD 0.30)
+
+up 43 s, down < 1 min. Two bugs fixed (watchdog pgrep, shared SSH master). The watchdog's OS shutdown leaves the
+instance UNHEALTHY in Brev, not STOPPED (likely still billing): open decision how the idle guard stops it for real.

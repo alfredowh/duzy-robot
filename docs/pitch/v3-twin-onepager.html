@@ -4,216 +4,182 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Real2sim twin one-pager</title>
-<meta name="claude:search" content="A one-page architecture overview of a robot cable-insertion system with a live simulation twin: a robot arm cell on one side, its simulated copy on the other, and a monitor that compares them. Shows a version roadmap, the layers of the sim-versus-real disagreement monitor, the NVIDIA tools used in development and rollout, and where each part runs. Clean light style with one diagram, like a pitch one-pager or system architecture poster.">
+<meta name="claude:search" content="A single-screen illustrated method overview of a robot cable-insertion system with a live simulation twin. A real robot cell and its simulated copy sit on a deep teal ground, linked by a sync step, a monitor that compares sim and real, and a replay step; each step lists the tools and models it uses. Poster-like system architecture illustration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#06222e);--ice:light-dark(#dff1f7,#0b3242);--ink:light-dark(#06222e,#e9f6fa);
---mute:light-dark(#4a6470,#9dbac5);--line:light-dark(#b9d6e0,#24505f);--acc:light-dark(#e0145f,#ff5c97);--card:light-dark(#ffffff,#082a38)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--sky:#9cc2ff;--nv:#76b900}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:1240px;margin:0 auto}
-.ice{background:var(--ice)}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,4.6vw,52px);max-width:18ch}
-h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:20px}
-p{margin:0}
-.sub{color:var(--mute);margin-top:14px;max-width:62ch}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mute);background:var(--card)}
-.chip.hot{border-color:var(--acc);color:var(--acc)}
-figure{margin:28px 0 0}
-svg.dia{display:block;width:100%;height:auto;color:var(--ink)}
-figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:70ch}
-.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.step.now{border:2px solid var(--acc)}
-.step b{font-family:"Space Grotesk",sans-serif;font-size:30px;display:block;line-height:1}
-.step .st{font-size:13px;color:var(--mute);margin:6px 0 10px}
-.step.now .st{color:var(--acc)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
-.why{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.why li{display:flex;gap:12px;align-items:baseline}
-.why .k{font-family:"Space Grotesk",sans-serif;font-weight:600;min-width:7.5em}
-.lay{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;align-items:center}
-.row .id{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:20px}
-.bar{background:var(--ice);border-radius:8px;position:relative;height:44px;overflow:hidden}
-.ice .bar{background:var(--card)}
-.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);opacity:.12}
-.row.stop .fill{background:var(--acc);opacity:.22}
-.bar span{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;height:100%;padding:0 12px;font-size:14px;white-space:nowrap;overflow:hidden}
-.bar em{font-style:normal;color:var(--mute)}
-.note{font-size:13px;color:var(--mute);margin-top:12px}
-.stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.col h3{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 8px}
-.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.tool b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
-.tool small{display:block;font-size:14px;color:var(--mute)}
-.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:6px;display:inline-block}
-.tag.b{color:var(--acc);border-color:var(--acc)}
-.where{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.where div{border-top:2px solid var(--ink);padding-top:10px}
-.where b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
-.where small{color:var(--mute);font-size:14px}
-footer{font-size:13px;color:var(--mute)}
-footer a{color:inherit}
-@media(max-width:820px){.road,.stack,.where{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.road,.stack,.where{grid-template-columns:minmax(0,1fr)}}
+html,body{height:100%;margin:0}
+body{color:#fff;font:16px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;
+  background:
+    radial-gradient(60% 70% at 12% 8%,rgba(255,214,150,.16),transparent 70%),
+    radial-gradient(55% 65% at 92% 18%,rgba(110,160,255,.22),transparent 70%),
+    radial-gradient(70% 60% at 50% 110%,rgba(118,185,0,.10),transparent 70%),
+    radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px) 0 0/22px 22px,
+    linear-gradient(160deg,#0f3340 0%,#0b2833 55%,#0a222c 100%)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:clamp(12px,2.4vh,28px) max(3vw,16px) 0}
+h1{font:700 clamp(22px,3.2vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--sky)}
+.key{display:flex;gap:18px;font-size:14px;color:#b9cbd2}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+main{flex:1;min-height:0;padding:6px max(2vw,10px) clamp(8px,1.8vh,18px)}
+svg{display:block;width:100%;height:100%}
+.flow{stroke-dasharray:9 8;animation:run 1.4s linear infinite}
+@keyframes run{to{stroke-dashoffset:-17}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
 </style>
 </head>
 <body>
+<header>
+  <h1>Rehearse in sim, <span>replay on the robot</span></h1>
+  <div class="key"><span><i style="background:var(--nv)"></i>NVIDIA</span><span><i style="background:#9aa8ae"></i>other</span></div>
+</header>
+<main>
+<svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A real robot cell on the left and its Isaac Sim twin on the right. A sync step keeps the twin equal to the cell; a monitor compares sim and real and decides agree, resync or stop; a replay step sends the rehearsed motion back to the real robot. Each step lists its tools.">
+  <defs>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfaf5"/><stop offset="1" stop-color="#efe5d4"/></linearGradient>
+    <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#d9e6fb"/></linearGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2530" stop-opacity=".18"/><stop offset="1" stop-color="#0b2530" stop-opacity="0"/></linearGradient>
+    <linearGradient id="conesim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fdb" stop-opacity=".22"/><stop offset="1" stop-color="#2f6fdb" stop-opacity="0"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#2f6fdb" stroke-opacity=".11"/></pattern>
+    <marker id="ms" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9cc2ff"/></marker>
+    <marker id="mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8f0f2"/></marker>
+    <g id="table">
+      <ellipse cx="120" cy="56" rx="290" ry="18" fill="#0b2530" opacity=".1"/>
+      <path d="M-140 20H380L430-30H-90Z"/>
+      <path d="M-140 20H380V36H-140Z" opacity=".6"/>
+      <path d="M380 20L430-30V-14L380 36Z" opacity=".4"/>
+    </g>
+    <g id="board">
+      <path d="M250-8H370L392-30H272Z"/>
+      <path d="M250-8H370V6H250Z" opacity=".65"/>
+      <rect x="300" y="-74" width="46" height="52" rx="3" opacity=".9"/>
+      <rect x="312" y="-60" width="22" height="12" rx="2" fill="#0b2530" opacity=".5"/>
+    </g>
+  </defs>
 
-<section class="band">
-<div class="in">
-  <h1>The real arm only does what the twin has already done</h1>
-  <p class="sub">The real cell and its Isaac Sim twin run side by side. Each pick is rehearsed in sim first, then the real arm replays the same commands. A monitor compares sim and real all the time: if they agree, keep going; if not, resync or stop.</p>
-  <div class="meta"><span class="chip">Cable insertion, Forgis x NVIDIA</span><span class="chip">UFactory 850 + WSG 50</span><span class="chip hot">v3 proposed, prototype in progress</span></div>
+  <!-- panels with soft shadows -->
+  <rect x="36" y="122" width="530" height="580" rx="28" fill="#000" opacity=".22"/>
+  <rect x="30" y="110" width="530" height="580" rx="28" fill="url(#warm)"/>
+  <rect x="1046" y="122" width="530" height="580" rx="28" fill="#000" opacity=".22"/>
+  <rect x="1040" y="110" width="530" height="580" rx="28" fill="url(#cool)"/>
+  <rect x="1040" y="110" width="530" height="580" rx="28" fill="url(#grid)"/>
+  <text x="62" y="154" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="#0b2530">Real cell</text>
+  <text x="1072" y="154" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="#2f6fdb">Isaac Sim twin</text>
 
-  <figure>
-  <svg class="dia" viewBox="0 0 980 430" role="img" aria-label="The real cell and the Isaac Sim twin side by side. The twin rehearses the pick and sends the same servo batches to the real arm; the real cell syncs joints and object poses back; a monitor between them compares both and decides agree, resync or stop.">
-    <defs>
-      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-      <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
-      <g id="arm">
-        <rect x="-34" y="-4" width="68" height="20" rx="4"/>
-        <path d="M0 0V-92L88-150L172-112V-84" fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="0" cy="-92" r="10"/><circle cx="88" cy="-150" r="10"/><circle cx="172" cy="-112" r="9"/>
-        <path d="M160-84h24M162-84v20M182-84v20" fill="none" stroke-width="5" stroke-linecap="round"/>
-        <rect x="165" y="-66" width="14" height="10" rx="2"/>
-      </g>
-      <g id="desk">
-        <rect x="-50" y="16" width="270" height="10" rx="2"/>
-        <rect x="140" y="-8" width="90" height="24" rx="3" fill="none" stroke-width="2"/>
-        <rect x="200" y="-4" width="14" height="8"/>
-      </g>
-    </defs>
+  <!-- real scene -->
+  <g transform="translate(170 470) scale(.82)">
+    <g fill="#cdbca4"><use href="#table"/></g>
+    <g fill="#8ea2ac"><use href="#board"/></g>
+    <path d="M232-118C236-60 180-40 120-20" fill="none" stroke="#1a1d1f" stroke-width="6" stroke-linecap="round"/>
+    <path d="M316-380L262-140H418L360-380Z" fill="url(#cone)"/>
+    <rect x="312" y="-404" width="52" height="30" rx="8" fill="#0b2530"/>
+    <circle cx="338" cy="-374" r="9" fill="#3d5966"/>
+    <ellipse cx="0" cy="-2" rx="54" ry="16" fill="#0b2530" opacity=".2"/>
+    <path d="M-42-40V-4A42 12 0 0 0 42-4V-40Z" fill="#2b3a41"/>
+    <ellipse cx="0" cy="-40" rx="42" ry="12" fill="#46565e"/>
+    <path d="M0-44V-176L124-258L232-206V-160" fill="none" stroke="#2b3a41" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-176" r="24" fill="#1d282d"/>
+    <circle cx="124" cy="-258" r="21" fill="#1d282d"/>
+    <circle cx="232" cy="-206" r="17" fill="#1d282d"/>
+    <rect x="208" y="-166" width="48" height="22" rx="5" fill="#c3c8cb"/>
+    <rect x="254" y="-174" width="20" height="14" rx="3" fill="#0b2530"/>
+    <rect x="211" y="-146" width="10" height="34" rx="2" fill="#98a2a6"/>
+    <rect x="243" y="-146" width="10" height="34" rx="2" fill="#98a2a6"/>
+    <rect x="223" y="-132" width="18" height="16" rx="2" fill="#f2a33a"/>
+  </g>
 
-    <rect x="10" y="20" width="330" height="390" rx="18" fill="var(--ice)"/>
-    <rect x="640" y="20" width="330" height="390" rx="18" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 6"/>
-    <text x="30" y="52" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="20" fill="currentColor">Real cell</text>
-    <text x="30" y="74" font-size="13" fill="var(--mute)">UF850, cam1 + wrist cam, cell_api</text>
-    <text x="660" y="52" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="20" fill="var(--acc)">Isaac Sim twin</text>
-    <text x="660" y="74" font-size="13" fill="var(--mute)">every object a prim, headless</text>
+  <!-- twin scene -->
+  <g transform="translate(1180 470) scale(.82)">
+    <g fill="#bed4f6"><use href="#table"/></g>
+    <g fill="#93b6ec"><use href="#board"/></g>
+    <path d="M232-118C236-60 180-40 120-20" fill="none" stroke="#2f6fdb" stroke-width="4" stroke-dasharray="5 6" stroke-linecap="round" opacity=".75"/>
+    <path d="M316-380L262-140H418L360-380Z" fill="url(#conesim)"/>
+    <rect x="312" y="-404" width="52" height="30" rx="8" fill="#5b8fe8"/>
+    <ellipse cx="0" cy="-2" rx="54" ry="16" fill="#2f6fdb" opacity=".16"/>
+    <path d="M-42-40V-4A42 12 0 0 0 42-4V-40Z" fill="#4d86e8"/>
+    <ellipse cx="0" cy="-40" rx="42" ry="12" fill="#7ea8f0"/>
+    <path d="M0-44V-176L124-258L232-206V-160" fill="none" stroke="#6f9ef0" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-176" r="24" fill="#3c78e0"/>
+    <circle cx="124" cy="-258" r="21" fill="#3c78e0"/>
+    <circle cx="232" cy="-206" r="17" fill="#3c78e0"/>
+    <rect x="208" y="-166" width="48" height="22" rx="5" fill="#a9c6f5"/>
+    <rect x="211" y="-146" width="10" height="34" rx="2" fill="#7ea8f0"/>
+    <rect x="243" y="-146" width="10" height="34" rx="2" fill="#7ea8f0"/>
+    <rect x="223" y="-132" width="18" height="16" rx="2" fill="#f2a33a"/>
+  </g>
 
-    <g transform="translate(90 318)" fill="currentColor" stroke="currentColor"><use href="#arm"/><use href="#desk"/></g>
-    <g transform="translate(278 118)" fill="currentColor"><rect x="-16" y="-10" width="32" height="20" rx="4"/><path d="M-8 10L-60 150M8 10L40 150" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".5"/></g>
-    <text x="252" y="104" font-size="12" fill="var(--mute)" text-anchor="end">cam1</text>
+  <!-- flow arrows: top row real -> sync -> twin, bottom row twin -> replay -> real, middle both -> monitor -->
+  <g stroke-width="3.5" fill="none">
+    <path class="flow" d="M564 178H604" stroke="#9cc2ff" marker-end="url(#ms)"/>
+    <path class="flow" d="M996 178H1036" stroke="#9cc2ff" marker-end="url(#ms)"/>
+    <path class="flow" d="M564 372H604" stroke="#e8f0f2" marker-end="url(#mw)"/>
+    <path class="flow" d="M1036 372H996" stroke="#9cc2ff" marker-end="url(#ms)"/>
+    <path class="flow" d="M1036 573H996" stroke="#e8f0f2" marker-end="url(#mw)"/>
+    <path class="flow" d="M604 573H564" stroke="#e8f0f2" marker-end="url(#mw)"/>
+  </g>
 
-    <g transform="translate(720 318)" fill="var(--acc)" stroke="var(--acc)"><use href="#arm"/><use href="#desk"/></g>
-    <g transform="translate(720 318)" fill="none" stroke="currentColor" opacity=".28"><path d="M0 0V-92L92-146L176-106V-80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g>
-    <text x="660" y="100" font-size="13" fill="var(--mute)">grey ghost = real joints</text>
-
-    <path d="M636 118H344" stroke="var(--acc)" stroke-width="3" fill="none" marker-end="url(#aa)"/>
-    <text x="490" y="104" font-size="13" text-anchor="middle" fill="var(--acc)">replay: the same servo batches</text>
-
-    <path d="M344 372H636" stroke="currentColor" stroke-width="3" fill="none" marker-end="url(#ah)"/>
-    <text x="490" y="396" font-size="13" text-anchor="middle" fill="currentColor">sync: joints 125 Hz, object poses 1–5 Hz</text>
-
-    <rect x="400" y="176" width="180" height="128" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
-    <text x="490" y="206" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="currentColor">Monitor</text>
-    <text x="490" y="228" font-size="12" text-anchor="middle" fill="var(--mute)">sim vs real</text>
-    <text x="428" y="262" font-size="13" fill="currentColor">agree</text>
-    <text x="474" y="262" font-size="13" fill="currentColor">resync</text>
-    <text x="530" y="262" font-size="13" fill="var(--acc)" font-weight="600">stop</text>
-    <text x="490" y="288" font-size="12" text-anchor="middle" fill="var(--mute)">STOP is never gated</text>
-    <path d="M344 240H396" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ah)"/>
-    <path d="M636 240H584" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ah)"/>
-    <text x="370" y="230" font-size="12" text-anchor="middle" fill="var(--mute)">real</text>
-    <text x="610" y="230" font-size="12" text-anchor="middle" fill="var(--mute)">plan</text>
-
-    <text x="900" y="300" font-size="12" text-anchor="end" fill="var(--mute)">1. rehearse the pick</text>
-  </svg>
-  <figcaption>Rehearse in sim, replay on the real arm, watch both. One control code (SimCell) drives the twin and the real cell through the same interface.</figcaption>
-  </figure>
-</div>
-</section>
-
-<section class="band ice">
-<div class="in">
-  <h2>From script to twin</h2>
-  <div class="road">
-    <div class="step"><b>v1</b><div class="st">active</div>Scripted pick and move, closed-loop insertion.</div>
-    <div class="step"><b>v2</b><div class="st">proposed</div>Pose estimation of plug and socket; the trajectory comes from the poses.</div>
-    <div class="step now"><b>v3</b><div class="st">proposed, building</div>Live twin. The pick is rehearsed in sim and replayed on the real arm.</div>
-    <div class="step"><b>v4</b><div class="st">next</div>v2 + v3: poses keep the twin in sync and feed the monitor.</div>
-  </div>
-</div>
-</section>
-
-<section class="band">
-<div class="in split">
-  <div>
-    <h2>Why the twin leads the pick</h2>
-    <ul class="why">
-      <li><span class="k">Free space</span><span>Sim and real should match almost exactly.</span></li>
-      <li><span class="k">Millimetres</span><span>Within what the cameras see.</span></li>
-      <li><span class="k">Grasp</span><span>The plug is fixed to the gripper on close; no grasp physics to fake.</span></li>
-      <li><span class="k">Last millimetre</span><span>Stays with the closed insertion loop.</span></li>
-    </ul>
-  </div>
-  <div>
-    <h2>The monitor, fast to slow</h2>
-    <div class="lay" id="lay"></div>
-    <p class="note">Bar length: how often the layer checks (log scale). Thresholds are set after a null run at the cell.</p>
-  </div>
-</div>
-</section>
-
-<section class="band ice">
-<div class="in">
-  <h2>NVIDIA stack</h2>
-  <div class="stack" id="stack"></div>
-</div>
-</section>
-
-<section class="band">
-<div class="in">
-  <h2>Where it runs</h2>
-  <div class="where">
-    <div><b>Laptop, RTX A5500</b><small>Isaac Sim headless, SimCell, monitor, demo UI. Next to the cell.</small></div>
-    <div><b>Brev L40S, on demand</b><small>The twin moves here only if the laptop is too slow. Starts with one command, stops itself when idle.</small></div>
-    <div><b>RTX PRO 6000 box</b><small>GR00T training, batch rehearsal, heavy pose models.</small></div>
-    <div><b>Jetson Orin Nano</b><small>The cell gateway: robot, cameras, gripper. The fast stop check moves here if Wi-Fi is too jittery.</small></div>
-  </div>
-</div>
-</section>
-
-<footer class="band">
-<div class="in">
-  Related work: Real-is-Sim (RAI Institute, 2025, <a href="https://arxiv.org/abs/2504.03597">arXiv 2504.03597</a>): the policy acts in a synced twin, the real robot follows; we add the disagreement monitor. Status 2026-12-12: proposed (KIT-ADR-006); no v3 results yet.
-</div>
-</footer>
-
+  <g id="cards"></g>
+</svg>
+</main>
 <script>
 {
-const lay=[
-  {id:"L0",what:"Joints, effort, gripper",rate:"125 Hz",act:"stop",w:100,stop:1},
-  {id:"L1",what:"Render twin vs camera, poses",rate:"1–5 Hz",act:"resync",w:52},
-  {id:"L2",what:"Full pose re-estimate",rate:"on trigger",act:"replan",w:24},
-  {id:"L3",what:"Cosmos Reason judge",rate:"per phase",act:"explain",w:12}
+const NV='#76b900',OT='#9aa8ae',INK='#0b2530',MUTE='#5b707a';
+// cards: x, y, w, title, title colour, rows [name, role, nvidia?], extra (monitor pills), style
+const cards=[
+  {x:610,y:100,w:380,t:'Sync real → sim',c:'#2f6fdb',rows:[
+    ['FoundationPose','6-DoF object poses',1],['OpenCV ChArUco','camera calibration',0],['cell_api','joint state, 125 Hz',0]]},
+  {x:610,y:276,w:380,t:'Monitor: sim ≈ real?',c:INK,pills:1,rows:[
+    ['Isaac Sim','render-and-compare',1],['Cosmos Reason','scene judge',1],['Joints + effort','fast stop check',0]]},
+  {x:610,y:494,w:380,t:'Replay sim → real',c:INK,rows:[
+    ['cuMotion','collision-free trajectory',1],['SimCell','one controller, sim and real',0],['cell_api','servo batches',0]]},
+  {x:44,y:560,w:500,bare:1,rows:[
+    ['UFactory 850 + WSG 50','arm and gripper',0],['cam1 + wrist cam','RGB views',0],['Jetson Orin Nano','ROS 2 cell gateway',1]]},
+  {x:1054,y:560,w:500,bare:1,rows:[
+    ['Isaac Sim 6','OpenUSD, PhysX / Newton',1],['GR00T N1.7','policy, or scripted',1],['Every object a prim','updated live',0]]}
 ];
-document.getElementById('lay').innerHTML=lay.map(l=>`<div class="row${l.stop?' stop':''}"><span class="id">${l.id}</span><div class="bar"><div class="fill" style="width:${l.w}%"></div><span>${l.what}<em>${l.rate} · ${l.act}</em></span></div></div>`).join('');
-const stack=[
-  {h:"Development",t:[
-    ["Isaac Sim 6.0","The twin scene in OpenUSD, PhysX SDF contacts","building"],
-    ["cuMotion","Collision-aware trajectories for the UF850","planned"],
-    ["GR00T N1.7","Policy fine-tuning on our demonstrations","planned"],
-    ["Cosmos Transfer","Augmenting the training videos","planned"]]},
-  {h:"Rollout",t:[
-    ["Isaac Sim headless","Rehearsal, ghost arm, rendering for render-and-compare","building"],
-    ["FoundationPose","6-DoF pose from CAD for resync","stretch"],
-    ["Cosmos Reason","Judge at phase boundaries","stretch"],
-    ["Jetson Orin Nano","The cell's ROS 2 gateway","given"]]},
-  {h:"Roadmap",t:[
-    ["Isaac Lab","Many twins in parallel: predict before acting","v4"],
-    ["Newton","GPU physics, cables later","v4"]]}
+const tiles=[
+  ['RTX A5500 laptop','live twin, monitor, UI'],
+  ['Brev L40S','twin on demand'],
+  ['RTX PRO 6000','GR00T + Cosmos Transfer training']
 ];
-document.getElementById('stack').innerHTML=stack.map(c=>`<div class="col"><h3>${c.h}</h3>${c.t.map(([n,r,s])=>`<div class="tool"><b>${n}</b><small>${r}</small><span class="tag${s==='building'||s==='running'?' b':''}">${s}</span></div>`).join('')}</div>`).join('');
+const ns='http://www.w3.org/2000/svg',root=document.getElementById('cards');
+const mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);(p||root).append(e);return e};
+const txt=(p,x,y,s,a)=>{const e=mk('text',Object.assign({x,y,'font-family':'Inter,system-ui,sans-serif'},a),p);e.textContent=s;return e};
+function row(g,x,y,[name,role,nv],light){
+  mk('circle',{cx:x+8,cy:y-5,r:6,fill:nv?NV:OT},g);
+  const n=txt(g,x+24,y,name,{'font-size':17,'font-weight':600,fill:light?'#fff':INK});
+  txt(g,x+24+n.getComputedTextLength()+10,y,role,{'font-size':15.5,fill:light?'#b9cbd2':MUTE});
+}
+function draw(){
+  root.textContent='';
+  for(const c of cards){
+    const g=mk('g',{}),pad=22,lh=34,top=c.bare?0:44+(c.pills?44:0),h=top+c.rows.length*lh+(c.bare?0:12);
+    if(!c.bare){
+      mk('rect',{x:c.x+5,y:c.y+9,width:c.w,height:h,rx:20,fill:'#000',opacity:.22},g);
+      mk('rect',{x:c.x,y:c.y,width:c.w,height:h,rx:20,fill:'#fff'},g);
+      txt(g,c.x+pad,c.y+31,c.t,{'font-size':19,'font-weight':700,fill:c.c,'font-family':'Space Grotesk,Inter,sans-serif'});
+    }
+    if(c.pills){
+      let px=c.x+pad;
+      for(const [s,bg,fg] of [['agree','#eef1f2',INK],['resync','#e3edfc','#2f6fdb'],['stop','#fde6eb','#e0345a']]){
+        const r=mk('rect',{x:px,y:c.y+50,height:28,rx:14,fill:bg},g);
+        const t=txt(g,px+14,c.y+69,s,{'font-size':14.5,'font-weight':600,fill:fg});
+        const w=t.getComputedTextLength()+28;r.setAttribute('width',w);px+=w+8;
+      }
+    }
+    c.rows.forEach((r,i)=>row(g,c.x+(c.bare?0:pad),c.y+top+24+i*lh,r));
+  }
+  const tw=(1540-2*20)/3;
+  tiles.forEach(([n,r],i)=>{
+    const g=mk('g',{}),x=30+i*(tw+20);
+    mk('rect',{x,y:716,width:tw,height:62,rx:16,fill:'rgba(255,255,255,.07)',stroke:'rgba(255,255,255,.16)'},g);
+    row(g,x+20,753,[n,r,1],1);
+  });
+}
+draw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 }
 </script>
 </body>

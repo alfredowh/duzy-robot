@@ -195,3 +195,62 @@ pair of hands or spare time exists. T3 and T4 are pitch material unless T1 is gr
 - Open: who owns which package (names at the team meeting); whether the organisers' dataset has the wrist + context views GR00T needs;
   whether a wrist camera must be mounted on cell 04 (config lists cam1 only).
 - Risk concentration: P3 (can the current residual see a latch?) and P6 (training time) decide T1; both start first.
+
+## Day-2 plan and fallbacks (Sun 2026-12-13, added 2026-12-12 evening)
+
+Source: alfredo + Claude session 2026-12-12; v3 details in KIT-ADR-006 and
+`_analysis/2026-12-12-real2sim-v3-brainstorm/design.md`. The team's progress on T0/T1/v2 was not known when this was
+written: check it at 08:30 and move the times.
+
+### What we show at 17:00: two ladders, take the highest rung that works at the 15:00 freeze
+
+**Task ladder (the cable insertion itself):**
+
+| Rung | Reach | Insert | Condition |
+|---|---|---|---|
+| 1 | v2: trajectory from estimated poses (Kosma) or T1: GR00T | closed loop (v1) | wins the 10:00 A/B (same start poses, 10 tries) |
+| 2 | T0: scripted, taught poses | closed loop (v1) | the floor; must be green before anything else |
+| 3 | T0 scripted | scripted push + compliance / spiral | if the closed loop is not stable |
+| 4 | backup video of the best real run | | always recorded by 14:30 |
+
+**Twin ladder (v3, on top of the task ladder):**
+
+| Rung | What the judges see | Needs |
+|---|---|---|
+| A | the pick is rehearsed in Isaac Sim, the real arm replays it, the monitor stops on a forced disagreement; insert by the task ladder | scene runs, SimCell, cell run, L0 |
+| B | the twin follows the real arm live (ghost + objects), monitor values on screen; the real arm runs the task ladder | scene runs, state streaming |
+| C | sim only: SimCell rehearses in Isaac Sim beside a recorded real run | scene runs |
+| D | one-pager + video; v3 is "next" | nothing |
+
+### Timeline and gates (existing gates kept)
+
+| Time | Task ladder (team) | Twin ladder (alfredo, Michael) |
+|---|---|---|
+| 08:30 | status round: T0 green? v2 accuracy? | open `scene.usda` in Isaac Sim 6.0 headless, Play, arm holds still |
+| 09:00 | | cell run (someone at the e-stop): 60 s static + free path 3x -> lag, noise, calib bias |
+| 09:30 | | **check 1: scene runs?** no -> fix colliders / drop physics (kinematic twin), C at best |
+| 10:00 | **gate: A/B** of learned / pose-based reach vs scripted | SimCell (fork FakeCell) on the Isaac Sim UF850 |
+| 11:00 | | **check 2: rehearsed pick replays on the real arm?** no -> rung B |
+| 12:00 | **gate: switch rule** (a module replaces scripted only if at least as good) | L0 monitor + prim updater |
+| 13:00 | | **check 3: monitor stops on a forced disagreement?** no -> B with values only |
+| 14:30 | backup video recorded | P15 UI shows twin frames + status |
+| 15:00 | **freeze**: nothing new; 3 rehearsals | freeze |
+| 17:00 | demo | |
+
+P15 (UI) runs in parallel all morning (alfredo; reminder at 08:47).
+
+### Fallbacks per risk
+
+| Risk | Fallback |
+|---|---|
+| `scene.usda` does not load or the physics explodes | kinematic twin: joints teleported, no physics; collisions off; still Isaac Sim rendering |
+| Isaac Sim too slow on the laptop | headless, lower render rate (frames at 2-5 Hz); then `twin-gpu up` (Brev L40S, laptop relays) |
+| cam1 not calibrated (workspace box empty) | board pose by touching 3 points with the TCP; L1 (render-and-compare) off |
+| no cell time for the null run | fit the lag from the organisers' recorded episodes; wide L0 bands |
+| Kosma's poses not ready / not accurate | fiducials (ArUco / ChArUco) or taught poses feed the twin |
+| cuMotion XRDF not ready | the organisers' UF850 IK (`robot_sdk/kinematics.py`), straight-line moves |
+| replay on the real arm unstable or unsafe | lower speed; else rung B (twin follows, does not lead) |
+| monitor false alarms | widen bands to the null run's noise x3; L0 joints only |
+| Wi-Fi jitter / dropouts | L0 watchdog on the Jetson (organisers allow it); or a wired link |
+| demo UI not ready | Isaac Sim viewport + terminal status + the one-pager |
+| GPU credit | `twin-gpu down` after every use; budget cap 3 h; the instance watchdog only warns |

@@ -19,6 +19,9 @@ v2 stays the demo that must work.
    L0 moves to the cell's Jetson (small plain-Python watchdog, organisers allow it) only if the null run shows Wi-Fi
    RTT p99 > ~50 ms or a dropout > ~200 ms.
 6. `PoseEstimate` interface agreed with Kosma (v2) -> v4.
+7. Physics calibration after the first sim -> real run, only for the gaps the run shows: arm tracking fit, static-pose
+   effort fit (someone at the e-stop), object mass / size / friction by hand (scale, calipers, tilt test), pull-out force;
+   design section 12. Automatic fit (CMA-ES, later Newton) after the pitch.
 
 ## Out of scope
 
