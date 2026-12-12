@@ -237,11 +237,11 @@ class Watchdog:
                 continue
             asked = time.monotonic()
             ok, state = self.gw.state(a.max_age)
-            now = time.monotonic()
+            now, seen = time.monotonic(), time.time()
             self.ticks.append(now - asked)
             why, detail = self.breach(ok, state, now)
             if why:
-                self.trip(why, detail, time.time())
+                self.trip(why, detail, seen)
                 continue
             if now - self.t0 - self.plan["lag_s"] > self.plan["traj"][-1][0] + a.linger_s:
                 self.log("disarmed", why=f"{a.linger_s} s after the plan's end")

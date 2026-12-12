@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real2sim method overview</title>
+<meta name="claude:search" content="A single-screen illustrated method overview of a robot cable-insertion system with a live simulation twin. A real robot cell and its simulated copy sit on a deep teal ground, linked by a sync step, a monitor that compares sim and real, and a replay step; each step lists the tools and models it uses. Poster-like system architecture illustration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#9cc2ff;--nv:#76b900}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color:#fff;font:16px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;
+  background:
+    radial-gradient(60% 70% at 12% 8%,rgba(255,214,150,.16),transparent 70%),
+    radial-gradient(55% 65% at 92% 18%,rgba(110,160,255,.22),transparent 70%),
+    radial-gradient(70% 60% at 50% 110%,rgba(118,185,0,.10),transparent 70%),
+    radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px) 0 0/22px 22px,
+    linear-gradient(160deg,#0f3340 0%,#0b2833 55%,#0a222c 100%)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:clamp(12px,2.4vh,28px) max(3vw,16px) 0}
+h1{font:700 clamp(22px,3.2vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--sky)}
+.key{display:flex;gap:18px;font-size:14px;color:#b9cbd2}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+main{flex:1;min-height:0;padding:6px max(2vw,10px) clamp(8px,1.8vh,18px)}
+svg{display:block;width:100%;height:100%}
+.flow{stroke-dasharray:9 8;animation:run 1.4s linear infinite}
+@keyframes run{to{stroke-dashoffset:-17}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rehearse in sim, <span>replay on the robot</span></h1>
+  <div class="key"><span><i style="background:var(--nv)"></i>NVIDIA</span><span><i style="background:#9aa8ae"></i>other</span></div>
+</header>
+<main>
+<svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A real robot cell on the left and its Isaac Sim twin on the right. A sync step keeps the twin equal to the cell; a monitor compares sim and real and decides agree, resync or stop; a replay step sends the rehearsed motion back to the real robot. Each step lists its tools.">
+  <defs>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfaf5"/><stop offset="1" stop-color="#efe5d4"/></linearGradient>
+    <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#d9e6fb"/></linearGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2530" stop-opacity=".18"/><stop offset="1" stop-color="#0b2530" stop-opacity="0"/></linearGradient>
+    <linearGradient id="conesim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fdb" stop-opacity=".22"/><stop offset="1" stop-color="#2f6fdb" stop-opacity="0"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#2f6fdb" stroke-opacity=".11"/></pattern>
+    <marker id="ms" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9cc2ff"/></marker>
+    <marker id="mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8f0f2"/></marker>
+    <g id="table">
+      <ellipse cx="120" cy="56" rx="290" ry="18" fill="#0b2530" opacity=".1"/>
+      <path d="M-140 20H380L430-30H-90Z"/>
+      <path d="M-140 20H380V36H-140Z" opacity=".6"/>
+      <path d="M380 20L430-30V-14L380 36Z" opacity=".4"/>
+    </g>
+    <g id="board">
+      <path d="M250-8H370L392-30H272Z"/>
+      <path d="M250-8H370V6H250Z" opacity=".65"/>
+      <rect x="300" y="-74" width="46" height="52" rx="3" opacity=".9"/>
+      <rect x="312" y="-60" width="22" height="12" rx="2" fill="#0b2530" opacity=".5"/>
+    </g>
+  </defs>
+
+  <!-- panels with soft shadows -->
+  <rect x="36" y="122" width="530" height="580" rx="28" fill="#000" opacity=".22"/>
+  <rect x="30" y="110" width="530" height="580" rx="28" fill="url(#warm)"/>
+  <rect x="1046" y="122" width="530" height="580" rx="28" fill="#000" opacity=".22"/>
+  <rect x="1040" y="110" width="530" height="580" rx="28" fill="url(#cool)"/>
+  <rect x="1040" y="110" width="530" height="580" rx="28" fill="url(#grid)"/>
+  <text x="62" y="154" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="#0b2530">Real cell</text>
+  <text x="1072" y="154" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="#2f6fdb">Isaac Sim twin</text>
+
+  <!-- real scene -->
+  <g transform="translate(170 470) scale(.82)">
+    <g fill="#cdbca4"><use href="#table"/></g>
+    <g fill="#8ea2ac"><use href="#board"/></g>
+    <path d="M232-118C236-60 180-40 120-20" fill="none" stroke="#1a1d1f" stroke-width="6" stroke-linecap="round"/>
+    <path d="M316-380L262-140H418L360-380Z" fill="url(#cone)"/>
+    <rect x="312" y="-404" width="52" height="30" rx="8" fill="#0b2530"/>
+    <circle cx="338" cy="-374" r="9" fill="#3d5966"/>
+    <ellipse cx="0" cy="-2" rx="54" ry="16" fill="#0b2530" opacity=".2"/>
+    <path d="M-42-40V-4A42 12 0 0 0 42-4V-40Z" fill="#2b3a41"/>
+    <ellipse cx="0" cy="-40" rx="42" ry="12" fill="#46565e"/>
+    <path d="M0-44V-176L124-258L232-206V-160" fill="none" stroke="#2b3a41" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-176" r="24" fill="#1d282d"/>
+    <circle cx="124" cy="-258" r="21" fill="#1d282d"/>
+    <circle cx="232" cy="-206" r="17" fill="#1d282d"/>
+    <rect x="208" y="-166" width="48" height="22" rx="5" fill="#c3c8cb"/>
+    <rect x="254" y="-174" width="20" height="14" rx="3" fill="#0b2530"/>
+    <rect x="211" y="-146" width="10" height="34" rx="2" fill="#98a2a6"/>
+    <rect x="243" y="-146" width="10" height="34" rx="2" fill="#98a2a6"/>
+    <rect x="223" y="-132" width="18" height="16" rx="2" fill="#f2a33a"/>
+  </g>
+
+  <!-- twin scene -->
+  <g transform="translate(1180 470) scale(.82)">
+    <g fill="#bed4f6"><use href="#table"/></g>
+    <g fill="#93b6ec"><use href="#board"/></g>
+    <path d="M232-118C236-60 180-40 120-20" fill="none" stroke="#2f6fdb" stroke-width="4" stroke-dasharray="5 6" stroke-linecap="round" opacity=".75"/>
+    <path d="M316-380L262-140H418L360-380Z" fill="url(#conesim)"/>
+    <rect x="312" y="-404" width="52" height="30" rx="8" fill="#5b8fe8"/>
+    <ellipse cx="0" cy="-2" rx="54" ry="16" fill="#2f6fdb" opacity=".16"/>
+    <path d="M-42-40V-4A42 12 0 0 0 42-4V-40Z" fill="#4d86e8"/>
+    <ellipse cx="0" cy="-40" rx="42" ry="12" fill="#7ea8f0"/>
+    <path d="M0-44V-176L124-258L232-206V-160" fill="none" stroke="#6f9ef0" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="0" cy="-176" r="24" fill="#3c78e0"/>
+    <circle cx="124" cy="-258" r="21" fill="#3c78e0"/>
+    <circle cx="232" cy="-206" r="17" fill="#3c78e0"/>
+    <rect x="208" y="-166" width="48" height="22" rx="5" fill="#a9c6f5"/>
+    <rect x="211" y="-146" width="10" height="34" rx="2" fill="#7ea8f0"/>
+    <rect x="243" y="-146" width="10" height="34" rx="2" fill="#7ea8f0"/>
+    <rect x="223" y="-132" width="18" height="16" rx="2" fill="#f2a33a"/>
+  </g>
+
+  <!-- flow arrows: top row real -> sync -> twin, bottom row twin -> replay -> real, middle both -> monitor -->
+  <g stroke-width="3.5" fill="none">
+    <path class="flow" d="M564 178H604" stroke="#9cc2ff" marker-end="url(#ms)"/>
+    <path class="flow" d="M996 178H1036" stroke="#9cc2ff" marker-end="url(#ms)"/>
+    <path class="flow" d="M564 372H604" stroke="#e8f0f2" marker-end="url(#mw)"/>
+    <path class="flow" d="M1036 372H996" stroke="#9cc2ff" marker-end="url(#ms)"/>
+    <path class="flow" d="M1036 573H996" stroke="#e8f0f2" marker-end="url(#mw)"/>
+    <path class="flow" d="M604 573H564" stroke="#e8f0f2" marker-end="url(#mw)"/>
+  </g>
+
+  <g id="cards"></g>
+</svg>
+</main>
+<script>
+{
+const NV='#76b900',OT='#9aa8ae',INK='#0b2530',MUTE='#5b707a';
+// cards: x, y, w, title, title colour, rows [name, role, nvidia?], extra (monitor pills), style
+const cards=[
+  {x:610,y:100,w:380,t:'Sync real → sim',c:'#2f6fdb',rows:[
+    ['FoundationPose','6-DoF object poses',1],['OpenCV ChArUco','camera calibration',0],['cell_api','joint state, 125 Hz',0]]},
+  {x:610,y:276,w:380,t:'Monitor: sim ≈ real?',c:INK,pills:1,rows:[
+    ['Isaac Sim','render-and-compare',1],['Cosmos Reason','scene judge',1],['Joints + effort','fast stop check',0]]},
+  {x:610,y:494,w:380,t:'Replay sim → real',c:INK,rows:[
+    ['cuMotion','collision-free trajectory',1],['SimCell','one controller, sim and real',0],['cell_api','servo batches',0]]},
+  {x:44,y:560,w:500,bare:1,rows:[
+    ['UFactory 850 + WSG 50','arm and gripper',0],['cam1 + wrist cam','RGB views',0],['Jetson Orin Nano','ROS 2 cell gateway',1]]},
+  {x:1054,y:560,w:500,bare:1,rows:[
+    ['Isaac Sim 6','OpenUSD, PhysX / Newton',1],['GR00T N1.7','policy, or scripted',1],['Every object a prim','updated live',0]]}
+];
+const tiles=[
+  ['RTX A5500 laptop','live twin, monitor, UI'],
+  ['Brev L40S','twin on demand'],
+  ['RTX PRO 6000','GR00T + Cosmos Transfer training']
+];
+const ns='http://www.w3.org/2000/svg',root=document.getElementById('cards');
+const mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);(p||root).append(e);return e};
+const txt=(p,x,y,s,a)=>{const e=mk('text',Object.assign({x,y,'font-family':'Inter,system-ui,sans-serif'},a),p);e.textContent=s;return e};
+function row(g,x,y,[name,role,nv],light){
+  mk('circle',{cx:x+8,cy:y-5,r:6,fill:nv?NV:OT},g);
+  const n=txt(g,x+24,y,name,{'font-size':17,'font-weight':600,fill:light?'#fff':INK});
+  txt(g,x+24+n.getComputedTextLength()+10,y,role,{'font-size':15.5,fill:light?'#b9cbd2':MUTE});
+}
+function draw(){
+  root.textContent='';
+  for(const c of cards){
+    const g=mk('g',{}),pad=22,lh=34,top=c.bare?0:44+(c.pills?44:0),h=top+c.rows.length*lh+(c.bare?0:12);
+    if(!c.bare){
+      mk('rect',{x:c.x+5,y:c.y+9,width:c.w,height:h,rx:20,fill:'#000',opacity:.22},g);
+      mk('rect',{x:c.x,y:c.y,width:c.w,height:h,rx:20,fill:'#fff'},g);
+      txt(g,c.x+pad,c.y+31,c.t,{'font-size':19,'font-weight':700,fill:c.c,'font-family':'Space Grotesk,Inter,sans-serif'});
+    }
+    if(c.pills){
+      let px=c.x+pad;
+      for(const [s,bg,fg] of [['agree','#eef1f2',INK],['resync','#e3edfc','#2f6fdb'],['stop','#fde6eb','#e0345a']]){
+        const r=mk('rect',{x:px,y:c.y+50,height:28,rx:14,fill:bg},g);
+        const t=txt(g,px+14,c.y+69,s,{'font-size':14.5,'font-weight':600,fill:fg});
+        const w=t.getComputedTextLength()+28;r.setAttribute('width',w);px+=w+8;
+      }
+    }
+    c.rows.forEach((r,i)=>row(g,c.x+(c.bare?0:pad),c.y+top+24+i*lh,r));
+  }
+  const tw=(1540-2*20)/3;
+  tiles.forEach(([n,r],i)=>{
+    const g=mk('g',{}),x=30+i*(tw+20);
+    mk('rect',{x,y:716,width:tw,height:62,rx:16,fill:'rgba(255,255,255,.07)',stroke:'rgba(255,255,255,.16)'},g);
+    row(g,x+20,753,[n,r,1],1);
+  });
+}
+draw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>

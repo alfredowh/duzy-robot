@@ -3,6 +3,9 @@
     uv run python rehearse_replay.py sim                      # rehearse the free-space square in SimCell only
     uv run python rehearse_replay.py static --seconds 60      # REAL, read-only: log the state, no motion
     uv run python rehearse_replay.py replay --repeat 3        # REAL: the null run's free-space square, 3x
+    uv run python rehearse_replay.py replay --jetson-l0 HOST  # REAL, plus the L0 watchdog on the Jetson (README_l0.md)
+    uv run python rehearse_replay.py replay --sim-gateway 15560 --jetson-l0 127.0.0.1 --yes
+                                                              # LOCAL test: sim_gateway.py, never the cell
 
 replay: reads the real arm's joints, starts SimCell there (the twin synced), rehearses the path in sim, shows what will
 run, asks you to confirm that someone is at the emergency stop, then plays the SAME stream on the real cell. The L0
@@ -33,9 +36,13 @@ from trajectory import at, free_square, joint_band_monitor, joint_wiggle, peak_j
 RUNS = ROOT / "_tasks/2026-12-12-c03-kitting/04-data-policy/part-1/runs"
 
 
-def real_cell():
+def real_cell(sim_gateway_port: int | None = None):
     from cell_api import Cell  # type: ignore[import-untyped]
 
+    if sim_gateway_port:  # sim_gateway.py on this machine: the fake cell's token, never the team's
+        from sim_cell import fake
+
+        return Cell("127.0.0.1", fake.FAKE_TOKEN, port=sim_gateway_port)
     cfg = yaml.safe_load((ROOT / "configs/cell.yaml").read_text())
     token = os.environ.get("CELL_TOKEN")
     if not token:
@@ -124,7 +131,15 @@ def main() -> None:
     ap.add_argument("--dead", type=float, default=0.05, help="s, SimCell's dead time")
     ap.add_argument("--tau", type=float, default=0.05, help="s, SimCell's lag")
     ap.add_argument("--yes", action="store_true", help="the operator confirmed someone is at the e-stop")
+    ap.add_argument("--jetson-l0", metavar="HOST[:PORT]", help="the L0 watchdog on the Jetson (UDP, default port 5591)")
+    ap.add_argument("--jetson-band", type=float, help="rad, the watchdog's band (default: --band)")
+    ap.add_argument("--jetson-lag", type=float, help="s, the arm behind the plan for the watchdog (default: dead + tau)")
+    ap.add_argument("--sim-gateway", type=int, nargs="?", const=5560, metavar="PORT",
+                    help="a LOCAL test: the cell is sim_gateway.py on 127.0.0.1 (runs go to local-only/)")
     args = ap.parse_args()
+    if args.sim_gateway:
+        global RUNS
+        RUNS = ROOT / "local-only/sim-gateway-runs"
 
     if args.mode == "sim":
         from sim_cell import home
@@ -132,7 +147,7 @@ def main() -> None:
         rehearse(home(), args)
         return
 
-    cell = real_cell()
+    cell = real_cell(args.sim_gateway)
     st = cell.state()
     q0 = st["position"]
     print(f"real cell: mode {st['mode']}, joints {[round(v, 3) for v in q0]}, state age {st.get('age_s', 0):.3f} s")
@@ -167,13 +182,30 @@ def main() -> None:
             f"{np.linalg.norm(p1 - p0) * 1000:.1f} mm from the start. L0 band {args.band} rad. TCP now at {np.round(p0, 3).tolist()} m (base frame).", args.yes)
     run = new_run(f"null-replay-{args.path}")
     save(run / "rehearsal.json", {"traj": traj, "sim_log": sim_log, "args": vars(args)})
+    l0 = None
+    if args.jetson_l0:
+        from l0_link import JetsonL0
+
+        l0 = JetsonL0(args.jetson_l0)
+        l0_band = args.jetson_band if args.jetson_band is not None else args.band
+        l0_lag = args.jetson_lag if args.jetson_lag is not None else args.dead + args.tau
     results = []
     for k in range(args.repeat):
         st = cell.state()
         if st["mode"] != "ready":
             print(f"try {k + 1}: arm not ready ({st['mode']}), stopping the series")
             break
-        log, outcome = play(cell, traj, monitor=joint_band_monitor(traj, args.band), on_state=ghost_sender())
+        if l0:
+            print(f"Jetson L0: armed ({l0.arm(traj, l0_band, l0_lag)}), band {l0_band} rad, lag {l0_lag} s")
+        try:
+            log, outcome = play(cell, traj, monitor=joint_band_monitor(traj, args.band), on_state=ghost_sender(),
+                                on_start=l0.on_start if l0 else None)
+        finally:
+            if l0:
+                try:
+                    l0.disarm()
+                except RuntimeError as e:
+                    print(f"WARNING: {e}")
         shift, err = fit_dead_time(sim_log, log)
         raw = max(max(abs(a - b) for a, b in zip(q, at(traj, t), strict=True)) for t, q, *_ in log)
         results.append({"try": k + 1, "outcome": outcome, "fit_shift_s": shift, "err_at_fit_rad": err,

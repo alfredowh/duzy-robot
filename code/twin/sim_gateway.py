@@ -2,8 +2,12 @@
 cell_api.Cell("127.0.0.1", "fake-token", port=...) drives it, and the L0 watchdog can be tested next to it.
 
     uv run python sim_gateway.py                                  # 127.0.0.1:5560, token "fake-token"
-    uv run python sim_gateway.py --port 15560 --inject-offset 0.2 --inject-after 4
-        # 4 s after servo_start, the servo misses J6 by 0.2 rad (FakeCell's servo_offset_rad): the arm stops following
+    uv run python sim_gateway.py --port 15560 --inject-offset 0.2 --inject-after 4 [--inject-mode servo|batch]
+        # 4 s after servo_start, J6 leaves the plan by 0.2 rad:
+        # servo: the servo misses its targets (FakeCell's servo_offset_rad): robot_sdk's ServoLoop sees the arm
+        #        off its command and ends the stream itself (its own check, within a few periods);
+        # batch: every servo batch's J6 is moved by the offset (a stream that isn't the rehearsed plan: a bug, a
+        #        policy gone off): the servo follows it smoothly, only a check against the PLAN can see it (L0).
 
 Served as the real gateway serves (cell_gateway/gateway_node.py): one ROUTER; state and capabilities answered at once
 in the serving loop; every other command in a thread of its own, its reply sent back through an inproc PULL, so a
@@ -91,14 +95,22 @@ def serve(cell: SimCell, bind: str, port: int, log) -> None:
                 threading.Thread(target=work, args=(envelope, body[0], command), daemon=True).start()
 
 
-def injector(cell: SimCell, offset: float, after_s: float, log) -> None:
-    """after_s after the servo starts, the servo misses J6 by offset rad (once)."""
+def injector(cell: SimCell, offset: float, after_s: float, mode: str, log) -> None:
+    """after_s after the servo starts, J6 off the plan by offset rad (once; see the module's text)."""
     g = cell.gateway
     while g.servo_loop is None or not g.servo_loop.running:
         time.sleep(0.005)
     time.sleep(after_s)
-    g.servo_offset_rad = offset
-    log(f"INJECT: servo misses J6 by {offset} rad from now (wall {time.time():.4f})")
+    if mode == "servo":
+        g.servo_offset_rad = offset
+    else:
+        servo = g.do_servo  # take() calls getattr(gateway, "do_servo"): this instance's, from now on
+
+        def moved(times, positions):
+            return servo(times, [[*p[:-1], p[-1] + offset] for p in positions])
+
+        g.do_servo = moved
+    log(f"INJECT ({mode}): J6 off the plan by {offset} rad from now (wall {time.time():.4f})")
 
 
 def main() -> None:
@@ -107,6 +119,8 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=5560)
     ap.add_argument("--inject-offset", type=float, default=0.0, help="rad added to J6's servo target (0: off)")
     ap.add_argument("--inject-after", type=float, default=3.0, help="s after servo_start")
+    ap.add_argument("--inject-mode", choices=["servo", "batch"], default="batch",
+                    help="servo: the servo misses its targets; batch: the stream leaves the plan")
     ap.add_argument("--no-mirror", action="store_true", help="no UDP mirror to the Isaac twin")
     args = ap.parse_args()
 
@@ -115,7 +129,7 @@ def main() -> None:
 
     cell = SimCell(mirror=not args.no_mirror)
     if args.inject_offset:
-        threading.Thread(target=injector, args=(cell, args.inject_offset, args.inject_after, log),
+        threading.Thread(target=injector, args=(cell, args.inject_offset, args.inject_after, args.inject_mode, log),
                          daemon=True).start()
     try:
         serve(cell, args.bind, args.port, log)

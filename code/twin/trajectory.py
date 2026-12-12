@@ -74,12 +74,14 @@ Monitor = Callable[[float, dict], str | None]  # (t, state) -> a reason to stop,
 
 
 def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, read_every_s: float = 0.02,
-         monitor: Monitor | None = None, on_state: Callable[[float, dict], None] | None = None) -> tuple[list, str]:
+         monitor: Monitor | None = None, on_state: Callable[[float, dict], None] | None = None,
+         on_start: Callable[[float], None] | None = None) -> tuple[list, str]:
     """Stream traj to the cell through the servo, then stop. A sender thread sends, every send_every_s, the next
     window_s of points timed from now (as the guide's policy loop); the calling thread reads the state and runs the
     monitor. Separate threads because one state() over the event Wi-Fi takes 75 ms typical, up to ~0.5 s
     (2026-12-12): reading must never starve the servo (it stops itself 1 s after its last batch). A monitor's reason
-    -> stop() at once (never gated). Returns (log [(t, joints, mode)], outcome)."""
+    -> stop() at once (never gated). on_start(began): called with the stream's time 0 (time.monotonic()) as it
+    begins (the Jetson L0 watchdog's start). Returns (log [(t, joints, mode)], outcome)."""
     import threading
 
     cell.servo_start()
@@ -87,6 +89,8 @@ def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, rea
     end = traj[-1][0]
     log: list = []
     began = time.monotonic()
+    if on_start:
+        on_start(began)
     halt = threading.Event()
     errors: list[BaseException] = []
 

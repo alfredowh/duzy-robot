@@ -2,7 +2,7 @@
 
     python3 code/twin/send_test_pose.py                 # leader: home -> 3 test poses, 3 s each, plus gripper
     python3 code/twin/send_test_pose.py --ghost         # also stream a ghost pose (separate datagrams)
-    python3 code/twin/send_test_pose.py --object /World/Station/Baseplate/ParkedSC=0.10,-0.08,0.05
+    python3 code/twin/send_test_pose.py --object /World/Station/Baseplate/ParkedSC=0.066,-0.103,0.085   # 5 cm above its holder
     python3 code/twin/send_test_pose.py --pose 0.36,-0.50,-1.28,3.14,0.77,0.01 --width 0.06
 
 Joint order joint1..joint6 (= URDF J1..J6), radians. Gripper: jaw opening in metres.

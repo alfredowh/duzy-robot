@@ -138,6 +138,16 @@ def add_ghost():
     xf = UsdGeom.Xformable(g)
     xf.ClearXformOpOrder()
     xf.AddTransformOp().Set(m)
+    # The asset's link visuals and colliders are instanceable: edits inside them are not allowed. So the ghost's
+    # "collisions" instances are deactivated (no contacts with the twin) and its "visuals" are un-instanced
+    # (so the translucent material can be bound).
+    visuals = []
+    for p in list(Usd.PrimRange(g.GetPrim())):
+        if p.GetName() == "collisions" and p.IsInstance():
+            p.SetActive(False)
+        elif p.GetName() == "visuals" and p.IsInstance():
+            p.SetInstanceable(False)
+            visuals.append(p.GetPath())
     for p in Usd.PrimRange(g.GetPrim()):
         if p.HasAPI(UsdPhysics.CollisionAPI):
             p.CreateAttribute("physics:collisionEnabled", Sdf.ValueTypeNames.Bool).Set(False)
@@ -152,9 +162,8 @@ def add_ghost():
     sh.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(0.35)
     sh.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.4)
     mat.CreateSurfaceOutput().ConnectToSource(sh.ConnectableAPI(), "surface")
-    for p in Usd.PrimRange(g.GetPrim()):
-        if p.IsA(UsdGeom.Gprim):
-            UsdShade.MaterialBindingAPI.Apply(p).Bind(mat, UsdShade.Tokens.strongerThanDescendants)
+    for path in visuals:
+        UsdShade.MaterialBindingAPI.Apply(stage.GetPrimAtPath(path)).Bind(mat, UsdShade.Tokens.strongerThanDescendants)
     log("ghost arm added at", GHOST, "from", asset)
 
 
@@ -255,25 +264,32 @@ def set_world_pose(path, pose7):
         return False
     x, y, z, qx, qy, qz, qw = (float(v) for v in pose7)
     world = Gf.Matrix4d().SetRotate(Gf.Quatd(qw, qx, qy, qz)) * Gf.Matrix4d().SetTranslate(Gf.Vec3d(x, y, z))
-    xcache.Clear()
-    parent = xcache.GetLocalToWorldTransform(prim.GetParent())
-    local = world * parent.GetInverse()
     xf = UsdGeom.Xformable(prim)
+    if xf.GetResetXformStack():  # ops are already world-space (the plugs use this)
+        local = world
+    else:
+        xcache.Clear()
+        local = world * xcache.GetLocalToWorldTransform(prim.GetParent()).GetInverse()
     ops = {op.GetOpName(): op for op in xf.GetOrderedXformOps()}
     t = ops.get("xformOp:translate") or xf.AddTranslateOp()
     o = ops.get("xformOp:orient") or xf.AddOrientOp()
     if set(ops) - {"xformOp:translate", "xformOp:orient", "xformOp:scale"}:
+        reset = xf.GetResetXformStack()
         xf.ClearXformOpOrder()
-        t, o = xf.AddTranslateOp(), xf.AddOrientOp(Usd.XformOp.PrecisionDouble)
-    ttype = Gf.Vec3f if t.GetPrecision() == Usd.XformOp.PrecisionFloat else Gf.Vec3d
+        t, o = xf.AddTranslateOp(), xf.AddOrientOp(UsdGeom.XformOp.PrecisionDouble)
+        xf.SetResetXformStack(reset)
+    ttype = Gf.Vec3f if t.GetPrecision() == UsdGeom.XformOp.PrecisionFloat else Gf.Vec3d
     t.Set(ttype(*local.ExtractTranslation()))
     r = local.RemoveScaleShear().ExtractRotationQuat()
-    qtype = Gf.Quatf if o.GetPrecision() == Usd.XformOp.PrecisionFloat else Gf.Quatd
+    qtype = Gf.Quatf if o.GetPrecision() == UsdGeom.XformOp.PrecisionFloat else Gf.Quatd
     o.Set(qtype(r.GetReal(), *r.GetImaginary()))
     if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+        # A synced body follows the measured pose: kinematic, so it cannot fall or fight its joints (the plugs are
+        # chained to the 30-link cable; a dynamic teleport made the chain explode). Kinematic bodies still pull the cable.
         rb = UsdPhysics.RigidBodyAPI(prim)
-        rb.GetVelocityAttr().Set(Gf.Vec3f(0, 0, 0))
-        rb.GetAngularVelocityAttr().Set(Gf.Vec3f(0, 0, 0))
+        if not rb.GetKinematicEnabledAttr().Get():
+            rb.CreateKinematicEnabledAttr(True)
+            log("objects: made kinematic", path)
     return True
 
 
@@ -333,7 +349,7 @@ class Inbox:
     def __init__(self, addr):
         host, port = addr.rsplit(":", 1)
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # no SO_REUSEADDR: a second twin on the same port must fail, not silently steal the datagrams
         self.sock.bind((host, int(port)))
         self.sock.setblocking(False)
         self.value = {}  # field -> newest value
@@ -502,12 +518,18 @@ try:
     apply_arm(HOME, 0.044)
     apply_ghost(HOME)
     step(4)
+    if ghost is not None:  # both arms at home: their flanges must coincide
+        l6 = list(arm.shared_metatype.link_names).index("link6")
+        g6 = list(ghost.shared_metatype.link_names).index("link6")
+        d = np.linalg.norm(arm.get_link_transforms()[0, l6, :3] - ghost.get_link_transforms()[0, g6, :3]) * 1000
+        log(f"ghost vs twin link6 at home: {d:.2f} mm")
     if args.check_fk:
         check_fk()
         raise SystemExit(0)
     for _ in range(20):  # warm up the renderer (first frames are empty)
         img = render()
         if img is not None and img.std() > 3:
+            write_frame(img)
             break
     inbox = None if args.demo else Inbox(args.udp)
     if inbox:
@@ -525,6 +547,7 @@ try:
     sim_clock = 0.0  # simulated seconds since t0
     acc = {"phys_ms": 0.0, "steps": 0, "render_ms": 0.0, "jpeg_ms": 0.0, "renders": 0, "apply_ms": 0.0, "loops": 0, "age_ms": 0.0, "aged": 0}
     ghost_q = None
+    last_obj = None
     leader_q, width = HOME, 0.044
     while app.is_running():
         now = time.perf_counter()
@@ -544,14 +567,22 @@ try:
             ghost_q = inbox.value.get("ghost")
             if inbox.objects:
                 for path, pose in list(inbox.objects.items()):
-                    if not set_world_pose(path, pose):
-                        log("objects: no prim", path)
+                    try:
+                        if set_world_pose(path, pose):
+                            last_obj = path
+                        else:
+                            log("objects: no prim", path)
+                    except Exception as e:  # a bad pose must not stop the twin
+                        log("objects: cannot set", path, repr(e))
                 inbox.objects.clear()
         render_due = now >= next_render
         if args.drive or render_due:  # kinematic: only the state at render time matters
             apply_arm(leader_q, width)
             if ghost_q is not None:
                 apply_ghost(ghost_q)
+            if render_due and inbox and inbox.age_ms("leader") is not None:  # age of the leader state in this frame
+                acc["age_ms"] += inbox.age_ms("leader")
+                acc["aged"] += 1
             acc["apply_ms"] += (time.perf_counter() - ta) * 1000
             acc["loops"] += 1
         # ---- physics. drive: real time (catch up, at most 8 steps per loop, drop what cannot be caught up).
@@ -578,9 +609,6 @@ try:
             acc["render_ms"] += (tj - tr) * 1000
             acc["jpeg_ms"] += (time.perf_counter() - tj) * 1000
             acc["renders"] += 1
-            if inbox and inbox.age_ms("leader") is not None:  # age of the leader state shown in this frame
-                acc["age_ms"] += inbox.age_ms("leader")
-                acc["aged"] += 1
         # ---- stats
         if now >= next_stat:
             next_stat += 1.0
@@ -603,6 +631,8 @@ try:
                     s[f"{f}_age_ms"] = None if a is None else round(a, 1)
                 s["msgs"] = inbox.count
             s["q_twin"] = np.round(arm.get_dof_positions()[0, arm_idx], 3).tolist()
+            if last_obj:  # read back the last teleported prim (after physics) to show the object sync works
+                s["last_object"] = {last_obj: np.round(np.array(world_matrix(last_obj).ExtractTranslation()), 4).tolist()}
             frames.stats = s
             log(json.dumps(s))
             acc = {k: 0 for k in acc}
