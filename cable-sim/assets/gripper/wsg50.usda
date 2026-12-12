@@ -1,0 +1,41 @@
+#usda 1.0
+(
+    defaultPrim = "WSG50"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "WSG50"
+{
+    def Xform "Housing" (
+        prepend references = @./wsg50_meshes.usdc@</Geometry/Housing>
+    )
+    {
+    }
+
+    def Xform "LeftFinger"
+    {
+        double3 xformOp:translate = (-0.015, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Xform "Geometry" (
+            prepend references = @./wsg50_meshes.usdc@</Geometry/Jaw>
+        )
+        {
+        }
+    }
+
+    def Xform "RightFinger"
+    {
+        double3 xformOp:translate = (0.015, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Xform "Geometry" (
+            prepend references = @./wsg50_meshes.usdc@</Geometry/Jaw>
+        )
+        {
+            float xformOp:rotateZ = 180
+            uniform token[] xformOpOrder = ["xformOp:rotateZ"]
+        }
+    }
+}

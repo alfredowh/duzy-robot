@@ -1,0 +1,5 @@
+ParkedSFP displacement 1.74 mm, holder contact True
+ParkedSC displacement 0.46 mm, holder contact True
+ParkedSFP moved 76.52 mm after release.
+ParkedSC moved 78.93 mm after release.
+31 bodies, 30 joints. Cable touched table. Maximum joint gap 0.006 mm.

@@ -1,0 +1,24 @@
+Offset collision check SFP: depth -0.04 mm, lateral error 6.36 mm
+Offset collision check SC: depth -0.00 mm, lateral error 6.35 mm
+Aligned gravity fit SFP: depth 42.89 mm, lateral error 0.37 mm
+Aligned gravity fit SC: depth 15.62 mm, lateral error 0.00 mm
+
+Ground-truth run 1
+SFP extraction along holder axis: 64.6 mm
+SFP before release: depth 37.08 mm, lateral error 0.10 mm
+SFP after release: depth 42.89 mm, lateral error 0.28 mm
+SC extraction along holder axis: 65.3 mm
+SC before release: depth 13.53 mm, lateral error 0.24 mm
+SC after release: depth 15.62 mm, lateral error 0.24 mm
+SFP final: seated by pose, depth 42.74 mm, lateral 0.41 mm, angle 0.96 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.24 mm, angle 0.14 deg
+
+Recorded repeat
+SFP extraction along holder axis: 64.6 mm
+SFP before release: depth 37.08 mm, lateral error 0.10 mm
+SFP after release: depth 42.89 mm, lateral error 0.28 mm
+SC extraction along holder axis: 65.3 mm
+SC before release: depth 13.53 mm, lateral error 0.24 mm
+SC after release: depth 15.62 mm, lateral error 0.24 mm
+SFP final: seated by pose, depth 42.74 mm, lateral 0.41 mm, angle 0.96 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.24 mm, angle 0.14 deg

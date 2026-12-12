@@ -1,0 +1,2126 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (0.19, 1.98, 1.56)
+                double3 target = (0.18, -0.07, 0.16)
+            }
+            string boundCamera = "/World/Cell/CellView"
+        }
+    }
+    defaultPrim = "World"
+    endTimeCode = 600
+    metersPerUnit = 1
+    startTimeCode = 0
+    subLayers = [
+        @cable_station.usdc@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def "Cell"
+    {
+        def "Looks"
+        {
+            def Material "Shell"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Shell/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.83, 0.85, 0.85)
+                    float inputs:metallic = 0.13
+                    float inputs:roughness = 0.24
+                    token outputs:surface
+                }
+            }
+
+            def Material "Alloy"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Alloy/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.52, 0.56, 0.58)
+                    float inputs:metallic = 0.65
+                    float inputs:roughness = 0.3
+                    token outputs:surface
+                }
+            }
+
+            def Material "Dark"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Dark/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.025, 0.025, 0.028)
+                    float inputs:metallic = 0.12
+                    float inputs:roughness = 0.4
+                    token outputs:surface
+                }
+            }
+
+            def Material "Rubber"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Rubber/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.014, 0.015, 0.017)
+                    float inputs:metallic = 0
+                    float inputs:roughness = 0.72
+                    token outputs:surface
+                }
+            }
+
+            def Material "Wood"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Wood/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.55, 0.32, 0.15)
+                    float inputs:metallic = 0
+                    float inputs:roughness = 0.55
+                    token outputs:surface
+                }
+            }
+
+            def Material "Floor"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Floor/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.32, 0.31, 0.3)
+                    float inputs:metallic = 0
+                    float inputs:roughness = 0.82
+                    token outputs:surface
+                }
+            }
+
+            def Material "Lens"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Lens/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.015, 0.041, 0.045)
+                    float inputs:metallic = 0.5
+                    float inputs:roughness = 0.12
+                    token outputs:surface
+                }
+            }
+
+            def Material "Blue"
+            {
+                token outputs:surface.connect = </World/Cell/Looks/Blue/Surface.outputs:surface>
+
+                def Shader "Surface"
+                {
+                    uniform token info:id = "UsdPreviewSurface"
+                    color3f inputs:diffuseColor = (0.04, 0.15, 0.25)
+                    float inputs:metallic = 0.2
+                    float inputs:roughness = 0.38
+                    token outputs:surface
+                }
+            }
+        }
+
+        def Cube "Floor" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </World/Cell/Looks/Floor>
+            float physxCollision:contactOffset = 0.00005
+            float physxCollision:restOffset = 0
+            double size = 1
+            float3 xformOp:scale = (12, 12, 0.06)
+            double3 xformOp:translate = (0, 0, -0.78)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def "Worktable"
+        {
+            def Cube "Apron0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.032, 1.34, 0.06)
+                double3 xformOp:translate = (-0.325, -0.16, -0.057)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Leg00" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (-0.325, -0.795, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot00" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (-0.325, -0.795, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "Leg01" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (-0.325, 0.475, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot01" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (-0.325, 0.475, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "EndRail0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.68, 0.035, 0.055)
+                double3 xformOp:translate = (0, -0.795, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Apron1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.032, 1.34, 0.06)
+                double3 xformOp:translate = (0.325, -0.16, -0.057)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Leg10" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (0.325, -0.795, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot10" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (0.325, -0.795, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "Leg11" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (0.325, 0.475, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot11" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (0.325, 0.475, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "EndRail1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.68, 0.035, 0.055)
+                double3 xformOp:translate = (0, 0.475, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "CasterBeam0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.68, 0.05, 0.034)
+                double3 xformOp:translate = (0, -0.76, -0.665)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "CasterBeam1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.68, 0.05, 0.034)
+                double3 xformOp:translate = (0, 0.44, -0.665)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+
+        def "RobotBench"
+        {
+            def Cube "Top" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Wood>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.69, 1.2, 0.045)
+                double3 xformOp:translate = (0.73, 0.02, -0.0225)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Apron0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.032, 1.11, 0.06)
+                double3 xformOp:translate = (0.44, 0.02, -0.057)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Leg00" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (0.44, -0.5, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot00" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (0.44, -0.5, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "Leg01" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (0.44, 0.54, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot01" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (0.44, 0.54, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "EndRail0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.61, 0.035, 0.055)
+                double3 xformOp:translate = (0.73, -0.5, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Apron1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.032, 1.11, 0.06)
+                double3 xformOp:translate = (1.02, 0.02, -0.057)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Leg10" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (1.02, -0.5, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot10" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (1.02, -0.5, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "Leg11" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.045, 0.045, 0.67)
+                double3 xformOp:translate = (1.02, 0.54, -0.37)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Foot11" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                double height = 0.046
+                rel material:binding = </World/Cell/Looks/Rubber>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.026
+                double3 xformOp:translate = (1.02, 0.54, -0.723)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "EndRail1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.61, 0.035, 0.055)
+                double3 xformOp:translate = (0.73, 0.54, -0.055)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Breadboard" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.67, 1.02, 0.015)
+                double3 xformOp:translate = (0.73, 0.02, 0.0075)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def PointInstancer "MountingHoles"
+            {
+                point3f[] positions = [(0.42, -0.46, 0.01515), (0.42, -0.435, 0.01515), (0.42, -0.41, 0.01515), (0.42, -0.385, 0.01515), (0.42, -0.36, 0.01515), (0.42, -0.335, 0.01515), (0.42, -0.31, 0.01515), (0.42, -0.285, 0.01515), (0.42, -0.26, 0.01515), (0.42, -0.235, 0.01515), (0.42, -0.21, 0.01515), (0.42, -0.185, 0.01515), (0.42, -0.16, 0.01515), (0.42, -0.135, 0.01515), (0.42, -0.11, 0.01515), (0.42, -0.085, 0.01515), (0.42, -0.06, 0.01515), (0.42, -0.035, 0.01515), (0.42, -0.01, 0.01515), (0.42, 0.015, 0.01515), (0.42, 0.04, 0.01515), (0.42, 0.065, 0.01515), (0.42, 0.09, 0.01515), (0.42, 0.115, 0.01515), (0.42, 0.14, 0.01515), (0.42, 0.165, 0.01515), (0.42, 0.19, 0.01515), (0.42, 0.215, 0.01515), (0.42, 0.24, 0.01515), (0.42, 0.265, 0.01515), (0.42, 0.29, 0.01515), (0.42, 0.315, 0.01515), (0.42, 0.34, 0.01515), (0.42, 0.365, 0.01515), (0.42, 0.39, 0.01515), (0.42, 0.415, 0.01515), (0.42, 0.44, 0.01515), (0.42, 0.465, 0.01515), (0.42, 0.49, 0.01515), (0.42, 0.515, 0.01515), (0.445, -0.46, 0.01515), (0.445, -0.435, 0.01515), (0.445, -0.41, 0.01515), (0.445, -0.385, 0.01515), (0.445, -0.36, 0.01515), (0.445, -0.335, 0.01515), (0.445, -0.31, 0.01515), (0.445, -0.285, 0.01515), (0.445, -0.26, 0.01515), (0.445, -0.235, 0.01515), (0.445, -0.21, 0.01515), (0.445, -0.185, 0.01515), (0.445, -0.16, 0.01515), (0.445, -0.135, 0.01515), (0.445, -0.11, 0.01515), (0.445, -0.085, 0.01515), (0.445, -0.06, 0.01515), (0.445, -0.035, 0.01515), (0.445, -0.01, 0.01515), (0.445, 0.015, 0.01515), (0.445, 0.04, 0.01515), (0.445, 0.065, 0.01515), (0.445, 0.09, 0.01515), (0.445, 0.115, 0.01515), (0.445, 0.14, 0.01515), (0.445, 0.165, 0.01515), (0.445, 0.19, 0.01515), (0.445, 0.215, 0.01515), (0.445, 0.24, 0.01515), (0.445, 0.265, 0.01515), (0.445, 0.29, 0.01515), (0.445, 0.315, 0.01515), (0.445, 0.34, 0.01515), (0.445, 0.365, 0.01515), (0.445, 0.39, 0.01515), (0.445, 0.415, 0.01515), (0.445, 0.44, 0.01515), (0.445, 0.465, 0.01515), (0.445, 0.49, 0.01515), (0.445, 0.515, 0.01515), (0.47, -0.46, 0.01515), (0.47, -0.435, 0.01515), (0.47, -0.41, 0.01515), (0.47, -0.385, 0.01515), (0.47, -0.36, 0.01515), (0.47, -0.335, 0.01515), (0.47, -0.31, 0.01515), (0.47, -0.285, 0.01515), (0.47, -0.26, 0.01515), (0.47, -0.235, 0.01515), (0.47, -0.21, 0.01515), (0.47, -0.185, 0.01515), (0.47, -0.16, 0.01515), (0.47, -0.135, 0.01515), (0.47, -0.11, 0.01515), (0.47, -0.085, 0.01515), (0.47, -0.06, 0.01515), (0.47, -0.035, 0.01515), (0.47, -0.01, 0.01515), (0.47, 0.015, 0.01515), (0.47, 0.04, 0.01515), (0.47, 0.065, 0.01515), (0.47, 0.09, 0.01515), (0.47, 0.115, 0.01515), (0.47, 0.14, 0.01515), (0.47, 0.165, 0.01515), (0.47, 0.19, 0.01515), (0.47, 0.215, 0.01515), (0.47, 0.24, 0.01515), (0.47, 0.265, 0.01515), (0.47, 0.29, 0.01515), (0.47, 0.315, 0.01515), (0.47, 0.34, 0.01515), (0.47, 0.365, 0.01515), (0.47, 0.39, 0.01515), (0.47, 0.415, 0.01515), (0.47, 0.44, 0.01515), (0.47, 0.465, 0.01515), (0.47, 0.49, 0.01515), (0.47, 0.515, 0.01515), (0.495, -0.46, 0.01515), (0.495, -0.435, 0.01515), (0.495, -0.41, 0.01515), (0.495, -0.385, 0.01515), (0.495, -0.36, 0.01515), (0.495, -0.335, 0.01515), (0.495, -0.31, 0.01515), (0.495, -0.285, 0.01515), (0.495, -0.26, 0.01515), (0.495, -0.235, 0.01515), (0.495, -0.21, 0.01515), (0.495, -0.185, 0.01515), (0.495, -0.16, 0.01515), (0.495, -0.135, 0.01515), (0.495, -0.11, 0.01515), (0.495, -0.085, 0.01515), (0.495, -0.06, 0.01515), (0.495, -0.035, 0.01515), (0.495, -0.01, 0.01515), (0.495, 0.015, 0.01515), (0.495, 0.04, 0.01515), (0.495, 0.065, 0.01515), (0.495, 0.09, 0.01515), (0.495, 0.115, 0.01515), (0.495, 0.14, 0.01515), (0.495, 0.165, 0.01515), (0.495, 0.19, 0.01515), (0.495, 0.215, 0.01515), (0.495, 0.24, 0.01515), (0.495, 0.265, 0.01515), (0.495, 0.29, 0.01515), (0.495, 0.315, 0.01515), (0.495, 0.34, 0.01515), (0.495, 0.365, 0.01515), (0.495, 0.39, 0.01515), (0.495, 0.415, 0.01515), (0.495, 0.44, 0.01515), (0.495, 0.465, 0.01515), (0.495, 0.49, 0.01515), (0.495, 0.515, 0.01515), (0.52, -0.46, 0.01515), (0.52, -0.435, 0.01515), (0.52, -0.41, 0.01515), (0.52, -0.385, 0.01515), (0.52, -0.36, 0.01515), (0.52, -0.335, 0.01515), (0.52, -0.31, 0.01515), (0.52, -0.285, 0.01515), (0.52, -0.26, 0.01515), (0.52, -0.235, 0.01515), (0.52, -0.21, 0.01515), (0.52, -0.185, 0.01515), (0.52, -0.16, 0.01515), (0.52, -0.135, 0.01515), (0.52, -0.11, 0.01515), (0.52, -0.085, 0.01515), (0.52, -0.06, 0.01515), (0.52, -0.035, 0.01515), (0.52, -0.01, 0.01515), (0.52, 0.015, 0.01515), (0.52, 0.04, 0.01515), (0.52, 0.065, 0.01515), (0.52, 0.09, 0.01515), (0.52, 0.115, 0.01515), (0.52, 0.14, 0.01515), (0.52, 0.165, 0.01515), (0.52, 0.19, 0.01515), (0.52, 0.215, 0.01515), (0.52, 0.24, 0.01515), (0.52, 0.265, 0.01515), (0.52, 0.29, 0.01515), (0.52, 0.315, 0.01515), (0.52, 0.34, 0.01515), (0.52, 0.365, 0.01515), (0.52, 0.39, 0.01515), (0.52, 0.415, 0.01515), (0.52, 0.44, 0.01515), (0.52, 0.465, 0.01515), (0.52, 0.49, 0.01515), (0.52, 0.515, 0.01515), (0.545, -0.46, 0.01515), (0.545, -0.435, 0.01515), (0.545, -0.41, 0.01515), (0.545, -0.385, 0.01515), (0.545, -0.36, 0.01515), (0.545, -0.335, 0.01515), (0.545, -0.31, 0.01515), (0.545, -0.285, 0.01515), (0.545, -0.26, 0.01515), (0.545, -0.235, 0.01515), (0.545, -0.21, 0.01515), (0.545, -0.185, 0.01515), (0.545, -0.16, 0.01515), (0.545, -0.135, 0.01515), (0.545, -0.11, 0.01515), (0.545, -0.085, 0.01515), (0.545, -0.06, 0.01515), (0.545, -0.035, 0.01515), (0.545, -0.01, 0.01515), (0.545, 0.015, 0.01515), (0.545, 0.04, 0.01515), (0.545, 0.065, 0.01515), (0.545, 0.09, 0.01515), (0.545, 0.115, 0.01515), (0.545, 0.14, 0.01515), (0.545, 0.165, 0.01515), (0.545, 0.19, 0.01515), (0.545, 0.215, 0.01515), (0.545, 0.24, 0.01515), (0.545, 0.265, 0.01515), (0.545, 0.29, 0.01515), (0.545, 0.315, 0.01515), (0.545, 0.34, 0.01515), (0.545, 0.365, 0.01515), (0.545, 0.39, 0.01515), (0.545, 0.415, 0.01515), (0.545, 0.44, 0.01515), (0.545, 0.465, 0.01515), (0.545, 0.49, 0.01515), (0.545, 0.515, 0.01515), (0.57, -0.46, 0.01515), (0.57, -0.435, 0.01515), (0.57, -0.41, 0.01515), (0.57, -0.385, 0.01515), (0.57, -0.36, 0.01515), (0.57, -0.335, 0.01515), (0.57, -0.31, 0.01515), (0.57, -0.285, 0.01515), (0.57, -0.26, 0.01515), (0.57, -0.235, 0.01515), (0.57, -0.21, 0.01515), (0.57, -0.185, 0.01515), (0.57, -0.16, 0.01515), (0.57, -0.135, 0.01515), (0.57, -0.11, 0.01515), (0.57, -0.085, 0.01515), (0.57, -0.06, 0.01515), (0.57, -0.035, 0.01515), (0.57, -0.01, 0.01515), (0.57, 0.015, 0.01515), (0.57, 0.04, 0.01515), (0.57, 0.065, 0.01515), (0.57, 0.09, 0.01515), (0.57, 0.115, 0.01515), (0.57, 0.14, 0.01515), (0.57, 0.165, 0.01515), (0.57, 0.19, 0.01515), (0.57, 0.215, 0.01515), (0.57, 0.24, 0.01515), (0.57, 0.265, 0.01515), (0.57, 0.29, 0.01515), (0.57, 0.315, 0.01515), (0.57, 0.34, 0.01515), (0.57, 0.365, 0.01515), (0.57, 0.39, 0.01515), (0.57, 0.415, 0.01515), (0.57, 0.44, 0.01515), (0.57, 0.465, 0.01515), (0.57, 0.49, 0.01515), (0.57, 0.515, 0.01515), (0.595, -0.46, 0.01515), (0.595, -0.435, 0.01515), (0.595, -0.41, 0.01515), (0.595, -0.385, 0.01515), (0.595, -0.36, 0.01515), (0.595, -0.335, 0.01515), (0.595, -0.31, 0.01515), (0.595, -0.285, 0.01515), (0.595, -0.26, 0.01515), (0.595, -0.235, 0.01515), (0.595, -0.21, 0.01515), (0.595, -0.185, 0.01515), (0.595, -0.16, 0.01515), (0.595, -0.135, 0.01515), (0.595, -0.11, 0.01515), (0.595, -0.085, 0.01515), (0.595, -0.06, 0.01515), (0.595, -0.035, 0.01515), (0.595, -0.01, 0.01515), (0.595, 0.015, 0.01515), (0.595, 0.04, 0.01515), (0.595, 0.065, 0.01515), (0.595, 0.09, 0.01515), (0.595, 0.115, 0.01515), (0.595, 0.14, 0.01515), (0.595, 0.165, 0.01515), (0.595, 0.19, 0.01515), (0.595, 0.215, 0.01515), (0.595, 0.24, 0.01515), (0.595, 0.265, 0.01515), (0.595, 0.29, 0.01515), (0.595, 0.315, 0.01515), (0.595, 0.34, 0.01515), (0.595, 0.365, 0.01515), (0.595, 0.39, 0.01515), (0.595, 0.415, 0.01515), (0.595, 0.44, 0.01515), (0.595, 0.465, 0.01515), (0.595, 0.49, 0.01515), (0.595, 0.515, 0.01515), (0.62, -0.46, 0.01515), (0.62, -0.435, 0.01515), (0.62, -0.41, 0.01515), (0.62, -0.385, 0.01515), (0.62, -0.36, 0.01515), (0.62, -0.335, 0.01515), (0.62, -0.31, 0.01515), (0.62, -0.285, 0.01515), (0.62, -0.26, 0.01515), (0.62, -0.235, 0.01515), (0.62, -0.21, 0.01515), (0.62, -0.185, 0.01515), (0.62, -0.16, 0.01515), (0.62, -0.135, 0.01515), (0.62, -0.11, 0.01515), (0.62, -0.085, 0.01515), (0.62, -0.06, 0.01515), (0.62, -0.035, 0.01515), (0.62, -0.01, 0.01515), (0.62, 0.015, 0.01515), (0.62, 0.04, 0.01515), (0.62, 0.065, 0.01515), (0.62, 0.09, 0.01515), (0.62, 0.115, 0.01515), (0.62, 0.14, 0.01515), (0.62, 0.165, 0.01515), (0.62, 0.19, 0.01515), (0.62, 0.215, 0.01515), (0.62, 0.24, 0.01515), (0.62, 0.265, 0.01515), (0.62, 0.29, 0.01515), (0.62, 0.315, 0.01515), (0.62, 0.34, 0.01515), (0.62, 0.365, 0.01515), (0.62, 0.39, 0.01515), (0.62, 0.415, 0.01515), (0.62, 0.44, 0.01515), (0.62, 0.465, 0.01515), (0.62, 0.49, 0.01515), (0.62, 0.515, 0.01515), (0.645, -0.46, 0.01515), (0.645, -0.435, 0.01515), (0.645, -0.41, 0.01515), (0.645, -0.385, 0.01515), (0.645, -0.36, 0.01515), (0.645, -0.335, 0.01515), (0.645, -0.31, 0.01515), (0.645, -0.285, 0.01515), (0.645, -0.26, 0.01515), (0.645, -0.235, 0.01515), (0.645, -0.21, 0.01515), (0.645, -0.185, 0.01515), (0.645, -0.16, 0.01515), (0.645, -0.135, 0.01515), (0.645, -0.11, 0.01515), (0.645, -0.085, 0.01515), (0.645, -0.06, 0.01515), (0.645, -0.035, 0.01515), (0.645, -0.01, 0.01515), (0.645, 0.015, 0.01515), (0.645, 0.04, 0.01515), (0.645, 0.065, 0.01515), (0.645, 0.09, 0.01515), (0.645, 0.115, 0.01515), (0.645, 0.14, 0.01515), (0.645, 0.165, 0.01515), (0.645, 0.19, 0.01515), (0.645, 0.215, 0.01515), (0.645, 0.24, 0.01515), (0.645, 0.265, 0.01515), (0.645, 0.29, 0.01515), (0.645, 0.315, 0.01515), (0.645, 0.34, 0.01515), (0.645, 0.365, 0.01515), (0.645, 0.39, 0.01515), (0.645, 0.415, 0.01515), (0.645, 0.44, 0.01515), (0.645, 0.465, 0.01515), (0.645, 0.49, 0.01515), (0.645, 0.515, 0.01515), (0.67, -0.46, 0.01515), (0.67, -0.435, 0.01515), (0.67, -0.41, 0.01515), (0.67, -0.385, 0.01515), (0.67, -0.36, 0.01515), (0.67, -0.335, 0.01515), (0.67, -0.31, 0.01515), (0.67, -0.285, 0.01515), (0.67, -0.26, 0.01515), (0.67, -0.235, 0.01515), (0.67, -0.21, 0.01515), (0.67, -0.185, 0.01515), (0.67, -0.16, 0.01515), (0.67, -0.135, 0.01515), (0.67, -0.11, 0.01515), (0.67, -0.085, 0.01515), (0.67, -0.06, 0.01515), (0.67, -0.035, 0.01515), (0.67, -0.01, 0.01515), (0.67, 0.015, 0.01515), (0.67, 0.04, 0.01515), (0.67, 0.065, 0.01515), (0.67, 0.09, 0.01515), (0.67, 0.115, 0.01515), (0.67, 0.14, 0.01515), (0.67, 0.165, 0.01515), (0.67, 0.19, 0.01515), (0.67, 0.215, 0.01515), (0.67, 0.24, 0.01515), (0.67, 0.265, 0.01515), (0.67, 0.29, 0.01515), (0.67, 0.315, 0.01515), (0.67, 0.34, 0.01515), (0.67, 0.365, 0.01515), (0.67, 0.39, 0.01515), (0.67, 0.415, 0.01515), (0.67, 0.44, 0.01515), (0.67, 0.465, 0.01515), (0.67, 0.49, 0.01515), (0.67, 0.515, 0.01515), (0.695, -0.46, 0.01515), (0.695, -0.435, 0.01515), (0.695, -0.41, 0.01515), (0.695, -0.385, 0.01515), (0.695, -0.36, 0.01515), (0.695, -0.335, 0.01515), (0.695, -0.31, 0.01515), (0.695, -0.285, 0.01515), (0.695, -0.26, 0.01515), (0.695, -0.235, 0.01515), (0.695, -0.21, 0.01515), (0.695, -0.185, 0.01515), (0.695, -0.16, 0.01515), (0.695, -0.135, 0.01515), (0.695, -0.11, 0.01515), (0.695, -0.085, 0.01515), (0.695, -0.06, 0.01515), (0.695, -0.035, 0.01515), (0.695, -0.01, 0.01515), (0.695, 0.015, 0.01515), (0.695, 0.04, 0.01515), (0.695, 0.065, 0.01515), (0.695, 0.09, 0.01515), (0.695, 0.115, 0.01515), (0.695, 0.14, 0.01515), (0.695, 0.165, 0.01515), (0.695, 0.19, 0.01515), (0.695, 0.215, 0.01515), (0.695, 0.24, 0.01515), (0.695, 0.265, 0.01515), (0.695, 0.29, 0.01515), (0.695, 0.315, 0.01515), (0.695, 0.34, 0.01515), (0.695, 0.365, 0.01515), (0.695, 0.39, 0.01515), (0.695, 0.415, 0.01515), (0.695, 0.44, 0.01515), (0.695, 0.465, 0.01515), (0.695, 0.49, 0.01515), (0.695, 0.515, 0.01515), (0.72, -0.46, 0.01515), (0.72, -0.435, 0.01515), (0.72, -0.41, 0.01515), (0.72, -0.385, 0.01515), (0.72, -0.36, 0.01515), (0.72, -0.335, 0.01515), (0.72, -0.31, 0.01515), (0.72, -0.285, 0.01515), (0.72, -0.26, 0.01515), (0.72, -0.235, 0.01515), (0.72, -0.21, 0.01515), (0.72, -0.185, 0.01515), (0.72, -0.16, 0.01515), (0.72, -0.135, 0.01515), (0.72, -0.11, 0.01515), (0.72, -0.085, 0.01515), (0.72, -0.06, 0.01515), (0.72, -0.035, 0.01515), (0.72, -0.01, 0.01515), (0.72, 0.015, 0.01515), (0.72, 0.04, 0.01515), (0.72, 0.065, 0.01515), (0.72, 0.09, 0.01515), (0.72, 0.115, 0.01515), (0.72, 0.14, 0.01515), (0.72, 0.165, 0.01515), (0.72, 0.19, 0.01515), (0.72, 0.215, 0.01515), (0.72, 0.24, 0.01515), (0.72, 0.265, 0.01515), (0.72, 0.29, 0.01515), (0.72, 0.315, 0.01515), (0.72, 0.34, 0.01515), (0.72, 0.365, 0.01515), (0.72, 0.39, 0.01515), (0.72, 0.415, 0.01515), (0.72, 0.44, 0.01515), (0.72, 0.465, 0.01515), (0.72, 0.49, 0.01515), (0.72, 0.515, 0.01515), (0.745, -0.46, 0.01515), (0.745, -0.435, 0.01515), (0.745, -0.41, 0.01515), (0.745, -0.385, 0.01515), (0.745, -0.36, 0.01515), (0.745, -0.335, 0.01515), (0.745, -0.31, 0.01515), (0.745, -0.285, 0.01515), (0.745, -0.26, 0.01515), (0.745, -0.235, 0.01515), (0.745, -0.21, 0.01515), (0.745, -0.185, 0.01515), (0.745, -0.16, 0.01515), (0.745, -0.135, 0.01515), (0.745, -0.11, 0.01515), (0.745, -0.085, 0.01515), (0.745, -0.06, 0.01515), (0.745, -0.035, 0.01515), (0.745, -0.01, 0.01515), (0.745, 0.015, 0.01515), (0.745, 0.04, 0.01515), (0.745, 0.065, 0.01515), (0.745, 0.09, 0.01515), (0.745, 0.115, 0.01515), (0.745, 0.14, 0.01515), (0.745, 0.165, 0.01515), (0.745, 0.19, 0.01515), (0.745, 0.215, 0.01515), (0.745, 0.24, 0.01515), (0.745, 0.265, 0.01515), (0.745, 0.29, 0.01515), (0.745, 0.315, 0.01515), (0.745, 0.34, 0.01515), (0.745, 0.365, 0.01515), (0.745, 0.39, 0.01515), (0.745, 0.415, 0.01515), (0.745, 0.44, 0.01515), (0.745, 0.465, 0.01515), (0.745, 0.49, 0.01515), (0.745, 0.515, 0.01515), (0.77, -0.46, 0.01515), (0.77, -0.435, 0.01515), (0.77, -0.41, 0.01515), (0.77, -0.385, 0.01515), (0.77, -0.36, 0.01515), (0.77, -0.335, 0.01515), (0.77, -0.31, 0.01515), (0.77, -0.285, 0.01515), (0.77, -0.26, 0.01515), (0.77, -0.235, 0.01515), (0.77, -0.21, 0.01515), (0.77, -0.185, 0.01515), (0.77, -0.16, 0.01515), (0.77, -0.135, 0.01515), (0.77, -0.11, 0.01515), (0.77, -0.085, 0.01515), (0.77, -0.06, 0.01515), (0.77, -0.035, 0.01515), (0.77, -0.01, 0.01515), (0.77, 0.015, 0.01515), (0.77, 0.04, 0.01515), (0.77, 0.065, 0.01515), (0.77, 0.09, 0.01515), (0.77, 0.115, 0.01515), (0.77, 0.14, 0.01515), (0.77, 0.165, 0.01515), (0.77, 0.19, 0.01515), (0.77, 0.215, 0.01515), (0.77, 0.24, 0.01515), (0.77, 0.265, 0.01515), (0.77, 0.29, 0.01515), (0.77, 0.315, 0.01515), (0.77, 0.34, 0.01515), (0.77, 0.365, 0.01515), (0.77, 0.39, 0.01515), (0.77, 0.415, 0.01515), (0.77, 0.44, 0.01515), (0.77, 0.465, 0.01515), (0.77, 0.49, 0.01515), (0.77, 0.515, 0.01515), (0.795, -0.46, 0.01515), (0.795, -0.435, 0.01515), (0.795, -0.41, 0.01515), (0.795, -0.385, 0.01515), (0.795, -0.36, 0.01515), (0.795, -0.335, 0.01515), (0.795, -0.31, 0.01515), (0.795, -0.285, 0.01515), (0.795, -0.26, 0.01515), (0.795, -0.235, 0.01515), (0.795, -0.21, 0.01515), (0.795, -0.185, 0.01515), (0.795, -0.16, 0.01515), (0.795, -0.135, 0.01515), (0.795, -0.11, 0.01515), (0.795, -0.085, 0.01515), (0.795, -0.06, 0.01515), (0.795, -0.035, 0.01515), (0.795, -0.01, 0.01515), (0.795, 0.015, 0.01515), (0.795, 0.04, 0.01515), (0.795, 0.065, 0.01515), (0.795, 0.09, 0.01515), (0.795, 0.115, 0.01515), (0.795, 0.14, 0.01515), (0.795, 0.165, 0.01515), (0.795, 0.19, 0.01515), (0.795, 0.215, 0.01515), (0.795, 0.24, 0.01515), (0.795, 0.265, 0.01515), (0.795, 0.29, 0.01515), (0.795, 0.315, 0.01515), (0.795, 0.34, 0.01515), (0.795, 0.365, 0.01515), (0.795, 0.39, 0.01515), (0.795, 0.415, 0.01515), (0.795, 0.44, 0.01515), (0.795, 0.465, 0.01515), (0.795, 0.49, 0.01515), (0.795, 0.515, 0.01515), (0.82, -0.46, 0.01515), (0.82, -0.435, 0.01515), (0.82, -0.41, 0.01515), (0.82, -0.385, 0.01515), (0.82, -0.36, 0.01515), (0.82, -0.335, 0.01515), (0.82, -0.31, 0.01515), (0.82, -0.285, 0.01515), (0.82, -0.26, 0.01515), (0.82, -0.235, 0.01515), (0.82, -0.21, 0.01515), (0.82, -0.185, 0.01515), (0.82, -0.16, 0.01515), (0.82, -0.135, 0.01515), (0.82, -0.11, 0.01515), (0.82, -0.085, 0.01515), (0.82, -0.06, 0.01515), (0.82, -0.035, 0.01515), (0.82, -0.01, 0.01515), (0.82, 0.015, 0.01515), (0.82, 0.04, 0.01515), (0.82, 0.065, 0.01515), (0.82, 0.09, 0.01515), (0.82, 0.115, 0.01515), (0.82, 0.14, 0.01515), (0.82, 0.165, 0.01515), (0.82, 0.19, 0.01515), (0.82, 0.215, 0.01515), (0.82, 0.24, 0.01515), (0.82, 0.265, 0.01515), (0.82, 0.29, 0.01515), (0.82, 0.315, 0.01515), (0.82, 0.34, 0.01515), (0.82, 0.365, 0.01515), (0.82, 0.39, 0.01515), (0.82, 0.415, 0.01515), (0.82, 0.44, 0.01515), (0.82, 0.465, 0.01515), (0.82, 0.49, 0.01515), (0.82, 0.515, 0.01515), (0.845, -0.46, 0.01515), (0.845, -0.435, 0.01515), (0.845, -0.41, 0.01515), (0.845, -0.385, 0.01515), (0.845, -0.36, 0.01515), (0.845, -0.335, 0.01515), (0.845, -0.31, 0.01515), (0.845, -0.285, 0.01515), (0.845, -0.26, 0.01515), (0.845, -0.235, 0.01515), (0.845, -0.21, 0.01515), (0.845, -0.185, 0.01515), (0.845, -0.16, 0.01515), (0.845, -0.135, 0.01515), (0.845, -0.11, 0.01515), (0.845, -0.085, 0.01515), (0.845, -0.06, 0.01515), (0.845, -0.035, 0.01515), (0.845, -0.01, 0.01515), (0.845, 0.015, 0.01515), (0.845, 0.04, 0.01515), (0.845, 0.065, 0.01515), (0.845, 0.09, 0.01515), (0.845, 0.115, 0.01515), (0.845, 0.14, 0.01515), (0.845, 0.165, 0.01515), (0.845, 0.19, 0.01515), (0.845, 0.215, 0.01515), (0.845, 0.24, 0.01515), (0.845, 0.265, 0.01515), (0.845, 0.29, 0.01515), (0.845, 0.315, 0.01515), (0.845, 0.34, 0.01515), (0.845, 0.365, 0.01515), (0.845, 0.39, 0.01515), (0.845, 0.415, 0.01515), (0.845, 0.44, 0.01515), (0.845, 0.465, 0.01515), (0.845, 0.49, 0.01515), (0.845, 0.515, 0.01515), (0.87, -0.46, 0.01515), (0.87, -0.435, 0.01515), (0.87, -0.41, 0.01515), (0.87, -0.385, 0.01515), (0.87, -0.36, 0.01515), (0.87, -0.335, 0.01515), (0.87, -0.31, 0.01515), (0.87, -0.285, 0.01515), (0.87, -0.26, 0.01515), (0.87, -0.235, 0.01515), (0.87, -0.21, 0.01515), (0.87, -0.185, 0.01515), (0.87, -0.16, 0.01515), (0.87, -0.135, 0.01515), (0.87, -0.11, 0.01515), (0.87, -0.085, 0.01515), (0.87, -0.06, 0.01515), (0.87, -0.035, 0.01515), (0.87, -0.01, 0.01515), (0.87, 0.015, 0.01515), (0.87, 0.04, 0.01515), (0.87, 0.065, 0.01515), (0.87, 0.09, 0.01515), (0.87, 0.115, 0.01515), (0.87, 0.14, 0.01515), (0.87, 0.165, 0.01515), (0.87, 0.19, 0.01515), (0.87, 0.215, 0.01515), (0.87, 0.24, 0.01515), (0.87, 0.265, 0.01515), (0.87, 0.29, 0.01515), (0.87, 0.315, 0.01515), (0.87, 0.34, 0.01515), (0.87, 0.365, 0.01515), (0.87, 0.39, 0.01515), (0.87, 0.415, 0.01515), (0.87, 0.44, 0.01515), (0.87, 0.465, 0.01515), (0.87, 0.49, 0.01515), (0.87, 0.515, 0.01515), (0.895, -0.46, 0.01515), (0.895, -0.435, 0.01515), (0.895, -0.41, 0.01515), (0.895, -0.385, 0.01515), (0.895, -0.36, 0.01515), (0.895, -0.335, 0.01515), (0.895, -0.31, 0.01515), (0.895, -0.285, 0.01515), (0.895, -0.26, 0.01515), (0.895, -0.235, 0.01515), (0.895, -0.21, 0.01515), (0.895, -0.185, 0.01515), (0.895, -0.16, 0.01515), (0.895, -0.135, 0.01515), (0.895, -0.11, 0.01515), (0.895, -0.085, 0.01515), (0.895, -0.06, 0.01515), (0.895, -0.035, 0.01515), (0.895, -0.01, 0.01515), (0.895, 0.015, 0.01515), (0.895, 0.04, 0.01515), (0.895, 0.065, 0.01515), (0.895, 0.09, 0.01515), (0.895, 0.115, 0.01515), (0.895, 0.14, 0.01515), (0.895, 0.165, 0.01515), (0.895, 0.19, 0.01515), (0.895, 0.215, 0.01515), (0.895, 0.24, 0.01515), (0.895, 0.265, 0.01515), (0.895, 0.29, 0.01515), (0.895, 0.315, 0.01515), (0.895, 0.34, 0.01515), (0.895, 0.365, 0.01515), (0.895, 0.39, 0.01515), (0.895, 0.415, 0.01515), (0.895, 0.44, 0.01515), (0.895, 0.465, 0.01515), (0.895, 0.49, 0.01515), (0.895, 0.515, 0.01515), (0.92, -0.46, 0.01515), (0.92, -0.435, 0.01515), (0.92, -0.41, 0.01515), (0.92, -0.385, 0.01515), (0.92, -0.36, 0.01515), (0.92, -0.335, 0.01515), (0.92, -0.31, 0.01515), (0.92, -0.285, 0.01515), (0.92, -0.26, 0.01515), (0.92, -0.235, 0.01515), (0.92, -0.21, 0.01515), (0.92, -0.185, 0.01515), (0.92, -0.16, 0.01515), (0.92, -0.135, 0.01515), (0.92, -0.11, 0.01515), (0.92, -0.085, 0.01515), (0.92, -0.06, 0.01515), (0.92, -0.035, 0.01515), (0.92, -0.01, 0.01515), (0.92, 0.015, 0.01515), (0.92, 0.04, 0.01515), (0.92, 0.065, 0.01515), (0.92, 0.09, 0.01515), (0.92, 0.115, 0.01515), (0.92, 0.14, 0.01515), (0.92, 0.165, 0.01515), (0.92, 0.19, 0.01515), (0.92, 0.215, 0.01515), (0.92, 0.24, 0.01515), (0.92, 0.265, 0.01515), (0.92, 0.29, 0.01515), (0.92, 0.315, 0.01515), (0.92, 0.34, 0.01515), (0.92, 0.365, 0.01515), (0.92, 0.39, 0.01515), (0.92, 0.415, 0.01515), (0.92, 0.44, 0.01515), (0.92, 0.465, 0.01515), (0.92, 0.49, 0.01515), (0.92, 0.515, 0.01515), (0.945, -0.46, 0.01515), (0.945, -0.435, 0.01515), (0.945, -0.41, 0.01515), (0.945, -0.385, 0.01515), (0.945, -0.36, 0.01515), (0.945, -0.335, 0.01515), (0.945, -0.31, 0.01515), (0.945, -0.285, 0.01515), (0.945, -0.26, 0.01515), (0.945, -0.235, 0.01515), (0.945, -0.21, 0.01515), (0.945, -0.185, 0.01515), (0.945, -0.16, 0.01515), (0.945, -0.135, 0.01515), (0.945, -0.11, 0.01515), (0.945, -0.085, 0.01515), (0.945, -0.06, 0.01515), (0.945, -0.035, 0.01515), (0.945, -0.01, 0.01515), (0.945, 0.015, 0.01515), (0.945, 0.04, 0.01515), (0.945, 0.065, 0.01515), (0.945, 0.09, 0.01515), (0.945, 0.115, 0.01515), (0.945, 0.14, 0.01515), (0.945, 0.165, 0.01515), (0.945, 0.19, 0.01515), (0.945, 0.215, 0.01515), (0.945, 0.24, 0.01515), (0.945, 0.265, 0.01515), (0.945, 0.29, 0.01515), (0.945, 0.315, 0.01515), (0.945, 0.34, 0.01515), (0.945, 0.365, 0.01515), (0.945, 0.39, 0.01515), (0.945, 0.415, 0.01515), (0.945, 0.44, 0.01515), (0.945, 0.465, 0.01515), (0.945, 0.49, 0.01515), (0.945, 0.515, 0.01515), (0.97, -0.46, 0.01515), (0.97, -0.435, 0.01515), (0.97, -0.41, 0.01515), (0.97, -0.385, 0.01515), (0.97, -0.36, 0.01515), (0.97, -0.335, 0.01515), (0.97, -0.31, 0.01515), (0.97, -0.285, 0.01515), (0.97, -0.26, 0.01515), (0.97, -0.235, 0.01515), (0.97, -0.21, 0.01515), (0.97, -0.185, 0.01515), (0.97, -0.16, 0.01515), (0.97, -0.135, 0.01515), (0.97, -0.11, 0.01515), (0.97, -0.085, 0.01515), (0.97, -0.06, 0.01515), (0.97, -0.035, 0.01515), (0.97, -0.01, 0.01515), (0.97, 0.015, 0.01515), (0.97, 0.04, 0.01515), (0.97, 0.065, 0.01515), (0.97, 0.09, 0.01515), (0.97, 0.115, 0.01515), (0.97, 0.14, 0.01515), (0.97, 0.165, 0.01515), (0.97, 0.19, 0.01515), (0.97, 0.215, 0.01515), (0.97, 0.24, 0.01515), (0.97, 0.265, 0.01515), (0.97, 0.29, 0.01515), (0.97, 0.315, 0.01515), (0.97, 0.34, 0.01515), (0.97, 0.365, 0.01515), (0.97, 0.39, 0.01515), (0.97, 0.415, 0.01515), (0.97, 0.44, 0.01515), (0.97, 0.465, 0.01515), (0.97, 0.49, 0.01515), (0.97, 0.515, 0.01515), (0.995, -0.46, 0.01515), (0.995, -0.435, 0.01515), (0.995, -0.41, 0.01515), (0.995, -0.385, 0.01515), (0.995, -0.36, 0.01515), (0.995, -0.335, 0.01515), (0.995, -0.31, 0.01515), (0.995, -0.285, 0.01515), (0.995, -0.26, 0.01515), (0.995, -0.235, 0.01515), (0.995, -0.21, 0.01515), (0.995, -0.185, 0.01515), (0.995, -0.16, 0.01515), (0.995, -0.135, 0.01515), (0.995, -0.11, 0.01515), (0.995, -0.085, 0.01515), (0.995, -0.06, 0.01515), (0.995, -0.035, 0.01515), (0.995, -0.01, 0.01515), (0.995, 0.015, 0.01515), (0.995, 0.04, 0.01515), (0.995, 0.065, 0.01515), (0.995, 0.09, 0.01515), (0.995, 0.115, 0.01515), (0.995, 0.14, 0.01515), (0.995, 0.165, 0.01515), (0.995, 0.19, 0.01515), (0.995, 0.215, 0.01515), (0.995, 0.24, 0.01515), (0.995, 0.265, 0.01515), (0.995, 0.29, 0.01515), (0.995, 0.315, 0.01515), (0.995, 0.34, 0.01515), (0.995, 0.365, 0.01515), (0.995, 0.39, 0.01515), (0.995, 0.415, 0.01515), (0.995, 0.44, 0.01515), (0.995, 0.465, 0.01515), (0.995, 0.49, 0.01515), (0.995, 0.515, 0.01515), (1.02, -0.46, 0.01515), (1.02, -0.435, 0.01515), (1.02, -0.41, 0.01515), (1.02, -0.385, 0.01515), (1.02, -0.36, 0.01515), (1.02, -0.335, 0.01515), (1.02, -0.31, 0.01515), (1.02, -0.285, 0.01515), (1.02, -0.26, 0.01515), (1.02, -0.235, 0.01515), (1.02, -0.21, 0.01515), (1.02, -0.185, 0.01515), (1.02, -0.16, 0.01515), (1.02, -0.135, 0.01515), (1.02, -0.11, 0.01515), (1.02, -0.085, 0.01515), (1.02, -0.06, 0.01515), (1.02, -0.035, 0.01515), (1.02, -0.01, 0.01515), (1.02, 0.015, 0.01515), (1.02, 0.04, 0.01515), (1.02, 0.065, 0.01515), (1.02, 0.09, 0.01515), (1.02, 0.115, 0.01515), (1.02, 0.14, 0.01515), (1.02, 0.165, 0.01515), (1.02, 0.19, 0.01515), (1.02, 0.215, 0.01515), (1.02, 0.24, 0.01515), (1.02, 0.265, 0.01515), (1.02, 0.29, 0.01515), (1.02, 0.315, 0.01515), (1.02, 0.34, 0.01515), (1.02, 0.365, 0.01515), (1.02, 0.39, 0.01515), (1.02, 0.415, 0.01515), (1.02, 0.44, 0.01515), (1.02, 0.465, 0.01515), (1.02, 0.49, 0.01515), (1.02, 0.515, 0.01515), (1.045, -0.46, 0.01515), (1.045, -0.435, 0.01515), (1.045, -0.41, 0.01515), (1.045, -0.385, 0.01515), (1.045, -0.36, 0.01515), (1.045, -0.335, 0.01515), (1.045, -0.31, 0.01515), (1.045, -0.285, 0.01515), (1.045, -0.26, 0.01515), (1.045, -0.235, 0.01515), (1.045, -0.21, 0.01515), (1.045, -0.185, 0.01515), (1.045, -0.16, 0.01515), (1.045, -0.135, 0.01515), (1.045, -0.11, 0.01515), (1.045, -0.085, 0.01515), (1.045, -0.06, 0.01515), (1.045, -0.035, 0.01515), (1.045, -0.01, 0.01515), (1.045, 0.015, 0.01515), (1.045, 0.04, 0.01515), (1.045, 0.065, 0.01515), (1.045, 0.09, 0.01515), (1.045, 0.115, 0.01515), (1.045, 0.14, 0.01515), (1.045, 0.165, 0.01515), (1.045, 0.19, 0.01515), (1.045, 0.215, 0.01515), (1.045, 0.24, 0.01515), (1.045, 0.265, 0.01515), (1.045, 0.29, 0.01515), (1.045, 0.315, 0.01515), (1.045, 0.34, 0.01515), (1.045, 0.365, 0.01515), (1.045, 0.39, 0.01515), (1.045, 0.415, 0.01515), (1.045, 0.44, 0.01515), (1.045, 0.465, 0.01515), (1.045, 0.49, 0.01515), (1.045, 0.515, 0.01515)]
+                int[] protoIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                rel prototypes = </World/Cell/RobotBench/MountingHoles/Mark>
+
+                def Cylinder "Mark" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    double height = 0.0003
+                    rel material:binding = </World/Cell/Looks/Dark>
+                    double radius = 0.0028
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+
+            def Cube "Controller" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.29, 0.32, 0.2)
+                double3 xformOp:translate = (0.8, 0.31, -0.59)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "ControllerFace" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.28, 0.008, 0.18)
+                double3 xformOp:translate = (0.8, 0.473, -0.59)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.725, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.745, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.765, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.7849999999999999, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.8049999999999999, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.825, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.845, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Vent7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Rubber>
+                double size = 1
+                float3 xformOp:scale = (0.009, 0.002, 0.033)
+                double3 xformOp:translate = (0.865, 0.478, -0.56)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def BasisCurves "Umbilical0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token basis = "catmullRom"
+                int[] curveVertexCounts = [10]
+                rel material:binding = </World/Cell/Looks/Rubber>
+                point3f[] points = [(0.55, 0.16, 0.07), (0.55, 0.16, 0.07), (0.61, 0.25, 0.024), (0.78, 0.39, 0.021), (0.92, 0.48, 0.023), (0.99, 0.51, -0.04), (0.99, 0.48, -0.38), (0.91, 0.49, -0.64), (0.79, 0.48, -0.62), (0.79, 0.48, -0.62)]
+                uniform token type = "cubic"
+                float[] widths = [0.008] (
+                    interpolation = "constant"
+                )
+            }
+
+            def Capsule "Umbilical0Collision0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.11754148203932087
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.55165607, -0.6939896, 0.46265975, 0)
+                double3 xformOp:translate = (0.5800000000000001, 0.20500000000000002, 0.047)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical0Collision1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.22024758795501034
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.7022745, -0.45256397, 0.54954195, 0)
+                double3 xformOp:translate = (0.6950000000000001, 0.32, 0.0225)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical0Collision2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.16644518617250545
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.7113424, -0.38006914, 0.59121865, 0)
+                double3 xformOp:translate = (0.8500000000000001, 0.435, 0.022)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical0Collision3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.09883825170448936
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.42579043, -0.35642678, 0.8316625, 0)
+                double3 xformOp:translate = (0.9550000000000001, 0.495, -0.0085)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical0Collision4" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.34132096331752027
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.043989487, 0.999032, 0, -0)
+                double3 xformOp:translate = (0.99, 0.495, -0.21)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical0Collision5" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.272213151776324
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.14977673, -0.1226356, -0.9810848, 0)
+                double3 xformOp:translate = (0.95, 0.485, -0.51)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical0Collision6" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.12206555615733702
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.7628389, 0.05369626, -0.6443551, 0)
+                double3 xformOp:translate = (0.8500000000000001, 0.485, -0.63)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def BasisCurves "Umbilical1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token basis = "catmullRom"
+                int[] curveVertexCounts = [10]
+                rel material:binding = </World/Cell/Looks/Rubber>
+                point3f[] points = [(0.571, 0.16, 0.07), (0.571, 0.16, 0.07), (0.631, 0.25, 0.024), (0.801, 0.39, 0.021), (0.941, 0.48, 0.023), (1.011, 0.51, -0.04), (1.011, 0.48, -0.38), (0.931, 0.49, -0.64), (0.811, 0.48, -0.62), (0.811, 0.48, -0.62)]
+                uniform token type = "cubic"
+                float[] widths = [0.008] (
+                    interpolation = "constant"
+                )
+            }
+
+            def Capsule "Umbilical1Collision0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.11754148203932087
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.55165607, -0.6939896, 0.46265975, 0)
+                double3 xformOp:translate = (0.601, 0.20500000000000002, 0.047)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical1Collision1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.22024758795501034
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.7022745, -0.45256397, 0.54954195, 0)
+                double3 xformOp:translate = (0.716, 0.32, 0.0225)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical1Collision2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.16644518617250545
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.7113424, -0.38006914, 0.59121865, 0)
+                double3 xformOp:translate = (0.871, 0.435, 0.022)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical1Collision3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.09883825170448929
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.42579043, -0.35642678, 0.8316625, 0)
+                double3 xformOp:translate = (0.976, 0.495, -0.0085)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical1Collision4" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.34132096331752027
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.043989487, 0.999032, 0, -0)
+                double3 xformOp:translate = (1.011, 0.495, -0.21)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical1Collision5" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.27221315177632394
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.14977673, -0.1226356, -0.9810848, 0)
+                double3 xformOp:translate = (0.971, 0.485, -0.51)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "Umbilical1Collision6" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.12206555615733702
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.004
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.7628389, 0.05369626, -0.6443551, 0)
+                double3 xformOp:translate = (0.871, 0.485, -0.63)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Cube "ControllerShelf" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.36, 0.39, 0.016)
+                double3 xformOp:translate = (0.8, 0.31, -0.699)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "BaseBolt00" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.008
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.005
+                double3 xformOp:translate = (0.42, 0.03, 0.019)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "BaseBolt01" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.008
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.005
+                double3 xformOp:translate = (0.42, 0.19, 0.019)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "BaseBolt10" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.008
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.005
+                double3 xformOp:translate = (0.58, 0.03, 0.019)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "BaseBolt11" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.008
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.005
+                double3 xformOp:translate = (0.58, 0.19, 0.019)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def "CameraPost"
+        {
+            def Cube "Foot" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.06, 0.27, 0.012)
+                double3 xformOp:translate = (-0.35, 0.055, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Column" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.04, 0.04, 1.05)
+                double3 xformOp:translate = (-0.35, 0.13, 0.53)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "SlotX0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                double size = 1
+                float3 xformOp:scale = (0.0006, 0.006, 1.03)
+                double3 xformOp:translate = (-0.3701, 0.13, 0.53)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "SlotY0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                double size = 1
+                float3 xformOp:scale = (0.006, 0.0006, 1.03)
+                double3 xformOp:translate = (-0.35, 0.1099, 0.53)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "SlotX1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                double size = 1
+                float3 xformOp:scale = (0.0006, 0.006, 1.03)
+                double3 xformOp:translate = (-0.32989999999999997, 0.13, 0.53)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "SlotY1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                double size = 1
+                float3 xformOp:scale = (0.006, 0.0006, 1.03)
+                double3 xformOp:translate = (-0.35, 0.1501, 0.53)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "Bolt0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.005
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.006
+                double3 xformOp:translate = (-0.35, -0.04, 0.014)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Bolt1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.005
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.006
+                double3 xformOp:translate = (-0.35, 0.155, 0.014)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "Clamp" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Dark>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.052, 0.053, 0.08)
+                double3 xformOp:translate = (-0.35, 0.13, 0.86)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "Arm" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                rel material:binding = </World/Cell/Looks/Alloy>
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double size = 1
+                float3 xformOp:scale = (0.115, 0.035, 0.027)
+                double3 xformOp:translate = (-0.294, 0.13, 0.86)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def BasisCurves "SignalCable" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform token basis = "catmullRom"
+                int[] curveVertexCounts = [11]
+                rel material:binding = </World/Cell/Looks/Rubber>
+                point3f[] points = [(-0.355, 0.135, -0.54), (-0.355, 0.135, -0.54), (-0.373, 0.16, -0.15), (-0.373, 0.15, 0.25), (-0.375, 0.15, 0.79), (-0.37, 0.15, 1.04), (-0.35, 0.15, 1.066), (-0.327, 0.15, 1.04), (-0.302, 0.14, 0.94), (-0.257, 0.137, 0.87), (-0.257, 0.137, 0.87)]
+                uniform token type = "cubic"
+                float[] widths = [0.006] (
+                    interpolation = "constant"
+                )
+            }
+
+            def Capsule "SignalCableCollision0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.3912147747721193
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.9992234, -0.03197659, -0.023023145, 0)
+                double3 xformOp:translate = (-0.364, 0.14750000000000002, -0.34500000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.4001249804748512
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.9999219, 0.012497071, 0, -0)
+                double3 xformOp:translate = (-0.373, 0.155, 0.05)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.5400037036910025
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.9999983, 0, -0.0018518423, 0)
+                double3 xformOp:translate = (-0.374, 0.15, 0.52)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.2500499950009997
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.99995, 0, 0.0099985, 0)
+                double3 xformOp:translate = (-0.3725, 0.15, 0.915)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision4" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.03280243893371348
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.9467375, 0, 0.32200623, 0)
+                double3 xformOp:translate = (-0.36, 0.15, 1.053)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision5" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.03471310991541956
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.3542622, -0, 0.93514615, 0)
+                double3 xformOp:translate = (-0.3385, 0.15, 1.053)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision6" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.10356157588603998
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.13113143, 0.3681837, 0.9204593, -0)
+                double3 xformOp:translate = (-0.3145, 0.14500000000000002, 0.99)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Capsule "SignalCableCollision7" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+            )
+            {
+                double height = 0.08327064308626415
+                float physxCollision:contactOffset = 0.00005
+                float physxCollision:restOffset = 0
+                double radius = 0.003
+                token visibility = "invisible"
+                quatf xformOp:orient = (0.2822832, 0.06381375, 0.95720637, -0)
+                double3 xformOp:translate = (-0.27949999999999997, 0.1385, 0.905)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            }
+
+            def Xform "Camera"
+            {
+                quatf xformOp:orient = (-0.47024482, -0.08427069, 0.15496443, 0.86472785)
+                double3 xformOp:translate = (-0.244, 0.13, 0.825)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cube "Case" (
+                    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </World/Cell/Looks/Shell>
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double size = 1
+                    float3 xformOp:scale = (0.056, 0.04592, 0.04928)
+                    double3 xformOp:translate = (0, 0, 0.043680000000000004)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cylinder "Barrel" (
+                    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    double height = 0.02072
+                    rel material:binding = </World/Cell/Looks/Dark>
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double radius = 0.02128
+                    double3 xformOp:translate = (0, 0, 0.01064)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Glass" (
+                    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    double height = 0.0018
+                    rel material:binding = </World/Cell/Looks/Lens>
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double radius = 0.016239999999999997
+                    double3 xformOp:translate = (0, 0, 0.001)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Camera "RGB"
+                {
+                    float2 clippingRange = (0.012, 20)
+                    float focalLength = 26
+                    float horizontalAperture = 22
+                    float verticalAperture = 16.5
+                    double3 xformOp:translate = (0, 0, -0.002)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+        }
+
+        def "UF850"
+        {
+            def Xform "Arm" (
+                prepend references = @./assets/nvidia/uf850/uf850.usd@
+            )
+            {
+                quatd xformOp:orient = (6.123234262925839e-17, 0, 0, 1)
+                double3 xformOp:translate = (0.5, 0.11, 0.015)
+
+                over "link1"
+                {
+                    quatd xformOp:orient = (0.9836815595626831, 0, 0, 0.1799182891845703)
+                    double3 xformOp:translate = (0, 0, 0.36399999260902405)
+
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [6]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(-0.044489644, -0.0045465925, -0.169), (-0.044489644, -0.0045465925, -0.169), (-0.05384223, -0.0010069464, -0.088999994), (-0.06673447, -0.0068198885, -0.018999992), (-0.05738188, -0.010359535, 0.021000007), (-0.05738188, -0.010359535, 0.021000007)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.0806225774829855
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9980676, -0.021994455, -0.058114592, 0)
+                        double3 xformOp:translate = (-0.04916593893426019, -0.0027767694741551996, -0.12899999260902412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.07141428428542851
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9950367, 0.040901743, -0.09071393, 0)
+                        double3 xformOp:translate = (-0.0602883501412661, -0.003913417591327108, -0.05399999260902413)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision2" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.04123105625617663
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9925076, 0.04324855, 0.114272974, -0)
+                        double3 xformOp:translate = (-0.06205817313579853, -0.00858971169756384, 0.0010000073909758878)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+
+                over "joints"
+                {
+                    over "joint1"
+                    {
+                        float drive:angular:physics:targetPosition = 20.73
+                        float state:angular:physics:position = 20.73
+                    }
+
+                    over "joint2"
+                    {
+                        float drive:angular:physics:targetPosition = -28.93
+                        float state:angular:physics:position = -28.93
+                    }
+
+                    over "joint3"
+                    {
+                        float drive:angular:physics:targetPosition = -73.19
+                        float state:angular:physics:position = -73.19
+                    }
+
+                    over "joint4"
+                    {
+                        float drive:angular:physics:targetPosition = 180
+                        float state:angular:physics:position = 180
+                    }
+
+                    over "joint5"
+                    {
+                        float drive:angular:physics:targetPosition = 44.27
+                        float state:angular:physics:position = 44.27
+                    }
+
+                    over "joint6"
+                    {
+                        float drive:angular:physics:targetPosition = 0.73
+                        float state:angular:physics:position = 0.73
+                    }
+                }
+
+                over "link2"
+                {
+                    quatd xformOp:orient = (0.5344674587249756, 0.6637425422668457, -0.24381518363952637, 0.46297362446784973)
+                    double3 xformOp:translate = (0, 0, 0.36399999260902405)
+
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [7]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(-0.009378308, 0.060379896, 0.010359328), (-0.009378308, 0.060379896, 0.010359328), (0.058419332, 0.06174969, 0.011625796), (0.1985388, 0.056303773, 0.01769841), (0.34489474, 0.03957439, 0.017958129), (0.38909978, 0.03194871, 0.028577171), (0.38909978, 0.03194871, 0.028577171)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.06782329983125275
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.7136782, -0.01414956, 0.70033085, 0)
+                        double3 xformOp:translate = (0.024520511005967353, 0.0610647924738439, 0.010992561758399045)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.14035668847618207
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.7222415, 0.026861193, 0.69111913, -0)
+                        double3 xformOp:translate = (0.12847906414766747, 0.05902673039194385, 0.014662102824342983)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision2" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.14730919862656242
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.7077299, 0.080232926, 0.70191246, -0)
+                        double3 xformOp:translate = (0.271716766587403, 0.04793908020291322, 0.017828269761111327)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision3" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.04609772228646441
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.7843339, 0.10545515, 0.6113097, -0)
+                        double3 xformOp:translate = (0.3669972520217139, 0.03576155019142386, 0.02326765007704349)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+
+                over "link3"
+                {
+                    quatd xformOp:orient = (0.6922502517700195, -0.5964015126228333, -0.37987950444221497, -0.14417476952075958)
+                    double3 xformOp:translate = (0.17644346178852383, 0.0667787812160853, 0.7053330967952232)
+
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [6]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(-0.010101583, -0.030323057, -0.028577168), (-0.010101583, -0.030323057, -0.028577168), (0.015704326, -0.019138101, -0.04387265), (0.032622155, 0.011311211, -0.04046288), (0.046755858, 0.07395484, -0.03945609), (0.046755858, 0.07395484, -0.03945609)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.03201562118716432
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.5110036, -0.34183642, 0.7886845, 0)
+                        double3 xformOp:translate = (0.002801371925946705, -0.024730578390238345, -0.03622491028613982)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.03499999999999992
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.7407503, -0.58722913, 0.32626817, 0)
+                        double3 xformOp:translate = (0.02416324035462733, -0.003913445224129286, -0.042167766836673365)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision2" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.06422616289332572
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.7126274, -0.68434083, 0.1544015, 0)
+                        double3 xformOp:translate = (0.03968900663505215, 0.04263302706748373, -0.039959487277440545)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+
+                over "link4"
+                {
+                    quatd xformOp:orient = (0.3705626428127289, -0.16666774451732635, 0.9112145304679871, 0.06777365505695343)
+                    double3 xformOp:translate = (0.5549786295663748, 0.21004356563333118, 0.5049276845008361)
+
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [7]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(0.10324413, -0.03945737, -0.35204503), (0.10324413, -0.03945737, -0.35204503), (0.083592765, -0.030968344, -0.291006), (0.05496336, -0.036738563, -0.19329183), (0.031003969, -0.031487036, -0.100128695), (0.011045681, -0.035990942, -0.038790442), (0.011045681, -0.035990942, -0.038790442)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.06468384651518491
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9858122, -0.066563755, -0.15408944, 0)
+                        double3 xformOp:translate = (0.09341844932057886, -0.03521285615312188, -0.3215255153386341)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.1019852930573815
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9894747, 0.028590396, -0.1418535, 0)
+                        double3 xformOp:translate = (0.06927806130958808, -0.03385345351606319, -0.24214892123716636)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision2" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.09633794683301074
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.99172705, -0.027483117, -0.12538807, 0)
+                        double3 xformOp:translate = (0.04298366435983522, -0.03411280069196361, -0.14671026330396209)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision3" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.06466065264130876
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9870709, 0.03528343, -0.1563525, 0)
+                        double3 xformOp:translate = (0.021024825046513457, -0.033738990154875956, -0.06945956983332668)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+
+                over "link5"
+                {
+                    quatd xformOp:orient = (-0.1272842139005661, -0.12716363370418549, 0.695580780506134, 0.6955541372299194)
+                    double3 xformOp:translate = (0.5549786295663748, 0.21004356563333118, 0.5049276845008361)
+
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [6]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(0.03498674, 0.02006598, -0.0359908), (0.03498674, 0.02006598, -0.0359908), (0.024114147, 0.000067844165, -0.041173585), (0.020265484, -0.03993153, -0.04797344), (0.026326414, -0.06993254, -0.04140045), (0.026326414, -0.06993254, -0.04140045)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.02334523505985753
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.6236962, 0.68673337, -0.3733635, 0)
+                        double3 xformOp:translate = (0.029550444065341467, 0.010066912077569379, -0.03858219359622313)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.04075536774462968
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.64542794, 0.7603099, -0.073155545, 0)
+                        double3 xformOp:translate = (0.022189815572870662, -0.019931841995210142, -0.044573512505839144)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision2" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.03130495168499705
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.77780664, 0.6160576, 0.12445849, -0)
+                        double3 xformOp:translate = (0.02329594906708553, -0.054932036302342696, -0.04468694599270244)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+
+                over "link6"
+                {
+                    quatd xformOp:orient = (-0.00008480221003992483, -0.17365169525146484, 0.9848071336746216, -0.000021169393221498467)
+                    double3 xformOp:translate = (0.5549641433046479, 0.21003746744220442, 0.4149276822970003)
+
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [5]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(0.025796812, -0.041732576, -0.020067308), (0.025796812, -0.041732576, -0.020067308), (0.031860754, -0.04378102, -0.005066226), (0.02647668, -0.043611664, 0.003932833), (0.02647668, -0.043611664, 0.003932833)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.016309506430300092
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9797386, 0.064097755, 0.18974662, -0)
+                        double3 xformOp:translate = (0.028828782576718382, -0.04275679881497363, -0.012566767245946298)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.010488088481701565
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.96385336, -0.008376526, -0.26630157, 0)
+                        double3 xformOp:translate = (0.02916871686828824, -0.043696342070796076, -0.000566696281662199)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+
+                over "world"
+                {
+                    def BasisCurves "Harness" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        uniform token basis = "catmullRom"
+                        int[] curveVertexCounts = [5]
+                        rel material:binding = </World/Cell/Looks/Rubber>
+                        point3f[] points = [(-0.04, -0.04, 0.025), (-0.04, -0.04, 0.025), (-0.05, -0.03, 0.145), (-0.04, -0.02, 0.195), (-0.04, -0.02, 0.195)]
+                        uniform token type = "cubic"
+                        float[] widths = [0.0045] (
+                            interpolation = "constant"
+                        )
+                    }
+
+                    def Capsule "HarnessCollision0" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.12083045973594574
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9982803, -0.04145158, -0.04145158, 0)
+                        double3 xformOp:translate = (-0.04500000000000004, -0.035, 0.085)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    def Capsule "HarnessCollision1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        double height = 0.05196152422706631
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00225
+                        token visibility = "invisible"
+                        quatf xformOp:orient = (0.9905177, -0.09714622, 0.09714622, 0)
+                        double3 xformOp:translate = (-0.04500000000000004, -0.02500000000000001, 0.17)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                    }
+
+                    over "collisions" (
+                        prepend apiSchemas = ["PhysxCollisionAPI"]
+                    )
+                    {
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+            }
+
+            def Xform "WSG50" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+            )
+            {
+                float physics:mass = 1.25
+                quatf xformOp:orient = (0.98480713, 0.000021169393, -0.00008480221, 0.1736517)
+                double3 xformOp:translate = (-0.054948734624422464, -0.10003060169557368, 0.333427683771435)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Xform "Geometry" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                    prepend references = @./assets/gripper/wsg50_meshes.usdc@</Geometry/Housing>
+                )
+                {
+                    rel material:binding = </World/Cell/Looks/Dark> (
+                        bindMaterialAs = "strongerThanDescendants"
+                    )
+                }
+
+                def Cube "CaseCollider" (
+                    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </World/Cell/Looks/Dark>
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    float3 xformOp:scale = (0.145, 0.049, 0.072)
+                    double3 xformOp:translate = (0, 0, 0.036)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cylinder "ForceTorqueAdapter" (
+                    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    double height = 0.024
+                    rel material:binding = </World/Cell/Looks/Alloy>
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double radius = 0.036
+                    double3 xformOp:translate = (0, 0, 0.0845)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cube "WristBracket" (
+                    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    rel material:binding = </World/Cell/Looks/Dark>
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double size = 1
+                    float3 xformOp:scale = (0.03, 0.052, 0.009)
+                    double3 xformOp:translate = (0.052, 0.035, 0.049)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Xform "WristCamera"
+                {
+                    quatf xformOp:orient = (0.83785444, 0.053439766, -0.03454469, -0.5421723)
+                    double3 xformOp:translate = (0.052, 0.06, 0.021)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    def Cube "Case" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </World/Cell/Looks/Shell>
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.032, 0.02624, 0.02816)
+                        double3 xformOp:translate = (0, 0, 0.024960000000000003)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cylinder "Barrel" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        uniform token axis = "Z"
+                        double height = 0.01184
+                        rel material:binding = </World/Cell/Looks/Dark>
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.01216
+                        double3 xformOp:translate = (0, 0, 0.00608)
+                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                    }
+
+                    def Cylinder "Glass" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        uniform token axis = "Z"
+                        double height = 0.0018
+                        rel material:binding = </World/Cell/Looks/Lens>
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                        double radius = 0.00928
+                        double3 xformOp:translate = (0, 0, 0.001)
+                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                    }
+
+                    def Camera "RGB"
+                    {
+                        float2 clippingRange = (0.012, 20)
+                        float focalLength = 11
+                        float horizontalAperture = 22
+                        float verticalAperture = 16.5
+                        double3 xformOp:translate = (0, 0, -0.002)
+                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                    }
+                }
+
+                def BasisCurves "CameraLead" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token basis = "catmullRom"
+                    int[] curveVertexCounts = [6]
+                    rel material:binding = </World/Cell/Looks/Rubber>
+                    point3f[] points = [(0.01, 0.041, 0.093), (0.01, 0.041, 0.093), (0.024, 0.056, 0.091), (0.042, 0.065, 0.08), (0.052, 0.06, 0.058), (0.052, 0.06, 0.058)]
+                    uniform token type = "cubic"
+                    float[] widths = [0.0035] (
+                        interpolation = "constant"
+                    )
+                }
+
+                def Capsule "CameraLeadCollision0" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    double height = 0.020615528128088305
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double radius = 0.00175
+                    token visibility = "invisible"
+                    quatf xformOp:orient = (0.6719322, -0.5414288, 0.50533354, 0)
+                    double3 xformOp:translate = (0.017, 0.0485, 0.092)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
+
+                def Capsule "CameraLeadCollision1" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    double height = 0.02293468988235943
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double radius = 0.00175
+                    token visibility = "invisible"
+                    quatf xformOp:orient = (0.51008683, -0.38465866, 0.7693173, 0)
+                    double3 xformOp:translate = (0.033, 0.0605, 0.08549999999999999)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
+
+                def Capsule "CameraLeadCollision2" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                )
+                {
+                    double height = 0.02467792535850613
+                    float physxCollision:contactOffset = 0.00005
+                    float physxCollision:restOffset = 0
+                    double radius = 0.00175
+                    token visibility = "invisible"
+                    quatf xformOp:orient = (0.2329324, 0.43491206, 0.8698241, -0)
+                    double3 xformOp:translate = (0.047, 0.0625, 0.069)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                }
+            }
+
+            def PhysicsFixedJoint "WristFT"
+            {
+                rel physics:body0 = </World/Cell/UF850/Arm/link6>
+                rel physics:body1 = </World/Cell/UF850/WSG50>
+                point3f physics:localPos0 = (0, 0, 0.0965)
+                point3f physics:localPos1 = (0, 0, 0)
+                quatf physics:localRot0 = (6.123234e-17, 1, 0, 0)
+                quatf physics:localRot1 = (1, 0, 0, 0)
+            }
+
+            def Xform "LeftJaw" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+            )
+            {
+                float physics:mass = 0.09
+                quatf xformOp:orient = (0.98480713, 0.000021169393, -0.00008480221, 0.1736517)
+                double3 xformOp:translate = (-0.07562191826607051, -0.10755519227586864, 0.3334238474148126)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Xform "Geometry" (
+                    prepend references = @./assets/gripper/wsg50_meshes.usdc@</Geometry/Jaw>
+                )
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    over "Guide" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        uniform token physics:approximation = "convexHull"
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+
+                    over "ForceSensor" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        uniform token physics:approximation = "convexHull"
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+            }
+
+            def PhysicsPrismaticJoint "LeftSlide" (
+                prepend apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+            )
+            {
+                float drive:linear:physics:damping = 120
+                float drive:linear:physics:maxForce = 80
+                float drive:linear:physics:stiffness = 35000
+                float drive:linear:physics:targetPosition = -0.022
+                uniform token physics:axis = "X"
+                rel physics:body0 = </World/Cell/UF850/WSG50>
+                rel physics:body1 = </World/Cell/UF850/LeftJaw>
+                point3f physics:localPos0 = (0, 0, 0)
+                point3f physics:localPos1 = (0, 0, 0)
+                quatf physics:localRot0 = (1, 0, 0, 0)
+                quatf physics:localRot1 = (1, 0, 0, 0)
+                float physics:lowerLimit = -0.055
+                float physics:upperLimit = 0
+                custom float state:linear:physics:position = -0.022
+            }
+
+            def Xform "RightJaw" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+            )
+            {
+                float physics:mass = 0.09
+                quatf xformOp:orient = (0.98480713, 0.000021169393, -0.00008480221, 0.1736517)
+                double3 xformOp:translate = (-0.03427555098277442, -0.09250601111527872, 0.3334315201280574)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Xform "Geometry" (
+                    prepend references = @./assets/gripper/wsg50_meshes.usdc@</Geometry/Jaw>
+                )
+                {
+                    quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    over "Guide" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        uniform token physics:approximation = "convexHull"
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+
+                    over "ForceSensor" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        uniform token physics:approximation = "convexHull"
+                        float physxCollision:contactOffset = 0.00005
+                        float physxCollision:restOffset = 0
+                    }
+                }
+            }
+
+            def PhysicsPrismaticJoint "RightSlide" (
+                prepend apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+            )
+            {
+                float drive:linear:physics:damping = 120
+                float drive:linear:physics:maxForce = 80
+                float drive:linear:physics:stiffness = 35000
+                float drive:linear:physics:targetPosition = 0.022
+                uniform token physics:axis = "X"
+                rel physics:body0 = </World/Cell/UF850/WSG50>
+                rel physics:body1 = </World/Cell/UF850/RightJaw>
+                point3f physics:localPos0 = (0, 0, 0)
+                point3f physics:localPos1 = (0, 0, 0)
+                quatf physics:localRot0 = (1, 0, 0, 0)
+                quatf physics:localRot1 = (1, 0, 0, 0)
+                float physics:lowerLimit = 0
+                float physics:upperLimit = 0.055
+                custom float state:linear:physics:position = 0.022
+            }
+        }
+
+        def Camera "CellView"
+        {
+            float2 clippingRange = (0.012, 20)
+            float focalLength = 25
+            float horizontalAperture = 22
+            float verticalAperture = 16.5
+            quatf xformOp:orient = (0.002156799, 0.0011388379, 0.4669263, 0.8842929)
+            double3 xformOp:translate = (0.19, 1.98, 1.56)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+    }
+
+    over "Station"
+    {
+        over "Table"
+        {
+            float3 xformOp:scale = (760, 1430, 25)
+            double3 xformOp:translate = (0, -160, -12.5)
+        }
+    }
+}
+

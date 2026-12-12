@@ -1,0 +1,303 @@
+"""Build the full cable cell. The board top view defines the X and Y axes."""
+from pathlib import Path
+
+import numpy as np
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
+from scipy.spatial.transform import Rotation
+
+
+HERE = Path(__file__).resolve().parent
+ARM_ASSET = "./assets/nvidia/uf850/uf850.usd"
+CELL = "/World/Cell"
+ROBOT = CELL + "/UF850"
+GRIPPER = "./assets/gripper/wsg50_meshes.usdc"
+stage = Usd.Stage.CreateNew(str(HERE / "cable_cell.usda"))
+stage.GetRootLayer().subLayerPaths = ["cable_station.usdc"]
+stage.SetStartTimeCode(0)
+stage.SetEndTimeCode(600)
+stage.SetDefaultPrim(stage.GetPrimAtPath("/World"))
+UsdGeom.SetStageMetersPerUnit(stage, 1)
+UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+looks = {}
+
+
+def material(name, color, metallic=0, rough=.55):
+    path = CELL + "/Looks/" + name
+    mat = UsdShade.Material.Define(stage, path)
+    shader = UsdShade.Shader.Define(stage, path + "/Surface")
+    shader.CreateIdAttr("UsdPreviewSurface")
+    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(color)
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(rough)
+    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(metallic)
+    mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+    looks[name] = mat
+
+
+def quat(rotation):
+    x, y, z, w = rotation.as_quat()
+    return Gf.Quatf(w, x, y, z)
+
+
+def pose(item, xyz, rotation=None):
+    item.AddTranslateOp().Set(Gf.Vec3d(*xyz))
+    if rotation is not None:
+        item.AddOrientOp().Set(quat(rotation))
+    return item
+
+
+def mount(path, xyz, rotation=None):
+    return pose(UsdGeom.Xform.Define(stage, path), xyz, rotation)
+
+
+def finish(shape, color, collide):
+    UsdShade.MaterialBindingAPI.Apply(shape.GetPrim()).Bind(looks[color])
+    if collide:
+        UsdPhysics.CollisionAPI.Apply(shape.GetPrim())
+
+
+def box(path, xyz, size, color, collide=True, rotation=None):
+    shape = pose(UsdGeom.Cube.Define(stage, path), xyz, rotation)
+    shape.CreateSizeAttr(1)
+    shape.AddScaleOp().Set(size)
+    finish(shape, color, collide)
+    return shape
+
+
+def cylinder(path, xyz, radius, length, color, axis="Z", collide=True):
+    shape = pose(UsdGeom.Cylinder.Define(stage, path), xyz)
+    shape.CreateAxisAttr(axis)
+    shape.CreateRadiusAttr(radius)
+    shape.CreateHeightAttr(length)
+    finish(shape, color, collide)
+    return shape
+
+
+def aim(eye, target):
+    matrix = Gf.Matrix4d().SetLookAt(Gf.Vec3d(*eye), Gf.Vec3d(*target), Gf.Vec3d(0,0,1))
+    return Rotation.from_matrix(np.array(matrix.GetInverse())[:3,:3].T.copy())
+
+
+def camera(path, xyz, rotation, focal, aperture=22):
+    cam = pose(UsdGeom.Camera.Define(stage, path), xyz, rotation)
+    cam.CreateFocalLengthAttr(focal)
+    cam.CreateHorizontalApertureAttr(aperture)
+    cam.CreateVerticalApertureAttr(aperture*.75)
+    cam.CreateClippingRangeAttr((.012, 20))
+
+
+for args in [
+        ("Shell", (.83,.85,.85), .13,.24), ("Alloy", (.52,.56,.58), .65,.30),
+        ("Dark", (.025,.025,.028), .12,.40), ("Rubber", (.014,.015,.017), 0,.72),
+        ("Wood", (.55,.32,.15), 0,.55), ("Floor", (.32,.31,.30), 0,.82),
+        ("Lens", (.015,.041,.045), .50,.12), ("Blue", (.04,.15,.25), .2,.38)]:
+    material(*args)
+
+# The inherited tabletop remains the contact surface for the cable.
+top = stage.GetPrimAtPath("/World/Station/Table")
+top.GetAttribute("xformOp:translate").Set((0,-160,-12.5))
+top.GetAttribute("xformOp:scale").Set((760,1430,25))
+box(CELL+"/Floor", (0,0,-.78), (12,12,.06), "Floor")
+for name, x, y, w, d in [("Worktable",0,-.16,.76,1.43),("RobotBench",.73,.02,.69,1.2)]:
+    path = CELL + "/" + name
+    if name == "RobotBench":
+        box(path+"/Top", (x,y,-.0225),(w,d,.045),"Wood")
+    for i, side in enumerate([-1,1]):
+        xx = x+side*(w/2-.055)
+        box(path+f"/Apron{i}",(xx,y,-.057),(.032,d-.09,.06),"Alloy")
+        for j, end in enumerate([-1,1]):
+            yy = y+end*(d/2-.08)
+            box(path+f"/Leg{i}{j}",(xx,yy,-.37),(.045,.045,.67),"Alloy")
+            cylinder(path+f"/Foot{i}{j}",(xx,yy,-.723),.026,.046,"Rubber","X")
+        box(path+f"/EndRail{i}",(x,y+side*(d/2-.08),-.055),(w-.08,.035,.055),"Alloy")
+
+bench = CELL+"/RobotBench"
+box(bench+"/Breadboard",(.73,.02,.0075),(.67,1.02,.015),"Alloy")
+# Use dark circular recess marks on the visible surface of the mounting plate.
+holes = UsdGeom.PointInstancer.Define(stage,bench+"/MountingHoles")
+prototype = cylinder(str(holes.GetPath())+"/Mark",(0,0,0),.0028,.0003,"Dark",collide=False)
+holes.CreatePrototypesRel().SetTargets([prototype.GetPath()])
+points = [(x,y,.01515) for x in np.arange(.42,1.05,.025) for y in np.arange(-.46,.52,.025)]
+holes.CreatePositionsAttr(points)
+holes.CreateProtoIndicesAttr([0]*len(points))
+
+post = CELL+"/CameraPost"
+box(post+"/Foot",(-.35,.055,.006),(.06,.27,.012),"Alloy")
+box(post+"/Column",(-.35,.13,.53),(.04,.04,1.05),"Alloy")
+for sign in [-1,1]:
+    box(post+f"/SlotX{int(sign>0)}",(-.35+sign*.0201,.13,.53),(.0006,.006,1.03),"Dark",False)
+    box(post+f"/SlotY{int(sign>0)}",(-.35,.13+sign*.0201,.53),(.006,.0006,1.03),"Dark",False)
+for i,y in enumerate([-.04,.155]):
+    cylinder(post+f"/Bolt{i}",(-.35,y,.014),.006,.005,"Dark")
+box(post+"/Clamp",(-.35,.13,.86),(.052,.053,.08),"Dark")
+box(post+"/Arm",(-.294,.13,.86),(.115,.035,.027),"Alloy")
+
+
+def lead(path, points, width, color="Rubber"):
+    wire = UsdGeom.BasisCurves.Define(stage, path)
+    wire.CreateTypeAttr("cubic")
+    wire.CreateBasisAttr("catmullRom")
+    wire.CreateCurveVertexCountsAttr([len(points)+2])
+    wire.CreatePointsAttr([points[0], *points, points[-1]])
+    wire.CreateWidthsAttr([width])
+    wire.SetWidthsInterpolation("constant")
+    finish(wire, color, False)
+    # Cover the installed lead with capsules fixed to its supporting part.
+    for i, (start, end) in enumerate(zip(points, points[1:])):
+        start, end = np.array(start), np.array(end)
+        delta = end-start
+        length = np.linalg.norm(delta)
+        shape = UsdGeom.Capsule.Define(stage,path+f"Collision{i}")
+        shape.CreateRadiusAttr(width/2)
+        shape.CreateHeightAttr(length)
+        shape.AddTranslateOp().Set(Gf.Vec3d(*((start+end)/2)))
+        shape.AddOrientOp().Set(Gf.Quatf(Gf.Rotation(Gf.Vec3d.ZAxis(),Gf.Vec3d(*(delta/length))).GetQuat()))
+        shape.CreateVisibilityAttr("invisible")
+        UsdPhysics.CollisionAPI.Apply(shape.GetPrim())
+
+
+lead(post+"/SignalCable", [(-.355,.135,-.54),(-.373,.16,-.15),(-.373,.15,.25),
+     (-.375,.15,.79),(-.37,.15,1.04),(-.35,.15,1.066),(-.327,.15,1.04),
+     (-.302,.14,.94),(-.257,.137,.87)], .006)
+box(bench+"/Controller",(.80,.31,-.59),(.29,.32,.20),"Alloy")
+box(bench+"/ControllerFace",(.80,.473,-.59),(.28,.008,.18),"Dark")
+for i in range(8):
+    box(bench+f"/Vent{i}",(.725+i*.02,.478,-.56),(.009,.002,.033),"Rubber",False)
+for j, dx in enumerate([0,.021]):
+    lead(bench+f"/Umbilical{j}",[(.55+dx,.16,.07),(.61+dx,.25,.024),
+        (.78+dx,.39,.021),(.92+dx,.48,.023),(.99+dx,.51,-.04),(.99+dx,.48,-.38),
+        (.91+dx,.49,-.64),(.79+dx,.48,-.62)],.008)
+box(bench+"/ControllerShelf",(.80,.31,-.699),(.36,.39,.016),"Dark")
+for i, dx in enumerate([-.080,.080]):
+    for j, dy in enumerate([-.080,.080]):
+        cylinder(bench+f"/BaseBolt{i}{j}",(.50+dx,.11+dy,.019),.005,.008,"Dark")
+for idx, yy in enumerate([-.76,.44]):
+    box(CELL+f"/Worktable/CasterBeam{idx}",(0,yy,-.665),(.68,.05,.034),"Alloy")
+
+def camera_head(path, point, direction, width, focal):
+    mount(path, point, direction)
+    box(path+"/Case",(0,0,width*.78),(width,width*.82,width*.88),"Shell")
+    cylinder(path+"/Barrel",(0,0,width*.19),width*.38,width*.37,"Dark")
+    cylinder(path+"/Glass",(0,0,.001),width*.29,.0018,"Lens",collide=True)
+    camera(path+"/RGB",(0,0,-.002),None,focal)
+
+
+mast_eye = (-.244,.13,.825)
+camera_head(post+"/Camera", mast_eye, aim(mast_eye,(0,-.028,.04)), .056, 26)
+
+def body(path, point, rot, mass):
+    xform = mount(path, point, rot)
+    UsdPhysics.RigidBodyAPI.Apply(xform.GetPrim())
+    mass_api = UsdPhysics.MassAPI.Apply(xform.GetPrim())
+    mass_api.CreateMassAttr(mass)
+    return mass_api
+
+
+def joint_frames(joint, parent, child, offset, rot):
+    joint.CreateBody0Rel().SetTargets([parent])
+    joint.CreateBody1Rel().SetTargets([child])
+    joint.CreateLocalPos0Attr(Gf.Vec3f(*offset))
+    joint.CreateLocalRot0Attr(quat(rot))
+    joint.CreateLocalPos1Attr((0,0,0))
+    joint.CreateLocalRot1Attr(Gf.Quatf(1))
+
+
+def drive(joint, kind, target, stiffness, damping, force):
+    api = UsdPhysics.DriveAPI.Apply(joint.GetPrim(),kind)
+    api.CreateTargetPositionAttr(target)
+    api.CreateStiffnessAttr(stiffness)
+    api.CreateDampingAttr(damping)
+    api.CreateMaxForceAttr(force)
+
+
+# Place NVIDIA's complete robot. Set the photographed pose on its native joints.
+arm_path = ROBOT+"/Arm"
+arm = UsdGeom.Xform.Define(stage,arm_path)
+arm.GetPrim().GetReferences().AddReference(ARM_ASSET)
+base_rotation = Rotation.from_euler("z",180,degrees=True)
+base_position = np.array([.50,.11,.015])
+arm.GetPrim().GetAttribute("xformOp:translate").Set(Gf.Vec3d(*base_position))
+arm.GetPrim().GetAttribute("xformOp:orient").Set(Gf.Quatd(quat(base_rotation)))
+
+point = np.zeros(3)
+rot = Rotation.identity()
+for i, angle in enumerate([20.73,-28.93,-73.19,180,44.27,.73],1):
+    joint = UsdPhysics.RevoluteJoint.Get(stage,arm_path+f"/joints/joint{i}")
+    # Show the same joint positions before and after the solver starts.
+    point = point+rot.apply(joint.GetLocalPos0Attr().Get())
+    frame = joint.GetLocalRot0Attr().Get()
+    rot = rot*Rotation.from_quat([*frame.GetImaginary(),frame.GetReal()])*Rotation.from_euler("z",angle,degrees=True)
+    parent = str(joint.GetBody1Rel().GetTargets()[0])
+    link = stage.GetPrimAtPath(parent)
+    link.GetAttribute("xformOp:translate").Set(Gf.Vec3d(*point))
+    link.GetAttribute("xformOp:orient").Set(Gf.Quatd(quat(rot)))
+    joint.GetPrim().GetAttribute("state:angular:physics:position").Set(angle)
+    UsdPhysics.DriveAPI.Get(joint.GetPrim(),"angular").GetTargetPositionAttr().Set(angle)
+
+point = base_position+base_rotation.apply(point)
+rot = base_rotation*rot
+
+# The WSG asset's fingers point down its local -Z. The robot flange points along +Z.
+housing = ROBOT+"/WSG50"
+adapter_length = .024
+tool_frame = Rotation.from_euler("x",180,degrees=True)
+housing_offset = (0,0,adapter_length+.0725)
+housing_point = point+rot.apply(housing_offset)
+housing_rot = rot*tool_frame
+body(housing,housing_point,housing_rot,1.25)
+geo = UsdGeom.Xform.Define(stage,housing+"/Geometry")
+geo.GetPrim().GetReferences().AddReference(GRIPPER,"/Geometry/Housing")
+UsdShade.MaterialBindingAPI.Apply(geo.GetPrim()).Bind(looks["Dark"], UsdShade.Tokens.strongerThanDescendants)
+box(housing+"/CaseCollider",(0,0,.036),(.145,.049,.072),"Dark").CreateVisibilityAttr("invisible")
+cylinder(housing+"/ForceTorqueAdapter",(0,0,.0845),.036,adapter_length,"Alloy")
+ft = UsdPhysics.FixedJoint.Define(stage,ROBOT+"/WristFT")
+joint_frames(ft,parent,housing,housing_offset,tool_frame)
+for label,sign in [("Left",-1),("Right",1)]:
+    jaw = ROBOT+"/"+label+"Jaw"
+    half_gap = .022
+    body(jaw,housing_point+housing_rot.apply([sign*half_gap,0,0]),housing_rot,.09)
+    geo = mount(jaw+"/Geometry",(0,0,0),Rotation.from_euler("z",180 if sign==1 else 0,degrees=True))
+    geo.GetPrim().GetReferences().AddReference(GRIPPER,"/Geometry/Jaw")
+    for prim in Usd.PrimRange(geo.GetPrim()):
+        if prim.IsA(UsdGeom.Mesh):
+            UsdPhysics.CollisionAPI.Apply(prim)
+            UsdPhysics.MeshCollisionAPI.Apply(prim).CreateApproximationAttr("convexHull")
+    joint = UsdPhysics.PrismaticJoint.Define(stage,ROBOT+"/"+label+"Slide")
+    joint_frames(joint,housing,jaw,(0,0,0),Rotation.identity())
+    joint.CreateAxisAttr("X")
+    joint.CreateLowerLimitAttr(-.055 if sign<0 else 0)
+    joint.CreateUpperLimitAttr(0 if sign<0 else .055)
+    drive(joint,"linear",sign*half_gap,35000,120,80)
+    joint.GetPrim().AddAppliedSchema("PhysicsJointStateAPI:linear")
+    joint.GetPrim().CreateAttribute("state:linear:physics:position",Sdf.ValueTypeNames.Float).Set(sign*half_gap)
+
+box(housing+"/WristBracket",(.052,.035,.049),(.03,.052,.009),"Dark")
+camera_head(housing+"/WristCamera",(.052,.06,.021),housing_rot.inv()*aim(housing_point+housing_rot.apply([.052,.06,.021]),(0,0,.065)),.032,11)
+# Route the visible harness on individual links so each section follows its link.
+for link,points in [
+    ("Base",[(.54,.15,.04),(.55,.14,.16),(.54,.13,.21)]),
+    ("Link1",[(.54,.13,.21),(.55,.13,.29),(.56,.14,.36),(.55,.14,.40)]),
+    ("Link2",[(.55,.14,.40),(.52,.13,.46),(.45,.11,.58),(.37,.08,.70),(.34,.08,.735)]),
+    ("Link3",[(.34,.08,.735),(.31,.085,.745),(.28,.07,.735),(.23,.05,.70)]),
+    ("Link4",[(.23,.05,.70),(.18,.022,.67),(.095,-.004,.62),(.02,-.038,.57),(-.035,-.054,.54)]),
+    ("Link5",[(-.035,-.054,.54),(-.047,-.053,.52),(-.053,-.048,.48),(-.045,-.052,.45)]),
+    ("Link6",[(-.045,-.052,.45),(-.04,-.048,.435),(-.045,-.05,.426)]),
+]:
+    path = arm_path+"/"+("world" if link=="Base" else link.lower())
+    local = UsdGeom.Xformable(stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0).GetInverse()
+    lead(path+"/Harness",[local.Transform(Gf.Vec3d(*p)) for p in points],.0045)
+lead(housing+"/CameraLead",[(.010,.041,.093),(.024,.056,.091),(.042,.065,.080),(.052,.06,.058)],.0035)
+eye = (.19,1.98,1.56)
+target = (.18,-.07,.16)
+camera(CELL+"/CellView",eye,aim(eye,target),25)
+stage.GetRootLayer().customLayerData = {"cameraSettings":{
+    "Perspective":{"position":Gf.Vec3d(*eye),"target":Gf.Vec3d(*target)},
+    "boundCamera":CELL+"/CellView"}}
+# Set explicit contact distances for the gripper, mounts, and robot as well.
+from cable_physics import physx
+for prim in stage.Traverse():
+    if prim.HasAPI(UsdPhysics.CollisionAPI) and str(prim.GetPath()).startswith(CELL+"/"):
+        physx(prim, "PhysxCollisionAPI", "physxCollision", [
+            ("contactOffset", Sdf.ValueTypeNames.Float, .00005),
+            ("restOffset", Sdf.ValueTypeNames.Float, 0.0),
+        ])
+stage.GetRootLayer().Save()

@@ -1,8 +1,8 @@
 # duzy-robot
 
-Our team's workspace for **Challenge 3: switchgear kitting** at the Forgis × NVIDIA Physical AI Hackathon. A robot
-kits DIN-rail terminal blocks by colour and rejects defective ones. The brief is in
-[`docs/kitting_description.md`](docs/kitting_description.md).
+The team selected **Challenge 2, cable insertion**, at the Forgis × NVIDIA Physical AI Hackathon. The robot picks the SFP module and the SC plug from their holders and inserts each one into its socket. Open `cable-sim/cable_cell.usda` in Isaac Sim to inspect the complete cell. See the [simulation guide](cable-sim/README.md) for the ground-truth demo, build commands, and physics checks.
+
+The repository also contains earlier work for [Challenge 3, switchgear kitting](docs/kitting_description.md).
 
 Our cell is a **UFactory 850** (cell 3). We drive it from a laptop through the ForgisX cell API
 ([ForgisX/Hackathon-NvidiaxForgis-CellsAPI](https://github.com/ForgisX/Hackathon-NvidiaxForgis-CellsAPI)), which is
