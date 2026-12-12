@@ -1,0 +1,4 @@
+# Physical control -> action (KIT-ADR-005 amendment 3). The only action is stop: there is no START.
+pedal: stop       # foot pedal, KEY_B
+sm_left: stop     # SpaceMouse left button, BTN_0
+sm_right: stop    # SpaceMouse right button, BTN_1
