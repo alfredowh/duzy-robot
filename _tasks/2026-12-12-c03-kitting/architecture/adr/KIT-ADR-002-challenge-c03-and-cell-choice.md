@@ -22,3 +22,7 @@ Owner: "adres 192.168.252.29 robto to ufactory 850 3"
 Confirmed by the gateway on 2026-12-12 09:38: our cell is UFactory_850_3 (table label 04, 192.168.252.29:5560), WSG 50-110 gripper, one top camera cam1, joint current measured at 125 Hz, no wrench. The first token handed out (accepted by UFactory_850_1 only) was replaced by the correct one. Config without token: configs/cell.yaml.
 
 Owner: "sprobuj tera zten 3. j amam cell 04"
+
+## Amendment 3 (2026-12-12)
+
+The challenge part of this ADR is superseded by KIT-ADR-004: the team does cable insertion. The cell (UFactory_850_3, WSG 50-110) stays.

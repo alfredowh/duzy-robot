@@ -98,6 +98,7 @@ breaking each other. There is no uv workspace: a workspace would share one lockf
 | Folder | Environment | Built from |
 | --- | --- | --- |
 | `code/cell/`, `code/perception/`, `code/defects/`, `code/ui/` | `.venv` there | its own `pyproject.toml` and `uv.lock`, both committed |
+| `code/sim/` | `.venv` there (Python 3.11, usd-core) | the same; builds the cable insertion USD scene ([`code/sim/README.md`](code/sim/README.md)) |
 | `experiments/<name>/` | `.venv` there | the same; throwaway trials (`experiments/baseline/` to start) |
 | `code/cell/forgisx-cell-api/` (submodule) | `.venv` there | `uv sync --all-extras` on upstream's `pyproject.toml`, Python 3.10 (`PYTHON=3.11 scripts/setup.sh` for another) |
 | `code/cell/forgisx-december-docs/` (submodule) | none | reference only: `uv-sync = false` in `.gitmodules` |

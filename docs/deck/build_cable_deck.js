@@ -59,7 +59,7 @@ pres.defineSlideMaster({
   background: { color: C.background1 },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: M, y: 0.35, w: W - 2 * M, h: 0.8, fontSize: 32, bold: true, color: C.text1, fontFace: THEME.headFontFace, align: "left", valign: "middle", margin: 0 }, text: "" } },
-    { text: { text: "Cable insertion Â· Learn the reach, engineer the click", options: { x: M, y: 6.98, w: 6, h: 0.3, fontSize: 10, color: C.accent4, margin: 0 } } },
+    { text: { text: "Cable insertion · Learn the reach, engineer the click", options: { x: M, y: 6.98, w: 6, h: 0.3, fontSize: 10, color: C.accent4, margin: 0 } } },
   ],
   slideNumber: { x: 12.3, y: 6.98, w: 0.45, h: 0.3, fontSize: 10, color: C.accent4, align: "right" },
 });
@@ -158,13 +158,16 @@ function arrow(slide, x1, y1, x2, y2) {
     clock: await icon(fa.FaClock, "FFFFFF"),
     wave: await icon(fa.FaWaveSquare, "FFFFFF"),
     rotate: await icon(fa.FaRotate, "FFFFFF"),
+    mic: await icon(fa.FaMicrophone, "FFFFFF"),
+    scale: await icon(fa.FaScaleBalanced, "FFFFFF"),
+    hand: await icon(fa.FaHandBackFist, "FFFFFF"),
   };
 
   // ======================= Title =======================
   pres.addSection({ title: "Brief" });
   let s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Brief" });
   s.addText("Learn the reach, engineer the click", { placeholder: "title" });
-  s.addText("Cable insertion challenge Â· method landscape, concept, options and plan\nForgis Ã— NVIDIA robot hackathon Â· 12â€“13 December 2026", { placeholder: "body" });
+  s.addText("Cable insertion challenge · method landscape, concept, options and plan\nForgis × NVIDIA robot hackathon · 12–13 December 2026", { placeholder: "body" });
   ["grey", "orange", "blue"].forEach((c, i) => plug(s, 0.8 + i * 0.7, 1.05, c, 0.6));
   socket(s, 0.8 + 3 * 0.7 + 0.15, 1.05, "green", 0.6);
   txt(s, "a policy to the socket, force for the last 5 mm", { x: 3.9, y: 1.15, w: 6, h: 0.4, fontSize: 14, color: C.accent4, valign: "middle" });
@@ -178,29 +181,29 @@ function arrow(slide, x1, y1, x2, y2) {
   txt(s, [{ text: "Task: ", options: { bold: true } }, { text: "insert a cable connector on a real industrial cell, live, in front of judges" }], { x: M + 1.15, y: 2.2, w: 6.2, h: 0.6, fontSize: 15 });
   plug(s, M + 0.3, 3.05, "green", 0.4);
   txt(s, [{ text: "Given: ", options: { bold: true } }, { text: "a dataset recorded on the task and a baseline policy to beat" }], { x: M + 1.15, y: 3.0, w: 6.2, h: 0.6, fontSize: 15 });
-  txt(s, "Every run is recorded with force/torque ground truth", { x: M + 0.3, y: 3.85, w: 7, h: 0.35, fontSize: 14, color: C.text2 });
+  txt(s, "F/T ground truth on every run · board fixed · tolerance ~1 mm · wrist + context camera", { x: M + 0.3, y: 3.85, w: 7, h: 0.35, fontSize: 14, color: C.text2 });
   txt(s, "Not stated yet", { x: M + 0.3, y: 4.45, w: 7, h: 0.4, fontSize: 20, bold: true });
   s.addText(bullets([
-    "Robot, gripper, where the F/T sensor sits, wrist camera or not",
-    "Connector type and tolerance; is the board fixed or moved?",
+    "Robot and gripper; is any F/T live in the API, or only in the recordings?",
+    "Connector type and latch force; cable length and stiffness",
     "Success criterion, scoring, dataset format, what the baseline is",
   ], 15), { x: M + 0.3, y: 4.95, w: 7, h: 1.6, isTextBox: true, margin: 0, valign: "top", objectName: nm("t") });
 
   card(s, 8.55, 1.45, 4.18, 2.45, C.text1);
   txt(s, "REASONABLE GOAL", { x: 8.85, y: 1.65, w: 3.6, h: 0.3, fontSize: 12, bold: true, color: C.accent2 });
-  txt(s, "Reliable, latched insertion at the nominal board pose, beating the baseline", { x: 8.85, y: 2.05, w: 3.6, h: 1.6, fontSize: 20, bold: true, color: C.background1 });
+  txt(s, "Reliable, latched insertion: board fixed, plug at a fixed start pose, beating the baseline", { x: 8.85, y: 2.05, w: 3.6, h: 1.6, fontSize: 20, bold: true, color: C.background1 });
   card(s, 8.55, 4.1, 4.18, 2.6, C.accent1);
   txt(s, "STRETCH GOAL", { x: 8.85, y: 4.3, w: 3.6, h: 0.3, fontSize: 12, bold: true, color: C.text1 });
-  txt(s, "A judge moves the board or bumps the cable, and it still inserts", { x: 8.85, y: 4.7, w: 3.6, h: 1.8, fontSize: 20, bold: true, color: C.background1 });
+  txt(s, "The plug starts somewhere else on the table, and it still finds, grasps and inserts it", { x: 8.85, y: 4.7, w: 3.6, h: 1.8, fontSize: 20, bold: true, color: C.background1 });
 
   // ======================= Scoring =======================
   s = content("How we are scored, and what it means for us", "Brief");
   const crit = [
-    ["Demonstration", "Best result, tries and successes", "Latched insertions at varied board poses, then judge disturbances live"],
+    ["Demonstration", "Best result, tries and successes", "Latched insertions from the fixed plug pose, then a judge moves the plug"],
     ["Run quality", "Smooth, fast, consistent, recovers", "Every attempt logged with its F/T trace; success rate, cycle time, jam recovery"],
     ["Pipeline", "NVIDIA tools that feed the final policy", "GR00T fine-tuned on the organisers' dataset for the reach; Isaac Lab insertion RL as stretch"],
     ["UI", "Easy to start, stop and monitor", "Live F/T trace with the click marked, start / stop, attempt history"],
-    ["Creativity", "Anything beyond the brief", "Learned correction on the search, judge-moved board, failures explained"],
+    ["Creativity", "Anything beyond the brief", "Learned correction on the search, judge-moved plug, failures explained"],
   ];
   const rows = [[H("Criterion"), H("Judges look for"), H("Our answer")]]
     .concat(crit.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: j === 0, fill: { color: i % 2 ? C.background1 : C.background2 } } }))));
@@ -215,11 +218,11 @@ function arrow(slide, x1, y1, x2, y2) {
   // ======================= Cell facts =======================
   s = content("What the cell gives us: known, assumed, to ask", "Brief");
   const facts = [
-    [I.wave, "F/T on every run (known)", "Force/torque ground truth is recorded: our insertion signal and our evidence", C.accent2],
+    [I.wave, "F/T in the dataset (known)", "Force/torque ground truth is recorded: thresholds and evidence. Live in the API? Ask", C.accent2],
     [I.database, "Dataset + baseline (known)", "Demos of this task exist: fine-tune data and an A/B reference for free", C.accent2],
-    [I.eye, "Live demo, judged (known)", "Board pose and disturbances may be the judges' choice, not ours", C.accent2],
-    [I.gauge, "Servo 0.5 rad/s, ~0.1 s lag", "If the cable cell runs cell-api like ours: too slow for a tight force loop", C.accent1],
-    [I.robot, "Joint targets, blocking moves", "No impedance mode in cell-api: compliance must come from steps or the fingers", C.accent1],
+    [I.eye, "Live demo, judged (known)", "Board fixed, tolerance ~1 mm (organisers). Where the plug starts may be the judges' call", C.accent2],
+    [I.gauge, "Estimated wrench only", "Joint torques + TCP wrench estimated from currents, 125 Hz. No F/T sensor. Section 05", C.accent1],
+    [I.robot, "Joint servo only", "0.5 rad/s, no impedance; the WSG 50 has no F/T. Compliance from the fingers", C.accent1],
     [I.stop, "No software e-stop", "Force cap enforced by us; one person always at the hardware e-stop", C.accent5],
   ];
   facts.forEach((f, i) => {
@@ -232,9 +235,9 @@ function arrow(slide, x1, y1, x2, y2) {
   });
   txt(s, [
     { text: "Ask the organisers first: ", options: { bold: true } },
-    { text: "robot + gripper Â· F/T location and rate Â· native impedance or force mode? Â· wrist camera? Â· connector and tolerance Â· board fixed or moved Â· success = latched? Â· dataset size and the baseline's architecture" },
+    { text: "robot + gripper · F/T live in the API or only recorded? · native impedance or force mode? · wrist camera mounted on our cell? · connector type and latch force · success = latched? · dataset size and the baseline's architecture" },
   ], { x: M, y: 5.05, w: 12.13, h: 1.0, fontSize: 14, color: C.text1 });
-  txt(s, "Green = stated on the event page. Orange = true for our C03 cell's cell-api; the cable cell may use another robot and API.", { x: M, y: 6.1, w: 12.13, h: 0.6, fontSize: 12, color: C.text2, italic: true });
+  txt(s, "Green = stated on the event page. Orange = confirmed on our cell 04 (UFactory 850, cell-api 0.5.0rc1, 12 Dec); the cable cell may use another robot and API.", { x: M, y: 6.1, w: 12.13, h: 0.6, fontSize: 12, color: C.text2, italic: true });
 
   // ======================= Section: Concept =======================
   section("01", "Main concept", "Concept");
@@ -242,10 +245,10 @@ function arrow(slide, x1, y1, x2, y2) {
   s = content("Big idea: learn the reach, engineer the click", "Concept");
   txt(s, "Learned where vision is enough, engineered where contact decides. The split every strong insertion system uses.", { x: M, y: 1.3, w: 12.13, h: 0.45, fontSize: 16, color: C.text2, italic: true });
   const pillars = [
-    [I.eye, "LOCATE", "Socket pose from a fiducial on the board, refined by the wrist camera to under 0.5 mm right before contact", C.accent3],
+    [I.eye, "LOCATE", "Board fixed: socket pose taught once by jogging (the 850 repeats to ±0.02 mm). Stretch: the context camera finds a moved plug", C.accent3],
     [I.brain, "REACH", "Grasp the connector housing and carry it to 5 mm above the socket: the baseline or our GR00T fine-tune", C.accent2],
     [I.plug, "INSERT", "Guarded descent, spiral search, hard force cap. Compliance from the controller, small steps or printed flexure fingers", C.accent1],
-    [I.wave, "VERIFY", "Force peak-then-drop is the click; a small pull test proves the latch. Jam â†’ back off and search again", C.text1],
+    [I.wave, "VERIFY", "Force peak-then-drop is the click; a small pull test proves the latch. Jam → back off and search again", C.text1],
   ];
   pillars.forEach((p, i) => {
     const x = M + i * 3.07;
@@ -258,26 +261,26 @@ function arrow(slide, x1, y1, x2, y2) {
   // Architecture
   s = content("System architecture", "Concept");
   box(s, M, 1.45, 3.2, 1.25, "Web UI", "Start / stop, live F/T trace with the click marked, cameras, attempt history", C.accent1);
-  box(s, 4.35, 1.45, 4.6, 1.25, "Orchestrator", "Attempt state machine: locate â†’ reach â†’ insert â†’ verify â†’ retry; logs every attempt as JSONL + F/T + images", C.text1);
+  box(s, 4.35, 1.45, 4.6, 1.25, "Orchestrator", "Attempt state machine: locate → reach → insert → verify → retry; logs every attempt as JSONL + F/T + images", C.text1);
   box(s, 9.55, 1.45, 3.18, 1.25, "Safety layer", "Force cap, workspace limits, timeouts, F/T re-zero, hardware e-stop person", C.accent5);
   arrow(s, 3.8, 2.07, 4.35, 2.07);
   arrow(s, 8.95, 2.07, 9.55, 2.07);
-  box(s, M, 3.25, 3.85, 1.6, "Perception", "Board fiducial â†’ socket pose; wrist camera keypoints for the final < 0.5 mm alignment", C.accent3);
+  box(s, M, 3.25, 3.85, 1.6, "Perception", "Socket and pick poses taught once (board fixed); wrist camera checks the grasp; context camera finds a moved plug (stretch)", C.accent3);
   box(s, 4.7, 3.25, 3.85, 1.6, "Reach policy", "Baseline or GR00T N1.7 fine-tune: grasp + carry to the pre-insert pose. Scripted fallback", C.accent2, C.text1);
   box(s, 8.8, 3.25, 3.93, 1.6, "Insert skill", "Guarded descent, spiral search, click detection, pull test; same signature if RL replaces it", C.accent1);
   arrow(s, 6.65, 2.7, 2.5, 3.25); arrow(s, 6.65, 2.7, 6.65, 3.25); arrow(s, 6.65, 2.7, 10.75, 3.25);
-  box(s, M, 5.4, 12.13, 1.25, "Cell API â†’ robot + gripper + F/T sensor + cameras", "Joint / Cartesian moves, gripper, wrench readings, images, stop()", C.background2, C.text1);
+  box(s, M, 5.4, 12.13, 1.25, "Cell API → robot + gripper + F/T sensor + cameras", "Joint / Cartesian moves, gripper, wrench readings, images, stop()", C.background2, C.text1);
   arrow(s, 2.5, 4.85, 2.5, 5.4); arrow(s, 6.65, 4.85, 6.65, 5.4); arrow(s, 10.75, 4.85, 10.75, 5.4);
 
   // Per-attempt loop
   s = content("The per-insertion loop", "Concept");
   const steps = [
-    ["1", "Locate", "Fiducial â†’ socket pose; check the board has not moved"],
+    ["1", "Locate", "Taught socket pose; plug at its fixed pick pose (stretch: context camera finds it)"],
     ["2", "Grasp", "Connector housing in V-groove fingertips; width confirms pose"],
     ["3", "Reach", "Policy or script to 5 mm above, axis aligned"],
-    ["4", "Align", "Wrist camera servo to < 0.5 mm, F/T re-zeroed"],
+    ["4", "Align", "Taught pre-insert pose: only the grasp error is left; re-zero force"],
     ["5", "Insert", "Descend to contact, spiral search, cap force"],
-    ["6", "Verify", "Click + pull test â†’ done Â· jam â†’ back off, retry"],
+    ["6", "Verify", "Click + pull test → done · jam → back off, retry"],
   ];
   steps.forEach((st, i) => {
     const x = M + i * 2.04;
@@ -287,7 +290,7 @@ function arrow(slide, x1, y1, x2, y2) {
     txt(s, st[1], { x: x + 0.2, y: 2.4, w: 1.55, h: 0.45, fontSize: 16, bold: true, color: dark ? C.background1 : C.text1 });
     txt(s, st[2], { x: x + 0.2, y: 2.9, w: 1.55, h: 1.5, fontSize: 14, color: dark ? C.background1 : C.text2 });
   });
-  txt(s, "Three failed searches â†’ regrasp and start again from step 1. Never push harder.", { x: M, y: 4.9, w: 12.13, h: 0.45, fontSize: 18, bold: true });
+  txt(s, "Three failed searches → regrasp and start again from step 1. Never push harder.", { x: M, y: 4.9, w: 12.13, h: 0.45, fontSize: 18, bold: true });
   txt(s, "Every attempt logs its F/T trace, images, outcome and time. That log is our run-quality evidence, and it is also labelled training data for a learned correction on Day 2.", { x: M, y: 5.45, w: 12.13, h: 0.7, fontSize: 15, color: C.text2 });
 
   // Core features
@@ -295,10 +298,10 @@ function arrow(slide, x1, y1, x2, y2) {
   const core = [
     ["Cell + F/T bring-up", "API smoke test; wrench rate, noise and drift; is there a native compliance mode?"],
     ["Fingertips + fixtures", "Printed V-groove fingertips that centre the housing; flexure insert if no compliance mode"],
-    ["Socket localisation", "Fiducial on the board for the coarse pose, wrist camera for the final alignment"],
+    ["Taught poses", "Board fixed: socket and plug pick pose taught once by jogging, no localisation on Day 1"],
     ["Guarded insert", "Descend until a force threshold, then spiral search; hard force cap at every step"],
     ["Click detection", "Peak-then-drop in the F/T trace plus the expected depth; pull test to confirm"],
-    ["Recovery", "Jam â†’ back off, re-zero, re-search; 3 failures â†’ regrasp; dropped connector â†’ re-locate"],
+    ["Recovery", "Jam → back off, re-zero, re-search; 3 failures → regrasp; dropped connector → re-locate"],
     ["UI v1", "Start, stop, live F/T plot with thresholds, wrist camera, attempt history"],
     ["Run log", "Every attempt as JSONL + F/T + images; first good run recorded as backup video"],
   ];
@@ -320,7 +323,7 @@ function arrow(slide, x1, y1, x2, y2) {
     ["Classical: vision + compliant search", "Locate, descend under impedance, spiral or tilt search, detect the click from force", "Reliable, explainable, tunable in hours", "Cable pulling off-axis; per-connector tuning", "DAY 1"],
     ["Hybrid: learned reach + scripted contact", "Learned grasp and approach, guarded insert primitive for the last mm", "Industrial and competition default", "The hand-over pose must be good", "DAY 1"],
     ["RL on a controller (residual, HIL-SERL, FORGE)", "Learn a small correction on top of impedance; real-world or sim-to-real", "Highest success rates reported", "Needs resets, a success signal, hours", "DAY 2"],
-    ["Imitation / VLA (ACT, diffusion, GR00T, Ï€0)", "Learn the whole task from demos, vision in, actions out", "Long-horizon reach, grasp, routing", "Contact: 'jammed' looks like 'almost in'", "REACH ONLY"],
+    ["Imitation / VLA (ACT, diffusion, GR00T, π0)", "Learn the whole task from demos, vision in, actions out", "Long-horizon reach, grasp, routing", "Contact: 'jammed' looks like 'almost in'", "REACH ONLY"],
     ["VLA + force / touch (Tactile-VLA, TaF-VLA)", "Force or tactile tokens fed into the policy", "Where research is going", "Research code, needs tactile sensors", "SKIP"],
   ];
   const frows = [[H("Family"), H("How"), H("Strong at"), H("Breaks on"), H("Our use")]]
@@ -332,10 +335,10 @@ function arrow(slide, x1, y1, x2, y2) {
   s = content("Why the last 5 mm is a different problem", "Methods");
   card(s, M, 1.45, 3.9, 2.4, C.background2);
   txt(s, "~1 mm", { x: M + 0.3, y: 1.6, w: 3.4, h: 0.95, fontSize: 44, bold: true, color: C.accent5 });
-  txt(s, "Typical error of a fixed overhead camera plus hand-eye calibration", { x: M + 0.3, y: 2.55, w: 3.4, h: 1.2, fontSize: 13, color: C.text2 });
+  txt(s, "Typical error of a fixed overhead camera plus hand-eye calibration: as big as our whole tolerance", { x: M + 0.3, y: 2.55, w: 3.4, h: 1.2, fontSize: 13, color: C.text2 });
   card(s, M, 4.05, 3.9, 2.6, C.text1);
-  txt(s, "0.1â€“0.5 mm", { x: M + 0.3, y: 4.2, w: 3.4, h: 0.95, fontSize: 40, bold: true, color: C.accent2 });
-  txt(s, "Typical connector clearance (estimate; measure ours). Vision alone can't close that gap: compliance and search do", { x: M + 0.3, y: 5.15, w: 3.4, h: 1.3, fontSize: 13, color: C.background1 });
+  txt(s, "±0.02 mm", { x: M + 0.3, y: 4.2, w: 3.4, h: 0.95, fontSize: 40, bold: true, color: C.accent2 });
+  txt(s, "UFactory 850 repeatability. Board fixed, so teach the socket pose, don't measure it. Tolerance ~1 mm: the grasp error is what is left", { x: M + 0.3, y: 5.15, w: 3.4, h: 1.3, fontSize: 13, color: C.background1 });
   const last = [
     [I.eye, "Jammed looks like almost in", "Same image, different force. Only the F/T signal tells an edge catch from a good start"],
     [I.clock, "Policies react too slowly", "Action chunks at ~15 Hz plus ~0.1 s servo lag: force builds for 100+ ms before any reaction"],
@@ -353,8 +356,8 @@ function arrow(slide, x1, y1, x2, y2) {
   s = content("What the evidence says", "Methods");
   const ev = [
     ["294/300", "No learned weights", "A top qualifier entry in Intrinsic's 2026 cable-insertion challenge: numpy + OpenCV, three wrist cameras, impedance control. Secondary source", C.accent1, false],
-    ["~100%", "RL on top of a controller", "HIL-SERL (Luo et al., 2024): real-world RL with human corrections reached near-perfect insertion after 1â€“2.5 h of training", C.accent2, true],
-    ["> Ï€0", "Touch beats vision-only", "Tactile-VLA beat Ï€0 and Ï€0-fast on USB insert-and-extract. Force in the policy is the research direction, not yet practice", C.accent3, false],
+    ["~100%", "RL on top of a controller", "HIL-SERL (Luo et al., 2024): real-world RL with human corrections reached near-perfect insertion after 1–2.5 h of training", C.accent2, true],
+    ["> π0", "Touch beats vision-only", "Tactile-VLA beat π0 and π0-fast on USB insert-and-extract. Force in the policy is the research direction, not yet practice", C.accent3, false],
   ];
   ev.forEach((d, i) => {
     const x = M + i * 4.1, dark = d[4];
@@ -377,13 +380,13 @@ function arrow(slide, x1, y1, x2, y2) {
   const chains = [
     ["Reach policy", "CORE", C.accent2, C.text1, 1.9, [
       ["Organiser data", "demos + F/T", "Recorded on this task: no teleop marathon"],
-      ["Convert", "â†’ LeRobot v2", "modality.json for our arm, cameras, gripper"],
+      ["Convert", "→ LeRobot v2", "modality.json for our arm, cameras, gripper"],
       ["Fine-tune", "GR00T N1.7, H100", "Reach + grasp only: stop 5 mm above"],
-      ["A/B test", "vs the baseline", "Same board poses, same insert skill"],
+      ["A/B test", "vs the baseline", "Same start poses, same insert skill"],
       ["Deploy", "reach() in the loop", "Scripted reach stays as fallback"],
     ]],
     ["Insert correction", "STRETCH", C.accent1, C.background1, 4.08, [
-      ["Connector CAD", "socket + plug", "Measured or modelled; tolerance matters"],
+      ["Connector CAD", "socket + plug", "Measured or modelled; ~1 mm tolerance"],
       ["Isaac Lab", "Factory / FORGE env", "Force-threshold randomisation, peg-in-hole style"],
       ["Train RL", "L40S, overnight", "Residual on the spiral, not a new controller"],
       ["Sim-to-real", "force-capped trials", "Real attempt log fine-tunes it"],
@@ -414,8 +417,8 @@ function arrow(slide, x1, y1, x2, y2) {
   s = content("Which NVIDIA tools we use, stretch for, or skip", "NVIDIA pipeline");
   const cols = [
     ["USE", C.accent2, C.text1, [
-      ["GR00T N1.7 fine-tune", "Reach + grasp on the organisers' dataset; 1â€“3 h on an H100"],
-      ["Flora (Rewarder)", "Scores demos 1â€“5 â†’ drop bad ones before fine-tuning"],
+      ["GR00T N1.7 fine-tune", "Reach + grasp on the organisers' dataset; 1–3 h on an H100"],
+      ["Flora (Rewarder)", "Scores demos 1–5 → drop bad ones before fine-tuning"],
       ["Cosmos Transfer", "Re-light the demo videos so the reach survives venue light"],
     ]],
     ["STRETCH", C.accent1, C.background1, [
@@ -427,7 +430,7 @@ function arrow(slide, x1, y1, x2, y2) {
       ["End-to-end VLA insert", "No force in the loop; chunks too slow for contact"],
       ["Deformable cable sim", "Slow and inaccurate; we grip the housing instead"],
       ["Tactile VLAs", "No tactile sensor on the cell; research code"],
-      ["FoundationPose", "Needs depth if the cameras are RGB only; fiducial is enough"],
+      ["FoundationPose", "Needs depth; board is fixed and the plug is found in 2D"],
     ]],
   ];
   cols.forEach((c, i) => {
@@ -447,9 +450,9 @@ function arrow(slide, x1, y1, x2, y2) {
 
   s = content("Option 1: how the robot moves", "Options");
   const opts = [
-    ["A Â· Scripted", "Fiducial + fixed approach + guarded insert", ["Most reliable, ready first", "Near-zero pipeline score", "Ignores the given dataset"], C.accent4, false, "grey"],
-    ["B Â· End-to-end policy", "Fine-tune the baseline or GR00T through contact", ["Maximum pipeline story", "Blind to force in the last mm", "Same failure mode as the baseline"], C.accent3, false, "blue"],
-    ["C Â· Learned reach + engineered insert", "Recommended: GR00T to 5 mm above, force-guarded insert", ["Uses the dataset where it works", "Contact handled by force, not pixels", "RL correction as Day 2 stretch"], C.accent2, true, "green"],
+    ["A · Scripted", "Taught poses + fixed approach + guarded insert", ["Most reliable, ready first", "Near-zero pipeline score", "Ignores the given dataset"], C.accent4, false, "grey"],
+    ["B · End-to-end policy", "Fine-tune the baseline or GR00T through contact", ["Maximum pipeline story", "Blind to force in the last mm", "Same failure mode as the baseline"], C.accent3, false, "blue"],
+    ["C · Learned reach + engineered insert", "Recommended: GR00T to 5 mm above, force-guarded insert", ["Uses the dataset where it works", "Contact handled by force, not pixels", "RL correction as Day 2 stretch"], C.accent2, true, "green"],
   ];
   opts.forEach((o, i) => {
     const x = M + i * 4.1;
@@ -459,14 +462,14 @@ function arrow(slide, x1, y1, x2, y2) {
     txt(s, o[1], { x: x + 0.3, y: 2.45, w: 3.35, h: 0.7, fontSize: 14, italic: true, color: o[4] ? C.accent4 : C.text2 });
     s.addText(bullets(o[2], 16, o[4] ? C.background1 : C.text1), { x: x + 0.3, y: 3.25, w: 3.35, h: 2.3, isTextBox: true, margin: 0, valign: "top", objectName: nm("t") });
   });
-  txt(s, "Rule: reach() and insert() keep one signature each, so a learned version can replace the scripted one. We switch only when its measured success rate on the same board poses beats the script.", { x: M, y: 5.9, w: 12.13, h: 0.7, fontSize: 15, color: C.text2 });
+  txt(s, "Rule: reach() and insert() keep one signature each, so a learned version can replace the scripted one. We switch only when its measured success rate on the same start poses beats the script.", { x: M, y: 5.9, w: 12.13, h: 0.7, fontSize: 15, color: C.text2 });
 
   // Option 2: compliance
   s = content("Option 2: where the compliance comes from", "Options");
   const comp = [
     ["Native impedance / force mode", "The controller yields to force at 500 Hz+. What every top insertion entry used", "Best by far. Only if the cell exposes it", "ASK FIRST", C.accent2, true],
-    ["Guarded steps in software", "0.2â€“0.5 mm move_l steps, read the wrench between steps, stop at the threshold", "Works on any API. Slow: a few mm/s", "DAY 1", C.accent3, false],
-    ["Passive compliance in the fingers", "Printed flexure or remote-centre insert absorbs ~1 mm and 1â€“2Â° of misalignment", "No code, fast, pairs with either", "DAY 1", C.accent1, false],
+    ["Guarded steps in software", "0.2–0.5 mm move_l steps, read the wrench between steps, stop at the threshold", "Works on any API. Slow: a few mm/s", "DAY 1", C.accent3, false],
+    ["Passive compliance in the fingers", "Printed flexure or remote-centre insert absorbs ~1 mm and 1–2° of misalignment", "No code, fast, pairs with either", "DAY 1", C.accent1, false],
   ];
   comp.forEach((c, i) => {
     const x = M + i * 4.1;
@@ -486,9 +489,9 @@ function arrow(slide, x1, y1, x2, y2) {
   // Option 3: search strategies
   s = content("Option 3: how to find the hole", "Options");
   const srch = [
-    ["Straight push", "Align, descend, hope", "Large chamfers, generous clearance", "Any offset over the chamfer: jams", "SKIP"],
-    ["Spiral search", "Light downward force, spiral outward in 0.2â€“0.3 mm steps until Z drops", "Unknown offset up to ~2 mm; the industrial default", "Rotation error; slow with guarded steps", "DAY 1"],
-    ["Tilt-and-slide", "Tilt 5â€“10Â°, slide until the edge catches, rotate upright and push", "Tight fits; finds the edge by force", "Needs compliance; more tuning", "DAY 2"],
+    ["Straight push", "Taught pose, descend on compliant fingertips", "Generous clearance: ours is ~1 mm", "Grasp offset larger than the chamfer", "DAY 1"],
+    ["Spiral search", "Light downward force, spiral outward in 0.2–0.3 mm steps until Z drops", "Offset up to ~2 mm; fallback when the push jams", "Rotation error; slow with guarded steps", "DAY 1"],
+    ["Tilt-and-slide", "Tilt 5–10°, slide until the edge catches, rotate upright and push", "Tight fits; finds the edge by force", "Needs compliance; more tuning", "DAY 2"],
     ["Learned correction", "RL or residual policy picks the next small move from F/T + image", "Adapts to the cable pulling", "Needs data: our attempt log gives it", "DAY 2"],
   ];
   const srows = [[H("Strategy"), H("How"), H("Strong at"), H("Breaks on"), H("Our use")]]
@@ -504,15 +507,15 @@ function arrow(slide, x1, y1, x2, y2) {
   // Option 4: verification Day1/Day2
   s = content("Option 4: knowing it's in: Day 1 works, Day 2 impresses", "Options");
   card(s, M, 1.45, 4.65, 5.2);
-  pill(s, "DAY 1 Â· works, explainable", M + 0.3, 1.7, 2.8, C.accent3, C.background1);
+  pill(s, "DAY 1 · works, explainable", M + 0.3, 1.7, 2.8, C.accent3, C.background1);
   s.addText(nbullets([
-    "Depth: tool Z reached the nominal insertion depth Â± 0.5 mm",
+    "Depth: tool Z reached the nominal insertion depth ± 0.5 mm",
     "Force signature: rise, peak, sudden drop = latch click. Thresholds set from the organisers' F/T data",
     "Pull test: retract 1 mm with the gripper closed, force must rise",
     "Then open the gripper and retract",
   ], 15), { x: M + 0.3, y: 2.2, w: 4.1, h: 4.3, isTextBox: true, margin: 0, valign: "top", objectName: nm("t") });
   card(s, M + 4.85, 1.45, 4.65, 5.2, C.text1);
-  pill(s, "DAY 2 Â· upgrade", M + 5.15, 1.7, 1.9, C.accent2, C.text1);
+  pill(s, "DAY 2 · upgrade", M + 5.15, 1.7, 1.9, C.accent2, C.text1);
   s.addText(nbullets([
     "Click classifier on the F/T trace, trained on the labelled runs in the organisers' dataset",
     "Wrist-camera check that the housing sits flush",
@@ -539,17 +542,17 @@ function arrow(slide, x1, y1, x2, y2) {
   });
   s.addText(bullets([
     [{ text: "Teleop is weak for contact: ", options: { bold: true } }, { text: "a SpaceMouse operator can't feel the jam either. Record reach demos only if the given dataset is thin." }],
-    [{ text: "Measure it: ", options: { bold: true } }, { text: "A/B baseline vs baseline + insert vs GR00T + insert on the same board poses." }],
+    [{ text: "Measure it: ", options: { bold: true } }, { text: "A/B baseline vs baseline + insert vs GR00T + insert on the same plug start poses." }],
     [{ text: "Log it: ", options: { bold: true } }, { text: "every attempt as JSONL + F/T + images, so run quality is a number we can show." }],
   ], 14), { x: M, y: 5.0, w: 12.13, h: 1.8, isTextBox: true, margin: 0, valign: "top", objectName: nm("t") });
 
   // Stretch
   s = content("Stretch goals and creativity", "Options");
   const stretch = [
-    [I.eye, "Judge-moved board", "A judge shifts or rotates the board; fiducial + wrist camera re-locate and it still inserts", "STRETCH", C.accent1],
+    [I.eye, "Judge-moved plug", "A judge puts the plug elsewhere on the table; the context camera finds it, grasp, wrist check, insert", "STRETCH", C.accent1],
     [I.rotate, "Cable disturbance", "A judge tugs the cable mid-reach; the grasp check and search absorb it", "STRETCH", C.accent1],
     [I.wave, "Live force story", "The UI draws the F/T trace and marks contact, search and click as they happen", "CREATIVITY", C.accent2],
-    [I.robot, "Jam recovery", "Force rises with no Z progress â†’ back off, re-zero, re-search; 3 strikes â†’ regrasp", "RUN QUALITY", C.accent3],
+    [I.robot, "Jam recovery", "Force rises with no Z progress → back off, re-zero, re-search; 3 strikes → regrasp", "RUN QUALITY", C.accent3],
     [I.brain, "Learned correction", "HIL-SERL or residual RL on top of the spiral, trained on our own attempt log", "PIPELINE", C.accent2],
     [I.chat, "Explained failures", "Cosmos Reason turns a failed attempt's video + trace into one sentence in the log", "CREATIVITY", C.accent2],
   ];
@@ -566,11 +569,11 @@ function arrow(slide, x1, y1, x2, y2) {
   // Demo
   s = content("Our 10-minute demo, designed by us", "Options");
   const demo = [
-    ["0â€“1", "Setup", "UI tour: start, stop, live F/T trace, wrist camera, attempt history"],
-    ["1â€“4", "Run 1: reasonable goal", "Three insertions at the nominal pose; the click shows on the trace each time"],
-    ["4â€“6", "Run 2: judge moves the board", "Shifted and rotated board; re-locate and insert without a restart"],
-    ["6â€“8", "Run 3: disturbance", "A judge tugs the cable or misplaces the connector; jam recovery live"],
-    ["8â€“10", "A/B + numbers", "Baseline vs ours on the same poses: success rate, time, peak force"],
+    ["0–1", "Setup", "UI tour: start, stop, live F/T trace, wrist camera, attempt history"],
+    ["1–4", "Run 1: reasonable goal", "Three insertions at the nominal pose; the click shows on the trace each time"],
+    ["4–6", "Run 2: judge moves the plug", "Plug placed elsewhere on the table; found, grasped and inserted without a restart"],
+    ["6–8", "Run 3: disturbance", "A judge tugs the cable or misplaces the connector; jam recovery live"],
+    ["8–10", "A/B + numbers", "Baseline vs ours on the same poses: success rate, time, peak force"],
   ];
   demo.forEach((d, i) => {
     const y = 1.45 + i * 1.03;
@@ -581,18 +584,122 @@ function arrow(slide, x1, y1, x2, y2) {
   });
   txt(s, "If the rules allow unlimited tries: a failed run restarts from the UI with one click. Three full rehearsals before judging.", { x: M, y: 6.6, w: 12.13, h: 0.35, fontSize: 13, color: C.text2, italic: true });
 
+  // ======================= Section: Plan B, no live F/T =======================
+  section("05", "Force-aware without an F/T sensor", "Plan B");
+
+  s = content("What cell 04 changed, and what replaces it", "Plan B");
+  const brk = [
+    ["Wrist F/T: the click is a peak then a drop", "No F/T sensor; cell-api gives a wrench estimated from currents, 125 Hz", "Estimated wrench, camera-read flexure, a microphone"],
+    ["Impedance mode or fast guarded steps", "Joint servo only: 0.5 rad/s, ~0.1 s lag, own IK", "Passive compliance: printed RCC fingertips; step, settle, read"],
+    ["Socket found by camera, < 0.5 mm", "Board fixed, tolerance ~1 mm; wrist + context camera (cell 04 today: top camera only)", "Taught socket pose; wrist camera checks the grasp"],
+  ];
+  const brows = [[H("The deck assumed"), H("What we have (12 Dec)"), H("Replacement")]]
+    .concat(brk.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: j === 2, color: j === 2 ? C.accent3 : C.text1, fill: { color: i % 2 ? C.background1 : C.background2 } } }))));
+  s.addTable(brows, { x: M, y: 1.45, w: 12.13, colW: [3.9, 4.0, 4.23], fontSize: 15, color: C.text1, rowH: 0.8, border: { type: "none" }, margin: [5, 8, 5, 8], valign: "middle", objectName: nm("table") });
+  card(s, M, 5.0, 12.13, 1.6, C.text1);
+  iconCircle(s, I.plug, M + 0.3, 5.45, 0.7, C.accent1);
+  txt(s, [
+    { text: "The concept survives. ", options: { bold: true, color: C.accent1 } },
+    { text: "Learn the reach, engineer the click still holds. Only the sensing and the compliance move: out of the controller, into the fingers, the fixture, the camera and a microphone. If the cable cell does stream F/T, the rest of the deck applies as written.", options: { color: C.background1 } },
+  ], { x: M + 1.3, y: 5.0, w: 10.6, h: 1.6, fontSize: 15, valign: "middle" });
+
+  s = content("Alignment: taught pose first, wrist camera second", "Plan B");
+  const aln = [
+    [I.cam, "Wrist-camera grasp check", "The wrist camera sees the plug in the fingers: measure its offset and shift the taught insert pose by it. Fixes the one error left", "DAY 1", false],
+    [I.eye, "Relative alignment at hover", "Plug tip and socket in the same wrist-camera image; servo on their pixel difference. Calibration errors cancel", "DAY 2", false],
+    [I.hand, "Cradle, then regrasp", "Drop the connector into a printed chamfered cradle and regrasp: its pose in the fingers becomes known and repeatable", "DAY 1", true],
+    [I.rotate, "Tilted approach", "Lead in at 10–15°, catch the socket edge, rotate upright. Tolerates more lateral error than a straight descent", "DAY 2", false],
+  ];
+  aln.forEach((a, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = M + col * 6.15, y = 1.45 + row * 2.45;
+    card(s, x, y, 5.95, 2.25, a[4] ? C.text1 : C.background2);
+    iconCircle(s, a[0], x + 0.25, y + 0.25, 0.6, a[4] ? C.accent1 : C.accent3);
+    txt(s, a[1], { x: x + 1.05, y: y + 0.25, w: 3.2, h: 0.6, fontSize: 17, bold: true, valign: "middle", color: a[4] ? C.background1 : C.text1 });
+    verdictPill(s, a[3], x + 4.35, y + 0.4, 1.35);
+    txt(s, a[2], { x: x + 0.25, y: y + 1.0, w: 5.45, h: 1.15, fontSize: 14, color: a[4] ? C.background1 : C.text2 });
+  });
+  txt(s, "Board fixed, tolerance ~1 mm: the socket pose is taught, so Day 1 needs only a repeatable grasp. The context camera finds a moved plug (stretch).", { x: M, y: 6.4, w: 12.13, h: 0.45, fontSize: 13, color: C.text2, italic: true });
+
+  s = content("Force-aware without a force sensor", "Plan B");
+  const frc = [
+    [I.wave, "Estimated wrench", "The controller's TCP wrench and joint torques from currents, minus a free-air reference. Test first: can it see 5 N?", "SENSE", C.accent2],
+    [I.scale, "Kitchen-scale calibration", "Press on a scale under the board at known steps: checks the estimate in newtons; sets our force cap", "SENSE", C.accent2],
+    [I.cam, "Camera-read flexure", "ArUco tag on the compliant fingertip: deflection × printed stiffness = force, at 15 Hz. Enough for slow insertion", "SENSE", C.accent2],
+    [I.print, "Printed RCC fingertips", "Remote centre of compliance at the plug face: a side force becomes a side correction, not a jam", "COMPLY", C.accent1],
+    [I.hand, "Low grip force as a fuse", "Hold at ~10 N: a jam slips the plug before pins bend. Width before and after tells us", "COMPLY", C.accent1],
+    [I.clock, "Step, settle, read", "0.3–0.5 mm steps, read the estimate after the 0.1 s lag settles; wiggle the last joint ±2–3° to search", "COMPLY", C.accent1],
+  ];
+  frc.forEach((st, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    const x = M + col * 4.1, y = 1.45 + row * 2.6;
+    card(s, x, y, 3.9, 2.4);
+    iconCircle(s, st[0], x + 0.25, y + 0.25, 0.6, st[4]);
+    pill(s, st[3], x + 2.55, y + 0.4, 1.1, st[4], st[4] === C.accent2 ? C.text1 : C.background1);
+    txt(s, st[1], { x: x + 0.25, y: y + 1.0, w: 3.45, h: 0.4, fontSize: 16, bold: true });
+    txt(s, st[2], { x: x + 0.25, y: y + 1.4, w: 3.45, h: 0.95, fontSize: 13, color: C.text2 });
+  });
+
+  s = content("Knowing it's in, and data for free", "Plan B");
+  card(s, M, 1.45, 5.9, 5.2);
+  txt(s, "Success without F/T", { x: M + 0.3, y: 1.65, w: 5.3, h: 0.4, fontSize: 20, bold: true });
+  const okSig = [
+    [I.mic, "Listen for the click", "A USB microphone by the socket; a latch click is a sharp audio onset. The judges hear it too"],
+    [I.eye, "Coloured band on the plug", "Tape at the full-insertion depth: any colour still visible to the wrist camera = not seated"],
+    [I.ruler, "Depth + pull test", "Tool Z at nominal depth ± 0.5 mm; retract 1 mm closed: if the plug follows, not latched"],
+    [I.bolt, "Continuity (ask)", "If we may wire the board: an LED or GPIO gives ground truth and a free label"],
+  ];
+  okSig.forEach((o, i) => {
+    const y = 2.2 + i * 1.08;
+    iconCircle(s, o[0], M + 0.3, y + 0.05, 0.55, i === 3 ? C.accent4 : C.accent3);
+    txt(s, o[1], { x: M + 1.05, y, w: 4.6, h: 0.35, fontSize: 15, bold: true });
+    txt(s, o[2], { x: M + 1.05, y: y + 0.36, w: 4.6, h: 0.65, fontSize: 12, color: C.text2 });
+  });
+  card(s, M + 6.1, 1.45, 6.03, 5.2, C.text1);
+  txt(s, "Self-resetting data loop", { x: M + 6.4, y: 1.65, w: 5.4, h: 0.4, fontSize: 20, bold: true, color: C.background1 });
+  const loopSt = ["Random start offset", "Insert", "Auto-label", "Unplug"];
+  loopSt.forEach((l, i) => {
+    const x = M + 6.4 + i * 1.4;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 2.3, w: 1.2, h: 0.75, fill: { color: [C.accent4, C.accent1, C.accent2, C.accent3][i] }, line: { width: 0, color: C.text1 }, rectRadius: 0.08, objectName: nm("loop") });
+    txt(s, l, { x: x + 0.05, y: 2.3, w: 1.1, h: 0.75, fontSize: 12, bold: true, align: "center", valign: "middle", color: i === 2 ? C.text1 : C.background1 });
+    if (i < 3) arrow(s, x + 1.2, 2.67, x + 1.4, 2.67);
+  });
+  s.addText(bullets([
+    [{ text: "Insertion is reversible: ", options: { bold: true, color: C.accent2 } }, { text: "the robot collects its own labelled attempts, no teleop." }],
+    [{ text: "Labels: ", options: { bold: true, color: C.accent2 } }, { text: "click + band + pull test (+ continuity). No human labelling." }],
+    [{ text: "Trains: ", options: { bold: true, color: C.accent2 } }, { text: "a seated / jammed classifier on wrench traces; an offset regressor from the wrist image; later residual RL." }],
+    [{ text: "Safety: ", options: { bold: true, color: C.accent5 } }, { text: "someone at the e-stop for every new motion pattern, and while it runs." }],
+  ], 14, C.background1), { x: M + 6.4, y: 3.3, w: 5.5, h: 3.2, isTextBox: true, margin: 0, valign: "top", objectName: nm("t") });
+
+  s = content("Cheapest tests first: four answers before any design", "Plan B");
+  const tests = [
+    ["1", "Estimated wrench on a kitchen scale", "1 h, slow descents", "Does the estimate see 5 N? 10 N? Noise, drift?", "Whether it is our force signal"],
+    ["2", "Microphone click", "15 min, no robot", "Does a laptop mic hear a latch by hand?", "Click detection without F/T"],
+    ["3", "Print RCC fingertips", "~2 h print, in parallel", "Do 2–3 stiffnesses centre a plug by hand?", "Compliance without impedance"],
+    ["4", "Grasp repeatability", "1 h, no contact", "Plug offset in the fingers over 20 grasps (wrist camera)", "Cradle, camera correction, or neither"],
+  ];
+  const trows = [[H("#"), H("Test"), H("Cost"), H("Question"), H("Decides")]]
+    .concat(tests.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: j === 1, color: j === 0 ? C.accent1 : C.text1, fill: { color: i % 2 ? C.background1 : C.background2 } } }))));
+  s.addTable(trows, { x: M, y: 1.45, w: 12.13, colW: [0.45, 3.2, 2.2, 3.4, 2.88], fontSize: 14, color: C.text1, rowH: 0.7, border: { type: "none" }, margin: [5, 8, 5, 8], valign: "middle", objectName: nm("table") });
+  card(s, M, 5.2, 12.13, 1.45, C.text1);
+  iconCircle(s, I.gauge, M + 0.3, 5.55, 0.7, C.accent2);
+  txt(s, [
+    { text: "If the estimate sees 5 N, ", options: { bold: true, color: C.accent2 } },
+    { text: "this section is the plan on any cell-api cell. If it doesn't, the camera-read flexure and the microphone carry the sensing, and the estimate only catches hard jams. Someone at the e-stop for test 1.", options: { color: C.background1 } },
+  ], { x: M + 1.3, y: 5.2, w: 10.6, h: 1.45, fontSize: 15, valign: "middle" });
+
   // ======================= Section: Plan =======================
-  section("05", "Plan and team", "Plan");
+  section("06", "Plan and team", "Plan");
 
   s = content("Build order: the critical path first", "Plan");
   const riskC = { High: C.accent5, Med: C.accent1, Low: C.text2 };
   const order = [
-    ["0", "API + F/T smoke test", "Moves, gripper, cameras, wrench rate / noise / drift, compliance mode? Blocks everything", "1â€“3 h", "High"],
-    ["1", "Fingertips + fixtures", "Print V-groove fingertips and a flexure insert; fiducial on the board", "2â€“3 h", "Med"],
-    ["2", "Walking skeleton", "State machine on stubs + scripted reach to a taught pose", "1â€“2 h", "Low"],
-    ["3", "Guarded insert at a known pose", "The critical path: contact threshold, spiral, force cap, click, pull test", "6â€“10 h", "High"],
-    ["4", "Localisation", "Fiducial pose â†’ wrist-camera alignment; board moved by Â±20 mm", "3â€“5 h", "Med"],
-    ["5", "Reach policy", "In parallel: data conversion â†’ GR00T fine-tune; scripted reach until it wins", "6â€“8 h", "Med"],
+    ["0", "API + force-signal test", "Moves, gripper, cameras; estimated wrench checked on a kitchen scale (section 05). Blocks everything", "1–3 h", "High"],
+    ["1", "Fingertips + fixtures", "Print V-groove fingertips, a flexure insert and a plug cradle; teach socket + pick poses", "2–3 h", "Med"],
+    ["2", "Walking skeleton", "State machine on stubs + scripted reach to a taught pose", "1–2 h", "Low"],
+    ["3", "Guarded insert at a known pose", "The critical path: contact threshold, spiral, force cap, click, pull test", "6–10 h", "High"],
+    ["4", "Plug localisation (stretch)", "Only after the fixed plug works: context camera finds a moved plug → grasp → wrist-camera check", "3–5 h", "Med"],
+    ["5", "Reach policy", "In parallel: data conversion → GR00T fine-tune; scripted reach until it wins", "6–8 h", "Med"],
     ["6", "Orchestrator, UI, log", "Live trace and attempt log: our run-quality evidence", "4 h", "Low"],
   ];
   const orows = [[H("#"), H("Step"), H("What"), H("Hours"), H("Risk")]]
@@ -608,10 +715,10 @@ function arrow(slide, x1, y1, x2, y2) {
   // Work packages
   s = content("Four work packages and a PM", "Plan");
   const wps = [
-    ["A Â· Insert + force", "Robotics", "INTERFACE", "insert(pose) â†’ ok, trace, reason; force cap", "Guarded insert + click + pull test at a taught pose", "Tilt search, RL correction, jam recovery", "orange"],
-    ["B Â· Perception", "CV", "INTERFACE", "locate() â†’ socket pose; align() â†’ < 0.5 mm", "Fiducial pose, wrist-camera alignment", "Moved board, keypoints without a fiducial", "blue"],
-    ["C Â· Reach policy", "Learning", "INTERFACE", "reach(target) â†’ pre-insert pose, grasp ok", "Data converted, scripted reach as fallback", "GR00T fine-tune, A/B vs baseline", "green"],
-    ["D Â· Orchestrator + UI", "Software", "INTERFACE", "State machine, attempt log, web UI", "Stub E2E, live F/T trace, start / stop", "Click marker, failure explanations", "black"],
+    ["A · Insert + force", "Robotics", "INTERFACE", "insert(pose) → ok, trace, reason; force cap", "Guarded insert + click + pull test at a taught pose", "Tilt search, RL correction, jam recovery", "orange"],
+    ["B · Perception", "CV", "INTERFACE", "locate_plug() → pose on the table; grasp_ok() from width", "Taught socket + pick poses, grasp check", "Moved plug found by the context camera", "blue"],
+    ["C · Reach policy", "Learning", "INTERFACE", "reach(target) → pre-insert pose, grasp ok", "Data converted, scripted reach as fallback", "GR00T fine-tune, A/B vs baseline", "green"],
+    ["D · Orchestrator + UI", "Software", "INTERFACE", "State machine, attempt log, web UI", "Stub E2E, live F/T trace, start / stop", "Click marker, failure explanations", "black"],
     ["PM", "Project manager", "OWNS", "Organiser questions, interface freeze, print queue", "Run log + metrics sheet, backup video", "Rehearsals, pitch, pipeline self-assessment", "grey"],
   ];
   wps.forEach((r, i) => {
@@ -637,7 +744,7 @@ function arrow(slide, x1, y1, x2, y2) {
     ["L1", "+ guarded spiral, force cap, click, pull test", "Reasonable goal", "Gate 2"],
     ["L2", "+ localisation, jam recovery, backup video", "Run quality", "Gate 3"],
     ["L3", "+ GR00T reach, A/B vs baseline", "Pipeline", "Gate 4"],
-    ["L4", "+ RL correction, moved board, live trace", "Stretch + creativity", "Freeze"],
+    ["L4", "+ moved plug, RL correction, live trace", "Stretch + creativity", "Freeze"],
   ];
   ladder.forEach((l, i) => {
     const y = 6.0 - i * 1.0, x = M + i * 0.5;
@@ -652,17 +759,17 @@ function arrow(slide, x1, y1, x2, y2) {
   txt(s, "Each rung is committed and tagged in git before the next starts. If a rung is not ready at its gate, we demo the rung below.", { x: 11.3, y: 1.6, w: 1.45, h: 4.2, fontSize: 14, color: C.text2 });
 
   // ======================= Section: Judge =======================
-  section("06", "The judge's questions", "Judge");
+  section("07", "The judge's questions", "Judge");
 
   s = content("Judge: what about the insertion going wrong?", "Judge");
   const jq = [
-    ["Connector grasped rotated", "V-groove fingers fix yaw; width check after the grasp; wrong width â†’ regrasp"],
-    ["Board moved by a judge", "Re-locate from the fiducial every attempt; never cache the socket pose"],
-    ["Jammed on the edge", "Force rises with no Z progress â†’ back off 2 mm, re-zero, search again"],
-    ["Half-seated, not latched", "No click or failed pull test â†’ not done; retry, never report 'in'"],
+    ["Connector grasped rotated", "V-groove fingers fix yaw; width check after the grasp; wrong width → regrasp"],
+    ["Plug placed elsewhere", "Find it with the context camera every attempt; the wrist camera checks its pose in the fingers"],
+    ["Jammed on the edge", "Force rises with no Z progress → back off 2 mm, re-zero, search again"],
+    ["Half-seated, not latched", "No click or failed pull test → not done; retry, never report 'in'"],
     ["Cable pulls it off-axis", "Grip the housing close to the plug face; flexure absorbs the rest"],
     ["Too much force on the board", "Hard cap below the connector's rated insertion force; abort and log"],
-    ["F/T drift or noise", "Re-zero in free air before every contact; filter, then threshold"],
+    ["F/T or current drift, noise", "Re-zero (or record a free-air reference) before every contact; filter, then threshold"],
     ["No software e-stop", "UI stop acts between steps; one person always at the hardware e-stop"],
   ];
   jq.forEach((q, i) => {
@@ -675,11 +782,11 @@ function arrow(slide, x1, y1, x2, y2) {
 
   s = content("Judge: is your pipeline real?", "Judge");
   s.addText(bullets([
-    [{ text: "\"Did the NVIDIA tools change the result?\" ", options: { bold: true } }, { text: "A/B on the same board poses: baseline, baseline + our insert, GR00T reach + our insert." }],
+    [{ text: "\"Did the NVIDIA tools change the result?\" ", options: { bold: true } }, { text: "A/B on the same plug start poses: baseline, baseline + our insert, GR00T reach + our insert." }],
     [{ text: "\"Why not one end-to-end policy?\" ", options: { bold: true } }, { text: "The last millimetre is decided by force, and a camera-driven policy at 15 Hz can't feel a jam. We learned where pixels are enough." }],
     [{ text: "\"Isn't the insert just a script?\" ", options: { bold: true } }, { text: "Yes on Day 1, by design: it's what wins in industry. Its attempt log trains the Day 2 correction." }],
     [{ text: "\"What happens in a real factory?\" ", options: { bold: true } }, { text: "New connector = new fingertips + thresholds from 20 attempts, no full retraining." }],
-    [{ text: "\"What breaks first?\" ", options: { bold: true } }, { text: "Answer with measured limits: largest board offset, success rate, cycle time, peak force." }],
+    [{ text: "\"What breaks first?\" ", options: { bold: true } }, { text: "Answer with measured limits: largest plug offset, success rate, cycle time, peak force." }],
   ], 15), { x: M, y: 1.45, w: 8.0, h: 5.3, isTextBox: true, margin: 0, valign: "top", objectName: nm("t") });
   card(s, 9.0, 1.45, 3.73, 5.2, C.text1);
   iconCircle(s, I.gavel, 9.3, 1.75, 0.8, C.accent1);
@@ -688,11 +795,11 @@ function arrow(slide, x1, y1, x2, y2) {
   s = content("Decisions before we start", "Judge");
   const dec = [
     ["1", "Approach", "Option C: learned reach + engineered insert. Agree?"],
-    ["2", "Compliance", "Flexure + guarded steps by default; switch if the cell has impedance"],
-    ["3", "Owners", "Names on work packages Aâ€“D and the PM"],
+    ["2", "Compliance", "Printed RCC fingertips by default (cell-api has no impedance); guarded steps on top"],
+    ["3", "Owners", "Names on work packages A–D and the PM"],
     ["4", "GR00T", "Fine-tune the reach on the given data, or spend that time on reliability"],
-    ["5", "Prints", "V-groove fingertips, flexure insert, fiducial mount: first thing"],
-    ["6", "Questions", "Organiser questions first: compliance mode and F/T location"],
+    ["5", "Prints", "V-groove fingertips, flexure insert, plug cradle: first thing"],
+    ["6", "Sensing", "No F/T sensor: section 05, estimated wrench + microphone + band"],
   ];
   dec.forEach((d, i) => {
     const col = i % 2, row = Math.floor(i / 2);
@@ -702,11 +809,11 @@ function arrow(slide, x1, y1, x2, y2) {
     txt(s, d[1], { x: x + 1.0, y: y + 0.2, w: 4.7, h: 0.4, fontSize: 16, bold: true, color: i === 0 ? C.background1 : C.text1 });
     txt(s, d[2], { x: x + 1.0, y: y + 0.62, w: 4.7, h: 0.8, fontSize: 14, color: i === 0 ? C.background1 : C.text2 });
   });
-  txt(s, "Background: _analysis/2026-12-12-c03-research/ in our repo. Sources on the next slide.", { x: M, y: 6.6, w: 12.13, h: 0.3, fontSize: 12, color: C.text2, italic: true });
+  txt(s, "Background in our repo: _analysis/2026-12-12-c03-research/ and _analysis/2026-12-12-cable-insertion-brainstorm/. Sources on the next slide.", { x: M, y: 6.6, w: 12.13, h: 0.3, fontSize: 12, color: C.text2, italic: true });
 
   s = content("Sources", "Judge");
   s.addText(bullets([
-    "Forgis Ã— NVIDIA hackathon post (Open Robotics Discourse, 2 Dec 2026) and Luma event page",
+    "Forgis × NVIDIA hackathon post (Open Robotics Discourse, 2 Dec 2026) and Luma event page",
     "Intrinsic AI for Industry Challenge (intrinsic.ai/events/ai-for-industry-challenge); Datameister qualifier write-up",
     "numpy + OpenCV cable-insertion entry, 294.1/300 qualifier (agihunt.info, secondary source)",
     "Luo et al., HIL-SERL: precise and dexterous manipulation via human-in-the-loop RL (2024)",

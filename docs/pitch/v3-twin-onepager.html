@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real2sim twin one-pager</title>
+<meta name="claude:search" content="A one-page architecture overview of a robot cable-insertion system with a live simulation twin: a robot arm cell on one side, its simulated copy on the other, and a monitor that compares them. Shows a version roadmap, the layers of the sim-versus-real disagreement monitor, the NVIDIA tools used in development and rollout, and where each part runs. Clean light style with one diagram, like a pitch one-pager or system architecture poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#06222e);--ice:light-dark(#dff1f7,#0b3242);--ink:light-dark(#06222e,#e9f6fa);
+--mute:light-dark(#4a6470,#9dbac5);--line:light-dark(#b9d6e0,#24505f);--acc:light-dark(#e0145f,#ff5c97);--card:light-dark(#ffffff,#082a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.ice{background:var(--ice)}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:18ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:20px}
+p{margin:0}
+.sub{color:var(--mute);margin-top:14px;max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mute);background:var(--card)}
+.chip.hot{border-color:var(--acc);color:var(--acc)}
+figure{margin:28px 0 0}
+svg.dia{display:block;width:100%;height:auto;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:70ch}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step.now{border:2px solid var(--acc)}
+.step b{font-family:"Space Grotesk",sans-serif;font-size:30px;display:block;line-height:1}
+.step .st{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.step.now .st{color:var(--acc)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.why{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.why li{display:flex;gap:12px;align-items:baseline}
+.why .k{font-family:"Space Grotesk",sans-serif;font-weight:600;min-width:7.5em}
+.lay{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;align-items:center}
+.row .id{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:20px}
+.bar{background:var(--ice);border-radius:8px;position:relative;height:44px;overflow:hidden}
+.ice .bar{background:var(--card)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);opacity:.12}
+.row.stop .fill{background:var(--acc);opacity:.22}
+.bar span{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;height:100%;padding:0 12px;font-size:14px;white-space:nowrap;overflow:hidden}
+.bar em{font-style:normal;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col h3{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 8px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.tool b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.tool small{display:block;font-size:14px;color:var(--mute)}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:6px;display:inline-block}
+.tag.b{color:var(--acc);border-color:var(--acc)}
+.where{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.where div{border-top:2px solid var(--ink);padding-top:10px}
+.where b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.where small{color:var(--mute);font-size:14px}
+footer{font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+@media(max-width:820px){.road,.stack,.where{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.road,.stack,.where{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="in">
+  <h1>The real arm only does what the twin has already done</h1>
+  <p class="sub">The real cell and its Isaac Sim twin run side by side. Each pick is rehearsed in sim first, then the real arm replays the same commands. A monitor compares sim and real all the time: if they agree, keep going; if not, resync or stop.</p>
+  <div class="meta"><span class="chip">Cable insertion, Forgis x NVIDIA</span><span class="chip">UFactory 850 + WSG 50</span><span class="chip hot">v3 proposed, prototype in progress</span></div>
+
+  <figure>
+  <svg class="dia" viewBox="0 0 980 430" role="img" aria-label="The real cell and the Isaac Sim twin side by side. The twin rehearses the pick and sends the same servo batches to the real arm; the real cell syncs joints and object poses back; a monitor between them compares both and decides agree, resync or stop.">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
+      <g id="arm">
+        <rect x="-34" y="-4" width="68" height="20" rx="4"/>
+        <path d="M0 0V-92L88-150L172-112V-84" fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="0" cy="-92" r="10"/><circle cx="88" cy="-150" r="10"/><circle cx="172" cy="-112" r="9"/>
+        <path d="M160-84h24M162-84v20M182-84v20" fill="none" stroke-width="5" stroke-linecap="round"/>
+        <rect x="165" y="-66" width="14" height="10" rx="2"/>
+      </g>
+      <g id="desk">
+        <rect x="-50" y="16" width="270" height="10" rx="2"/>
+        <rect x="140" y="-8" width="90" height="24" rx="3" fill="none" stroke-width="2"/>
+        <rect x="200" y="-4" width="14" height="8"/>
+      </g>
+    </defs>
+
+    <rect x="10" y="20" width="330" height="390" rx="18" fill="var(--ice)"/>
+    <rect x="640" y="20" width="330" height="390" rx="18" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="30" y="52" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="20" fill="currentColor">Real cell</text>
+    <text x="30" y="74" font-size="13" fill="var(--mute)">UF850, cam1 + wrist cam, cell_api</text>
+    <text x="660" y="52" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="20" fill="var(--acc)">Isaac Sim twin</text>
+    <text x="660" y="74" font-size="13" fill="var(--mute)">every object a prim, headless</text>
+
+    <g transform="translate(90 318)" fill="currentColor" stroke="currentColor"><use href="#arm"/><use href="#desk"/></g>
+    <g transform="translate(278 118)" fill="currentColor"><rect x="-16" y="-10" width="32" height="20" rx="4"/><path d="M-8 10L-60 150M8 10L40 150" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".5"/></g>
+    <text x="252" y="104" font-size="12" fill="var(--mute)" text-anchor="end">cam1</text>
+
+    <g transform="translate(720 318)" fill="var(--acc)" stroke="var(--acc)"><use href="#arm"/><use href="#desk"/></g>
+    <g transform="translate(720 318)" fill="none" stroke="currentColor" opacity=".28"><path d="M0 0V-92L92-146L176-106V-80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="660" y="100" font-size="13" fill="var(--mute)">grey ghost = real joints</text>
+
+    <path d="M636 118H344" stroke="var(--acc)" stroke-width="3" fill="none" marker-end="url(#aa)"/>
+    <text x="490" y="104" font-size="13" text-anchor="middle" fill="var(--acc)">replay: the same servo batches</text>
+
+    <path d="M344 372H636" stroke="currentColor" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+    <text x="490" y="396" font-size="13" text-anchor="middle" fill="currentColor">sync: joints 125 Hz, object poses 1–5 Hz</text>
+
+    <rect x="400" y="176" width="180" height="128" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+    <text x="490" y="206" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="currentColor">Monitor</text>
+    <text x="490" y="228" font-size="12" text-anchor="middle" fill="var(--mute)">sim vs real</text>
+    <text x="428" y="262" font-size="13" fill="currentColor">agree</text>
+    <text x="474" y="262" font-size="13" fill="currentColor">resync</text>
+    <text x="530" y="262" font-size="13" fill="var(--acc)" font-weight="600">stop</text>
+    <text x="490" y="288" font-size="12" text-anchor="middle" fill="var(--mute)">STOP is never gated</text>
+    <path d="M344 240H396" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+    <path d="M636 240H584" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+    <text x="370" y="230" font-size="12" text-anchor="middle" fill="var(--mute)">real</text>
+    <text x="610" y="230" font-size="12" text-anchor="middle" fill="var(--mute)">plan</text>
+
+    <text x="900" y="300" font-size="12" text-anchor="end" fill="var(--mute)">1. rehearse the pick</text>
+  </svg>
+  <figcaption>Rehearse in sim, replay on the real arm, watch both. One control code (SimCell) drives the twin and the real cell through the same interface.</figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="band ice">
+<div class="in">
+  <h2>From script to twin</h2>
+  <div class="road">
+    <div class="step"><b>v1</b><div class="st">active</div>Scripted pick and move, closed-loop insertion.</div>
+    <div class="step"><b>v2</b><div class="st">proposed</div>Pose estimation of plug and socket; the trajectory comes from the poses.</div>
+    <div class="step now"><b>v3</b><div class="st">proposed, building</div>Live twin. The pick is rehearsed in sim and replayed on the real arm.</div>
+    <div class="step"><b>v4</b><div class="st">next</div>v2 + v3: poses keep the twin in sync and feed the monitor.</div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="in split">
+  <div>
+    <h2>Why the twin leads the pick</h2>
+    <ul class="why">
+      <li><span class="k">Free space</span><span>Sim and real should match almost exactly.</span></li>
+      <li><span class="k">Millimetres</span><span>Within what the cameras see.</span></li>
+      <li><span class="k">Grasp</span><span>The plug is fixed to the gripper on close; no grasp physics to fake.</span></li>
+      <li><span class="k">Last millimetre</span><span>Stays with the closed insertion loop.</span></li>
+    </ul>
+  </div>
+  <div>
+    <h2>The monitor, fast to slow</h2>
+    <div class="lay" id="lay"></div>
+    <p class="note">Bar length: how often the layer checks (log scale). Thresholds are set after a null run at the cell.</p>
+  </div>
+</div>
+</section>
+
+<section class="band ice">
+<div class="in">
+  <h2>NVIDIA stack</h2>
+  <div class="stack" id="stack"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="in">
+  <h2>Where it runs</h2>
+  <div class="where">
+    <div><b>Laptop, RTX A5500</b><small>Isaac Sim headless, SimCell, monitor, demo UI. Next to the cell.</small></div>
+    <div><b>Brev L40S, on demand</b><small>The twin moves here only if the laptop is too slow. Starts with one command, stops itself when idle.</small></div>
+    <div><b>RTX PRO 6000 box</b><small>GR00T training, batch rehearsal, heavy pose models.</small></div>
+    <div><b>Jetson Orin Nano</b><small>The cell gateway: robot, cameras, gripper. The fast stop check moves here if Wi-Fi is too jittery.</small></div>
+  </div>
+</div>
+</section>
+
+<footer class="band">
+<div class="in">
+  Related work: Real-is-Sim (RAI Institute, 2025, <a href="https://arxiv.org/abs/2504.03597">arXiv 2504.03597</a>): the policy acts in a synced twin, the real robot follows; we add the disagreement monitor. Status 2026-12-12: proposed (KIT-ADR-006); no v3 results yet.
+</div>
+</footer>
+
+<script>
+{
+const lay=[
+  {id:"L0",what:"Joints, effort, gripper",rate:"125 Hz",act:"stop",w:100,stop:1},
+  {id:"L1",what:"Render twin vs camera, poses",rate:"1–5 Hz",act:"resync",w:52},
+  {id:"L2",what:"Full pose re-estimate",rate:"on trigger",act:"replan",w:24},
+  {id:"L3",what:"Cosmos Reason judge",rate:"per phase",act:"explain",w:12}
+];
+document.getElementById('lay').innerHTML=lay.map(l=>`<div class="row${l.stop?' stop':''}"><span class="id">${l.id}</span><div class="bar"><div class="fill" style="width:${l.w}%"></div><span>${l.what}<em>${l.rate} · ${l.act}</em></span></div></div>`).join('');
+const stack=[
+  {h:"Development",t:[
+    ["Isaac Sim 6.0","The twin scene in OpenUSD, PhysX SDF contacts","building"],
+    ["cuMotion","Collision-aware trajectories for the UF850","planned"],
+    ["GR00T N1.7","Policy fine-tuning on our demonstrations","planned"],
+    ["Cosmos Transfer","Augmenting the training videos","planned"]]},
+  {h:"Rollout",t:[
+    ["Isaac Sim headless","Rehearsal, ghost arm, rendering for render-and-compare","building"],
+    ["FoundationPose","6-DoF pose from CAD for resync","stretch"],
+    ["Cosmos Reason","Judge at phase boundaries","stretch"],
+    ["Jetson Orin Nano","The cell's ROS 2 gateway","given"]]},
+  {h:"Roadmap",t:[
+    ["Isaac Lab","Many twins in parallel: predict before acting","v4"],
+    ["Newton","GPU physics, cables later","v4"]]}
+];
+document.getElementById('stack').innerHTML=stack.map(c=>`<div class="col"><h3>${c.h}</h3>${c.t.map(([n,r,s])=>`<div class="tool"><b>${n}</b><small>${r}</small><span class="tag${s==='building'||s==='running'?' b':''}">${s}</span></div>`).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>

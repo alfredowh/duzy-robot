@@ -1,0 +1,20 @@
+[project]
+name = "sim"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "cell-api[images]",
+    "gdown>=6.5.2",
+    "matplotlib>=3.11.2",
+    "networkx>=3.6.1",
+    "numpy>=2.4.6",
+    "pyyaml>=6.0.4",
+    "rtree>=1.4.1",
+    "scipy>=1.17.1",
+    "shapely>=2.2.0",
+    "trimesh>=5.2.4",
+    "usd-core>=26.11",
+]
+
+[tool.uv.sources]
+cell-api = { path = "../cell/forgisx-cell-api", editable = true }

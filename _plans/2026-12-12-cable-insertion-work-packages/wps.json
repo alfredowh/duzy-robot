@@ -1,0 +1,1129 @@
+{
+ "updated": "2026-12-12",
+ "slots": [
+  {
+   "id": "cell",
+   "name": "Cell I/O",
+   "required": true,
+   "sig": "CellIO: move_j / servo / gripper / images / state (incl. effort, estimated wrench) / record / stop; AttemptLog.write(attempt)",
+   "why": "Every module talks to the robot only through this; stub mode lets everyone work without the cell"
+  },
+  {
+   "id": "reach",
+   "name": "Grasp + reach",
+   "required": true,
+   "sig": "reach(plug_pose | None) -> PreInsert{tcp_pose, grasp_ok, width}",
+   "why": "Picks the plug and carries it to the pre-insert pose 5 mm above the socket"
+  },
+  {
+   "id": "insert",
+   "name": "Insert",
+   "required": true,
+   "sig": "insert(pre: PreInsert, offset) -> InsertResult{ok, depth_mm, trace, reason}",
+   "why": "The last 5 mm: contact, search, force cap, back-off"
+  },
+  {
+   "id": "verify",
+   "name": "Verify",
+   "required": true,
+   "sig": "verify(attempt) -> Seated{seated, confidence, signals}",
+   "why": "Never report 'in' without it: click, depth, pull test"
+  },
+  {
+   "id": "orchestrate",
+   "name": "Orchestrator + UI",
+   "required": true,
+   "sig": "run(track.yaml, n) -> attempts; web UI start / stop / live trace",
+   "why": "Loads the modules named in track.yaml; the track is a config, not a code change"
+  },
+  {
+   "id": "hardware",
+   "name": "Fingers + fixtures",
+   "required": true,
+   "sig": "Printed parts + configs/hardware.yaml (tip stiffness, cradle pose)",
+   "why": "Compliance and a repeatable grasp: there is no F/T and no impedance mode"
+  },
+  {
+   "id": "locate",
+   "name": "Locate",
+   "required": false,
+   "sig": "locate_plug(ctx_img) -> plug_pose; grasp_offset(wrist_img) -> (dx, dy, dyaw)",
+   "why": "Needed for the stretch (plug moved); grasp offset helps Day 1"
+  },
+  {
+   "id": "data",
+   "name": "Data",
+   "required": false,
+   "sig": "LeRobot v2 dataset dir + modality.json + dataset card",
+   "why": "Feeds every learned module"
+  },
+  {
+   "id": "sim",
+   "name": "Sim scene",
+   "required": false,
+   "sig": "sim/scene.usd + Isaac Lab env id",
+   "why": "Feeds RL and synthetic data"
+  },
+  {
+   "id": "explain",
+   "name": "Explain",
+   "required": false,
+   "sig": "explain(attempt) -> {cause, suggestion}",
+   "why": "Failure reasoning for the UI, the log and the retry choice"
+  },
+  {
+   "id": "eval",
+   "name": "Eval + pitch",
+   "required": true,
+   "sig": "ab_run(tracks, start_poses) -> metrics.csv; demo script; backup video",
+   "why": "Turns runs into the numbers the judges score"
+  }
+ ],
+ "wps": [
+  {
+   "id": "P0",
+   "name": "Cell platform and safety",
+   "group": "Foundation",
+   "slots": [
+    "cell"
+   ],
+   "hours": "4-6",
+   "goal": "One wrapper around cell_api that every module uses, with a stub mode, the attempt log and the safety layer.",
+   "out": "code/cable/cell_io.py (real + stub), AttemptLog JSONL schema, configs/poses.yaml (taught poses), safety layer (current cap, workspace box, timeouts)",
+   "deps": [],
+   "needs": "cell 04, CELL_TOKEN",
+   "risk": "Low",
+   "day1": "Stub and real mode both run a taught move; recording on; log schema frozen by 14:00",
+   "day2": "Servo bridge shared with P6 (chunks -> servo, 0.5 rad/s, <= 0.1 rad per target)",
+   "skills": "Python, robotics"
+  },
+  {
+   "id": "P1",
+   "name": "Hardware and fixtures",
+   "group": "Foundation",
+   "slots": [
+    "hardware"
+   ],
+   "hours": "3 + print time",
+   "goal": "Printed parts that make the grasp repeatable and the insert compliant.",
+   "out": "V-groove RCC fingertips (2-3 stiffnesses), plug cradle, wrist camera mount (if not on the cell), mic mount, coloured band on the plug",
+   "deps": [],
+   "needs": "3D printer, calipers, connector sample",
+   "risk": "Med",
+   "day1": "Tips and cradle printed and mounted by 16:00",
+   "day2": "Best stiffness chosen from the P2 attempt log",
+   "skills": "CAD, printing"
+  },
+  {
+   "id": "P2",
+   "name": "Scripted grasp and insert",
+   "group": "Engineered",
+   "slots": [
+    "reach",
+    "insert"
+   ],
+   "hours": "8-10",
+   "goal": "Taught poses, straight push on compliant tips, spiral fallback, jam back-off, 3 strikes then regrasp.",
+   "out": "reach_scripted(), insert_scripted() with the slot signatures",
+   "deps": [
+    "P0",
+    "P1"
+   ],
+   "needs": "cell 04, person at the e-stop",
+   "risk": "Med",
+   "day1": "Latched insertion at the fixed plug pose, 5 tries",
+   "day2": ">= 9/10 at the fixed pose; jam recovery works live",
+   "skills": "Robotics"
+  },
+  {
+   "id": "P3",
+   "name": "Contact sensing and verify",
+   "group": "Engineered",
+   "slots": [
+    "verify"
+   ],
+   "hours": "6-8",
+   "goal": "Force-aware without an F/T sensor: the controller's estimated wrench and joint torques (from currents), a microphone click, the coloured band, the pull test.",
+   "out": "contact.py (estimated wrench stream, contact event), verify(); kitchen-scale calibration of the estimate in N",
+   "deps": [
+    "P0"
+   ],
+   "needs": "kitchen scale, USB mic",
+   "risk": "High",
+   "day1": "Estimated wrench sees contact; pull test and depth check in verify()",
+   "day2": "Seated / jammed classifier on the logged traces (with the click and the band as labels)",
+   "skills": "Signal processing"
+  },
+  {
+   "id": "P4",
+   "name": "Perception",
+   "group": "Engineered",
+   "slots": [
+    "locate"
+   ],
+   "hours": "5-7",
+   "goal": "Wrist camera: grasp offset of the plug in the fingers. Context camera: find a moved plug (stretch).",
+   "out": "grasp_offset(), locate_plug(); hand-eye with cell.calibrate (ChArUco)",
+   "deps": [
+    "P0"
+   ],
+   "needs": "wrist + context camera",
+   "risk": "Med",
+   "day1": "Grasp offset in mm from the wrist image, repeatable over 20 grasps",
+   "day2": "locate_plug() finds a plug moved by +-50 mm",
+   "skills": "OpenCV"
+  },
+  {
+   "id": "P5",
+   "name": "Data pipeline",
+   "group": "Learning",
+   "slots": [
+    "data"
+   ],
+   "hours": "4-6",
+   "goal": "Organisers' dataset and our own recordings in one LeRobot v2 format that GR00T loads; self-resetting auto-label loop.",
+   "out": "data/cable-*/ (LeRobot v2 + modality.json), converter script, dataset card, Flora demo scores",
+   "deps": [
+    "P0"
+   ],
+   "needs": "dataset access, disk (local-only/)",
+   "risk": "Med",
+   "day1": "Given dataset converted and loading in the GR00T dataloader by 18:00",
+   "day2": "Our scripted attempts converted and added (auto-labelled)",
+   "skills": "Python, data"
+  },
+  {
+   "id": "P6",
+   "name": "VLA: GR00T setup, training, inference",
+   "group": "Learning",
+   "slots": [
+    "reach"
+   ],
+   "hours": "10-14 + training",
+   "goal": "GR00T N1.7 fine-tuned for grasp + reach to the pre-insert pose, served to the cell through the servo bridge.",
+   "out": "training config (NEW_EMBODIMENT, wrist + context cams, 6 joints + gripper), checkpoints, policy server, reach_vla() with the reach signature",
+   "deps": [
+    "P0",
+    "P5"
+   ],
+   "needs": "local 2x RTX PRO 6000 (~6 h per 10k steps); Brev 8x L40S for a parallel run",
+   "risk": "High",
+   "day1": "Tiny run end to end; inference server answers; training of the real run started by 20:00",
+   "day2": "Checkpoint on the robot; A/B against reach_scripted() on the same start poses",
+   "skills": "ML, PyTorch"
+  },
+  {
+   "id": "P7",
+   "name": "Augmentation (Cosmos Transfer)",
+   "group": "Learning",
+   "slots": [
+    "data"
+   ],
+   "hours": "4",
+   "goal": "Re-light and re-texture the demo videos so the VLA survives venue light; actions unchanged.",
+   "out": "augmented LeRobot dataset",
+   "deps": [
+    "P5"
+   ],
+   "needs": "H100 or L40S, 2-4 GPU-h",
+   "risk": "Med",
+   "day1": "10 clips augmented and checked by eye",
+   "day2": "Augmented set in a P6 run, compared with the plain one",
+   "skills": "ML"
+  },
+  {
+   "id": "P8",
+   "name": "Automatic scene building (video to USD)",
+   "group": "Sim",
+   "slots": [
+    "sim"
+   ],
+   "hours": "8-10",
+   "goal": "One command turns a phone video of the cell into a metric USD scene in Isaac Sim with the robot, gripper, board, connector and cameras: no GUI steps, so it can be rebuilt any time.",
+   "out": "build_scene.py: video -> frames -> camera poses (COLMAP) -> NuRec / 3DGUT reconstruction -> USD; ChArUco in the video sets scale and table frame; UF850 URDF->USD at the hand-eye base pose; WSG prismatic fingers; collision proxies for table, board, connector (~1 mm clearance); wrist + context cameras from calibration -> sim/scene.usd",
+   "deps": [],
+   "needs": "phone, Brev duzy-gpu (L40S)",
+   "risk": "High",
+   "day1": "build_scene.py runs end to end on one video; robot sits at the right place in the scene",
+   "day2": "Rebuild from a new video without hand edits; stretch: live scene update during the demo",
+   "skills": "Isaac Sim, 3D"
+  },
+  {
+   "id": "P9",
+   "name": "RL in Isaac Lab",
+   "group": "Sim",
+   "slots": [
+    "insert"
+   ],
+   "hours": "10-14",
+   "goal": "Factory/FORGE-style insertion env; residual policy on top of the scripted spiral, trained with randomised grasp offsets.",
+   "out": "Isaac Lab env, residual policy, insert_rl() with the insert signature, sim success curve",
+   "deps": [
+    "P8"
+   ],
+   "needs": "Brev L40S, the connector geometry",
+   "risk": "High",
+   "day1": "Env runs with a plain table if P8 is late; scripted spiral as the sim baseline",
+   "day2": "Residual beats the scripted spiral in sim; on the robot only if it also wins there",
+   "skills": "RL, Isaac Lab"
+  },
+  {
+   "id": "P10",
+   "name": "Failure reasoning: why it doesn't work",
+   "group": "Product",
+   "slots": [
+    "explain"
+   ],
+   "hours": "4-6",
+   "goal": "Cosmos Reason 2 reads a failed attempt's clip, wrench trace and log and says why it failed, from a fixed list; the answer drives the retry and feeds the agentic fallback (P14).",
+   "out": "explain(): cause in {grasp offset, edge catch, half-seated, dropped, cable pull, perception, other} + evidence + suggestion; shown in the UI; handed to P14 as the failure constraint",
+   "deps": [
+    "P0"
+   ],
+   "needs": "build.nvidia.com API key",
+   "risk": "Low",
+   "day1": "Runs offline on 10 logged failures; agreement with a human label",
+   "day2": "Live in the UI; stretch: the reasoning starts P14's repair loop after 3 failures in a row",
+   "skills": "LLM APIs"
+  },
+  {
+   "id": "P11",
+   "name": "Orchestrator and UI",
+   "group": "Product",
+   "slots": [
+    "orchestrate"
+   ],
+   "hours": "6-8",
+   "goal": "State machine locate -> grasp -> reach -> insert -> verify -> retry that loads modules by name from track.yaml; web UI.",
+   "out": "code/cable/run.py, configs/tracks/*.yaml, web UI: start / stop, live residual + audio trace, cameras, attempt history, explanations",
+   "deps": [
+    "P0"
+   ],
+   "needs": "-",
+   "risk": "Low",
+   "day1": "End to end on stubs; switching a module is a one-line track.yaml change",
+   "day2": "Live trace with contact and click marked",
+   "skills": "Python, web"
+  },
+  {
+   "id": "P13",
+   "name": "Demonstrations: joystick teleop (+ human videos)",
+   "group": "Learning",
+   "slots": [
+    "data"
+   ],
+   "hours": "6-8",
+   "goal": "Collect the demonstrations the policy learns from: joystick teleop on the cell, scripted auto-demos from P2's loop, and human videos as a stretch.",
+   "out": "50+ labelled joystick episodes (reach + grasp to the pre-insert pose) via record_start/stop; auto-demos from the self-resetting loop; stretch: human-video episodes retargeted to gripper trajectories",
+   "deps": [
+    "P0"
+   ],
+   "needs": "DualShock 3 or SpaceMouse on the cell computer, person at the e-stop",
+   "risk": "Med",
+   "day1": "20 joystick episodes recorded and labelled (Start = success, Select = failure) by 18:00",
+   "day2": "50+ episodes plus auto-demos; stretch: 20 human-video episodes retargeted",
+   "skills": "Patience, robotics"
+  },
+  {
+   "id": "P14",
+   "name": "Agentic repair in sim (ANTS-style fallback)",
+   "group": "Sim",
+   "slots": [
+    "insert",
+    "explain"
+   ],
+   "hours": "8-12",
+   "goal": "When the robot keeps failing: rebuild the failure in sim (real2sim), let a coding agent rewrite the insert program over our primitive API, attack it in sim, and send back only a version that passes the gate.",
+   "out": "repair loop: failure reasoning (P10) -> scene.usd + measured plug/board pose + grasp offset (P8, P4) -> coding agent rewrites insert_program.py (approach angle, offsets, search pattern, force cap) -> adversary perturbs grasp offset, friction, cable pull, pose -> gate: nominal cases + all past failures must still pass -> slow run on the robot",
+   "deps": [
+    "P8",
+    "P10",
+    "P2"
+   ],
+   "needs": "scene.usd, an LLM API (coding agent), Brev L40S or local RTX for sim",
+   "risk": "High",
+   "day1": "Primitive API frozen (the same calls P2 uses); one recorded failure reproduced in sim",
+   "day2": "One repaired insert program accepted by the gate and tried slowly on the robot",
+   "skills": "Agents, Isaac Sim (ANTS experience)"
+  },
+  {
+   "id": "P12",
+   "name": "Eval, demo and pitch (PM)",
+   "group": "Product",
+   "slots": [
+    "eval"
+   ],
+   "hours": "ongoing",
+   "goal": "Same start poses for every A/B, a metrics sheet, the demo script, backup video, the pipeline self-assessment.",
+   "out": "ab_run(), metrics.csv, runs in RUNS.md, backup video, pitch",
+   "deps": [
+    "P11"
+   ],
+   "needs": "-",
+   "risk": "Low",
+   "day1": "Organiser questions answered; first good run recorded as backup video",
+   "day2": "A/B table, three rehearsals, pitch",
+   "skills": "PM"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "T0",
+   "name": "Engineered floor",
+   "wps": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P11",
+    "P12"
+   ],
+   "people": 3,
+   "risk": "Low",
+   "pipeline": "Low",
+   "pitch": "Works first and always: the fallback every other track stands on.",
+   "config": {
+    "reach": "scripted",
+    "insert": "scripted",
+    "verify": "residual+mic+pull",
+    "explain": "none"
+   }
+  },
+  {
+   "id": "T1",
+   "name": "Learned reach (recommended)",
+   "wps": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P13",
+    "P6",
+    "P10",
+    "P11",
+    "P12"
+   ],
+   "people": 5,
+   "risk": "Med",
+   "pipeline": "High",
+   "pitch": "GR00T does the reach where vision is enough; the engineered insert does the last 5 mm; Cosmos Reason explains failures.",
+   "config": {
+    "reach": "vla",
+    "insert": "scripted",
+    "verify": "residual+mic+pull",
+    "explain": "cosmos"
+   }
+  },
+  {
+   "id": "T2",
+   "name": "Sim-to-real contact",
+   "wps": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12"
+   ],
+   "people": 5,
+   "risk": "High",
+   "pipeline": "Med",
+   "pitch": "A digital twin from a phone video, RL learns the insert correction, the scripted spiral stays as the fallback.",
+   "config": {
+    "reach": "scripted",
+    "insert": "rl_residual",
+    "verify": "residual+mic+pull",
+    "explain": "cosmos"
+   }
+  },
+  {
+   "id": "T3",
+   "name": "End-to-end VLA",
+   "wps": [
+    "P0",
+    "P1",
+    "P3",
+    "P5",
+    "P13",
+    "P6",
+    "P7",
+    "P11",
+    "P12"
+   ],
+   "people": 4,
+   "risk": "High",
+   "pipeline": "High",
+   "pitch": "One policy from pixels to the click; P3 only verifies. Strong story, blind to force in the last mm.",
+   "config": {
+    "reach": "vla",
+    "insert": "vla",
+    "verify": "residual+mic+pull",
+    "explain": "none"
+   }
+  },
+  {
+   "id": "T4",
+   "name": "Full NVIDIA stack",
+   "wps": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P13",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P14",
+    "P10",
+    "P11",
+    "P12"
+   ],
+   "people": 8,
+   "risk": "High",
+   "pipeline": "Max",
+   "pitch": "Everything, if T1 is already green by Sunday 10:00. Too much for five people from the start.",
+   "config": {
+    "reach": "vla",
+    "insert": "rl_residual",
+    "verify": "classifier",
+    "explain": "cosmos"
+   }
+  },
+  {
+   "id": "T5",
+   "name": "Real2Sim agent (fallback)",
+   "wps": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P8",
+    "P10",
+    "P14",
+    "P11",
+    "P12"
+   ],
+   "people": 5,
+   "risk": "High",
+   "pipeline": "High",
+   "pitch": "No weights trained: when the insert fails, the robot rebuilds the moment in sim, an agent rewrites the program, an adversary breaks it, a gate keeps only real fixes (ANTS on a real cell).",
+   "config": {
+    "reach": "scripted",
+    "insert": "agent_program",
+    "verify": "residual+mic+pull",
+    "explain": "cosmos"
+   }
+  }
+ ],
+ "gates": [
+  {
+   "when": "Sat 14:00",
+   "what": "Interfaces frozen: slot signatures, log schema, track.yaml format. Everyone builds against stubs."
+  },
+  {
+   "when": "Sat 18:00",
+   "what": "T0 inserts at the fixed plug pose. Data converted (P5). Sim scene loads (P8)."
+  },
+  {
+   "when": "Sat 20:00",
+   "what": "Real GR00T training run started (needs ~6 h for 10k steps)."
+  },
+  {
+   "when": "Sun 10:00",
+   "what": "Each learned module A/B against the scripted one on the same start poses, 10 attempts."
+  },
+  {
+   "when": "Sun 12:00",
+   "what": "Switch rule: a learned module replaces the scripted one only if its success rate is at least as high."
+  },
+  {
+   "when": "Sun 15:00",
+   "what": "Freeze. Three rehearsals, backup video."
+  },
+  {
+   "when": "Sun 17:00",
+   "what": "Demo."
+  }
+ ],
+ "given_note": "confirmed = seen on our cell or in the organisers' source code; stated = said by the organisers or the team; researched = from docs, not tried here; to get = we still need it.",
+ "given": [
+  {
+   "cat": "Robot and cell",
+   "item": "UFactory 850 on cell 04",
+   "detail": "192.168.252.29:5560, table label 04; 6 joints; repeatability ±0.02 mm, so taught poses are exact",
+   "status": "confirmed",
+   "used": [
+    "P0",
+    "P2"
+   ]
+  },
+  {
+   "cat": "Robot and cell",
+   "item": "Motion through cell_api 0.5.0rc1",
+   "detail": "Joint servo: up to 1000 targets, 0.5 rad/s cap, at most 0.1 rad per target, ~0.1 s lag, stops after 1 s of silence. Blocking joint moves. No impedance or force mode",
+   "status": "confirmed",
+   "used": [
+    "P0",
+    "P2",
+    "P6",
+    "P9"
+   ]
+  },
+  {
+   "cat": "Robot and cell",
+   "item": "Robot state at 125 Hz",
+   "detail": "position, velocity, current, effort, target, tcp_pose, tcp_twist, extras (controller sends 250 Hz)",
+   "status": "confirmed",
+   "used": [
+    "P0",
+    "P3",
+    "P5"
+   ]
+  },
+  {
+   "cat": "Robot and cell",
+   "item": "WSG 50-110 gripper",
+   "detail": "Width 0-110 mm, force 5-80 N (20 N default), width + grip_detected. No F/T; its reported force is not the grip force",
+   "status": "confirmed",
+   "used": [
+    "P1",
+    "P2"
+   ]
+  },
+  {
+   "cat": "Robot and cell",
+   "item": "Recording and teleop",
+   "detail": "record_start/stop: robot state 125 Hz, gripper ~10 Hz, cameras ~15 fps. DualShock 3 / SpaceMouse jog on the cell computer, Start/Select label success/failure",
+   "status": "confirmed",
+   "used": [
+    "P5"
+   ]
+  },
+  {
+   "cat": "Robot and cell",
+   "item": "Live view",
+   "detail": "Foxglove at ws://192.168.252.29:8765",
+   "status": "confirmed",
+   "used": [
+    "P11"
+   ]
+  },
+  {
+   "cat": "Force / torque",
+   "item": "Estimated torques and TCP wrench (our 850)",
+   "detail": "effort = joint torques and extras.estimated_tcp_wrench_0..5 = TCP wrench, both estimated by the controller from motor currents. The wrench field is NaN; the frame of the TCP estimate is not known yet. Noise and resolution: to measure (P3 test 1)",
+   "status": "confirmed",
+   "used": [
+    "P3"
+   ]
+  },
+  {
+   "cat": "Force / torque",
+   "item": "F/T ground truth in the dataset",
+   "detail": "Every recorded run has force/torque ground truth: thresholds for the click, evidence, a label source",
+   "status": "stated",
+   "used": [
+    "P3",
+    "P5"
+   ]
+  },
+  {
+   "cat": "Force / torque",
+   "item": "Measured F/T on other cells",
+   "detail": "UR5e and UR12e cells stream a measured wrench from the wrist F/T sensor through the same cell_api. Only relevant if the cable task may run there (table below)",
+   "status": "confirmed",
+   "used": [
+    "P3"
+   ]
+  },
+  {
+   "cat": "Cameras",
+   "item": "Context camera (cam1)",
+   "detail": "Basler acA1920-40uc, top view, RGB, no depth, 15 fps in datasets",
+   "status": "confirmed",
+   "used": [
+    "P4",
+    "P5",
+    "P6"
+   ]
+  },
+  {
+   "cat": "Cameras",
+   "item": "Wrist camera",
+   "detail": "Part of the task setup (team, 12 Dec). Not in cell 04's config yet: mount and register it",
+   "status": "to get",
+   "used": [
+    "P1",
+    "P4",
+    "P6"
+   ]
+  },
+  {
+   "cat": "Cameras",
+   "item": "Calibration",
+   "detail": "ChArUco boards on the table; cell.calibrate(camera, mount = fixed or tool)",
+   "status": "confirmed",
+   "used": [
+    "P4"
+   ]
+  },
+  {
+   "cat": "Cameras",
+   "item": "Phone camera",
+   "detail": "Walk-around video of the cell for the NuRec / 3DGUT reconstruction to USD",
+   "status": "stated",
+   "used": [
+    "P8"
+   ]
+  },
+  {
+   "cat": "Compute",
+   "item": "Local 2x RTX PRO 6000 (96 GB each)",
+   "detail": "GR00T: 30k steps ~18 h, so ~6 h per 10k. RTX cards, so Isaac Sim runs here too",
+   "status": "confirmed",
+   "used": [
+    "P6",
+    "P8",
+    "P9"
+   ]
+  },
+  {
+   "cat": "Compute",
+   "item": "Brev credit ~USD 1,000",
+   "detail": "duzy-gpu (1x L40S, USD 1.74/h, stopped); 8x L40S ~USD 14/h for a parallel GR00T run. Isaac Sim needs RTX (L40S yes, H100 no). Check the balance in the console",
+   "status": "confirmed",
+   "used": [
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+   ]
+  },
+  {
+   "cat": "Software",
+   "item": "GR00T N1.7",
+   "detail": "3B VLA; LeRobot v2 + modality.json, NEW_EMBODIMENT. A public UF850 fine-tune exists as a template (wrist + base camera, 6 joints + gripper)",
+   "status": "researched",
+   "used": [
+    "P5",
+    "P6"
+   ]
+  },
+  {
+   "cat": "Software",
+   "item": "Isaac Sim 6.2 / Isaac Lab 3.0",
+   "detail": "No UF850 asset: import the URDF, WSG as two prismatic fingers. Factory / FORGE insertion envs: check they are in our version",
+   "status": "researched",
+   "used": [
+    "P8",
+    "P9"
+   ]
+  },
+  {
+   "cat": "Software",
+   "item": "NuRec / 3DGUT",
+   "detail": "Phone video to a Gaussian reconstruction, loaded into Isaac Sim as USD (NVIDIA guide)",
+   "status": "researched",
+   "used": [
+    "P8"
+   ]
+  },
+  {
+   "cat": "Software",
+   "item": "Cosmos 3 (Transfer) and Flora",
+   "detail": "Re-light and re-texture demo videos; Flora scores demos 1-5",
+   "status": "researched",
+   "used": [
+    "P5",
+    "P7"
+   ]
+  },
+  {
+   "cat": "Software",
+   "item": "Cosmos Reason 2 (8B)",
+   "detail": "Free API on build.nvidia.com: video + text in, reasoning out",
+   "status": "researched",
+   "used": [
+    "P10"
+   ]
+  },
+  {
+   "cat": "Task",
+   "item": "Board and connector",
+   "detail": "Board fixed; connector tolerance ~1 mm; Day 1 from a fixed plug pose, stretch: plug moved",
+   "status": "stated",
+   "used": [
+    "P2",
+    "P4",
+    "P9"
+   ]
+  },
+  {
+   "cat": "Task",
+   "item": "Dataset and baseline",
+   "detail": "A dataset recorded on the task and a baseline policy to beat",
+   "status": "stated",
+   "used": [
+    "P5",
+    "P6",
+    "P12"
+   ]
+  },
+  {
+   "cat": "Task",
+   "item": "Connector details",
+   "detail": "Type, latch force, cable length and stiffness, CAD or a sample to measure",
+   "status": "to get",
+   "used": [
+    "P1",
+    "P3",
+    "P8"
+   ]
+  },
+  {
+   "cat": "Kit",
+   "item": "Printer, scale, mic, tape",
+   "detail": "3D printer access, kitchen scale, USB microphone, coloured tape, calipers",
+   "status": "to get",
+   "used": [
+    "P1",
+    "P3"
+   ]
+  }
+ ],
+ "robots_ft": [
+  {
+   "robot": "UFactory 850 (cells 1-3, ours: 3)",
+   "ft": "No sensor",
+   "api": "effort + extras.estimated_tcp_wrench (estimated from currents); wrench NaN"
+  },
+  {
+   "robot": "UR5e, UR12e (e-Series)",
+   "ft": "Wrist F/T sensor",
+   "api": "wrench: measured TCP force/torque"
+  },
+  {
+   "robot": "UR3 (CB3)",
+   "ft": "No sensor",
+   "api": "wrench estimated from motor currents"
+  },
+  {
+   "robot": "Franka Panda",
+   "ft": "Joint torque sensors",
+   "api": "wrench estimated from them; tau_ext in extras"
+  },
+  {
+   "robot": "Dobot CR5A, Nova 5",
+   "ft": "No sensor",
+   "api": "effort estimated from currents; tcp_force in extras"
+  },
+  {
+   "robot": "Fairino FR3",
+   "ft": "No sensor",
+   "api": "effort = joint torques from the controller"
+  },
+  {
+   "robot": "KUKA iisy",
+   "ft": "-",
+   "api": "effort only; no wrench"
+  }
+ ],
+ "pipeline": [
+  {
+   "phase": "Policy development",
+   "step": "1. Build the scene automatically",
+   "what": "Phone walk-around video of the cell (ChArUco board in view) becomes a metric USD scene with one command",
+   "tool": "ffmpeg, COLMAP, NuRec / 3DGUT, Isaac Sim USD composer script",
+   "out": "sim/scene.usd",
+   "wps": [
+    "P8"
+   ],
+   "tier": "core for sim tracks"
+  },
+  {
+   "phase": "Policy development",
+   "step": "2. Collect demonstrations",
+   "what": "Joystick teleop for reach + grasp to the pre-insert pose; label each episode with Start / Select",
+   "tool": "cell_api jog_start + record_start/stop, DualShock 3 / SpaceMouse",
+   "out": "raw episodes (state 125 Hz, cameras 15 fps)",
+   "wps": [
+    "P13",
+    "P0"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Policy development",
+   "step": "2b. Auto-demos",
+   "what": "The scripted grasp + insert loop runs unattended and records every attempt, auto-labelled by click, band and pull test",
+   "tool": "P2 + P3 + self-resetting loop",
+   "out": "labelled attempts",
+   "wps": [
+    "P2",
+    "P3",
+    "P13"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Policy development",
+   "step": "2c. Human videos (HV)",
+   "what": "Phone videos of a hand inserting the plug; hand keypoints retargeted to a gripper trajectory in the robot frame",
+   "tool": "MediaPipe Hands or HaMeR, ChArUco for the frame",
+   "out": "extra reach trajectories",
+   "wps": [
+    "P13"
+   ],
+   "tier": "stretch"
+  },
+  {
+   "phase": "Policy development",
+   "step": "3. Sim demos",
+   "what": "Scripted and randomised demos in scene.usd: plug start pose, grasp offset, lighting",
+   "tool": "Isaac Lab (AutoData / Mimic-style generation)",
+   "out": "sim episodes",
+   "wps": [
+    "P8",
+    "P9"
+   ],
+   "tier": "optional"
+  },
+  {
+   "phase": "Policy development",
+   "step": "4. Curate and convert",
+   "what": "One LeRobot v2 dataset from all sources; Flora scores demos, bad ones dropped",
+   "tool": "converter, modality.json, Flora",
+   "out": "data/cable-*/",
+   "wps": [
+    "P5"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Policy development",
+   "step": "5. Augment",
+   "what": "Re-light and re-texture real videos; sim images made to look real",
+   "tool": "Cosmos Transfer",
+   "out": "augmented dataset",
+   "wps": [
+    "P7"
+   ],
+   "tier": "optional"
+  },
+  {
+   "phase": "Policy development",
+   "step": "6. Train",
+   "what": "GR00T N1.7 fine-tune for reach + grasp (10k-step checkpoints); RL residual on the insert in sim",
+   "tool": "Isaac-GR00T on 2x RTX PRO 6000; Isaac Lab on Brev L40S",
+   "out": "checkpoints, residual policy",
+   "wps": [
+    "P6",
+    "P9"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Policy development",
+   "step": "7. Evaluate offline",
+   "what": "Open-loop action error on held-out episodes; closed loop in scene.usd if it exists",
+   "tool": "eval scripts, Isaac Sim",
+   "out": "eval report per checkpoint",
+   "wps": [
+    "P6",
+    "P8",
+    "P12"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "8. Serve",
+   "what": "Checkpoint behind a policy server on the GPU workstation; wired link to the cell if possible; latency measured",
+   "tool": "GR00T inference server (TensorRT optional)",
+   "out": "policy endpoint",
+   "wps": [
+    "P6"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "9. Shadow run",
+   "what": "Policy predicts, the script moves; predicted vs taken path compared, nothing commanded",
+   "tool": "orchestrator shadow mode",
+   "out": "divergence plot",
+   "wps": [
+    "P11",
+    "P6"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "10. Slow run",
+   "what": "Policy commands the arm at reduced speed, person at the e-stop, workspace box and force cap on",
+   "tool": "servo bridge, safety layer",
+   "out": "first real attempts",
+   "wps": [
+    "P0",
+    "P6"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "11. A/B and switch",
+   "what": "Same plug start poses: scripted vs learned module; switch only if the learned one is at least as good (Sun 12:00)",
+   "tool": "ab_run(), metrics.csv",
+   "out": "switch decision",
+   "wps": [
+    "P12"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "12. Run and learn",
+   "what": "Live attempts logged; failures explained; failed attempts and joystick corrections go back into the dataset",
+   "tool": "orchestrator, Cosmos Reason, P5 converter",
+   "out": "next dataset version",
+   "wps": [
+    "P11",
+    "P10",
+    "P5"
+   ],
+   "tier": "core"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "13. Live scene building (stretch)",
+   "what": "During the demo: the context camera updates plug and board poses in the twin in seconds; a full re-reconstruction from a fresh phone sweep runs alongside and swaps in when done",
+   "tool": "build_scene.py, context-camera pose updates, Isaac Sim viewport in the UI",
+   "out": "live twin next to the real cell",
+   "wps": [
+    "P8",
+    "P4",
+    "P11"
+   ],
+   "tier": "stretch"
+  },
+  {
+   "phase": "Roll-out",
+   "step": "14. Agentic fallback (stretch)",
+   "what": "3 failures in a row: reason why (P10), rebuild the moment in sim (P8, P4), a coding agent rewrites the insert program, an adversary attacks it, the gate keeps it only if nominal cases and past failures still pass; then a slow run on the robot",
+   "tool": "Cosmos Reason 2, build_scene.py, coding LLM, Isaac Sim, ANTS-style gate",
+   "out": "accepted insert program version",
+   "wps": [
+    "P10",
+    "P8",
+    "P14"
+   ],
+   "tier": "stretch"
+  }
+ ],
+ "control": {
+  "loop": [
+   {
+    "name": "Policy server",
+    "detail": "GR00T reads wrist + context images and joint state; returns an action chunk (joint targets + gripper)",
+    "rate": "one inference per chunk; latency to measure"
+   },
+   {
+    "name": "Servo bridge (P0)",
+    "detail": "Interpolates the chunk, clamps each target to <= 0.1 rad from the current pose and 0.5 rad/s, sends a batch up to 3 s ahead; the next batch replaces it",
+    "rate": "batches every ~0.3-0.5 s"
+   },
+   {
+    "name": "cell_api servo",
+    "detail": "Joint targets only; stops by itself after 1 s of silence, so a crashed policy stops the arm",
+    "rate": "~0.1 s lag"
+   },
+   {
+    "name": "850 controller",
+    "detail": "Tracks the targets; reports state, estimated torques and TCP wrench",
+    "rate": "state 125 Hz"
+   }
+  ],
+  "modes": [
+   {
+    "mode": "Scripted moves",
+    "who": "P2",
+    "how": "Blocking joint moves to taught poses (pick, pre-insert, retreat)",
+    "when": "Day 1, fallback for every track"
+   },
+   {
+    "mode": "Learned reach",
+    "who": "P6",
+    "how": "Policy server -> servo bridge -> cell_api servo, until the pre-insert pose is reached or a step budget runs out",
+    "when": "T1, T3, T4"
+   },
+   {
+    "mode": "Insert skill",
+    "who": "P2 / P9",
+    "how": "Servo micro-steps of 0.3-0.5 mm: step, settle, read the estimated wrench; force cap; back off on a jam",
+    "when": "Every track"
+   },
+   {
+    "mode": "Joystick teleop",
+    "who": "P13",
+    "how": "jog_start on the cell computer: DualShock 3 or SpaceMouse, Cartesian 3 or 10 cm/s, no collision checking; Start / Select label the episode",
+    "when": "Data collection; manual takeover in rehearsals"
+   },
+   {
+    "mode": "Human videos (stretch)",
+    "who": "P13",
+    "how": "Not a live control mode: hand trajectories from videos become extra training data",
+    "when": "Stretch"
+   },
+   {
+    "mode": "STOP",
+    "who": "everyone",
+    "how": "UI stop and the hardware e-stop; never gated, never behind a confirmation",
+    "when": "Always"
+   }
+  ],
+  "rules": [
+   "One owner of the arm at a time: the orchestrator hands over between modes, and the previous mode is stopped (servo_stop) before the next starts.",
+   "Handover learned reach -> insert at the pre-insert pose: the policy stops, the insert skill re-reads the state and starts from where the arm really is.",
+   "Someone at the e-stop the first time and every time a mode moves the arm in a new way; the force cap and workspace box are checked in every mode."
+  ]
+ },
+ "routes": {
+  "A": {
+   "name": "Route A · Real2Sim agent",
+   "trains": "No weights: programs and parameters",
+   "strong": "Explainable fixes, works from few real attempts, every fix tested in sim first",
+   "weak": "Needs a faithful scene and contact sim; LLM cost and latency",
+   "wps": [
+    "P8",
+    "P10",
+    "P14"
+   ]
+  },
+  "B": {
+   "name": "Route B · VLA + RL",
+   "trains": "GR00T weights (reach) + RL residual (insert)",
+   "strong": "Strongest NVIDIA pipeline story; learns what is hard to script",
+   "weak": "Needs data and GPU hours; a failure is hard to explain",
+   "wps": [
+    "P5",
+    "P6",
+    "P9",
+    "P13"
+   ]
+  },
+  "shared": "cell_io + safety (P0), verify (P3), attempt log, scene.usd (P8), orchestrator (P11)",
+  "rule": "Route B (or the scripted floor) runs the demo; Route A is the fallback that kicks in after 3 failures in a row, or a track of its own (T5)."
+ }
+}

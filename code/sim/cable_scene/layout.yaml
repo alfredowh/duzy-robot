@@ -1,0 +1,138 @@
+# Cable insertion scene: where everything sits. build_scene.py reads this file; change a pose here and rebuild.
+#
+# World: z up, metres, origin = the UF850's base frame (where the SDK gives TCP poses), on the table top.
+# Tags: CAD = from the organisers' CAD (fits checked by ray casts, 2026-12-12); ESTIMATE = a guess, measure it at the
+# cell and correct it here; DATASHEET = from the maker's data.
+#
+# Rotations of the parts are written as "axes": where the part's own x, y and z axes point in the parent's frame
+# (e.g. [+y, -z, +x] = its x along the parent's +y, its y along -z, its z along +x), or as rpy_deg (roll, pitch, yaw
+# about the parent's x, y, z, applied in that order). Part positions under the taskboard are in mm, in the board's
+# frame: origin at the board's front-left bottom corner, x to the right (212.5 mm), y to the back (210 mm), z up (12 mm).
+
+cad_dir: local-only/cad/cable-insertion        # from the repo root; fetch_cad.py fills it
+out_dir: local-only/sim/cable-insertion        # scene.usda + parts/ (CAD-derived, so kept out of the public repo)
+
+table:                       # ESTIMATE: the cell's table, its top at z = 0
+  size: [1.20, 0.80, 0.04]   # x, y, thickness (m)
+  center_xy: [0.30, 0.0]
+
+robot:
+  urdf_meshes: code/cell/forgisx-december-docs/ros2_ws/src/cell_description/meshes/uf850   # UFactory's STLs (BSD-3)
+  base_xyz: [0.0, 0.0, 0.0]  # ESTIMATE: the robot base on the table top, facing +x
+  base_yaw_deg: 0.0
+  # The pose the scene starts in, as a TCP target solved by IK: the tool pointing straight down above the board.
+  home_tcp_xyz: [0.40, 0.0, 0.30]
+  tcp_z: 0.172               # cells/UFactory_850_3/tool.yaml: flange face to the closed fingertips' ends
+  # ESTIMATE: link masses (kg), ~20 kg in all as UFactory's spec; the URDF has no inertias. PhysX derives the inertia
+  # from the collision shape.
+  link_mass: {base: 2.4, link1: 4.5, link2: 6.0, link3: 3.0, link4: 2.0, link5: 1.5, link6: 0.4}
+  drive: {stiffness: 1000.0, damping: 50.0}   # per deg (USD angular drive units); tune in Isaac Sim
+
+gripper:                     # Weiss / SCHUNK WSG 50-110: no CAD in the repo, so boxes of the datasheet size
+  body_size: [0.146, 0.052, 0.072]   # DATASHEET-ish: x (the jaws' travel), y, z (m)
+  adapter_z: 0.010                   # ESTIMATE: flange adapter plate under the body
+  finger_size: [0.010, 0.020]        # ESTIMATE: finger thickness along x, width along y; length runs to tcp_z
+  stroke: 0.110                      # DATASHEET: 0-110 mm opening
+  home_width: 0.040                  # opening at the start (m)
+  mass: 1.2                          # tool.yaml (datasheet)
+  max_force: 80.0                    # N, DATASHEET
+  drive: {stiffness: 2000.0, damping: 100.0}
+
+cameras:                     # cam1 is a Basler acA1920-40uc (1/1.2", 11.3 x 7.1 mm sensor), lens unknown
+  context:                   # ESTIMATE: top view above the board; replace with cell.calibrate("cam1") once done
+    xyz: [0.45, 0.0, 1.10]
+    rpy_deg: [0.0, 0.0, -90.0]   # looks down -z; image up = world +x (away from the robot)
+    focal_mm: 8.0
+    aperture_mm: [11.3, 7.07]
+  wrist:                     # ESTIMATE: not mounted yet (plan, "to get"); on the gripper body, looking along the tool
+    parent: wsg_body
+    xyz: [0.0, 0.045, 0.06]
+    rpy_deg: [180.0, 0.0, 0.0]
+    focal_mm: 4.0
+    aperture_mm: [5.6, 3.5]
+
+taskboard:
+  stl: 01_Taskboard/taskboard_2-rail_version.stl   # the 2-rail board (the 3-rail one: taskboard_3-rail_version.stl)
+  center_xy: [0.45, 0.0]     # ESTIMATE: board centre on the table, in front of the robot
+  yaw_deg: -90.0             # the board's front (cable rails) faces the robot: board +y = world +x
+  color: [0.91, 0.89, 0.85]
+
+# Parts in the board's frame (mm). parent: another part's name (its frame), else the board.
+parts:
+  card_base:                 # CAD: dovetail key in the card lane (x = 60, floor z = 3.8), flush with the back edge
+    stl: 02_Board_attachments/card_holder_part1_base.stl
+    xyz: [60.0, 162.5, 3.8]
+    axes: [+x, +y, +z]
+    color: [0.25, 0.45, 0.78]
+  card_clamp:                # CAD: on the base's side faces (z = 13); the card's slot is at the clamp's x = 0
+    stl: 02_Board_attachments/card_holder_part2_card_clamp.stl
+    parent: card_base
+    xyz: [0.0, 0.0, 13.0]
+    axes: [+x, +y, +z]
+    color: [0.25, 0.45, 0.78]
+  nic_card:                  # CAD + ESTIMATE: stands in the clamp, bracket and SFP cage at the top (opening up),
+    stl: 03_Card_and_connectors/NIC_card/NIC_card.stl   # components toward the clamp's open side
+    parent: card_clamp
+    xyz: [0.0, 0.5, 82.5]
+    axes: [-y, -z, +x]
+    color: [0.10, 0.42, 0.22]
+  sc_port:                   # CAD: duplex SC adapter standing in the port window (x = 150), openings up, its ears
+    stl: 03_Card_and_connectors/SC_port/SC_port.stl     # on the board top over the T-slots at x = 150 -/+ 20.4
+    xyz: [150.0, 115.0, 16.5]
+    axes: [+x, +z, -y]
+    color: [0.20, 0.40, 0.85]
+  port_clamp_left:           # CAD: screws (6 mm apart) in the left T-slot, its pocket over the port's ear
+    stl: 02_Board_attachments/port_holder_SC_port_clamp.stl
+    xyz: [127.6, 115.0, 12.0]
+    axes: [-y, +x, +z]
+    color: [0.60, 0.40, 0.75]
+  port_clamp_right:
+    stl: 02_Board_attachments/port_holder_SC_port_clamp.stl
+    xyz: [172.4, 115.0, 12.0]
+    axes: [+y, -x, +z]
+    color: [0.60, 0.40, 0.75]
+  cable_end_A_base:          # CAD: ears on rail 1 (y = 5.1) and rail 2 (y = 50.1); x = 40 as the preview
+    stl: 02_Board_attachments/cable_end_holder_part1_base.stl
+    xyz: [40.0, 10.1, 12.0]
+    axes: [+y, -x, +z]
+    color: [0.40, 0.75, 0.50]
+  cable_end_A_clamp:         # CAD: centred on the base's disc (top z = 6). ESTIMATE: its turn on the disc
+    stl: 02_Board_attachments/cable_end_holder_part2_SC_end_clamp.stl
+    parent: cable_end_A_base
+    xyz: [3.5, 0.0, 6.0]
+    axes: [+x, +y, +z]
+    color: [0.40, 0.75, 0.50]
+  cable_end_B_base:
+    stl: 02_Board_attachments/cable_end_holder_part1_base.stl
+    xyz: [125.0, 10.1, 12.0]
+    axes: [+y, -x, +z]
+    color: [0.40, 0.75, 0.50]
+  cable_end_B_clamp:
+    stl: 02_Board_attachments/cable_end_holder_part2_SFP_end_clamp.stl
+    parent: cable_end_B_base
+    xyz: [1.0, 0.0, 6.0]
+    axes: [+x, +y, +z]
+    color: [0.40, 0.75, 0.50]
+
+# The parts the robot moves: rigid bodies. Each clamp's 45 deg pocket (8.8 mm wide, ray-cast and voxel fit 2026-12-12)
+# is too narrow for the connector itself (SFP 12.2 mm with its latch), so it grips the cable just behind the connector:
+# the connector sticks out of the pocket's mouth at 45 deg, its cable end at the mouth. The cable is not modelled, so
+# they start kinematic (held in place); a task script switches one to dynamic when the gripper closes on it.
+# ESTIMATE: the exact seat (check a photo of the board).
+movable:
+  sc_plug:
+    stl: 03_Card_and_connectors/SC_plug_connector/SC_plug_connector.stl
+    parent: cable_end_A_clamp
+    xyz: [44.7, 0.0, 57.9]          # boot end (x = -45.75) at the clamp top, ferrules up and out
+    axes: [[1, 0, 1], [0, 1, 0], [-1, 0, 1]]
+    kinematic: true
+    mass: 0.012
+    color: [0.20, 0.40, 0.85]
+  sfp_module:
+    stl: 03_Card_and_connectors/SFP_module_connector/SFP_module_connector.stl
+    parent: cable_end_B_clamp
+    xyz: [48.3, 0.0, 47.5]          # cable end (y = +32.77) at the pocket's mouth, the inserted end up and out
+    axes: [[0, 1, 0], [-1, 0, -1], [-1, 0, 1]]
+    kinematic: true
+    mass: 0.020
+    color: [0.78, 0.78, 0.80]

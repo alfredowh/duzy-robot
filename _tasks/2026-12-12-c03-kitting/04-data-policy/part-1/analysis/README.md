@@ -18,7 +18,7 @@ Host: -
 ADR folder: architecture/adr
 
 ## Findings
-TBD
+- [2026-12-12-gpu-compute-budget.md](2026-12-12-gpu-compute-budget.md): 30k GR00T steps take ~18 h on local 2x RTX PRO 6000 (normal); USD 1,000 Brev credit = ~5-9 cloud runs (best value: Crusoe 8x L40S) or ~575 h of 1x L40S for Isaac Sim.
 
 ## Recommendations
-TBD
+- Train GR00T locally; spend Brev credit on Isaac Sim/Replicator (`duzy-gpu`) and parallel training runs only (see the budget file).
