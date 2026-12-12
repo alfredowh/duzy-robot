@@ -1,0 +1,10 @@
+version: 1
+folders:
+  plans: _plans
+  analysis: _analysis
+  tasks: _tasks
+  research: _research
+  knowledge: _knowledge
+adr: _tasks/2026-12-12-c03-kitting/architecture/adr
+wishlist: _tasks/2026-12-12-c03-kitting/architecture/functions-wishlist
+reports_required: true

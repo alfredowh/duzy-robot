@@ -1,11 +1,10 @@
 [project]
 name = "baseline"
 version = "0.1.0"
-description = "Add your description here"
 requires-python = ">=3.10"
 dependencies = [
     "cell-api[images]",
 ]
 
 [tool.uv.sources]
-cell-api = { path = "../../Hackathon-NvidiaxForgis-CellsAPI", editable = true }
+cell-api = { path = "../../code/cell/forgisx-cell-api", editable = true }

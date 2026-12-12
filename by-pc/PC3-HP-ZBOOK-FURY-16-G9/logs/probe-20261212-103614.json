@@ -1,0 +1,211 @@
+{
+  "time": "20261212-103614",
+  "host": "192.168.252.29",
+  "port": 5560,
+  "capabilities": {
+    "robot": "UFactory 850",
+    "joint_names": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "joint_min": [
+      -6.2482787221397,
+      -2.2689280275926285,
+      -4.1887902047863905,
+      -6.2482787221397,
+      -2.129301687433082,
+      -6.2482787221397
+    ],
+    "joint_max": [
+      6.2482787221397,
+      2.2689280275926285,
+      0.026179938779914945,
+      6.2482787221397,
+      2.129301687433082,
+      6.2482787221397
+    ],
+    "joint_velocity_max": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "state_rate_hz": 125.0,
+    "native_rate_hz": 249.5,
+    "measured": [
+      "position",
+      "velocity",
+      "current",
+      "target_position",
+      "target_velocity",
+      "tcp_pose",
+      "tcp_twist",
+      "controller_time",
+      "mode",
+      "moving"
+    ],
+    "estimated": [
+      "effort"
+    ],
+    "commands": [
+      "move_j",
+      "move_l",
+      "move_c",
+      "stop",
+      "enable",
+      "recover",
+      "freedrive",
+      "servo",
+      "servo_pose",
+      "jog"
+    ],
+    "outputs": [],
+    "servo_rate_hz": 100.0,
+    "command_latency_s": NaN,
+    "urdf": ""
+  },
+  "state": {
+    "stamp": 1797068174.2613719,
+    "age_s": 0.004441976547241211,
+    "controller_time": 76318.937774,
+    "joint_names": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "position": [
+      0.35849323868751526,
+      -0.7514742016792297,
+      -1.8033497333526611,
+      0.06700427830219269,
+      -1.0311198234558105,
+      -0.10999984294176102
+    ],
+    "velocity": [
+      2.537652741156556e-16,
+      -1.903239489692968e-16,
+      1.586032930135623e-16,
+      2.1807951796748082e-17,
+      4.345730064458974e-15,
+      1.3104597075319418e-15
+    ],
+    "effort": [
+      1.467137165260803e-16,
+      48.63087844848633,
+      -23.014490127563477,
+      0.789303719997406,
+      0.04612567648291588,
+      -4.024630834464915e-05
+    ],
+    "current": [
+      -0.19750000536441803,
+      3.740000009536743,
+      -2.305000066757202,
+      0.06750000268220901,
+      -0.07999999821186066,
+      1.0414412388026761e-14
+    ],
+    "target_position": [
+      0.3585028052330017,
+      -0.7514684200286865,
+      -1.803340196609497,
+      0.06701195240020752,
+      -1.031116008758545,
+      -0.11000176519155502
+    ],
+    "target_velocity": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tcp_pose": [
+      0.663621337890625,
+      0.2689950866699219,
+      0.30421356201171873,
+      -0.9743069802898942,
+      -0.22302622680949807,
+      -0.006601474918468366,
+      0.030686004014971253
+    ],
+    "tcp_twist": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wrench": [
+      NaN,
+      NaN,
+      NaN,
+      NaN,
+      NaN,
+      NaN
+    ],
+    "mode": "ready",
+    "moving": false,
+    "speed_scaling": NaN,
+    "digital_in": 0,
+    "digital_out": 0,
+    "extras": {
+      "estimated_tcp_wrench_0": -27.4112491607666,
+      "estimated_tcp_wrench_1": -5.678267955780029,
+      "estimated_tcp_wrench_2": 9.76908016204834,
+      "estimated_tcp_wrench_3": -0.5294305682182312,
+      "estimated_tcp_wrench_4": 3.398287534713745,
+      "estimated_tcp_wrench_5": -0.005176915321499109,
+      "ft_raw_0": 0.0,
+      "ft_ext_0": 0.0,
+      "ft_raw_1": 0.0,
+      "ft_ext_1": 0.0,
+      "ft_raw_2": 0.0,
+      "ft_ext_2": 0.0,
+      "ft_raw_3": 0.0,
+      "ft_ext_3": 0.0,
+      "ft_raw_4": 0.0,
+      "ft_ext_4": 0.0,
+      "ft_raw_5": 0.0,
+      "ft_ext_5": 0.0,
+      "monitor_device_type": 0.0,
+      "monitor_device_state": 0.0,
+      "monitor_device_pos": 0.0,
+      "state": 2.0,
+      "mode": 0.0
+    }
+  },
+  "state_calls_per_s": 15.5,
+  "gripper": {
+    "stamp": 1797068176.2869225,
+    "width": 0.10993,
+    "left_proximity": NaN,
+    "right_proximity": NaN,
+    "busy": false,
+    "grip_detected": false,
+    "left_ft_status": 0,
+    "right_ft_status": 0,
+    "left_proximity_status": 0,
+    "right_proximity_status": 0
+  },
+  "cameras": {
+    "cam1": {
+      "bytes": 216688,
+      "file": "../../by-pc/PC3-HP-ZBOOK-FURY-16-G9/logs/probe-20261212-103614-cam1.jpg"
+    },
+    "cam2": "refused: image: no answer from cam2's camera node (/cameras/cam2/get_snapshot): is it started?",
+    "cam3": "refused: image: no answer from cam3's camera node (/cameras/cam3/get_snapshot): is it started?",
+    "cam4": "refused: image: no answer from cam4's camera node (/cameras/cam4/get_snapshot): is it started?"
+  }
+}

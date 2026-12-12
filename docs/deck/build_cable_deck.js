@@ -1,6 +1,6 @@
 // Builds docs/deck/cable-insertion-reach-and-click.pptx
 // Run: NODE_PATH=<dir with pptxgenjs, react-icons, react, react-dom, sharp> PPTX_SKILL=<pptx skill dir> node build_cable_deck.js
-// Same design system as build_deck.js (C03 kitting deck); background in docs/research/.
+// Same design system as build_deck.js (C03 kitting deck); background in _analysis/2026-12-12-c03-research/.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const React = require("react");
@@ -702,7 +702,7 @@ function arrow(slide, x1, y1, x2, y2) {
     txt(s, d[1], { x: x + 1.0, y: y + 0.2, w: 4.7, h: 0.4, fontSize: 16, bold: true, color: i === 0 ? C.background1 : C.text1 });
     txt(s, d[2], { x: x + 1.0, y: y + 0.62, w: 4.7, h: 0.8, fontSize: 14, color: i === 0 ? C.background1 : C.text2 });
   });
-  txt(s, "Background: docs/research/ in our repo. Sources on the next slide.", { x: M, y: 6.6, w: 12.13, h: 0.3, fontSize: 12, color: C.text2, italic: true });
+  txt(s, "Background: _analysis/2026-12-12-c03-research/ in our repo. Sources on the next slide.", { x: M, y: 6.6, w: 12.13, h: 0.3, fontSize: 12, color: C.text2, italic: true });
 
   s = content("Sources", "Judge");
   s.addText(bullets([

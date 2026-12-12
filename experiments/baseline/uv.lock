@@ -16,12 +16,12 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "cell-api", extras = ["images"], editable = "../../Hackathon-NvidiaxForgis-CellsAPI" }]
+requires-dist = [{ name = "cell-api", extras = ["images"], editable = "../../code/cell/forgisx-cell-api" }]
 
 [[package]]
 name = "cell-api"
 version = "0.5.0rc1"
-source = { editable = "../../Hackathon-NvidiaxForgis-CellsAPI" }
+source = { editable = "../../code/cell/forgisx-cell-api" }
 dependencies = [
     { name = "pyzmq" },
 ]

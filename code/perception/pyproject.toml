@@ -1,0 +1,10 @@
+[project]
+name = "perception"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "cell-api[images]",
+]
+
+[tool.uv.sources]
+cell-api = { path = "../cell/forgisx-cell-api", editable = true }

@@ -769,7 +769,7 @@ function section(num, title, sectionName) {
     txt(s, d[1], { x: x + 1.0, y: y + 0.2, w: 4.7, h: 0.4, fontSize: 16, bold: true, color: i === 0 ? C.background1 : C.text1 });
     txt(s, d[2], { x: x + 1.0, y: y + 0.62, w: 4.7, h: 0.8, fontSize: 14, color: i === 0 ? C.background1 : C.text2 });
   });
-  txt(s, "Background: docs/research/ and docs/plan/01-plan-review.md in our repo.", { x: M, y: 6.6, w: 12.13, h: 0.3, fontSize: 12, color: C.text2, italic: true });
+  txt(s, "Background: _analysis/2026-12-12-c03-research/ and _tasks/2026-12-12-c03-kitting/review/2026-12-12-plan-review.md in our repo.", { x: M, y: 6.6, w: 12.13, h: 0.3, fontSize: 12, color: C.text2, italic: true });
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

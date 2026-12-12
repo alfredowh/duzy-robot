@@ -1,3 +1,7 @@
 [submodule "Hackathon-NvidiaxForgis-CellsAPI"]
-	path = Hackathon-NvidiaxForgis-CellsAPI
+	path = code/cell/forgisx-cell-api
 	url = https://github.com/ForgisX/Hackathon-NvidiaxForgis-CellsAPI
+[submodule "code/cell/forgisx-december-docs"]
+	path = code/cell/forgisx-december-docs
+	url = https://github.com/ForgisX/Hackathon-NvidiaxForgis-December
+	uv-sync = false
