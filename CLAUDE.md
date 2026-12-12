@@ -35,6 +35,7 @@ Note for other PCs: `SKILL-*` / `st` / `sm` and `~/.claude/skills/...`, wherever
 
 ## Working rules (from the task, 2026-12-12)
 Rules for every Claude session working here (short; detail in the ADRs, `_tasks/2026-12-12-c03-kitting/architecture/adr/`):
+0. Read `docs/PLAN.md` at the start of every session: the team's high-level plan (current version, work packages, owners, open questions). Work that does not fit the current version's plan: say so before starting. When the team agrees a new version, add it there (newest on top, older versions untouched); keep methods out of it.
 1. Read first: `_tasks/2026-12-12-c03-kitting/task-design/README.md` (what we build), `NOTES.md` (newest facts), `_tasks/2026-12-12-c03-kitting/task.md` and the topics' `part-N/plan/status.md` (who does what).
 2. Robot access only through `cell_api` (the `code/cell/forgisx-cell-api` submodule, 0.5.0rc1). Someone at the cell's emergency stop the first time and every time a program moves the arm in a new way. STOP is free for everybody, never gated.
 3. Never write the team token into a file; use the env var `CELL_TOKEN`. Cell addresses go into `configs/`.
