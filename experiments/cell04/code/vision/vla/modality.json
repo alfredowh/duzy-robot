@@ -1,0 +1,17 @@
+{
+    "state": {
+        "joints": {"start": 0, "end": 6},
+        "gripper": {"start": 6, "end": 7}
+    },
+    "action": {
+        "joints": {"start": 0, "end": 6},
+        "gripper": {"start": 6, "end": 7}
+    },
+    "video": {
+        "cam1": {"original_key": "observation.images.cam1"},
+        "cam2": {"original_key": "observation.images.cam2"}
+    },
+    "annotation": {
+        "human.task_description": {"original_key": "task_index"}
+    }
+}

@@ -1,0 +1,65 @@
+{
+ "written": "2026-12-12T21:27:23",
+ "table_z_m": -0.0418,
+ "source": "ChArUco plane on the table, configs/calibration/cell04_cameras.yaml board.T_base_board z = -0.04181 (calib session, KIT-ADR-011, solved 2026-12-12T20:44:17); organisers' file -0.039",
+ "old_board_in_base": [
+  0.68,
+  0.0696,
+  -0.061
+ ],
+ "new_board_in_base": [
+  0.6733,
+  0.0683,
+  -0.0418
+ ],
+ "yaw_change_deg": -0.376,
+ "xy_change_mm": [
+  0.4,
+  -6.9
+ ],
+ "grip_slide_mm": 18.7,
+ "sfp_depth_mm": 4.4,
+ "grip_slide_plus_depth_mm_determined": 23.2,
+ "residual_mm": [
+  5.86,
+  1.16,
+  5.96,
+  -5.86,
+  -1.16,
+  -0.01
+ ],
+ "sigma_xy_mm_yaw_deg": [
+  5.1,
+  4.7,
+  2.96
+ ],
+ "base_in_board_xyz_m": [
+  -0.018,
+  -0.6765,
+  0.0418
+ ],
+ "base_yaw_in_board_deg": 82.68,
+ "sim_base_in_board_xyz_m": [
+  0.0311,
+  -0.6748,
+  0.0418
+ ],
+ "sim_base_yaw_in_board_deg": 86.54,
+ "sim_residual_mm": [
+  5.76,
+  0.75,
+  5.8,
+  -5.76,
+  -0.75,
+  -0.01
+ ],
+ "calibration_frames_kept_max_abs_diff": {
+  "cam1": 3.4502616667736463e-06
+ },
+ "michal_base_in_board_xyz_m": [
+  0.05375,
+  -0.665,
+  0.03
+ ],
+ "michal_base_yaw_deg": 90.0
+}
