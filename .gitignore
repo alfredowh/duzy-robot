@@ -8,3 +8,4 @@ docs/deck/render/
 
 # big files kept on each laptop, never in git (datasets, checkpoints, manuals, videos)
 local-only/
+code/twin_gpu/config.env

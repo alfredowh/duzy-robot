@@ -20,3 +20,10 @@ Only if the laptop (RTX A5500, Isaac Sim 6.0.0) shows a latency or runtime probl
 
 - `up` -> frames reach the demo UI; `down` -> `brev ls` shows the instance stopped.
 - Idle watchdog tested once with a short timeout.
+
+## State (2026-12-12 evening)
+
+- Written: `code/twin_gpu/` (`twin-gpu up|down|status|ssh|logs`, `idle_watchdog.sh`, `config.env.example`, README).
+- Checked without starting the instance: syntax, `status` against Brev, the watchdog's three paths in dry-run mode.
+- Open, at the first real `up`: does `shutdown -h` inside the instance stop billing (Brev shows STOPPED)?; install
+  Isaac Sim there (driver 565, run the compatibility check); end-to-end `up` -> frames -> `down`.

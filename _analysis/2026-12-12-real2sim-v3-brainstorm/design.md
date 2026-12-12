@@ -177,3 +177,7 @@ runtime problem, the twin moves to the Brev L40S (`duzy-gpu`, ~USD 1.74/h, credi
 - `twin-gpu down`: `brev stop duzy-gpu`; plus an idle watchdog on the instance that stops it after ~20 min without a
   client, so no GPU hours burn while nobody uses it.
 Fits the mirror mode: rehearsal is not time-critical, so the internet round trip (tens of ms) is acceptable there.
+
+**Newton, found 2026-12-12 evening:** the local Isaac Sim 6.0.0 ships an experimental Newton app
+(`isaac-sim.newton.sh` -> `apps/isaacsim.exp.full.newton.kit`). So Newton as a physics backend is already on this
+laptop; cables are still not part of it (research A). A starting point for the after-pitch Newton check.

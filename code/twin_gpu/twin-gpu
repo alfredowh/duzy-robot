@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# twin-gpu: run the v3 twin on the Brev GPU only on demand (P17, KIT-ADR-006 point 7).
+#
+#   twin-gpu up       start the instance, install the idle watchdog, start the twin (if TWIN_CMD is set),
+#                     open the SSH tunnel, arm the laptop-side budget cap
+#   twin-gpu down     close the tunnel, stop the instance, wait until Brev shows it STOPPED
+#   twin-gpu status   instance state, tunnel, watchdog, hours and cost since `up`
+#   twin-gpu ssh      a shell on the instance
+#   twin-gpu logs     the watchdog's and the twin's logs on the instance
+#
+# Three guards against burning credit: `down` by hand; the instance's own idle watchdog (stops it ~IDLE_MIN minutes
+# after the laptop's tunnel is gone); the laptop-side budget cap (runs `down` after MAX_HOURS).
+# The laptop stays the only link to the cell: nothing here talks to the cell or the robot.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$HERE/config.env" ] && . "$HERE/config.env"
+INSTANCE="${INSTANCE:-duzy-gpu}"
+TUNNELS="${TUNNELS:-15560:5560 18080:8080}"   # local:remote pairs; remote ports are on the instance's localhost
+IDLE_MIN="${IDLE_MIN:-20}"
+MAX_HOURS="${MAX_HOURS:-3}"
+USD_PER_HOUR="${USD_PER_HOUR:-1.74}"
+TWIN_CMD="${TWIN_CMD:-}"                        # command that starts the twin on the instance; empty = none yet
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/twin-gpu"
+REMOTE_DIR="twin_gpu"
+export PATH="$HOME/.local/bin:$PATH"
+mkdir -p "$STATE"
+
+say() { printf '[twin-gpu] %s\n' "$*" >&2; }
+
+field() {  # field <name>: one field of our instance from `brev ls --json`
+  brev ls --json 2>/dev/null | python3 -c '
+import json, sys
+name, key = sys.argv[1], sys.argv[2]
+for w in json.load(sys.stdin).get("workspaces", []):
+    if w.get("name") == name:
+        print(w.get(key, "")); break
+else:
+    print("MISSING")' "$INSTANCE" "$1"
+}
+
+wait_for() {  # wait_for <field> <value> <timeout s>
+  local f="$1" want="$2" left="$3" got
+  while :; do
+    got="$(field "$f")"
+    [ "$got" = "$want" ] && return 0
+    [ "$left" -le 0 ] && { say "timeout: $f is $got, wanted $want"; return 1; }
+    sleep 10; left=$((left - 10))
+  done
+}
+
+alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
+
+up() {
+  local st; st="$(field status)"
+  [ "$st" = MISSING ] && { say "no instance $INSTANCE in the active org (brev ls)"; exit 1; }
+  if [ "$st" != RUNNING ]; then
+    say "starting $INSTANCE (was $st), billing starts now: ~USD $USD_PER_HOUR/h"
+    brev start "$INSTANCE" --detached >/dev/null
+  fi
+  wait_for status RUNNING 900
+  wait_for shell_status READY 600
+  brev refresh >/dev/null 2>&1 || true
+  local n=0
+  until ssh -o ConnectTimeout=10 -o BatchMode=yes "$INSTANCE" true 2>/dev/null; do
+    n=$((n + 1)); [ "$n" -gt 30 ] && { say "ssh to $INSTANCE does not answer"; exit 1; }; sleep 10
+  done
+  [ -f "$STATE/up_since" ] || date +%s > "$STATE/up_since"
+
+  # the instance's own guard: stops it when the laptop is gone for IDLE_MIN minutes
+  ssh "$INSTANCE" "mkdir -p ~/$REMOTE_DIR"
+  scp -q "$HERE/idle_watchdog.sh" "$INSTANCE:$REMOTE_DIR/idle_watchdog.sh"
+  ssh "$INSTANCE" "pgrep -f idle_watchdog.sh >/dev/null || \
+    IDLE_MIN=$IDLE_MIN WATCH_PORTS='$(remote_ports)' setsid nohup bash ~/$REMOTE_DIR/idle_watchdog.sh \
+    >> ~/$REMOTE_DIR/watchdog.log 2>&1 < /dev/null &"
+  say "idle watchdog running on $INSTANCE (stops it after $IDLE_MIN min without the laptop)"
+
+  if [ -n "$TWIN_CMD" ]; then
+    ssh "$INSTANCE" "cd ~/$REMOTE_DIR && (pgrep -f 'twin_gpu_twin' >/dev/null || \
+      setsid nohup bash -c 'exec -a twin_gpu_twin $TWIN_CMD' >> twin.log 2>&1 < /dev/null &)"
+    say "twin started: $TWIN_CMD"
+  else
+    say "TWIN_CMD is empty: no twin started (set it in config.env once the SimCell exists)"
+  fi
+
+  if ! alive "$STATE/tunnel.pid"; then
+    local args=() p
+    for p in $TUNNELS; do args+=(-L "127.0.0.1:${p%%:*}:127.0.0.1:${p##*:}"); done
+    ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+      "${args[@]}" "$INSTANCE" &
+    echo $! > "$STATE/tunnel.pid"
+    say "tunnel up: $TUNNELS (local:remote)"
+  fi
+
+  if ! alive "$STATE/cap.pid"; then
+    nohup bash -c "sleep $(python3 -c "print(int($MAX_HOURS*3600))") && '$HERE/twin-gpu' down" \
+      >> "$STATE/cap.log" 2>&1 < /dev/null &
+    echo $! > "$STATE/cap.pid"
+    say "budget cap: 'down' runs by itself in $MAX_HOURS h"
+  fi
+}
+
+remote_ports() { local p out=""; for p in $TUNNELS; do out+="${p##*:} "; done; echo "${out% }"; }
+
+down() {
+  if alive "$STATE/tunnel.pid"; then kill "$(cat "$STATE/tunnel.pid")" || true; fi
+  rm -f "$STATE/tunnel.pid"
+  if alive "$STATE/cap.pid" && [ "$(cat "$STATE/cap.pid")" != "$PPID" ]; then kill "$(cat "$STATE/cap.pid")" || true; fi
+  rm -f "$STATE/cap.pid"
+  local st; st="$(field status)"
+  if [ "$st" != STOPPED ]; then
+    say "stopping $INSTANCE (was $st)"
+    brev stop "$INSTANCE" >/dev/null
+    wait_for status STOPPED 600
+  fi
+  report
+  rm -f "$STATE/up_since"
+  say "$INSTANCE is STOPPED"
+}
+
+report() {
+  [ -f "$STATE/up_since" ] || return 0
+  python3 - "$(cat "$STATE/up_since")" "$USD_PER_HOUR" <<'EOF'
+import sys, time
+h = (time.time() - float(sys.argv[1])) / 3600
+print(f"[twin-gpu] up for {h:.2f} h, about USD {h * float(sys.argv[2]):.2f}", file=sys.stderr)
+EOF
+}
+
+status() {
+  echo "instance:  $INSTANCE $(field status) (shell $(field shell_status), $(field gpu))"
+  if alive "$STATE/tunnel.pid"; then echo "tunnel:    up ($TUNNELS)"; else echo "tunnel:    down"; fi
+  if alive "$STATE/cap.pid"; then echo "cap:       armed ($MAX_HOURS h)"; else echo "cap:       off"; fi
+  report
+  if [ "$(field status)" = RUNNING ]; then
+    echo "watchdog:  $(ssh -o ConnectTimeout=10 "$INSTANCE" "tail -n 1 ~/$REMOTE_DIR/watchdog.log 2>/dev/null" || echo '?')"
+  fi
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) down ;;
+  status) status ;;
+  ssh) exec ssh "$INSTANCE" ;;
+  logs) ssh "$INSTANCE" "tail -n 20 ~/$REMOTE_DIR/watchdog.log ~/$REMOTE_DIR/twin.log 2>/dev/null" ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
