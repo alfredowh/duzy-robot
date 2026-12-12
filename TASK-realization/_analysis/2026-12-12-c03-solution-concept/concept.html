@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C03 kitting - solution concept (PROPOSAL)</title>
+<style>
+:root{--bg:#ffffff;--fg:#1b1f24;--muted:#5b6470;--line:#8a94a0;--card:#f4f6f8;--b1:#dbeafe;--b1s:#2563eb;--b2:#dcfce7;--b2s:#16a34a;--b3:#fef3c7;--b3s:#d97706;--b4:#fce7f3;--b4s:#db2777;--b5:#ede9fe;--b5s:#7c3aed;--warn:#b91c1c;--night:#e5e7eb}
+@media (prefers-color-scheme: dark){:root{--bg:#121417;--fg:#e8eaed;--muted:#a0a8b3;--line:#6b7480;--card:#1c2026;--b1:#1e3a5f;--b1s:#60a5fa;--b2:#173a26;--b2s:#4ade80;--b3:#3d2f12;--b3s:#fbbf24;--b4:#3d1a2c;--b4s:#f472b6;--b5:#2b2147;--b5s:#a78bfa;--warn:#f87171;--night:#24282e}}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+.banner{background:var(--warn);color:#fff;text-align:center;font-weight:700;font-size:1.25rem;padding:10px;letter-spacing:.05em}
+h1{font-size:1.9rem;margin:24px 0 4px}
+h2{font-size:1.4rem;margin:36px 0 10px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.sub{color:var(--muted)}
+.card{background:var(--card);border-radius:10px;padding:14px 18px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--fg);font-family:system-ui,sans-serif}
+svg .t{font-size:15px;font-weight:700}
+svg .s{font-size:12.5px;fill:var(--muted)}
+svg .lbl{font-size:12px;fill:var(--muted)}
+svg .ln{stroke:var(--line);stroke-width:2;fill:none}
+svg .bx1{fill:var(--b1);stroke:var(--b1s);stroke-width:2}
+svg .bx2{fill:var(--b2);stroke:var(--b2s);stroke-width:2}
+svg .bx3{fill:var(--b3);stroke:var(--b3s);stroke-width:2}
+svg .bx4{fill:var(--b4);stroke:var(--b4s);stroke-width:2}
+svg .bx5{fill:var(--b5);stroke:var(--b5s);stroke-width:2}
+svg .dash{stroke-dasharray:6 4}
+svg .night{fill:var(--night)}
+svg .ms{stroke:var(--warn);stroke-width:2.5}
+svg .mst{fill:var(--warn);font-size:13px;font-weight:700}
+svg .arrowhead{fill:var(--line)}
+.legend span{display:inline-block;padding:2px 10px;border-radius:6px;margin-right:8px;font-size:.85rem}
+.must{font-weight:700}
+.k{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="banner">PROPOSAL - for team discussion. Nothing here is decided.</div>
+<main>
+<h1>C03 switchgear kitting: solution concept</h1>
+<div class="sub">Forgis x NVIDIA Physical AI Hackathon, Zurich. Written Sat 12 Dec 2026 ~11:00. Cell UFactory_850_3 (label 04), WSG 50-110, cam1 only. Freeze Sun 15:00. Full text: analysis.md in this folder.</div>
+
+<div class="card"><b>Recommendation: Option A, hybrid.</b> A scripted orchestrator does counting, colours, inspection, placing and recovery.
+<b>GR00T N1.7</b> (trained on our teleop demos, cleaned by <b>Flora</b>, optionally augmented by <b>Cosmos Transfer</b>) is the
+language-conditioned <b>grasp skill</b> ("pick a blue block"). A separate <b>defect model</b> judges full-resolution frames at an inspect pose and
+<b>rejects when unsure</b> (a good block in the reject bin does not fail the try; a defect in the kit does).
+Switch rule Sun 12:00: GR00T leads if it grasps &ge; 7/10, otherwise the scripted pick leads, and GR00T still runs in at least one judged try.</div>
+
+<h2>(a) System</h2>
+<svg viewBox="0 0 1200 560" role="img" aria-label="System diagram">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<text x="20" y="24" class="lbl">SENSE / DEMONSTRATE</text><text x="250" y="24" class="lbl">DATA</text><text x="500" y="24" class="lbl">NVIDIA TOOLS (train)</text><text x="760" y="24" class="lbl">MODELS (run)</text><text x="1000" y="24" class="lbl">CELL</text>
+<rect x="20" y="40" width="190" height="70" rx="8" class="bx1"/><text x="32" y="66" class="t">cam1 top camera</text><text x="32" y="86" class="s">Basler 1920x1200, no depth</text><text x="32" y="102" class="s">~3 fps over Wi-Fi</text>
+<rect x="20" y="125" width="190" height="70" rx="8" class="bx1"/><text x="32" y="151" class="t">Robot + gripper state</text><text x="32" y="171" class="s">joints, effort, width</text><text x="32" y="187" class="s">125 Hz in episodes</text>
+<rect x="20" y="210" width="190" height="70" rx="8" class="bx1"/><text x="32" y="236" class="t">Teleop controller</text><text x="32" y="256" class="s">jog_start, gamepad/</text><text x="32" y="272" class="s">SpaceMouse (to confirm)</text>
+<rect x="250" y="80" width="200" height="80" rx="8" class="bx1"/><text x="262" y="106" class="t">Recorder -> GCS</text><text x="262" y="126" class="s">MCAP + episode.json</text><text x="262" y="144" class="s">runs on: Jetson (organisers)</text>
+<rect x="250" y="200" width="200" height="80" rx="8" class="bx2"/><text x="262" y="226" class="t">Converter</text><text x="262" y="246" class="s">MCAP -> LeRobot v2 (GR00T)</text><text x="262" y="264" class="s">runs on: laptop CPU</text>
+<rect x="500" y="40" width="220" height="70" rx="8" class="bx3"/><text x="512" y="66" class="t">Flora</text><text x="512" y="86" class="s">Rewarder filter, Captioner trim</text><text x="512" y="102" class="s">Brev H100/A100 80 GB</text>
+<rect x="500" y="125" width="220" height="70" rx="8" class="bx3 dash"/><text x="512" y="151" class="t">Cosmos Transfer 2.5</text><text x="512" y="171" class="s">SHOULD: lighting variants</text><text x="512" y="187" class="s">Brev H100/A100 80 GB</text>
+<rect x="500" y="210" width="220" height="80" rx="8" class="bx3"/><text x="512" y="236" class="t">GR00T N1.7-3B post-train</text><text x="512" y="256" class="s">backbone Cosmos-Reason2-2B</text><text x="512" y="274" class="s">Brev H100/A100 80 GB</text>
+<rect x="500" y="320" width="220" height="80" rx="8" class="bx4"/><text x="512" y="346" class="t">Defect model training</text><text x="512" y="366" class="s">classifier + anomaly score</text><text x="512" y="384" class="s">laptop CPU or Brev L4</text>
+<rect x="760" y="190" width="200" height="80" rx="8" class="bx3"/><text x="772" y="216" class="t">GR00T policy server</text><text x="772" y="236" class="s">grasp skill, 16-step chunks</text><text x="772" y="254" class="s">Brev L40S, port-forward</text>
+<rect x="760" y="320" width="200" height="80" rx="8" class="bx4"/><text x="772" y="346" class="t">Defect model</text><text x="772" y="366" class="s">full-res crops, 2-3 views</text><text x="772" y="384" class="s">runs on: laptop CPU (ONNX)</text>
+<rect x="760" y="430" width="200" height="80" rx="8" class="bx2"/><text x="772" y="456" class="t">Perception</text><text x="772" y="476" class="s">colour, pose, bin counts</text><text x="772" y="494" class="s">runs on: laptop</text>
+<rect x="1000" y="190" width="180" height="110" rx="8" class="bx1"/><text x="1012" y="216" class="t">Orchestrator</text><text x="1012" y="236" class="s">state machine, recovery</text><text x="1012" y="254" class="s">policy_loop + servo</text><text x="1012" y="272" class="s">runs on: laptop</text>
+<rect x="1000" y="330" width="180" height="80" rx="8" class="bx1"/><text x="1012" y="356" class="t">UF850 + WSG 50</text><text x="1012" y="376" class="s">via Jetson gateway</text><text x="1012" y="394" class="s">&lt;= 1.0 rad/s</text>
+<rect x="1000" y="440" width="180" height="70" rx="8" class="bx5"/><text x="1012" y="466" class="t">Operator UI</text><text x="1012" y="486" class="s">start/stop/monitor</text>
+<line x1="210" y1="75" x2="250" y2="110" class="ln" marker-end="url(#ah)"/>
+<line x1="210" y1="160" x2="250" y2="130" class="ln" marker-end="url(#ah)"/>
+<line x1="210" y1="245" x2="250" y2="145" class="ln" marker-end="url(#ah)"/>
+<line x1="350" y1="160" x2="350" y2="200" class="ln" marker-end="url(#ah)"/>
+<line x1="450" y1="225" x2="500" y2="80" class="ln" marker-end="url(#ah)"/>
+<line x1="610" y1="110" x2="610" y2="125" class="ln" marker-end="url(#ah)"/>
+<line x1="610" y1="195" x2="610" y2="210" class="ln" marker-end="url(#ah)"/>
+<line x1="720" y1="250" x2="760" y2="232" class="ln" marker-end="url(#ah)"/>
+<line x1="720" y1="360" x2="760" y2="360" class="ln" marker-end="url(#ah)"/>
+<line x1="960" y1="230" x2="1000" y2="235" class="ln" marker-end="url(#ah)"/>
+<line x1="960" y1="350" x2="1000" y2="270" class="ln" marker-end="url(#ah)"/>
+<line x1="960" y1="465" x2="1000" y2="285" class="ln" marker-end="url(#ah)"/>
+<line x1="1090" y1="300" x2="1090" y2="330" class="ln" marker-end="url(#ah)"/>
+<line x1="1090" y1="410" x2="1090" y2="440" class="ln" marker-end="url(#ah)"/>
+<line x1="210" y1="65" x2="760" y2="440" class="ln dash" marker-end="url(#ah)"/>
+<text x="250" y="420" class="lbl">full-res frames at inspect pose -> defect data (Michal)</text>
+<line x1="215" y1="95" x2="500" y2="350" class="ln dash" marker-end="url(#ah)"/>
+<text x="20" y="540" class="lbl">Solid = must. Dashed box = should. Dashed line = live frames. Jetson Orin Nano is the organisers' gateway: no policy runs there (GR00T 3B needs 16 GB+).</text>
+</svg>
+
+<h2>(b) Pipeline flow and time estimates</h2>
+<svg viewBox="0 0 1200 270" role="img" aria-label="Pipeline flow">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<text x="10" y="22" class="lbl">LEARNED GRASP (alfredo, P5)</text>
+<rect x="10" y="34" width="150" height="76" rx="8" class="bx1"/><text x="20" y="60" class="t">1 Record</text><text x="20" y="80" class="s">80-120 episodes</text><text x="20" y="98" class="s">2-3 h cell</text>
+<rect x="180" y="34" width="150" height="76" rx="8" class="bx2"/><text x="190" y="60" class="t">2 Convert</text><text x="190" y="80" class="s">LeRobot v2</text><text x="190" y="98" class="s">3-4 h (write+check)</text>
+<rect x="350" y="34" width="150" height="76" rx="8" class="bx3"/><text x="360" y="60" class="t">3 Flora</text><text x="360" y="80" class="s">filter + trim</text><text x="360" y="98" class="s">1-1.5 h GPU</text>
+<rect x="520" y="34" width="150" height="76" rx="8" class="bx3 dash"/><text x="530" y="60" class="t">4 Transfer</text><text x="530" y="80" class="s">20-30 clips</text><text x="530" y="98" class="s">2-3 h GPU</text>
+<rect x="690" y="34" width="150" height="76" rx="8" class="bx3"/><text x="700" y="60" class="t">5 GR00T</text><text x="700" y="80" class="s">smoke + 5-8k steps</text><text x="700" y="98" class="s">3.5-4.5 h GPU</text>
+<rect x="860" y="34" width="150" height="76" rx="8" class="bx1"/><text x="870" y="60" class="t">6 Serve+loop</text><text x="870" y="80" class="s">Brev -> laptop</text><text x="870" y="98" class="s">2 h integration</text>
+<rect x="1030" y="34" width="150" height="76" rx="8" class="bx3 dash"/><text x="1040" y="60" class="t">7 DAgger</text><text x="1040" y="80" class="s">20-30 fixes</text><text x="1040" y="98" class="s">Sun 07-10</text>
+<line x1="160" y1="72" x2="180" y2="72" class="ln" marker-end="url(#ah2)"/><line x1="330" y1="72" x2="350" y2="72" class="ln" marker-end="url(#ah2)"/><line x1="500" y1="72" x2="520" y2="72" class="ln" marker-end="url(#ah2)"/><line x1="670" y1="72" x2="690" y2="72" class="ln" marker-end="url(#ah2)"/><line x1="840" y1="72" x2="860" y2="72" class="ln" marker-end="url(#ah2)"/><line x1="1010" y1="72" x2="1030" y2="72" class="ln" marker-end="url(#ah2)"/>
+<text x="10" y="150" class="lbl">DEFECTS (Michal, BB)</text>
+<rect x="10" y="162" width="200" height="76" rx="8" class="bx4"/><text x="20" y="188" class="t">Inspect poses</text><text x="20" y="208" class="s">20 blocks x 3 views</text><text x="20" y="226" class="s">2 h cell</text>
+<rect x="240" y="162" width="200" height="76" rx="8" class="bx4"/><text x="250" y="188" class="t">Label + crop</text><text x="250" y="208" class="s">good / 3 defect types</text><text x="250" y="226" class="s">1-1.5 h</text>
+<rect x="470" y="162" width="200" height="76" rx="8" class="bx4"/><text x="480" y="188" class="t">Train</text><text x="480" y="208" class="s">classifier + anomaly</text><text x="480" y="226" class="s">1-2 h CPU/L4</text>
+<rect x="700" y="162" width="200" height="76" rx="8" class="bx4"/><text x="710" y="188" class="t">Threshold</text><text x="710" y="208" class="s">reject when unsure</text><text x="710" y="226" class="s">0.5 h</text>
+<rect x="930" y="162" width="250" height="76" rx="8" class="bx1"/><text x="940" y="188" class="t">In orchestrator</text><text x="940" y="208" class="s">verdict + confidence in UI</text><text x="940" y="226" class="s">by Sun 10:00</text>
+<line x1="210" y1="200" x2="240" y2="200" class="ln" marker-end="url(#ah2)"/><line x1="440" y1="200" x2="470" y2="200" class="ln" marker-end="url(#ah2)"/><line x1="670" y1="200" x2="700" y2="200" class="ln" marker-end="url(#ah2)"/><line x1="900" y1="200" x2="930" y2="200" class="ln" marker-end="url(#ah2)"/>
+<text x="10" y="262" class="lbl">All times are estimates. Dashed = should. GPU steps wait for Brev credits (deadline Sat 14:00).</text>
+</svg>
+
+<h2>(c) Team split and dependencies</h2>
+<svg viewBox="0 0 1200 430" role="img" aria-label="Team split">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<rect x="450" y="160" width="300" height="110" rx="10" class="bx1"/><text x="465" y="190" class="t">BB - WP1 Cell runtime</text><text x="465" y="212" class="s">orchestrator, scripted pick/place, inspect</text><text x="465" y="230" class="s">poses, grasp check, recovery, servo bridge</text><text x="465" y="250" class="s">drives the cell, safety lead</text>
+<rect x="30" y="30" width="300" height="100" rx="10" class="bx2"/><text x="45" y="60" class="t">Kosma - WP2 Perception</text><text x="45" y="82" class="s">calibration, colour + pose, bin counts,</text><text x="45" y="100" class="s">camera-clear pose, sunlight handling</text>
+<rect x="870" y="30" width="300" height="100" rx="10" class="bx4"/><text x="885" y="60" class="t">Michal - WP3 Defects</text><text x="885" y="82" class="s">inspect capture, classifier + anomaly,</text><text x="885" y="100" class="s">reject-when-unsure; stretch Cosmos Reason</text>
+<rect x="30" y="300" width="300" height="100" rx="10" class="bx3"/><text x="45" y="330" class="t">alfredo - WP4 Learned grasp</text><text x="45" y="352" class="s">protocol, converter, Flora, GR00T,</text><text x="45" y="370" class="s">server, eval, DAgger</text>
+<rect x="870" y="300" width="300" height="100" rx="10" class="bx5"/><text x="885" y="330" class="t">P5 - WP5 Infra, UI, pitch</text><text x="885" y="352" class="s">Brev credits, GCS, teleop operator,</text><text x="885" y="370" class="s">Transfer batch, operator UI, demo script</text>
+<line x1="330" y1="100" x2="450" y2="180" class="ln" marker-end="url(#ah3)"/><text x="300" y="160" class="lbl">block poses, bin ROIs</text>
+<line x1="870" y1="100" x2="750" y2="180" class="ln" marker-end="url(#ah3)"/><text x="790" y="160" class="lbl">verdict + confidence</text>
+<line x1="330" y1="320" x2="450" y2="250" class="ln" marker-end="url(#ah3)"/><text x="250" y="285" class="lbl">policy client</text>
+<line x1="450" y1="265" x2="330" y2="335" class="ln" marker-end="url(#ah3)"/><text x="350" y="320" class="lbl">servo bridge, cell slots</text>
+<line x1="870" y1="365" x2="330" y2="365" class="ln" marker-end="url(#ah3)"/><text x="520" y="356" class="lbl">GPU, episodes, Flora/Transfer runs</text>
+<line x1="180" y1="130" x2="180" y2="300" class="ln" marker-end="url(#ah3)"/><text x="190" y="220" class="lbl">frame preprocessing</text>
+<line x1="750" y1="250" x2="870" y2="320" class="ln" marker-end="url(#ah3)"/><text x="790" y="300" class="lbl">status, counts</text>
+<line x1="1020" y1="130" x2="1020" y2="300" class="ln" marker-end="url(#ah3)"/><text x="1030" y="220" class="lbl">verdicts to UI</text>
+</svg>
+
+<h2>(d) Timeline Sat 11:00 to Sun 15:00</h2>
+<svg viewBox="0 0 1200 420" role="img" aria-label="Gantt chart">
+<rect x="736" y="30" width="144" height="340" class="night"/><text x="760" y="390" class="lbl">night (GPU runs)</text>
+<g class="lbl"><text x="156" y="24" class="lbl">Sat 11</text><text x="264" y="24" class="lbl">14</text><text x="372" y="24" class="lbl">17</text><text x="480" y="24" class="lbl">20</text><text x="588" y="24" class="lbl">23</text><text x="696" y="24" class="lbl">Sun 02</text><text x="804" y="24" class="lbl">05</text><text x="912" y="24" class="lbl">08</text><text x="1020" y="24" class="lbl">11</text><text x="1128" y="24" class="lbl">14</text></g>
+<text x="10" y="60" class="t">BB</text>
+<rect x="160" y="42" width="108" height="28" class="bx1"/><text x="164" y="61" class="s">calib+pick</text>
+<rect x="268" y="42" width="90" height="28" class="bx1"/><text x="272" y="61" class="s">orchestr.</text>
+<rect x="358" y="42" width="54" height="28" class="bx1"/><text x="361" y="61" class="s">M1</text>
+<rect x="412" y="42" width="324" height="28" class="bx1"/><text x="416" y="61" class="s">full-kit scripted runs, recovery</text>
+<rect x="880" y="42" width="180" height="28" class="bx1"/><text x="884" y="61" class="s">GR00T loop, hybrid</text>
+<rect x="1060" y="42" width="108" height="28" class="bx1"/><text x="1064" y="61" class="s">rehearse</text>
+<text x="10" y="105" class="t">Kosma</text>
+<rect x="160" y="87" width="36" height="28" class="bx2"/>
+<rect x="196" y="87" width="216" height="28" class="bx2"/><text x="200" y="106" class="s">colour + pose, camera-clear</text>
+<rect x="412" y="87" width="108" height="28" class="bx2"/><text x="416" y="106" class="s">kit counts</text>
+<rect x="520" y="87" width="216" height="28" class="bx2"/><text x="524" y="106" class="s">robustness, sunlight</text>
+<rect x="880" y="87" width="288" height="28" class="bx2"/><text x="884" y="106" class="s">integration, teleop operator, rehearse</text>
+<text x="10" y="150" class="t">Michal</text>
+<rect x="232" y="132" width="180" height="28" class="bx4"/><text x="236" y="151" class="s">inspect frames, labels</text>
+<rect x="412" y="132" width="108" height="28" class="bx4"/><text x="416" y="151" class="s">crop capture</text>
+<rect x="520" y="132" width="216" height="28" class="bx4"/><text x="524" y="151" class="s">train defect model</text>
+<rect x="880" y="132" width="180" height="28" class="bx4"/><text x="884" y="151" class="s">threshold, unseen</text>
+<rect x="1060" y="132" width="108" height="28" class="bx4"/><text x="1064" y="151" class="s">rehearse</text>
+<text x="10" y="195" class="t">alfredo</text>
+<rect x="160" y="177" width="108" height="28" class="bx3"/><text x="164" y="196" class="s">converter</text>
+<rect x="268" y="177" width="90" height="28" class="bx3"/><text x="272" y="196" class="s">teleop 1</text>
+<rect x="358" y="177" width="54" height="28" class="bx3"/><text x="361" y="196" class="s">check</text>
+<rect x="412" y="177" width="108" height="28" class="bx3"/><text x="416" y="196" class="s">teleop 2</text>
+<rect x="520" y="177" width="216" height="28" class="bx3"/><text x="524" y="196" class="s">GR00T fine-tune (watch)</text>
+<rect x="880" y="177" width="108" height="28" class="bx3"/><text x="884" y="196" class="s">DAgger</text>
+<rect x="988" y="177" width="72" height="28" class="bx3"/><text x="991" y="196" class="s">10 trials</text>
+<rect x="1060" y="177" width="108" height="28" class="bx3"/><text x="1064" y="196" class="s">rehearse</text>
+<text x="10" y="240" class="t">P5</text>
+<rect x="160" y="222" width="108" height="28" class="bx5"/><text x="164" y="241" class="s">Brev credits</text>
+<rect x="268" y="222" width="144" height="28" class="bx5"/><text x="272" y="241" class="s">teleop op, GCS</text>
+<rect x="412" y="222" width="108" height="28" class="bx5"/><text x="416" y="241" class="s">Flora runs</text>
+<rect x="520" y="222" width="216" height="28" class="bx5"/><text x="524" y="241" class="s">operator UI, Transfer</text>
+<rect x="880" y="222" width="180" height="28" class="bx5"/><text x="884" y="241" class="s">UI final, demo script</text>
+<rect x="1060" y="222" width="108" height="28" class="bx5"/><text x="1064" y="241" class="s">pitch, video</text>
+<text x="10" y="285" class="t">Brev GPU</text>
+<rect x="250" y="267" width="40" height="28" class="bx3 dash"/>
+<rect x="466" y="267" width="54" height="28" class="bx3"/><text x="469" y="286" class="s">Flora</text>
+<rect x="520" y="267" width="144" height="28" class="bx3"/><text x="524" y="286" class="s">GR00T H100</text>
+<rect x="664" y="267" width="72" height="28" class="bx3 dash"/><text x="667" y="286" class="s">Transfer</text>
+<rect x="880" y="267" width="288" height="28" class="bx3"/><text x="884" y="286" class="s">policy server L40S, DAgger resume</text>
+<text x="10" y="330" class="t">Cell</text>
+<rect x="160" y="312" width="108" height="28" class="bx1"/><rect x="268" y="312" width="90" height="28" class="bx3"/><rect x="358" y="312" width="54" height="28" class="bx1"/><rect x="412" y="312" width="72" height="28" class="bx3"/><rect x="484" y="312" width="36" height="28" class="bx4"/><rect x="520" y="312" width="216" height="28" class="bx1 dash"/><rect x="880" y="312" width="180" height="28" class="bx3"/><rect x="1060" y="312" width="108" height="28" class="bx5"/>
+<text x="164" y="331" class="s">BB</text><text x="272" y="331" class="s">teleop</text><text x="361" y="331" class="s">M1</text><text x="416" y="331" class="s">teleop</text><text x="884" y="331" class="s">GR00T + hybrid</text><text x="1064" y="331" class="s">all</text>
+<line x1="268" y1="30" x2="268" y2="370" class="ms"/><text x="230" y="410" class="mst">Brev 14:00</text>
+<line x1="412" y1="30" x2="412" y2="370" class="ms"/><text x="380" y="390" class="mst">M1 Sat 18:00</text>
+<line x1="1060" y1="30" x2="1060" y2="370" class="ms"/><text x="990" y="410" class="mst">Switch Sun 12:00</text>
+<line x1="1168" y1="30" x2="1168" y2="370" class="ms"/><text x="1100" y="390" class="mst">Freeze 15:00</text>
+</svg>
+<p class="k">Scale 36 px per hour from Sat 11:00. Overnight venue access is unknown: the grey band assumes only GPU jobs run, watched remotely by alfredo and P5.</p>
+
+<h2>(e) NVIDIA pipeline: must / should / stretch</h2>
+<table>
+<tr><th>Level</th><th>Step</th><th>Tool</th><th>Runs on</th><th>Time (est.)</th></tr>
+<tr class="must"><td>MUST</td><td>Teleop demos, 3 colour prompts, outcome by controller</td><td>cell recorder, jog_start</td><td>cell / Jetson</td><td>2-3 h cell</td></tr>
+<tr class="must"><td>MUST</td><td>MCAP -> GR00T LeRobot v2</td><td>own converter</td><td>laptop CPU</td><td>3-4 h</td></tr>
+<tr class="must"><td>MUST</td><td>Filter failed demos, trim, caption</td><td>Flora (Rewarder, TempSeg, Captioner)</td><td>Brev H100/A100 80 GB</td><td>1-1.5 h</td></tr>
+<tr class="must"><td>MUST</td><td>Post-train grasp skill</td><td>GR00T N1.7-3B (Cosmos-Reason2 backbone)</td><td>Brev H100/A100 80 GB</td><td>3.5-4.5 h</td></tr>
+<tr class="must"><td>MUST</td><td>Serve and drive</td><td>GR00T server + policy_loop</td><td>Brev L40S + laptop</td><td>2 h</td></tr>
+<tr class="must"><td>MUST</td><td>Defect classifier + anomaly score</td><td>PyTorch / ONNX</td><td>laptop CPU (train: CPU or Brev L4)</td><td>4-6 h</td></tr>
+<tr><td>SHOULD</td><td>Lighting/table variants of 20-30 clips</td><td>Cosmos Transfer 2.5 distilled edge</td><td>Brev H100/A100 80 GB</td><td>2-3 h</td></tr>
+<tr><td>SHOULD</td><td>DAgger round (alfredo)</td><td>GR00T resume</td><td>cell + Brev</td><td>Sun 07-10</td></tr>
+<tr><td>SHOULD</td><td>Open-loop eval per checkpoint</td><td>GR00T eval</td><td>Brev</td><td>0.5 h</td></tr>
+<tr><td>STRETCH</td><td>Defect second opinion with rationale in UI</td><td>Cosmos-Reason2-2B</td><td>Brev L40S</td><td>2 h</td></tr>
+<tr><td>STRETCH</td><td>Synthetic defect crops from CAD</td><td>Isaac Sim Replicator (block only)</td><td>Brev L40S</td><td>4-6 h</td></tr>
+<tr><td>STRETCH</td><td>Defect model as TensorRT engine</td><td>TensorRT</td><td>Jetson (if organisers allow)</td><td>2 h</td></tr>
+<tr><td>DROP</td><td colspan="4">End-to-end VLA, Isaac Lab RL, residual RL, Cosmos Policy, full cell twin, GR00T on Orin Nano, Curator beyond 1 h, defects by the VLA</td></tr>
+</table>
+
+<h2>Options compared</h2>
+<table>
+<tr><th>Option</th><th>Demo</th><th>Run q.</th><th>Pipeline</th><th>UI</th><th>Creat.</th><th>Sum</th><th>Risk</th></tr>
+<tr class="must"><td>A Hybrid: scripted + GR00T grasp + defect model</td><td>7</td><td>6</td><td>7</td><td>7</td><td>7</td><td>34</td><td>medium</td></tr>
+<tr><td>B End-to-end GR00T</td><td>2</td><td>3</td><td>9</td><td>6</td><td>7</td><td>27</td><td>very high</td></tr>
+<tr><td>C Scripted + defects + Cosmos, no learned policy</td><td>8</td><td>7</td><td>2</td><td>7</td><td>5</td><td>29</td><td>low</td></tr>
+<tr><td>D Two tracks not joined (A's fallback)</td><td>8</td><td>7</td><td>5</td><td>7</td><td>5</td><td>32</td><td>low-medium</td></tr>
+</table>
+<p class="k">Scores 0-10, equal weights assumed (weights not published): estimates for discussion, not measurements.</p>
+
+<h2>(f) Risks and fallbacks</h2>
+<table>
+<tr><th>Risk</th><th>Fallback</th></tr>
+<tr><td>No Brev credits (code shows "already used")</td><td>Deadline Sat 14:00, desk + brev-support in parallel; then decide: pay for one H100 ~10 h, or Option C with a low pipeline score</td></tr>
+<tr><td>Thin touching blocks (5.1 / 6.1 mm), WSG 5 N floor</td><td>GR00T grasp + scripted retry, push to separate, width band check, reject double grasps</td></tr>
+<tr><td>Defects invisible at 640x480 or from the top</td><td>Full-res image() at 2-3 inspect poses; reject when unsure</td></tr>
+<tr><td>Arm hides 1/3 of the view; sunlight overexposure (measured)</td><td>Camera-clear pose before each snapshot, fixed exposure, shade, Transfer lighting variants</td></tr>
+<tr><td>Slow closed loop (~3 fps images, tunnel)</td><td>Slow approach, execute 4-8 of 16 steps per query, wired laptop if allowed</td></tr>
+<tr><td>Converter errors</td><td>Validate with GR00T loader on the 30 s test episode before teleop block 1 ends</td></tr>
+<tr><td>GR00T &lt; 7/10 at Sun 12:00</td><td>Scripted pick leads; GR00T runs in at least one judged try</td></tr>
+<tr><td>One cell, five people</td><td>Fixed slot rotation on a shared board (analysis.md section 8)</td></tr>
+<tr><td>Touch during a run disqualifies</td><td>Reset only between tries; operators away from the cell during runs</td></tr>
+</table>
+
+<h2>To decide today (by 12:00)</h2>
+<div class="card">1. Option A with the switch rule, or another. 2. Owners of WP1-WP5 and the cell rotation. 3. Brev deadline 14:00 and the money decision.
+4. The drop list. 5. "Reject when unsure" and GR00T scope (grasp only). 6. Ask the desk: second/wrist camera (brief promises two), controller, Jetson use, overnight access.</div>
+<p class="k">Sources: kitting_description.docx (organiser brief), _research/2026-12-12-nvidia-toolchain-c03/index.md, _research/2026-12-12-nvidia-brev-access/index.md, configs/cell.yaml, NOTES.md, runs/RUNS.md, cell_api guide.md, KIT-ADR-003. Status: PROPOSED.</p>
+</main>
+</body>
+</html>
