@@ -1,0 +1,37 @@
+%YAML:1.0
+# m3t_port_tracker config for a live camera through OpenCV VideoCapture.
+# Paths are relative to this file. UNTESTED with the real Lucid camera.
+
+camera_mode: "opencv"
+opencv_camera:
+  # Device index ("0"), a video file, or a GStreamer pipeline ending in appsink.
+  # Example for a GigE Vision camera via aravis (needs OpenCV with GStreamer and
+  # the aravis GStreamer plugin; adjust camera name / caps):
+  # "aravissrc camera-name=<NAME> ! video/x-bayer,format=rggb ! bayer2rgb ! videoconvert ! video/x-raw,format=BGR ! appsink"
+  source: "0"
+  # Raw (distorted) intrinsics from your calibration, at the streamed resolution
+  fu: 400.0
+  fv: 400.0
+  ppu: 320.0
+  ppv: 240.0
+  width: 640
+  height: 480
+  # Pinhole: [k1, k2, p1, p2, k3]; fisheye: [k1, k2, k3, k4] and set fisheye: 1
+  distortion: !!opencv-matrix
+    rows: 1
+    cols: 5
+    dt: d
+    data: [ 0.0, 0.0, 0.0, 0.0, 0.0 ]
+  fisheye: 0
+  # Only if frames arrive as single-channel Bayer: OpenCV conversion code
+  # 46 BayerBG2BGR, 47 BayerGB2BGR, 48 BayerRG2BGR, 49 BayerGR2BGR
+  # (OpenCV's naming is offset from sensor naming - pick the one with right colours)
+  # bayer_code: 46
+
+data_directory: "data"          # <body>.obj, <body>.yaml, <body>_detector.yaml
+output_directory: "out"
+bodies: [ "portB_assembly" ]
+model_sphere_radius: 0.12       # typical camera-object distance [m]
+n_corr_iterations: 5
+save_overlays: 0                # 1 writes overlay PNGs every frame (slow)
+max_frames: -1                  # -1 = until the camera stops

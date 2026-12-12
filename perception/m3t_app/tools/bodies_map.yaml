@@ -1,0 +1,20 @@
+# Group CAD node names into tracked bodies. Run `python prep_meshes.py board.glb --list`
+# first and replace the match patterns with your real node names (case-insensitive regex).
+bodies:
+  portB_assembly:            # SC adapter + its printed holder (Port B on the board)
+    match: ["adapter", "sc_?holder"]
+    origin: top_face         # body frame = port frame: origin at opening, z points into the port
+  card_assembly:             # card bracket + SFP cage (Port A on the card)
+    match: ["card", "bracket", "sfp"]
+    origin: top_face
+  board:                     # board without the card / ports
+    match: ["board", "base", "plate"]
+    origin: centroid
+  male_lc:                   # cable end with LC duplex connector
+    match: ["lc"]
+    origin: centroid
+  male_sc:                   # cable end with SC duplex connector
+    match: ["sc_?conn", "sc_?plug"]
+    origin: centroid
+defaults:
+  target_faces: 10000
