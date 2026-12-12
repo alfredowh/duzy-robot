@@ -1,0 +1,15 @@
+Measured layout, headless Isaac Sim
+
+Offset collision check SFP: depth -0.04 mm, lateral error 6.36 mm
+Offset collision check SC: depth -0.00 mm, lateral error 6.35 mm
+Aligned gravity fit SFP: depth 42.89 mm, lateral error 0.37 mm
+Aligned gravity fit SC: depth 15.62 mm, lateral error 0.00 mm
+
+SFP extraction along holder axis: 65.0 mm
+SFP before release: depth 40.00 mm, lateral error 0.02 mm
+SFP after release: depth 42.81 mm, lateral error 0.61 mm
+SC extraction along holder axis: 65.0 mm
+SC before release: depth 14.00 mm, lateral error 0.05 mm
+SC after release: depth 15.62 mm, lateral error 0.11 mm
+SFP final: seated by pose, depth 42.81 mm, lateral 0.61 mm, angle 0.97 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.11 mm, angle 0.15 deg

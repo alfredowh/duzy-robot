@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import numpy as np
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, UsdUtils
 from scipy.spatial.transform import Rotation
 
 
@@ -92,12 +92,27 @@ for args in [
         ("Lens", (.015,.041,.045), .50,.12), ("Blue", (.04,.15,.25), .2,.38)]:
     material(*args)
 
-# The inherited tabletop remains the contact surface for the cable.
+# Board +X runs from the NIC rail to the SC rail. Board +Y points to the foot profile.
+profile_size = .030
+foot_length = .290
+board_left = -.10625
+board_top = .125
+far_edge = board_top + profile_size
+foot_end_to_short_edge = .275
+short_edge = board_left + foot_length + foot_end_to_short_edge
+base_position = np.array([short_edge - .405, far_edge - .820, .030])
+table_length, table_width = 1.43, .70
+table_center = np.array([short_edge - table_length/2, far_edge - table_width/2, 0])
+quarter_turn = Rotation.from_euler("z", -90, degrees=True)
 top = stage.GetPrimAtPath("/World/Station/Table")
-top.GetAttribute("xformOp:translate").Set((0,-160,-12.5))
-top.GetAttribute("xformOp:scale").Set((760,1430,25))
+top.GetAttribute("xformOp:translate").Set((*list(1000*table_center[:2]), -12.5))
+top.GetAttribute("xformOp:scale").Set((1000*table_length,1000*table_width,25))
+# Place the table frames and bench accessories in their original assembly frames.
+mount(CELL+"/Worktable", table_center-quarter_turn.apply([0,-.16,0]), quarter_turn)
+bench_origin = base_position-quarter_turn.apply([.50,.11,.015])
+mount(CELL+"/RobotBench", bench_origin, quarter_turn)
 box(CELL+"/Floor", (0,0,-.78), (12,12,.06), "Floor")
-for name, x, y, w, d in [("Worktable",0,-.16,.76,1.43),("RobotBench",.73,.02,.69,1.2)]:
+for name, x, y, w, d in [("Worktable",0,-.16,table_width,table_length),("RobotBench",.73,.02,.69,1.2)]:
     path = CELL + "/" + name
     if name == "RobotBench":
         box(path+"/Top", (x,y,-.0225),(w,d,.045),"Wood")
@@ -121,15 +136,21 @@ holes.CreatePositionsAttr(points)
 holes.CreateProtoIndicesAttr([0]*len(points))
 
 post = CELL+"/CameraPost"
-box(post+"/Foot",(-.35,.055,.006),(.06,.27,.012),"Alloy")
-box(post+"/Column",(-.35,.13,.53),(.04,.04,1.05),"Alloy")
+foot_center = board_left + foot_length/2
+mast_x = .090
+mast_y = board_top + profile_size/2
+box(post+"/Foot",(foot_center,mast_y,.015),(foot_length,profile_size,profile_size),"Alloy")
+box(post+"/Column",(mast_x,mast_y,.540),(.030,.030,1.020),"Alloy")
 for sign in [-1,1]:
-    box(post+f"/SlotX{int(sign>0)}",(-.35+sign*.0201,.13,.53),(.0006,.006,1.03),"Dark",False)
-    box(post+f"/SlotY{int(sign>0)}",(-.35,.13+sign*.0201,.53),(.006,.0006,1.03),"Dark",False)
-for i,y in enumerate([-.04,.155]):
-    cylinder(post+f"/Bolt{i}",(-.35,y,.014),.006,.005,"Dark")
-box(post+"/Clamp",(-.35,.13,.86),(.052,.053,.08),"Dark")
-box(post+"/Arm",(-.294,.13,.86),(.115,.035,.027),"Alloy")
+    box(post+f"/ColumnSlotX{int(sign>0)}",(mast_x+sign*.0151,mast_y,.54),(.0004,.006,1.02),"Dark",False)
+    box(post+f"/ColumnSlotY{int(sign>0)}",(mast_x,mast_y+sign*.0151,.54),(.006,.0004,1.02),"Dark",False)
+    box(post+f"/FootSlot{int(sign>0)}",(foot_center,mast_y+sign*.0151,.015),(foot_length,.0004,.006),"Dark",False)
+box(post+"/FootTopSlot",(foot_center,mast_y,.0301),(foot_length,.006,.0004),"Dark",False)
+for i,x in enumerate([mast_x-.031,mast_x+.031]):
+    box(post+f"/Bracket{i}",(x,mast_y,.045),(.032,.026,.030),"Dark")
+    cylinder(post+f"/Bolt{i}",(x,mast_y,.061),.005,.004,"Alloy")
+box(post+"/Clamp",(mast_x,mast_y,.913),(.044,.045,.065),"Dark")
+box(post+"/Arm",(mast_x,mast_y-.056,.913),(.030,.115,.030),"Alloy")
 
 
 def lead(path, points, width, color="Rubber"):
@@ -155,9 +176,9 @@ def lead(path, points, width, color="Rubber"):
         UsdPhysics.CollisionAPI.Apply(shape.GetPrim())
 
 
-lead(post+"/SignalCable", [(-.355,.135,-.54),(-.373,.16,-.15),(-.373,.15,.25),
-     (-.375,.15,.79),(-.37,.15,1.04),(-.35,.15,1.066),(-.327,.15,1.04),
-     (-.302,.14,.94),(-.257,.137,.87)], .006)
+lead(post+"/SignalCable",[(mast_x,mast_y+.02,-.54),(mast_x+.018,mast_y+.02,-.02),
+     (mast_x+.018,mast_y+.02,.79),(mast_x+.018,mast_y+.02,1.04),(mast_x,mast_y,1.065),
+     (mast_x,mast_y-.035,1.04),(mast_x,mast_y-.075,.95),(mast_x,mast_y-.106,.91)],.006)
 box(bench+"/Controller",(.80,.31,-.59),(.29,.32,.20),"Alloy")
 box(bench+"/ControllerFace",(.80,.473,-.59),(.28,.008,.18),"Dark")
 for i in range(8):
@@ -171,7 +192,7 @@ for i, dx in enumerate([-.080,.080]):
     for j, dy in enumerate([-.080,.080]):
         cylinder(bench+f"/BaseBolt{i}{j}",(.50+dx,.11+dy,.019),.005,.008,"Dark")
 for idx, yy in enumerate([-.76,.44]):
-    box(CELL+f"/Worktable/CasterBeam{idx}",(0,yy,-.665),(.68,.05,.034),"Alloy")
+    box(CELL+f"/Worktable/CasterBeam{idx}",(0,yy,-.665),(table_width-.08,.05,.034),"Alloy")
 
 def camera_head(path, point, direction, width, focal):
     mount(path, point, direction)
@@ -181,8 +202,9 @@ def camera_head(path, point, direction, width, focal):
     camera(path+"/RGB",(0,0,-.002),None,focal)
 
 
-mast_eye = (-.244,.13,.825)
-camera_head(post+"/Camera", mast_eye, aim(mast_eye,(0,-.028,.04)), .056, 26)
+mast_eye = np.array([mast_x,mast_y-.106,.870])
+mast_aim = aim(mast_eye,(0,-.028,.04))
+camera_head(post+"/Camera", mast_eye-mast_aim.apply([0,0,-.002]), mast_aim, .056, 26)
 
 def body(path, point, rot, mass):
     xform = mount(path, point, rot)
@@ -213,8 +235,7 @@ def drive(joint, kind, target, stiffness, damping, force):
 arm_path = ROBOT+"/Arm"
 arm = UsdGeom.Xform.Define(stage,arm_path)
 arm.GetPrim().GetReferences().AddReference(ARM_ASSET)
-base_rotation = Rotation.from_euler("z",180,degrees=True)
-base_position = np.array([.50,.11,.015])
+base_rotation = quarter_turn * Rotation.from_euler("z",180,degrees=True)
 arm.GetPrim().GetAttribute("xformOp:translate").Set(Gf.Vec3d(*base_position))
 arm.GetPrim().GetAttribute("xformOp:orient").Set(Gf.Quatd(quat(base_rotation)))
 
@@ -284,10 +305,10 @@ for link,points in [
 ]:
     path = arm_path+"/"+("world" if link=="Base" else link.lower())
     local = UsdGeom.Xformable(stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0).GetInverse()
-    lead(path+"/Harness",[local.Transform(Gf.Vec3d(*p)) for p in points],.0045)
+    lead(path+"/Harness",[local.Transform(Gf.Vec3d(*(bench_origin+quarter_turn.apply(p)))) for p in points],.0045)
 lead(housing+"/CameraLead",[(.010,.041,.093),(.024,.056,.091),(.042,.065,.080),(.052,.06,.058)],.0035)
-eye = (.19,1.98,1.56)
-target = (.18,-.07,.16)
+eye = (1.98,-.19,1.56)
+target = (-.07,-.18,.16)
 camera(CELL+"/CellView",eye,aim(eye,target),25)
 stage.GetRootLayer().customLayerData = {"cameraSettings":{
     "Perspective":{"position":Gf.Vec3d(*eye),"target":Gf.Vec3d(*target)},
@@ -301,3 +322,27 @@ for prim in stage.Traverse():
             ("restOffset", Sdf.ValueTypeNames.Float, 0.0),
         ])
 stage.GetRootLayer().Save()
+
+
+# Bake the current robot, station and gripper into a single USD layer.
+flat = stage.Flatten(False)
+resources = set()
+
+
+def portable_path(asset):
+    if asset == "OmniPBR.mdl":
+        return asset  # Isaac Sim supplies this shader.
+    path = (HERE / asset).resolve(strict=True)
+    relative = path.relative_to(HERE).as_posix()
+    resources.add(relative)
+    return relative
+
+
+UsdUtils.ModifyAssetPaths(flat, portable_path)
+scene = HERE / "cable_cell.usd"
+flat.Export(str(scene))
+# USDZ carries the same layer and its image files for use outside this repository.
+with Sdf.ZipFileWriter.CreateNew(str(scene.with_suffix(".usdz"))) as package:
+    package.AddFile(str(scene), scene.name)
+    for resource in sorted(resources):
+        package.AddFile(str(HERE / resource), resource)

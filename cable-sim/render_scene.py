@@ -1,4 +1,4 @@
-"""Render both station cameras with Isaac Sim in headless mode."""
+"""Render the board view or the three cell views with headless Isaac Sim."""
 import argparse
 from pathlib import Path
 from isaacsim import SimulationApp
@@ -14,12 +14,14 @@ try:
     import omni.usd
     from PIL import Image
 
-    scene, cameras = ("cable_cell.usda", [
+    media = root / "media"
+    media.mkdir(exist_ok=True)
+    scene, cameras = ("cable_cell.usd", [
         ("/World/Cell/CellView", "cell_overview", (900,1000)),
         ("/World/Cell/CameraPost/Camera/RGB", "mast_camera", (960,720)),
         ("/World/Cell/UF850/WSG50/WristCamera/RGB", "wrist_camera", (960,720)),
     ]) if args.cell else ("cable_station.usdc", [
-        ("/World/Overview", "overview", (1024,800)), ("/World/Overhead","overhead",(1024,800)),
+        ("/World/Overhead","overhead",(1024,800)),
     ])
     if not omni.usd.get_context().open_stage(str(root / scene)):
         raise RuntimeError("Cannot open the station.")
@@ -32,7 +34,7 @@ try:
         frame = np.array(rgb.get_data())
         if frame.shape[:2] != size[::-1] or frame[:, :, :3].std() < 5:
             raise RuntimeError(f"Invalid frame from {name}")
-        Image.fromarray(frame[:, :, :3]).save(root / (name.lower() + ".png"))
+        Image.fromarray(frame[:, :, :3]).save(media / (name.lower() + ".png"))
         rgb.detach(product)
         product.destroy()
 except BaseException:

@@ -217,7 +217,7 @@ def attempt(arm,label):
 
 try:
     context = omni.usd.get_context()
-    if not context.open_stage(str(ROOT/"cable_cell.usda")):
+    if not context.open_stage(str(ROOT/"cable_cell.usd")):
         raise RuntimeError("Cannot open the cell.")
     stage = context.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())

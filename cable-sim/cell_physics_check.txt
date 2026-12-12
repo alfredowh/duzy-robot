@@ -1,5 +1,0 @@
-WristFT reaction in the child joint frame [N, N m]: [ 0.018  0.    14.028  0.043 -0.041 -0.   ]
-Tool drift 1.60 mm. Initial jaw gap 44.00 mm.
-Joint 1 reached 30.48 degrees after 10 simulated seconds.
-Tool travel 100.86 mm. Final gap 22.00 mm.
-Parked plug motion in mm: SFP 1.74, SC 0.71.

@@ -1,0 +1,5 @@
+Measured layout, headless Isaac Sim
+WristFT reaction in the child joint frame [N, N m]: [ 0.018  0.    14.028  0.039 -0.046 -0.   ]
+Tool drift 1.60 mm. Initial jaw gap 44.00 mm.
+Joint 1 reached 30.47 degrees after 40 simulated seconds.
+Joint 1 stopped 0.26 degrees from the 30.73 degree target. The test limit is 0.25 degrees. The remaining checks did not run.

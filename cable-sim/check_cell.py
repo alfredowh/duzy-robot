@@ -8,7 +8,7 @@ try:
     from omni.physx import get_physx_simulation_interface
     from pxr import Usd, UsdGeom, UsdPhysics, UsdUtils
 
-    stage = Usd.Stage.Open(str(Path(__file__).with_name("cable_cell.usda")))
+    stage = Usd.Stage.Open(str(Path(__file__).with_name("cable_cell.usd")))
     stage.SetEditTarget(stage.GetSessionLayer())
     robot = "/World/Cell/UF850/"
     def matrix(path):

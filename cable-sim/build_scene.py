@@ -94,7 +94,7 @@ fixture(card,"card_holder_part2_card_clamp",(0,0,16))
 # The metal bracket is at the negative Y end of the source model.
 component(card,"NIC_card",(1,0,104),(-90,0,-90))
 
-port = part(board,"PortB_SC",(150,179,12))
+port = part(board,"PortB_SC",(150,250-70,12))
 # The active GLB scene includes the two clamps and four fasteners.
 component(port,"SC_port",(0,0,4.5),(90,0,0))
 
@@ -128,7 +128,7 @@ for idx, x in enumerate([-6.35,6.35]):
         shape.SetXformOpOrder([ops[0],turn,ops[1]])
 
 for label,x,y,yaw,offset in [
-        ("SFP",62,72.5, -90,16.5),("SC",120,27.5,-90,14)]:
+        ("SFP",62,72.5, -90,16.5),("SC",172,27.5,-90,14)]:
     park = part(board,label+"Park",(x,y,12))
     fixture(park,"cable_end_holder_part1_base",(0,-17.5,0),(0,0,90))
     fixture(park,f"cable_end_holder_part2_{label}_end_clamp",
@@ -149,7 +149,7 @@ for name, center, size in [
     proxy.CreateVisibilityAttr("invisible")
     UsdPhysics.CollisionAPI.Apply(proxy.GetPrim())
 
-sc = part(board,"ParkedSC",(120,22,35))
+sc = part(board,"ParkedSC",(172,22,35))
 # Local +X points into the clamp. Local Y is across the two ferrules.
 sc_geo = moving_plug(stage, sc, .009)
 component(sc_geo,"SC_plug_connector",(0,0,0),(90,45,90), moving=True)
