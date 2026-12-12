@@ -1,0 +1,5 @@
+slug,title,url,score,notes
+rg2ft-datasheet,RG2-FT datasheet v1.3 specs,https://onrobot.com/storage/datasheets/rg2-ft/datasheet_rg2-ft_v1.3_en.pdf,90,stroke 0-100 mm; force 3-40 N; F/T Fxy 0.1 N noise-free; prox 0-100 mm 2 mm; 0.98 kg
+rg2ft-page,RG2-FT product page,https://onrobot.com/en/products/rg2-ft-gripper,70,150 Hz; links datasheet and STEP
+wsg50-manual,WSG 50 manual,https://osnastik-robots.ru/f/wsg50.pdf,85,55 mm/finger; 5-80 N; 5-420 mm/s; +-0.03 mm; DV force finger
+wsg50-catalog,Schunk WSG catalog,https://www.hmkdirect.com/images/1_products/actuators___robotcs/cobots/schunk/wsg/wsg_cataligue.pdf,80,WSG 050-110 1.2 kg; 0.4 kg workpiece

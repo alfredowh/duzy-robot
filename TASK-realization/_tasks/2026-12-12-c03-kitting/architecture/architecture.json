@@ -1,0 +1,36 @@
+{
+  "name": "TASK-realization",
+  "prefix": "KIT",
+  "created": "2026-12-12",
+  "tree": "..",
+  "parts_dir": "parts",
+  "parts": [
+    {
+      "id": "01",
+      "name": "core",
+      "dir": "parts/01-core"
+    }
+  ],
+  "inventory": {
+    "roots": [],
+    "exclude": [
+      ".claude/",
+      "_plans/",
+      "_analysis/",
+      "_research/",
+      "_knowledge/",
+      "_PM/",
+      "_adr/",
+      "node_modules/",
+      "build/",
+      "dist/"
+    ],
+    "statuses": [
+      "DEPLOYED",
+      "EXPERIMENTAL",
+      "REFERENCE",
+      "GENERATED",
+      "RETIRED"
+    ]
+  }
+}

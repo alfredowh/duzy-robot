@@ -1,0 +1,39 @@
+site_name: cell_api
+site_description: A hackathon cell's robot, gripper and cameras from your laptop, in Python
+site_url: https://cell-api.readthedocs.io/
+repo_url: https://github.com/ForgisX/Hackathon-NvidiaxForgis-CellsAPI
+edit_uri: ""
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+
+nav:
+  - Home: index.md
+  - Guide: guide.md
+  - Jogging: jogging.md
+  - Reference: reference.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - tables
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            members_order: source
+            docstring_style: google
+            heading_level: 3

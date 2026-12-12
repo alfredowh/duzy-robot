@@ -1,0 +1,214 @@
+{
+  "time": "20261212-093654",
+  "host": "192.168.252.39",
+  "port": 5560,
+  "capabilities": {
+    "robot": "UFactory 850",
+    "joint_names": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "joint_min": [
+      -6.2482787221397,
+      -2.2689280275926285,
+      -4.1887902047863905,
+      -6.2482787221397,
+      -2.129301687433082,
+      -6.2482787221397
+    ],
+    "joint_max": [
+      6.2482787221397,
+      2.2689280275926285,
+      0.026179938779914945,
+      6.2482787221397,
+      2.129301687433082,
+      6.2482787221397
+    ],
+    "joint_velocity_max": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "state_rate_hz": 125.0,
+    "native_rate_hz": 247.9,
+    "measured": [
+      "position",
+      "velocity",
+      "current",
+      "target_position",
+      "target_velocity",
+      "tcp_pose",
+      "tcp_twist",
+      "controller_time",
+      "mode",
+      "moving"
+    ],
+    "estimated": [
+      "effort"
+    ],
+    "commands": [
+      "move_j",
+      "move_l",
+      "move_c",
+      "stop",
+      "enable",
+      "recover",
+      "freedrive",
+      "servo",
+      "servo_pose",
+      "jog"
+    ],
+    "outputs": [],
+    "servo_rate_hz": 100.0,
+    "command_latency_s": NaN,
+    "urdf": ""
+  },
+  "state": {
+    "stamp": 1797064615.0318463,
+    "age_s": 0.014313697814941406,
+    "controller_time": 116141.936052,
+    "joint_names": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "position": [
+      1.4355989694595337,
+      0.28175199031829834,
+      -0.4456808567047119,
+      4.931936264038086,
+      -0.3806208670139313,
+      -0.06583461910486221
+    ],
+    "velocity": [
+      3.806478979385936e-16,
+      3.6637359812630166e-15,
+      -5.297349981359025e-15,
+      4.06024438585049e-15,
+      -6.748569835823923e-15,
+      1.7842869471409024e-16
+    ],
+    "effort": [
+      -1.18025319407508e-16,
+      11.670989036560059,
+      -22.107410430908203,
+      -0.511806845664978,
+      -0.37210190296173096,
+      0.0005450983881019056
+    ],
+    "current": [
+      -0.02500000037252903,
+      0.7900000214576721,
+      -1.9474999904632568,
+      -0.2824999988079071,
+      -0.10000000149011612,
+      -0.10000000149011612
+    ],
+    "target_position": [
+      1.4356008768081665,
+      0.28175583481788635,
+      -0.4456808567047119,
+      4.931940078735352,
+      -0.38061898946762085,
+      -0.06583845615386963
+    ],
+    "target_velocity": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tcp_pose": [
+      0.1761832275390625,
+      0.4445379333496094,
+      0.2810095520019531,
+      0.19891611908501827,
+      0.9126930881309435,
+      0.3134767602578097,
+      0.17075135497097704
+    ],
+    "tcp_twist": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wrench": [
+      NaN,
+      NaN,
+      NaN,
+      NaN,
+      NaN,
+      NaN
+    ],
+    "mode": "disabled",
+    "moving": false,
+    "speed_scaling": NaN,
+    "digital_in": 0,
+    "digital_out": 0,
+    "extras": {
+      "estimated_tcp_wrench_0": -0.7331149578094482,
+      "estimated_tcp_wrench_1": -3.4629406929016113,
+      "estimated_tcp_wrench_2": -12.220207214355469,
+      "estimated_tcp_wrench_3": 3.4605400562286377,
+      "estimated_tcp_wrench_4": 1.041610598564148,
+      "estimated_tcp_wrench_5": 1.0867900848388672,
+      "ft_raw_0": 0.0,
+      "ft_ext_0": 0.0,
+      "ft_raw_1": 0.0,
+      "ft_ext_1": 0.0,
+      "ft_raw_2": 0.0,
+      "ft_ext_2": 0.0,
+      "ft_raw_3": 0.0,
+      "ft_ext_3": 0.0,
+      "ft_raw_4": 0.0,
+      "ft_ext_4": 0.0,
+      "ft_raw_5": 0.0,
+      "ft_ext_5": 0.0,
+      "monitor_device_type": 0.0,
+      "monitor_device_state": 0.0,
+      "monitor_device_pos": 0.0,
+      "state": 5.0,
+      "mode": 0.0
+    }
+  },
+  "state_calls_per_s": 24.5,
+  "gripper": {
+    "stamp": 1797064617.0410352,
+    "width": 0.0082,
+    "left_proximity": 0.043500000000000004,
+    "right_proximity": 0.045000000000000005,
+    "busy": false,
+    "grip_detected": true,
+    "left_ft_status": 0,
+    "right_ft_status": 0,
+    "left_proximity_status": 0,
+    "right_proximity_status": 0
+  },
+  "cameras": {
+    "cam1": {
+      "bytes": 145425,
+      "file": "/home/pc2b/Desktop/rnd/CE/Projects/EVENTS/HACKATHONS/2026-12-forgis-nvidia-zurich/TASK-realization/by-pc/PC2B-THINKBOOK-15-G4/logs/probe-20261212-093654-cam1.jpg"
+    },
+    "cam2": {
+      "bytes": 403820,
+      "file": "/home/pc2b/Desktop/rnd/CE/Projects/EVENTS/HACKATHONS/2026-12-forgis-nvidia-zurich/TASK-realization/by-pc/PC2B-THINKBOOK-15-G4/logs/probe-20261212-093654-cam2.jpg"
+    },
+    "cam3": "refused: image: no answer from cam3's camera node (/cameras/cam3/get_snapshot): is it started?",
+    "cam4": "refused: image: no answer from cam4's camera node (/cameras/cam4/get_snapshot): is it started?"
+  }
+}

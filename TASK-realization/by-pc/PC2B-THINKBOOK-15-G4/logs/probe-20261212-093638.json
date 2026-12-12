@@ -1,0 +1,6 @@
+{
+  "time": "20261212-093638",
+  "host": "192.168.252.29",
+  "port": 5560,
+  "error": "wrong token: each cell answers its own team's token only"
+}

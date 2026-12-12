@@ -1,0 +1,20 @@
+{
+ "url": "https://www.ufactory.cc/upfiles/download/202611/S6FFMBD5P874.pdf",
+ "final_url": "https://www.ufactory.cc/upfiles/download/202611/S6FFMBD5P874.pdf",
+ "referer": null,
+ "http": 200,
+ "content_type": "application/pdf",
+ "content_disposition": "",
+ "size": 13163194,
+ "sha256": "df3186445e9ac278b2188f66309f26654e5f99bdf5c646f2b46fea5fcf7ad908",
+ "kind": "pdf",
+ "captured_at": "2026-12-12T08:08:26Z",
+ "purpose": "850 hardware manual, developer manual, studio user manual, quick start",
+ "method": "http-binary",
+ "extracted": [
+  "extracts/S6FFMBD5P874.txt"
+ ],
+ "extract_notes": [
+  "PyMuPDF open failed: No module named 'fitz'"
+ ]
+}

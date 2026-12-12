@@ -1,0 +1,20 @@
+{
+ "url": "https://osnastik-robots.ru/f/wsg50.pdf",
+ "final_url": "https://osnastik-robots.ru/f/wsg50.pdf",
+ "referer": null,
+ "http": 200,
+ "content_type": "application/pdf",
+ "content_disposition": "",
+ "size": 9397786,
+ "sha256": "b06e7f315aa43cf4c4f1ea980f2dcccc0e351616a8b7a748ed99709b5f7e15ff",
+ "kind": "pdf",
+ "captured_at": "2026-12-12T08:08:01Z",
+ "purpose": "WSG 50 manual/specs",
+ "method": "http-binary",
+ "extracted": [
+  "extracts/wsg50.txt"
+ ],
+ "extract_notes": [
+  "PyMuPDF open failed: No module named 'fitz'"
+ ]
+}
