@@ -1,0 +1,12 @@
+Overhead (1920, 1200), wrist (1024, 768), cable off.
+Offline CAD test. Noise sigma is 2 RGB levels. Poses are in mm and degrees.
+(0, 0, 0) SFP holder 0.009 mm, 0.032 deg. Grasp 0.010 mm, 0.017 deg.
+(0, 0, 0) SC holder 0.008 mm, 0.062 deg. Grasp 0.011 mm, 0.060 deg.
+(12, -16, 7) SFP holder 0.017 mm, 0.022 deg. Grasp 0.032 mm, 0.193 deg.
+(12, -16, 7) SC holder 0.017 mm, 0.058 deg. Grasp 0.092 mm, 0.815 deg.
+(-18, -20, -9) SFP holder 0.010 mm, 0.068 deg. Grasp 0.051 mm, 0.232 deg.
+(-18, -20, -9) SC holder 0.008 mm, 0.071 deg. Grasp 0.119 mm, 0.359 deg.
+SFP rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SFP rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.

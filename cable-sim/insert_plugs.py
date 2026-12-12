@@ -12,7 +12,15 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fit-only", action="store_true", help="Drop each aligned plug into its port without the cable or arm load.")
 parser.add_argument("--gui", action="store_true", help="Show the simulation in Isaac Sim.")
 parser.add_argument("--video", type=Path, help="Save a two-camera MP4 replay of the measured motion.")
+parser.add_argument("--with-cable", action="store_true", help="Enable the flexible cable and its joints.")
+parser.add_argument("--vision", type=Path, metavar="DIR", help="Pick from RGB. Save the images, poses and replay data in DIR.")
+parser.add_argument("--board", type=float, nargs=3, default=(0,0,0), metavar=("X_MM","Y_MM","YAW_DEG"),
+                    help="Move the board and cable before a vision test.")
 args = parser.parse_args()
+if args.vision and (args.fit_only or args.video):
+    parser.error("Use --vision alone. Use vision_video.py for its replay.")
+if any(args.board) and not args.vision:
+    parser.error("--board needs --vision")
 app = SimulationApp({"headless":not args.gui})
 from omni.physx import get_physx_simulation_interface
 import omni.usd
@@ -55,7 +63,7 @@ def advance(ticks):
         sim.simulate(1/240,clock/240)
         sim.fetch_results()
         clock += 1
-        if replay and clock%20 == 0:
+        if replay and clock % (10 if args.vision else 20) == 0:
             replay.sample()
         if args.gui and clock%12 == 0:
             app.update()
@@ -144,18 +152,19 @@ class Arm:
         angle = R.from_matrix(goal[:3,:3]@actual[:3,:3].T).as_rotvec()
         return np.r_[goal[:3,3]-actual[:3,3],.15*angle]
 
-    def move(self,goal):
+    def move(self,goal,continuous=False):
         result = least_squares(lambda q:self.error(self.fk(q),goal), self.q, bounds=self.limits)
         if np.linalg.norm(result.fun) > .003:
             raise RuntimeError("The arm cannot reach this waypoint.")
         # Limit the change in each drive target while the contact solver runs.
-        n = max(6,int(np.ceil(np.max(abs(result.x-self.q))/.04)))
+        n = max(1 if continuous else 6,int(np.ceil(np.max(abs(result.x-self.q))/.04)))
         for q in np.linspace(self.q,result.x,n+1)[1:]:
             for joint,angle in zip(self.joints,np.rad2deg(q)):
                 UsdPhysics.DriveAPI.Get(joint.GetPrim(),"angular").GetTargetPositionAttr().Set(angle)
             advance(6)
         self.q = result.x
-        advance(36)
+        if not continuous:
+            advance(36)
         return self.error(frame(TOOL)@self.tcp,goal)
 
     def jaws(self,gap):
@@ -176,29 +185,69 @@ def hold(body):
     j.CreateExcludeFromArticulationAttr(True)
 
 
+def phase(name):
+    if args.vision:
+        events.append((len(replay.frames), name))
+
+
 def attempt(arm,label):
-    body,model,rim,goal,grasp = geometry(label)
-    pick = frame(model)@grasp
+    phase(label+" / RGB approach")
+    if vision:
+        fit = vision.observe(label)
+        pick, pull = fit.pick, fit.pull
+        body = BASE+"Parked"+label
+        model = body+"/Geometry"+("/SC_plug_connector" if label=="SC" else "")
+        # Score the frozen targets. Do not feed the errors to the controller.
+        score(label, fit, frame(BASE+label+"Park"), frame(model),
+              frame(model)@vision.templates[label].grasp)
+    else:
+        body,model,rim,goal,grasp = geometry(label)
+        pick = frame(model)@grasp
+        pull = pick[:3,2]
     arm.jaws(.052)
-    arm.move(pick@translation([0,0,.075]))
+    arm.move(translation(.075*pull)@pick)
     error = arm.move(pick)
     if np.linalg.norm(error[:3]) > .006:
         raise RuntimeError(f"Grasp approach missed by {np.linalg.norm(error[:3])*1000:.1f} mm")
+    if vision:
+        # Correct the steady drive error from the tool pose alone.
+        pick = pick @ np.linalg.inv(frame(TOOL)@arm.tcp) @ arm.fk(arm.q)
+        arm.move(pick)
     arm.jaws(.012 if label=="SFP" else .008)
+    if vision:
+        # Reject a missed grasp before the temporary constraint can carry the plug.
+        actual = frame(model) @ vision.templates[label].grasp
+        miss, tilt = errors(actual,frame(TOOL)@arm.tcp)
+        gap = 1000*np.linalg.norm(frame(ARM+"LeftJaw")[:3,3]-frame(ARM+"RightJaw")[:3,3])
+        print(f"{label} grasp check: {miss:.2f} mm, {tilt:.2f} deg, jaw gap {gap:.2f} mm",flush=True)
+        if miss > 3 or tilt > 7 or gap < (12.2 if label=="SFP" else 8.2):
+            raise RuntimeError("The plug is outside the assisted grasp limits.")
+    phase(label+" / RGB extraction")
     hold(body)
     advance(12)
     start = frame(model+"/Tip")[:3,3]
-    arm.move(pick@translation([0,0,.065]))
-    pulled = np.dot(frame(model+"/Tip")[:3,3]-start,pick[:3,2])
+    if vision:
+        # Use a smooth speed profile to limit cable load during extraction.
+        for u in np.linspace(0,1,65)[1:]:
+            step = .065 * u**3 * (10 - 15*u + 6*u**2)
+            arm.move(translation(step*pull)@pick,continuous=True)
+        advance(36)
+    else:
+        arm.move(translation(.065*pull)@pick)
+    pulled = np.dot(frame(model+"/Tip")[:3,3]-start,pull)
     print(f"{label} extraction along holder axis: {1000*pulled:.1f} mm",flush=True)
     if pulled < .035:
         raise RuntimeError("Plug did not clear the holder.")
+    phase(label+" / Ground truth transfer")
+    if vision:
+        _,model,rim,goal,_ = geometry(label)
     # Use the measured grasp transform to compensate for the plug settling in the jaws.
     grip = np.linalg.inv(frame(model))@frame(TOOL)@arm.tcp
     lifted = frame(TOOL)@arm.tcp
     lifted[2,3] = max(lifted[2,3], rim[2,3]+.14)
     arm.move(lifted)
     arm.move(translation(rim[:3,2]*.07)@goal@grip)
+    phase(label+" / Ground truth insertion")
     entry = translation(rim[:3,2]*.004)@goal
     arm.move(entry@grip)
     # Correct the small steady pose error using the measured plug pose.
@@ -217,20 +266,32 @@ def attempt(arm,label):
 
 try:
     context = omni.usd.get_context()
-    if not context.open_stage(str(ROOT/"cable_cell.usd")):
+    if not context.open_stage(str(ROOT/"cable_cell.usda")):
         raise RuntimeError("Cannot open the cell.")
     stage = context.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())
+    from camera_config import disable_cable, MAST_SIZE, WRIST_SIZE
+    if not args.with_cable:
+        disable_cable(stage)
     sim = get_physx_simulation_interface()
     stage_id = UsdUtils.StageCache.Get().GetId(stage).ToLongInt()
     clock = 0
     replay = None
-    if args.video:
+    events = []
+    vision = None
+    if args.vision:
+        from vision_run import Vision, offset_board, score, errors
+        print(f"Mast {MAST_SIZE}, wrist {WRIST_SIZE}, cable enabled {args.with_cable}", flush=True)
+        offset_board(stage, args.board)
+        vision = Vision(stage, args.vision)
+        print(f"Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board {args.board}",flush=True)
+    if args.video or args.vision:
         from insertion_video import Replay
         replay = Replay(stage)
     if args.fit_only:
         fit_test()
     else:
+        success = True
         arm = Arm()
         sim.attach_stage(stage_id)
         advance(120)
@@ -238,8 +299,10 @@ try:
             try:
                 attempt(arm,label)
             except RuntimeError as err:
+                success = False
                 print(f"{label} skipped: {err}",flush=True)
             finally:
+                phase(label+" / Release")
                 # Unload the drive and open the jaws before removing the assisted grasp.
                 for j in arm.joints:
                     measured = j.GetPrim().GetAttribute("state:angular:physics:position").Get()
@@ -259,10 +322,18 @@ try:
             tilt = np.rad2deg((R.from_matrix(goal[:3,:3]).inv()*R.from_matrix(frame(model)[:3,:3])).magnitude())
             lower,upper = (37,46) if label=="SFP" else (12,17)
             seated = lower <= -delta[2] <= upper and np.linalg.norm(delta[:2]) < 1 and tilt < 5
+            success &= bool(seated)
             print(f"{label} final: {'seated by pose' if seated else 'not seated'}, "
                   f"depth {-delta[2]:.2f} mm, lateral {np.linalg.norm(delta[:2]):.2f} mm, angle {tilt:.2f} deg",flush=True)
     sim.detach_stage()
-    if replay:
+    if args.vision:
+        np.savez_compressed(args.vision/"motion.npz", poses=np.array(replay.frames),
+                            paths=[str(b.GetPath()) for b in replay.bodies],
+                            events=events, board=args.board, success=success, fps=24,
+                            cable=args.with_cable, mast_size=MAST_SIZE, wrist_size=WRIST_SIZE)
+        if not success:
+            raise RuntimeError("The vision run failed.")
+    elif replay:
         replay.save(args.video)
 except BaseException:
     import traceback

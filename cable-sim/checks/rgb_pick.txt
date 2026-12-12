@@ -1,0 +1,48 @@
+Isaac Sim with CPU PhysX and Mesa EGL RGB. Controller log excerpts.
+The baseline uses the original board. The offset is X mm, Y mm and yaw in degrees.
+The cable links and their joints are inactive. A fixed joint assists each grasp.
+The final checks measure pose only. Latch engagement and retention were not tested.
+
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board (0, 0, 0)
+SC initial holder edge support: 99.2%
+SFP RGB edge support: holder 100.0%, plug 98.3%
+SFP holder error: 0.008 mm, 0.015 deg
+SFP plug error: 0.344 mm, 0.364 deg
+SFP grasp error: 0.441 mm, 0.364 deg
+SFP grasp check: 0.45 mm, 0.32 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.0 mm
+SFP before release: depth 40.00 mm, lateral error 0.01 mm
+SFP after release: depth 40.07 mm, lateral error 0.15 mm
+SC RGB edge support: holder 55.2%, plug 90.6%
+SC holder error: 0.032 mm, 0.134 deg
+SC plug error: 0.701 mm, 1.141 deg
+SC grasp error: 0.475 mm, 1.141 deg
+SC grasp check: 0.45 mm, 0.64 deg, jaw gap 9.88 mm
+SC extraction along holder axis: 65.0 mm
+SC before release: depth 14.00 mm, lateral error 0.03 mm
+SC after release: depth 15.62 mm, lateral error 0.14 mm
+SFP final: seated by pose, depth 40.07 mm, lateral 0.15 mm, angle 0.23 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.14 mm, angle 0.00 deg
+
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board [12.0, -16.0, 7.0]
+SC initial holder edge support: 98.9%
+SFP RGB edge support: holder 99.2%, plug 98.3%
+SFP holder error: 0.016 mm, 0.017 deg
+SFP plug error: 0.351 mm, 0.324 deg
+SFP grasp error: 0.442 mm, 0.324 deg
+SFP grasp check: 0.46 mm, 0.30 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.1 mm
+SFP before release: depth 40.00 mm, lateral error 0.01 mm
+SFP after release: depth 39.98 mm, lateral error 0.29 mm
+SC RGB edge support: holder 98.9%, plug 96.1%
+SC holder error: 0.035 mm, 0.227 deg
+SC plug error: 0.585 mm, 1.246 deg
+SC grasp error: 0.342 mm, 1.246 deg
+SC grasp check: 0.28 mm, 0.79 deg, jaw gap 9.84 mm
+SC extraction along holder axis: 64.7 mm
+SC before release: depth 14.00 mm, lateral error 0.03 mm
+SC after release: depth 15.62 mm, lateral error 0.28 mm
+SFP final: seated by pose, depth 42.89 mm, lateral 0.16 mm, angle 0.75 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.28 mm, angle 0.10 deg

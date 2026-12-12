@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from isaacsim import SimulationApp
+from camera_config import MAST, WRIST, MAST_SIZE, WRIST_SIZE, disable_cable
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--cell", action="store_true", help="Render the full cell and its two mounted cameras.")
@@ -16,15 +17,18 @@ try:
 
     media = root / "media"
     media.mkdir(exist_ok=True)
-    scene, cameras = ("cable_cell.usd", [
+    scene, cameras = ("cable_cell.usda", [
         ("/World/Cell/CellView", "cell_overview", (900,1000)),
-        ("/World/Cell/CameraPost/Camera/RGB", "mast_camera", (960,720)),
-        ("/World/Cell/UF850/WSG50/WristCamera/RGB", "wrist_camera", (960,720)),
+        (MAST, "mast_camera", MAST_SIZE),
+        (WRIST, "wrist_camera", WRIST_SIZE),
     ]) if args.cell else ("cable_station.usdc", [
         ("/World/Overhead","overhead",(1024,800)),
     ])
     if not omni.usd.get_context().open_stage(str(root / scene)):
         raise RuntimeError("Cannot open the station.")
+    stage = omni.usd.get_context().get_stage()
+    stage.SetEditTarget(stage.GetSessionLayer())
+    disable_cable(stage)
     for path, name, size in cameras:
         product = rep.create.render_product(path, size)
         rgb = rep.AnnotatorRegistry.get_annotator("rgb")

@@ -1,8 +1,9 @@
 """Build the full cable cell. The board top view defines the X and Y axes."""
+import json
 from pathlib import Path
 
 import numpy as np
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, UsdUtils
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
 
 
@@ -83,6 +84,7 @@ def camera(path, xyz, rotation, focal, aperture=22):
     cam.CreateHorizontalApertureAttr(aperture)
     cam.CreateVerticalApertureAttr(aperture*.75)
     cam.CreateClippingRangeAttr((.012, 20))
+    return cam
 
 
 for args in [
@@ -199,7 +201,7 @@ def camera_head(path, point, direction, width, focal):
     box(path+"/Case",(0,0,width*.78),(width,width*.82,width*.88),"Shell")
     cylinder(path+"/Barrel",(0,0,width*.19),width*.38,width*.37,"Dark")
     cylinder(path+"/Glass",(0,0,.001),width*.29,.0018,"Lens",collide=True)
-    camera(path+"/RGB",(0,0,-.002),None,focal)
+    return camera(path+"/RGB",(0,0,-.002),None,focal)
 
 
 mast_eye = np.array([mast_x,mast_y-.106,.870])
@@ -291,8 +293,51 @@ for label,sign in [("Left",-1),("Right",1)]:
     joint.GetPrim().AddAppliedSchema("PhysicsJointStateAPI:linear")
     joint.GetPrim().CreateAttribute("state:linear:physics:position",Sdf.ValueTypeNames.Float).Set(sign*half_gap)
 
-box(housing+"/WristBracket",(.052,.035,.049),(.03,.052,.009),"Dark")
-camera_head(housing+"/WristCamera",(.052,.06,.021),housing_rot.inv()*aim(housing_point+housing_rot.apply([.052,.06,.021]),(0,0,.065)),.032,11)
+calibration_path = HERE.parent / "calibrations/wrist_camera_calibration.json"
+if not calibration_path.is_file():
+    calibration_path = HERE.parent / "duzy-robot/calibrations/wrist_camera_calibration.json"
+calibration = json.loads(calibration_path.read_text())
+intrinsics = calibration["intrinsics"]
+width, height = calibration["image_size"]
+fx, fy = intrinsics["K"][0][0], intrinsics["K"][1][1]
+cx, cy = intrinsics["K"][0][2], intrinsics["K"][1][2]
+
+# The cell TCP has the flange axes and is 172 mm along flange +Z.
+# USD cameras look along -Z with +Y up. OpenCV uses +Z and +Y down.
+tool_from_camera = calibration["tool_from_camera"]
+wrist_rotation = (tool_frame.inv()
+                  * Rotation.from_quat(tool_from_camera["quaternion_xyzw"])
+                  * Rotation.from_euler("x", 180, degrees=True))
+wrist_eye = tool_frame.inv().apply(
+    np.array(tool_from_camera["translation"]) + [0, 0, .172] - housing_offset)
+wrist_head = wrist_eye - wrist_rotation.apply([0, 0, -.002])
+wrist = camera_head(housing+"/WristCamera", wrist_head, wrist_rotation, .032, 11)
+wrist.GetClippingRangeAttr().Set(Gf.Vec2f(.01, 20))
+wrist.CreateHorizontalApertureAttr(11 * width / fx)
+wrist.CreateVerticalApertureAttr(11 * height / fy)
+wrist.CreateHorizontalApertureOffsetAttr(11 * ((width-1)/2 - cx) / fx)
+wrist.CreateVerticalApertureOffsetAttr(11 * (cy - (height-1)/2) / fy)
+
+# Author the Isaac Sim lens schema with standard OpenUSD.
+wrist_prim = wrist.GetPrim()
+wrist_prim.AddAppliedSchema("OmniLensDistortionOpenCvFisheyeAPI")
+lens = "omni:lensdistortion"
+wrist_prim.CreateAttribute(lens+":model", Sdf.ValueTypeNames.Token, custom=False).Set("opencvFisheye")
+lens += ":opencvFisheye:"
+wrist_prim.CreateAttribute(lens+"imageSize", Sdf.ValueTypeNames.Int2, custom=False).Set(Gf.Vec2i(width, height))
+for name, value in zip(("fx", "fy", "cx", "cy", "k1", "k2", "k3", "k4"),
+                       (fx, fy, cx, cy, *intrinsics["D"])):
+    wrist_prim.CreateAttribute(lens+name, Sdf.ValueTypeNames.Float, custom=False).Set(value)
+
+bracket_start = np.array([wrist_head[0], -.023, .036])
+bracket_end = wrist_head + wrist_rotation.apply([0, 0, .025])
+bracket_axis = bracket_end - bracket_start
+bracket_direction = bracket_axis / np.linalg.norm(bracket_axis)
+bracket_cross = np.cross([0, 1, 0], bracket_direction)
+bracket_rotation = Rotation.from_rotvec(
+    bracket_cross / np.linalg.norm(bracket_cross) * np.arccos(bracket_direction[1]))
+box(housing+"/WristBracket", (bracket_start+bracket_end)/2,
+    (.024, np.linalg.norm(bracket_axis), .009), "Dark", rotation=bracket_rotation)
 # Route the visible harness on individual links so each section follows its link.
 for link,points in [
     ("Base",[(.54,.15,.04),(.55,.14,.16),(.54,.13,.21)]),
@@ -306,7 +351,7 @@ for link,points in [
     path = arm_path+"/"+("world" if link=="Base" else link.lower())
     local = UsdGeom.Xformable(stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0).GetInverse()
     lead(path+"/Harness",[local.Transform(Gf.Vec3d(*(bench_origin+quarter_turn.apply(p)))) for p in points],.0045)
-lead(housing+"/CameraLead",[(.010,.041,.093),(.024,.056,.091),(.042,.065,.080),(.052,.06,.058)],.0035)
+lead(housing+"/CameraLead",[(.010,-.028,.093),(.024,-.056,.091), bracket_end],.0035)
 eye = (1.98,-.19,1.56)
 target = (-.07,-.18,.16)
 camera(CELL+"/CellView",eye,aim(eye,target),25)
@@ -322,27 +367,3 @@ for prim in stage.Traverse():
             ("restOffset", Sdf.ValueTypeNames.Float, 0.0),
         ])
 stage.GetRootLayer().Save()
-
-
-# Bake the current robot, station and gripper into a single USD layer.
-flat = stage.Flatten(False)
-resources = set()
-
-
-def portable_path(asset):
-    if asset == "OmniPBR.mdl":
-        return asset  # Isaac Sim supplies this shader.
-    path = (HERE / asset).resolve(strict=True)
-    relative = path.relative_to(HERE).as_posix()
-    resources.add(relative)
-    return relative
-
-
-UsdUtils.ModifyAssetPaths(flat, portable_path)
-scene = HERE / "cable_cell.usd"
-flat.Export(str(scene))
-# USDZ carries the same layer and its image files for use outside this repository.
-with Sdf.ZipFileWriter.CreateNew(str(scene.with_suffix(".usdz"))) as package:
-    package.AddFile(str(scene), scene.name)
-    for resource in sorted(resources):
-        package.AddFile(str(HERE / resource), resource)
