@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin console</title>
+<style>
+:root{--bg:#eef2f4;--win:#fff;--pane:#f6f8f9;--ink:#13232a;--mute:#56676e;--dim:#7c8c92;--line:#dfe6e9;
+  --sky:#2f6fde;--ok:#0e8f79;--soft:#b97c00;--hard:#cf2f43;--stop:#d92638;--nc:#9aa8ad}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding:14px}
+h3{font-size:15px;margin:0;font-weight:600}
+p{margin:0}
+.con{background:var(--win);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 50px -24px rgba(20,40,50,.35);max-width:1500px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.app{font-weight:700;font-size:16px;margin-right:4px}
+.chip{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.chip.nc{color:var(--dim);border-style:dashed}
+.chip.warn b{color:var(--soft)}.chip.bad b{color:var(--hard)}.chip.good b{color:var(--ok)}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.seg2 button{border:0;background:#fff;padding:3px 12px;cursor:pointer;color:var(--mute);font:inherit;min-height:0;border-radius:0}
+.seg2 button.on{background:var(--ink);color:#fff;font-weight:600}
+.seg2 button:disabled{color:#b8c3c7;cursor:not-allowed;text-decoration:line-through}
+.steps{display:flex;gap:4px;margin-left:auto}
+.steps span{font-size:13px;padding:4px 10px;border-radius:8px;color:var(--dim);background:#eef2f4;white-space:nowrap}
+.steps span.on{background:var(--sky);color:#fff;font-weight:600}
+.steps span.done{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.stage{padding:14px;display:grid;gap:12px;align-content:start;border-right:1px solid var(--line)}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.view{position:relative;border-radius:12px;overflow:hidden;background:#f1f4f5;aspect-ratio:4/3;box-shadow:0 0 0 1px var(--line)}
+.view img{display:block;width:100%;height:100%;object-fit:contain;background:#1b2327}
+.tag{position:absolute;left:10px;bottom:10px;display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--nc)}
+.tag.live i{background:var(--ok)}.tag.sim.live i{background:var(--sky)}
+.tag em{font-style:normal;font-weight:500;color:var(--mute)}
+.tag2{position:absolute;right:10px;top:10px;font-size:12.5px;background:rgba(255,255,255,.92);padding:3px 8px;border-radius:7px;color:var(--mute)}
+.ph-off{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:20px;color:var(--mute);font-size:14px;
+  background:repeating-linear-gradient(135deg,#f3f6f7 0 14px,#edf1f3 14px 28px)}
+.ph-off b{font-size:18px;color:var(--ink)}
+.ph-off code{font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.jt{position:absolute;inset:0;padding:14px 14px 44px;display:grid;align-content:start;gap:2px;font-size:13.5px}
+.jt .r{display:grid;grid-template-columns:34px minmax(0,1fr) 78px 78px 70px;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.jt .r.h{border-top:0;color:var(--dim);font-size:12.5px}
+.jt .bar2{position:relative;height:8px;background:#e6ecee;border-radius:4px}
+.jt .bar2 i{position:absolute;top:-2px;width:3px;height:12px;border-radius:2px}
+.jt .bar2 i.m{background:var(--ink)}.jt .bar2 i.t{background:var(--sky);opacity:.75}
+.jt .num{text-align:right}
+.pane{background:var(--pane);border-radius:12px;padding:12px 14px}
+.ph{display:flex;justify-content:space-between;gap:4px 12px;font-size:13px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+.ph b{color:var(--ink);font-weight:600}
+.track{position:relative;height:36px;border-radius:8px;background:#e6ecee;overflow:hidden}
+.sg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding-left:8px;font-size:12.5px;color:#33474f;border-right:2px solid #fff;white-space:nowrap;overflow:hidden;background:#d8e3f6;z-index:1}
+.sg.on{background:#b9cff3;color:#0d2a5c;font-weight:600}
+.fill{position:absolute;left:0;top:0;bottom:0;background:rgba(47,111,222,.16);z-index:2;pointer-events:none}
+.head{position:absolute;top:0;bottom:0;width:2px;background:var(--sky);z-index:3}
+.evt{position:absolute;bottom:3px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--soft);z-index:4;border:1.5px solid #fff}
+.empty{color:var(--dim);font-size:13.5px;padding:8px 2px}
+.pr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) 70px 80px 104px;gap:0 12px;font-size:13.5px;align-items:center}
+.pr>*{padding:5px 0;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .h{color:var(--dim);border-top:0;font-size:12.5px}
+.pr .o{font-weight:600}.pr .s{color:var(--mute)}
+.pr .a{display:flex;align-items:center;gap:6px}
+.pr .a i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--nc)}
+.pr .a i.w{background:var(--ok)}
+.pr .a.nc{color:var(--dim)}
+.rail{padding:14px;display:grid;gap:12px;align-content:start;background:#f8fafb;border-radius:0 0 16px 0}
+.state{border-radius:12px;padding:14px;background:#fff;box-shadow:0 0 0 1px var(--line);display:grid;gap:3px}
+.state small{font-size:13px;color:var(--mute)}
+.big{font:700 30px/1.05 system-ui,sans-serif;color:var(--dim);letter-spacing:-.01em}
+.state[data-s=AGREE] .big{color:var(--ok)}
+.state[data-s=SOFT] .big{color:var(--soft)}
+.state[data-s=RESYNC] .big{color:var(--sky)}
+.state[data-s=HARD],.state[data-s=STOPPED]{background:#fdecee;box-shadow:0 0 0 1px #f3c2c8}
+.state[data-s=HARD] .big,.state[data-s=STOPPED] .big{color:var(--hard)}
+.motion{font-size:14px;font-weight:500;margin:2px 0}
+.motion::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--nc);margin-right:8px;transform:translateY(-1px)}
+.state[data-m=moving] .motion::before{background:var(--ok)}
+.state[data-s=STOPPED] .motion::before,.state[data-s=HARD] .motion::before{background:var(--hard)}
+.legs{display:flex;gap:6px;margin-top:8px}
+.legs span{flex:1;text-align:center;font-size:13px;padding:3px 0;border-radius:6px;background:#eef2f4;color:var(--dim)}
+.state[data-s=AGREE] .legs span:nth-child(1){background:rgba(14,143,121,.14);color:var(--ok);font-weight:600}
+.state[data-s=SOFT] .legs span:nth-child(2){background:rgba(185,124,0,.15);color:var(--soft);font-weight:600}
+.state[data-s=HARD] .legs span:nth-child(3){background:rgba(207,47,67,.15);color:var(--hard);font-weight:600}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;cursor:pointer;padding:0 14px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.5}
+.stopb{touch-action:manipulation;background:var(--stop);color:#fff;font:700 26px/1 system-ui,sans-serif;box-shadow:0 5px 0 #8f1424,0 12px 28px -8px rgba(217,38,56,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;width:100%;opacity:1!important;cursor:pointer!important}
+.stopb small{font:500 13px system-ui,sans-serif}
+.stopb:active,.stopb.hit{transform:translateY(4px);box-shadow:0 1px 0 #8f1424}
+.ctl{display:grid;gap:10px;position:sticky;top:8px;z-index:4}
+.box{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.bh span{font-size:12.5px;color:var(--mute)}
+.form{display:grid;gap:8px;font-size:14px}
+.form label{display:flex;gap:8px;align-items:center}
+.form select{flex:1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.form .ck{min-height:34px;cursor:pointer}
+.form .ck input{width:20px;height:20px;accent-color:var(--ok)}
+.form .ck.dis{color:var(--dim);cursor:not-allowed}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{background:var(--ink);color:#fff}
+.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.hint{font-size:12.5px;color:var(--mute)}
+.rs{display:grid;gap:8px;padding:12px;border-radius:12px;background:#fdecee;border:1px solid #f3c2c8}
+.rs[hidden]{display:none}
+.rs p{font-size:14px;color:#6b1520}
+#resume{background:#fff;color:var(--ink);position:relative;overflow:hidden;touch-action:none;user-select:none;box-shadow:inset 0 0 0 2px var(--ok)}
+#resume i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(14,143,121,.25)}
+#resume span{position:relative}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:13.5px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.m span{color:var(--mute)}.m b{font-weight:600}.m b small{font-weight:400;color:var(--dim);font-size:12.5px}
+.m b.nc{color:var(--dim);font-weight:500}
+.meter{grid-column:1/-1;height:4px;border-radius:2px;background:#e6ecee;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ok)}
+.spk{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}
+.spark{display:block;width:100%;height:46px;margin:2px 0 6px;background:#f6f8f9;border-radius:6px}
+.log{font-size:13px;display:grid;gap:5px;max-height:230px;overflow-y:auto;padding-right:4px;align-content:start}
+.log div{display:grid;grid-template-columns:62px 44px minmax(0,1fr);gap:6px}
+.log time{color:var(--dim)}
+.log b{font-weight:700;font-size:12px;line-height:1.7}
+.log .OK{color:var(--ok)}.log .SOFT{color:var(--soft)}.log .HARD,.log .STOP,.log .ERR{color:var(--hard)}.log .OP{color:var(--sky)}.log .INFO{color:var(--dim)}
+.note{font-size:12.5px;color:var(--mute);padding:10px 16px;border-top:1px solid var(--line)}
+.nctag{display:inline-block;font-size:11.5px;font-weight:600;color:var(--dim);border:1px dashed var(--nc);border-radius:6px;padding:0 6px;margin-left:6px}
+#srvdown{display:none;background:var(--hard);color:#fff;padding:6px 16px;font-weight:600;font-size:14px}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.stage{border-right:0}.views{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="con">
+  <div id="srvdown">Console server not answering: the numbers below are stale. STOP still tries to reach it.</div>
+  <div class="bar">
+    <span class="app">Twin console</span>
+    <span class="seg2" id="tsel" title="Target: where Run and STOP go"><button data-t="sim">sim</button><button data-t="real">real</button></span>
+    <span class="chip" id="cchip">target <b id="tdesc">-</b></span>
+    <span class="chip" id="lat">state() <b id="latv">-</b></span>
+    <span class="chip" id="twchip">Isaac twin <b id="twv">-</b></span>
+    <span class="chip" id="jchip">Jetson L0 <b id="jv">-</b></span>
+    <div class="steps" id="steps"><span data-p="sync">sync</span><span data-p="rehearse">rehearse</span><span data-p="replay">replay + monitor</span></div>
+  </div>
+  <div class="grid">
+    <div class="stage">
+      <div class="views">
+        <div class="view" id="vreal">
+          <div class="jt" id="jt"></div>
+          <img id="camimg" alt="cam1" hidden>
+          <span class="tag" id="rtag"><i></i><span id="rtagt">target joints</span> <em id="rtage">measured vs twin</em></span>
+          <span class="tag2" style="top:auto;bottom:10px"><label style="cursor:pointer"><input type="checkbox" id="camon"> cam1 image</label></span>
+        </div>
+        <div class="view" id="vtwin">
+          <img id="twinimg" alt="Isaac Sim twin render" hidden>
+          <div class="ph-off" id="twinoff"><b>Twin offline</b><span>No frames from the Isaac Sim twin.</span><span>Start it with <code>run_demo.sh --twin</code></span><span id="twinurl"></span></div>
+          <span class="tag sim" id="ttag"><i></i>Isaac Sim twin <em>white = plan (rehearsal), cyan ghost = measured</em></span>
+          <span class="tag2" id="tstats">-</span>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="ph"><span>Rehearsed plan · <b id="pname">none yet</b></span><span><b id="pseg">-</b> · <span id="tclock">-</span></span></div>
+        <div class="track" id="track"><div class="empty" id="tempty">Press Run: the plan's segments appear here.</div></div>
+      </div>
+      <div class="pane">
+        <div class="ph"><span><b>Every object is a prim</b> · what feeds each twin prim</span><span id="pfeed"></span></div>
+        <div class="pr" id="prims"></div>
+      </div>
+      <div class="pane"><div class="bh"><h3>Events</h3><span>newest first</span></div><div class="log" id="log" tabindex="0" aria-label="Event log"></div></div>
+    </div>
+    <div class="rail">
+      <div class="state" id="state" data-s="IDLE"><small>Sim vs real</small><div class="big" id="big">IDLE</div>
+        <p class="motion" id="motion">-</p><small id="since">last resync: -</small>
+        <div class="legs"><span>agree</span><span>soft</span><span>hard</span></div></div>
+      <div class="ctl">
+        <button class="stopb" type="button" data-stop>STOP<small>Esc or Space · never gated</small></button>
+        <div class="rs" id="rs" hidden>
+          <p id="why">Stopped.</p>
+          <button id="resume" type="button"><i id="hold"></i><span>Hold 1.5 s: resync, re-rehearse, replay</span></button>
+        </div>
+      </div>
+      <div class="box form">
+        <div class="bh"><h3>Run</h3><span>rehearse in the twin, then replay</span></div>
+        <label>Motion <select id="motionsel"></select></label>
+        <label>Speed <select id="speed"><option value="0.1">0.10 rad/s</option><option value="0.05">0.05 rad/s (null run)</option></select></label>
+        <label class="ck" id="jamlab"><input type="checkbox" id="jam"> Inject a disagreement at t=4 s (sim only)</label>
+        <label class="ck" id="clearlab"><input type="checkbox" id="clear"> Cell clear, someone at the e-stop</label>
+        <div class="row2"><button class="go" id="run" type="button">Run</button><button class="sec" id="resync" type="button">Resync</button></div>
+        <p class="hint" id="runhint"></p>
+      </div>
+      <div class="box"><div class="bh"><h3>L0 reflex</h3><span id="l0where">laptop, play()'s monitor</span></div>
+        <div class="spk"><span>joint error vs rehearsal, last 6 s</span><span id="bands">-</span></div>
+        <svg class="spark" id="spark" viewBox="0 0 280 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="l0"></div></div>
+      <div class="box"><div class="bh"><h3>L1 watch</h3><span class="nctag">not connected</span></div>
+        <div class="m"><span>render-and-compare IoU</span><b class="nc">not built yet</b></div>
+        <div class="m"><span>pose residual</span><b class="nc">no pose source (v2)</b></div></div>
+    </div>
+  </div>
+  <p class="note" id="note">Every number comes from the server; values that have no source yet say "not connected". STOP goes to the active target from a fresh connection.</p>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let S=null,lastMotion='wave',lastEvt=0,camTimer=null;
+const fmt=(v,d=1)=>v==null||isNaN(v)?'-':Number(v).toFixed(d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- STOP: never gated, fires on press ---------- */
+let holdAbort=null;
+function stop(src){
+  if(holdAbort)holdAbort();
+  document.querySelectorAll('[data-stop]').forEach(b=>{b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),150)});
+  fetch('/api/stop',{method:'POST',keepalive:true,headers:{'X-Stop-Source':src}}).catch(()=>{});
+}
+document.querySelectorAll('[data-stop]').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();stop('button')});
+  b.addEventListener('click',e=>{if(e.detail===0)stop('button-key')});   // keyboard activation
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();stop('esc');return}
+  if(e.key===' '||e.code==='Space'){
+    const t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'&&t.type!=='checkbox'))return;
+    if(t&&t.type==='checkbox')return;   // Space ticks the checkbox
+    e.preventDefault();stop('space');
+  }
+},true);
+
+/* ---------- actions ---------- */
+async function post(url,body){
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return await r.json()}
+  catch(e){return {ok:false,error:String(e)}}
+}
+function runBody(){return {motion:$('motionsel').value,speed:+$('speed').value,jam:$('jam').checked,clear:$('clear').checked}}
+$('run').onclick=async()=>{lastMotion=$('motionsel').value;const r=await post('/api/run',runBody());if(!r.ok)$('runhint').textContent=r.error};
+$('resync').onclick=async()=>{const r=await post('/api/resync');if(!r.ok)$('runhint').textContent=r.error};
+$('tsel').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=await post('/api/target',{target:b.dataset.t});if(!r.ok)$('runhint').textContent=r.error};
+// resume: hold 1.5 s (a second STOP aborts)
+(()=>{const btn=$('resume'),bar=$('hold');let t0=0,raf=0;
+  const cancel=()=>{cancelAnimationFrame(raf);raf=0;bar.style.width='0'};holdAbort=cancel;
+  const tick=async()=>{const f=Math.min(1,(performance.now()-t0)/1500);bar.style.width=(f*100)+'%';
+    if(f<1){raf=requestAnimationFrame(tick);return}cancel();
+    $('motionsel').value=lastMotion;const r=await post('/api/run',runBody());if(!r.ok)$('runhint').textContent=r.error};
+  btn.addEventListener('pointerdown',e=>{if(btn.disabled)return;btn.setPointerCapture(e.pointerId);t0=performance.now();raf=requestAnimationFrame(tick)});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>btn.addEventListener(k,cancel));
+})();
+async function loadMotions(){
+  try{const m=await (await fetch('/api/motions')).json();const sel=$('motionsel'),cur=sel.value;
+    let h='<option value="wave">joint wave (continuous)</option><option value="wiggle">joint wiggle (null run motion)</option>';
+    if(m.picks.length)h+=m.picks.map(p=>`<option value="${esc(p)}">${esc(p)} (pick_plan.py, own speed)</option>`).join('');
+    else h+=`<option disabled>pick paths: ${esc(m.pick_status)}</option>`;
+    sel.innerHTML=h;if([...sel.options].some(o=>o.value===cur&&!o.disabled))sel.value=cur;}catch(e){}
+}
+loadMotions();setInterval(loadMotions,10000);
+$('camon').onchange=()=>{const on=$('camon').checked;$('camimg').hidden=!on;$('jt').hidden=on;clearInterval(camTimer);
+  if(on){const f=()=>{$('camimg').src='/api/cam1.jpg?'+Date.now()};f();camTimer=setInterval(f,1500)}};
+
+/* ---------- render ---------- */
+function render(s){
+  S=s;
+  // bar
+  document.querySelectorAll('#tsel button').forEach(b=>{b.classList.toggle('on',b.dataset.t===s.target);
+    b.disabled=(b.dataset.t==='real'&&!s.real_allowed)||s.running;b.title=b.dataset.t==='real'&&!s.real_allowed?'real disabled: '+s.real_why:''});
+  $('tdesc').textContent=s.target_desc;
+  const ts=s.target_state;const lat=s.running&&s.l0.latency_p50_ms!=null?s.l0.latency_p50_ms:s.poll.latency_p50_ms;
+  $('latv').textContent=ts.ok?`${fmt(lat,1)} ms p50 · age ${fmt(ts.age_s*1000,0)} ms`:'not answering';
+  $('lat').className='chip '+(!ts.ok?'bad':lat>100?'warn':'good');
+  const tw=s.twin;$('twv').textContent=tw.online?`${tw.stats&&tw.stats.renders_per_s!=null?tw.stats.renders_per_s+' fps':'online'}`:'offline';
+  $('twchip').className='chip '+(tw.online?'good':'nc');
+  $('jv').textContent=s.jetson.configured?`${s.jetson.state} · ${s.jetson.address}`:'not configured';
+  $('jchip').className='chip '+(s.jetson.configured?'good':'nc');
+  $('l0where').textContent=s.jetson.configured?'laptop + Jetson watchdog':'laptop, play()\'s monitor';
+  const order=['sync','rehearse','replay'],pi=order.indexOf(s.phase==='planning'?'sync':s.phase);
+  document.querySelectorAll('#steps span').forEach((e,i)=>{e.classList.toggle('on',i===pi);e.classList.toggle('done',pi>i||s.phase==='done')});
+
+  // state
+  const st=$('state');st.dataset.s=s.sync;$('big').textContent=s.sync;
+  const moving=ts.ok&&ts.speed_max!=null&&ts.speed_max>1e-4;st.dataset.m=moving?'moving':'still';
+  const segNow=s.plan&&s.t_plan!=null?(s.plan.segments.find(g=>s.t_plan>=g.t0&&s.t_plan<g.t1)||{}).name:null;
+  const phaseTxt={idle:'Idle',sync:'Syncing the twin to the target',planning:'Planning the path',rehearse:'Rehearsing in the twin',replay:'Replaying on '+s.target,done:'Run done',stopped:'Stopped',error:'Run failed'}[s.phase]||s.phase;
+  $('motion').textContent=`${phaseTxt}${segNow&&(s.phase==='rehearse'||s.phase==='replay')?' · '+segNow:''} · arm ${ts.ok?(moving?'moving':'still'):'?'}`;
+  $('since').textContent=s.last_resync?`last resync ${new Date(s.last_resync.wall*1000).toLocaleTimeString()} · ${s.last_resync.why}`:'last resync: none';
+  // resume panel
+  const stopped=s.phase==='stopped'||s.phase==='error'||s.sync==='STOPPED'||s.sync==='HARD';
+  $('rs').hidden=!(stopped&&!s.running);
+  const last=s.events.find(e=>e.kind==='STOP'||e.kind==='HARD'||e.kind==='ERR');$('why').textContent=last?last.text:'Stopped.';
+  const real=s.target==='real';
+  $('resume').disabled=s.running||(real&&!$('clear').checked);
+  $('run').disabled=s.running||(real&&!$('clear').checked);
+  $('resync').disabled=s.running;
+  const isPick=$('motionsel').value.startsWith('pick:');$('jam').disabled=real||s.running||isPick;if(isPick)$('jam').checked=false;$('jamlab').classList.toggle('dis',real);if(real)$('jam').checked=false;
+  $('runhint').textContent=s.running?'Running: STOP ends it at once.':real?($('clear').checked?'Real target: the arm moves after the rehearsal.':'Real target: tick "cell clear" to enable Run.'):'Sim target: the local sim gateway (fake token).';
+
+  // views: joints table
+  const q=ts.ok?ts.position:null,tq=s.twin_sim;
+  let h='<div class="r h"><span></span><span>-π … π</span><span class="num">measured</span><span class="num">twin</span><span class="num">Δ mrad</span></div>';
+  for(let i=0;i<6;i++){const m=q?q[i]:null,t=tq?tq[i]:null,px=v=>((Math.max(-Math.PI,Math.min(Math.PI,v))+Math.PI)/(2*Math.PI)*100).toFixed(1);
+    h+=`<div class="r"><b>J${i+1}</b><span class="bar2">${m!=null?`<i class="m" style="left:${px(m)}%"></i>`:''}${t!=null?`<i class="t" style="left:${px(t)}%"></i>`:''}</span><span class="num">${fmt(m,3)}</span><span class="num">${fmt(t,3)}</span><span class="num">${m!=null&&t!=null?fmt((m-t)*1000,1):'-'}</span></div>`}
+  h+=`<div class="hint" style="margin-top:6px">rad · black = measured (${esc(s.target)}), blue = twin (${s.phase==='replay'?'the rehearsal at the replay\'s time':'its SimCell'})</div>`;
+  $('jt').innerHTML=h;
+  $('rtag').className='tag'+(ts.ok?' live':'');$('rtagt').textContent=$('camon').checked?'cam1':'target joints';
+  $('rtage').textContent=$('camon').checked?(real?'real camera':'sim gateway: fake image'):(ts.ok?'measured vs twin':'not connected');
+  // twin view
+  const img=$('twinimg');
+  if(tw.online&&img.hidden){img.hidden=false;$('twinoff').hidden=true;img.src=(POLL?'/twin/frame.jpg?':'/twin/stream?')+Date.now()}
+  else if(tw.online&&POLL&&img.complete)img.src='/twin/frame.jpg?'+Date.now();
+  if(!tw.online&&!img.hidden){img.hidden=true;img.removeAttribute('src');$('twinoff').hidden=false}
+  $('ttag').className='tag sim'+(tw.online?' live':'');
+  $('tstats').textContent=tw.online&&tw.stats?`render ${fmt(tw.stats.render_ms,0)} ms · leader age ${fmt(tw.stats.leader_age_ms,0)} ms · ghost age ${fmt(tw.stats.ghost_age_ms,0)} ms`:'no stats';
+
+  // timeline
+  const p=s.plan,tr=$('track');
+  if(p){$('pname').textContent=`${p.name} · ${p.points} points · peak ${fmt(p.peak,3)} rad/s`;
+    const D=p.duration,t=s.t_plan==null?0:Math.min(D,s.t_plan);
+    let x=p.segments.map(g=>`<div class="sg ${t>=g.t0&&t<g.t1?'on':''}" style="left:${g.t0/D*100}%;width:${(g.t1-g.t0)/D*100}%" title="${esc(g.name)}">${esc(g.name)}</div>`).join('');
+    x+=`<div class="fill" style="width:${t/D*100}%"></div><div class="head" style="left:calc(${t/D*100}% - 1px)"></div>`;
+    x+=p.events.map(e=>`<div class="evt" style="left:${e.t/D*100}%" title="${esc(e.what)} at ${fmt(e.t,1)} s"></div>`).join('');
+    tr.innerHTML=x;$('pseg').textContent=s.phase==='rehearse'?'rehearsing':s.phase==='replay'?'replaying':s.phase;
+    $('tclock').textContent=`${fmt(t,1)} s / ${fmt(D,1)} s`;
+  }else{$('pname').textContent='none yet';$('pseg').textContent=s.phase;$('tclock').textContent='-';
+    if(!$('tempty'))tr.innerHTML='<div class="empty" id="tempty">Press Run: the plan\'s segments appear here.</div>'}
+
+  // prims
+  const sa=tw.online&&tw.stats?tw.stats:null,age=k=>sa&&sa[k]!=null?fmt(sa[k],0)+' ms':'-';
+  const rows=[
+    ['UF850 arm (twin)', s.phase==='replay'?'rehearsal at replay time':'twin SimCell','30 Hz',age('leader_age_ms'),tw.online?'live':'twin offline',tw.online],
+    ['UF850 ghost', `${s.target} state()`,'30 Hz',age('ghost_age_ms'),ts.ok&&tw.online?'live':ts.ok?'twin offline':'not connected',ts.ok&&tw.online],
+    ['WSG 50 jaws','twin SimCell width','30 Hz',age('gripper_age_ms'),tw.online?'live':'twin offline',tw.online],
+    ['plugs, sockets, board','pose estimate (v2)','-','-','not connected',false]];
+  $('prims').innerHTML='<span class="h">prim</span><span class="h">source</span><span class="h">rate</span><span class="h">age</span><span class="h">status</span>'+
+    rows.map(r=>`<span class="o">${r[0]}</span><span class="s">${r[1]}</span><span>${r[2]}</span><span>${r[3]}</span><span class="a ${r[5]?'':'nc'}"><i class="${r[5]?'w':''}"></i>${r[4]}</span>`).join('');
+  $('pfeed').textContent='UDP 127.0.0.1:5570';
+
+  // L0
+  const b=s.bands,l=s.l0;$('bands').textContent=`soft ${b.soft*1000} · stop ${b.hard*1000} mrad`;
+  drawSpark(s.spark,b,s.t_plan);
+  const inRun=l.err_rehearsal!=null;
+  const mrow=(k,v,extra='')=>`<div class="m"><span>${k}</span><b${v==null?' class="nc"':''}>${v==null?'no run yet':v}</b>${extra}</div>`;
+  const er=l.err_rehearsal,col=er==null?'':er<b.soft?'var(--ok)':er<b.hard?'var(--soft)':'var(--hard)';
+  $('l0').innerHTML=
+    mrow('joint error vs rehearsal',inRun?`${fmt(er*1000,1)} <small>mrad</small>`:null,inRun?`<div class="meter"><i style="width:${Math.min(100,er/b.hard*100)}%;background:${col}"></i></div>`:'')+
+    mrow('joint error vs plan',inRun?`${fmt(l.err_plan*1000,1)} <small>mrad</small>`:null)+
+    mrow('state age',ts.ok?`${fmt(ts.age_s*1000,1)} <small>ms</small>`:'not connected')+
+    mrow('mode',ts.ok?esc(ts.mode):'not connected')+
+    mrow('state() call',s.running&&l.latency_p50_ms!=null?`${fmt(l.latency_p50_ms,1)} <small>p50 · max ${fmt(l.latency_max_ms,1)} ms</small>`:ts.ok?`${fmt(s.poll.latency_p50_ms,1)} <small>ms p50 (poll)</small>`:'not connected')+
+    mrow('effort residual','<span style="color:var(--dim);font-weight:500">not connected</span>')+
+    mrow('last STOP',s.last_stop?`${fmt(s.last_stop.stop_reply_ms,0)} <small>ms reply${typeof s.last_stop.run_thread_ended_ms==='number'?' · run ended '+fmt(s.last_stop.run_thread_ended_ms,0)+' ms':''}</small>`:'none');
+
+  // events
+  if(s.events.length&&s.events[0].n!==lastEvt){lastEvt=s.events[0].n;
+    $('log').innerHTML=s.events.map(e=>`<div><time>${new Date(e.wall*1000).toLocaleTimeString([], {hour12:false})}</time><b class="${e.kind}">${e.kind}</b><span>${esc(e.text)}</span></div>`).join('')}
+}
+function drawSpark(sp,b,tnow){
+  const svg=$('spark'),W=280,H=46,top=Math.max(b.hard*1.3,...sp.map(p=>p[1]),...sp.map(p=>p[2]));
+  const y=v=>(H-2-(v/top)*(H-4)).toFixed(1),t1=tnow==null?6:Math.max(6,tnow),t0=t1-6,x=t=>((t-t0)/6*W).toFixed(1);
+  let h=`<path d="M0 ${y(b.soft)}H${W}" stroke="#b97c00" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>`+
+        `<path d="M0 ${y(b.hard)}H${W}" stroke="#cf2f43" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  if(sp.length>1){h+=`<path d="${sp.map((p,i)=>(i?'L':'M')+x(p[0])+' '+y(p[2])).join('')}" fill="none" stroke="#9aa8ad" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+    h+=`<path d="${sp.map((p,i)=>(i?'L':'M')+x(p[0])+' '+y(p[1])).join('')}" fill="none" stroke="#2f6fde" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`}
+  svg.innerHTML=h;
+}
+
+/* ---------- live status (SSE, with a polling fallback) ---------- */
+let lastMsg=0;
+const POLL=new URLSearchParams(location.search).has('poll');   // fetch polling, single twin frames (headless screenshots)
+function onStatus(s){lastMsg=Date.now();$('srvdown').style.display='none';try{render(s)}catch(err){console.error(err)}}
+async function poll(){try{onStatus(await (await fetch('/api/status')).json())}catch(e){}setTimeout(poll,200)}
+function connect(){
+  if(POLL){poll();return}
+  const es=new EventSource('/api/events');
+  es.onmessage=e=>onStatus(JSON.parse(e.data));
+  es.onerror=()=>{es.close();setTimeout(connect,1000)};
+}
+connect();
+setInterval(()=>{if(Date.now()-lastMsg>1500)$('srvdown').style.display='block'},500);
+$('clear').onchange=()=>S&&render(S);
+</script>
+</body>
+</html>
