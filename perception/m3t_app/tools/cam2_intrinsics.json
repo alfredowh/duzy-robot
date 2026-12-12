@@ -1,0 +1,142 @@
+{
+  "camera": "cam2",
+  "mount": "tool",
+  "created": "2026-12-12T20:15:42",
+  "session": "sessions/cam2_tool_20261212-200322",
+  "image_size": [
+    1024,
+    768
+  ],
+  "note": "Derived from the 2048x1536 calibration for the cell dataset mode (2x2 binning, 1024x768): fx, fy halved, cx, cy = (c + 0.5)/2 - 0.5, distortion unchanged. tool_from_camera is the same (approximate, ~1-2 cm / ~1 deg).",
+  "frames": "tool = frame of the cell's state()['tcp_pose'] (TCP 0.172 m from the flange); camera = OpenCV optical frame (x right, y down, z forward); m, quaternion x y z w",
+  "intrinsics": {
+    "model": "fisheye",
+    "distortion_model": "equidistant",
+    "width": 1024,
+    "height": 768,
+    "K": [
+      [
+        426.982766,
+        0.0,
+        512.210502
+      ],
+      [
+        0.0,
+        427.232991,
+        383.351921
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      -0.00616442,
+      0.00927173,
+      -0.01431759,
+      0.00491539
+    ],
+    "fx": 426.9828,
+    "fy": 427.233,
+    "cx": 512.2105,
+    "cy": 383.3519,
+    "isaac_sim": {
+      "schema": "OmniLensDistortionOpenCvFisheyeAPI",
+      "image_size": [
+        1024,
+        768
+      ],
+      "fx": 426.9828,
+      "fy": 427.233,
+      "cx": 512.2105,
+      "cy": 383.3519,
+      "coefficients": [
+        -0.00616442,
+        0.00927173,
+        -0.01431759,
+        0.00491539
+      ],
+      "python": "camera.set_opencv_fisheye_properties(cx=512.2105, cy=383.3519, fx=426.9828, fy=427.2330, fisheye=[-0.00616442, 0.00927173, -0.01431759, 0.00491539])"
+    }
+  },
+  "tool_from_camera": {
+    "translation": [
+      0.01601,
+      0.097448,
+      -0.128488
+    ],
+    "quaternion_xyzw": [
+      0.02654963,
+      0.3347374,
+      -0.94185029,
+      0.01280709
+    ],
+    "matrix": [
+      [
+        -0.99826219,
+        0.04189903,
+        -0.04143753,
+        0.01600958
+      ],
+      [
+        -0.00635042,
+        -0.77557371,
+        -0.63122508,
+        0.09744841
+      ],
+      [
+        -0.05858558,
+        -0.62986498,
+        0.77449198,
+        -0.12848752
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "base_from_board": {
+    "translation": [
+      0.456201,
+      -0.068,
+      -0.038727
+    ],
+    "quaternion_xyzw": [
+      -0.02520025,
+      -0.99957931,
+      0.01296969,
+      0.00615853
+    ],
+    "matrix": [
+      [
+        -0.99865404,
+        0.05021955,
+        -0.01296556,
+        0.45620093
+      ],
+      [
+        0.05053905,
+        0.99839347,
+        -0.02561808,
+        -0.06800009
+      ],
+      [
+        0.0116582,
+        -0.02623887,
+        -0.99958772,
+        -0.0387269
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "derived_from": "calibrations/cam2_tool_final_20261212-201542.json"
+}

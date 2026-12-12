@@ -40,6 +40,7 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <opencv2/highgui.hpp>
 #include <memory>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
@@ -213,6 +214,8 @@ int main(int argc, char *argv[]) {
   const int max_frames = fsr["max_frames"].empty() ? -1 : (int)fsr["max_frames"];
   const bool save_overlays =
       !fsr["save_overlays"].empty() && (int)fsr["save_overlays"] != 0;
+  // display: 1 shows the overlay in a window ("viewer"; press q in it to stop)
+  const bool display = !fsr["display"].empty() && (int)fsr["display"] != 0;
   const float sphere_radius = fsr["model_sphere_radius"].empty()
                                   ? 0.8f
                                   : (float)fsr["model_sphere_radius"];
@@ -239,12 +242,18 @@ int main(int argc, char *argv[]) {
   }
 
   // Optional overlay output (no window)
-  if (save_overlays) {
+  if (save_overlays || display) {
     auto viewer = std::make_shared<m3t::NormalColorViewer>(
         "viewer", camera, renderer_geometry);
-    viewer->set_display_images(false);
-    fs::create_directories(out_dir / "overlays");
-    viewer->StartSavingImages(out_dir / "overlays", "png");
+    viewer->set_display_images(display);
+    if (display) {
+      cv::namedWindow("viewer", cv::WINDOW_NORMAL);
+      cv::resizeWindow("viewer", 1280, 800);
+    }
+    if (save_overlays) {
+      fs::create_directories(out_dir / "overlays");
+      viewer->StartSavingImages(out_dir / "overlays", "png");
+    }
     tracker->AddViewer(viewer);
   }
 
@@ -299,6 +308,10 @@ int main(int argc, char *argv[]) {
         std::chrono::duration<double, std::milli>(t1 - t0).count());
     if (!tracker->UpdatePublishers(i)) return -1;
     if (!tracker->UpdateViewers(i)) return -1;
+    if (display) {
+      int key = cv::waitKey(1);
+      if (key == 'q' || key == 27) break;
+    }
     if (i % 25 == 0) std::cout << "frame " << i << std::endl;
   }
   std::cout << "Done. Poses written to " << (out_dir / "poses.csv") << std::endl;

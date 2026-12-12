@@ -1,0 +1,9 @@
+{
+  "width": 1920,
+  "height": 1200,
+  "K": [[1345.6410013953785, 0.0, 935.6790979826903],
+        [0.0, 1345.6410013953785, 602.6076063660145],
+        [0.0, 0.0, 1.0]],
+  "D": [-0.06818166273065579, 0.054854038430619895, 0.0, 0.0, 0.0],
+  "source": "ForgisX/Hackathon-NvidiaxForgis-December @9e1d78d cells/ur5e-demo/calibration/camera_25310762_intrinsics.yaml: the same Basler acA1920-40uc (serial 25310762) that is cell 04's cam1, calibrated in its previous cell. VERIFY: lens focus/aperture may have changed when it moved."
+}

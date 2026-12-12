@@ -74,6 +74,39 @@ python m3t_app/tools/evaluate_poses.py sim_portB/gt_poses.csv sim_portB/out/pose
 `--dry-run` writes only the poses/metadata (no Isaac needed) to check geometry.
 Untested inside Isaac Sim (written for the 4.5-6.x Python APIs).
 
+## 2c. The cell's camera (ForgisX cell API)
+
+Frames come from the cell's gateway (`cell.image("cam1")`, JPEG). Nothing here moves the robot. Run the tools with the
+cell API's environment (it has `cell_api`, numpy and OpenCV with windows):
+
+```bash
+CELLAPI=$REPO/Hackathon-NvidiaxForgis-CellsAPI        # code/cell/forgisx-cell-api on the real2sim branch
+set -a; . ~/.config/forgis/cell.env; set +a            # CELL_HOST, CELL_TOKEN
+cd $TOOLS
+uv run --project $CELLAPI python view_cell_camera.py                       # live view
+uv run --project $CELLAPI python record_cell_sequence.py --out $WS/cell_seq1 \
+    --body-dir $WS/meshes_sfp --body SFP_module_connector --frames 60      # record (object still)
+uv run --project $CELLAPI python align_init_pose.py --seq $WS/cell_seq1    # start pose by hand
+xvfb-run -a $TRACKER $WS/cell_seq1/config.yaml                               # track; overlays in out/overlays
+```
+
+Live: `cell_mjpeg_bridge.py` relays the cell's JPEGs as `http://127.0.0.1:8090/cam1.mjpg`; the tracker's `opencv`
+mode opens it (FFmpeg) and undistorts with the same K, D. `align_init_pose.py --live --out DIR ...` writes DIR's
+`config.yaml` (with `display: 1`: a live overlay window, `q` stops), the body and the start pose.
+
+- Intrinsics: `--intrinsics FILE`, else `tools/<camera>_intrinsics.json`. Either this tools' format or the team's
+  calibration JSON (`intrinsics: {model: fisheye|pinhole, K, D}`, as for cam2, the wrist Lucid at 1024x768);
+  fisheye frames are undistorted to a pinhole image with the same K (corners beyond ~56 deg off-axis are cut).
+- `cell_mjpeg_bridge.py --max-fps` (default 10) must stay below the tracker's rate, else frames queue in the
+  network buffers (~95 measured) and the tracker runs behind.
+- cam1 intrinsics: `tools/cam1_intrinsics.json`, the organisers' calibration of the same Basler (serial 25310762) in its
+  previous cell. Verify it.
+- The cell's cameras switch to a smaller dataset size once anyone records an episode: the tools stop with a message
+  when the frame size no longer matches the intrinsics.
+- Expected from the top camera at ~0.8 m (fake cell, SFP-sized box, f = 1346 px): lateral bias 0.3 mm, std 0.1 mm;
+  depth bias -5 mm, std 2 mm; rotation ~1 deg. Converges from a 28 mm depth start error. Real images: worse.
+- Fake cam2 (fisheye, f = 427 px, box at 8 cm), live through the bridge: lateral within 0.05 mm, depth within 0.3 mm.
+
 ## 3. Real data
 
 Per body, put in `data_directory`:
@@ -123,3 +156,4 @@ measurements before using them for fusion or gating. They do reliably show
 
 ~30 ms per frame. Head-on, tilt of a small box is barely observable; view
 obliquely, track larger structure, or fuse several views.
+M3T upstream commit: f02106186a1e756450226b3b793e309506817c58

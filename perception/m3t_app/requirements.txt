@@ -1,0 +1,11 @@
+fast_simplification==0.2.0
+numpy==2.2.6
+opencv-python==5.1.0.95
+pandas==2.3.3
+python-dateutil==3.0.0
+pytz==2026.6
+PyYAML==6.0.4
+scipy==1.15.3
+six==1.17.0
+trimesh==5.2.5
+tzdata==2026.6

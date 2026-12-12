@@ -3,3 +3,4 @@ out/
 synth*/
 sim_*/
 *.bin
+cell_frames/
