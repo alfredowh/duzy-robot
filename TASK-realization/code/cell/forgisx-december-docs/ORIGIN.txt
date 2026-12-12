@@ -1,0 +1,1 @@
+Copy of docs/ and cells/UFactory_850_3/cell.yaml from https://github.com/ForgisX/Hackathon-NvidiaxForgis-December commit 9e1d78d, 2026-12-12T09:19:35+01:00. Reference only.

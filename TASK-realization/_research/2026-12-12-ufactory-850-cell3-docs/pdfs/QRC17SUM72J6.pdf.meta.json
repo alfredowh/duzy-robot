@@ -1,0 +1,20 @@
+{
+ "url": "https://www.ufactory.cc/upfiles/download/202610/QRC17SUM72J6.pdf",
+ "final_url": "https://www.ufactory.cc/upfiles/download/202610/QRC17SUM72J6.pdf",
+ "referer": null,
+ "http": 200,
+ "content_type": "application/pdf",
+ "content_disposition": "",
+ "size": 19643588,
+ "sha256": "a09ed7e55d8ae725b44f8b7fbf1fb98647df95d5790f0226470b76129e8b5db3",
+ "kind": "pdf",
+ "captured_at": "2026-12-12T08:08:22Z",
+ "purpose": "850 hardware manual, developer manual, studio user manual, quick start",
+ "method": "http-binary",
+ "extracted": [
+  "extracts/QRC17SUM72J6.txt"
+ ],
+ "extract_notes": [
+  "PyMuPDF open failed: No module named 'fitz'"
+ ]
+}

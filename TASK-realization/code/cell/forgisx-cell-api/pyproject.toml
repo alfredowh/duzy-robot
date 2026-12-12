@@ -1,0 +1,21 @@
+[project]
+name = "cell-api"
+version = "0.5.0rc1"
+description = "A hackathon cell's robot, gripper and cameras from a laptop, through the cell's gateway"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pyzmq>=25"]
+
+[project.optional-dependencies]
+images = ["numpy", "opencv-python"]
+
+[project.urls]
+Documentation = "https://cell-api.readthedocs.io"
+Source = "https://github.com/ForgisX/Hackathon-NvidiaxForgis-CellsAPI"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["cell_api"]

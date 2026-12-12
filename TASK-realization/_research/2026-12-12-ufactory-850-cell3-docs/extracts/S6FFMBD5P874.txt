@@ -1,0 +1,212 @@
+V   2 . 7 . 0
+                                 UFACTORY 850 Quick Start Guide
+
+
+ Operational Guidelines for UFACTORY 850:
+
+ When you have connected all the parts,it should look like Figure 1.
+
+
+
+
+                                                                        UFACTORY 850
+                                             PC
+                                                          Network Cable
+      Power Supply
+                                                                    System Ethernet
+
+
+
+
+                                                                                                  3rd party devices,e.g.
+                                                                           User Ethernet             Depth camera
+                                                   AC Control Box
+
+     Emergency stop
+
+
+
+
+                                                        Figure 1
+
+
+
+
+System Ethernet: Communicate with the UFactory 850.
+
+User Ethernet: A physical internal standard CAT5 ethernet cable,compatible with most 3rd party vision devices.
+
+
+
+ 1.UFACTORY 850 Connection
+
+ Plug the connector of the Robotic Arm Power and Singal Cable into the interface of the Robotic Arm
+ (as shown in Figure 2). The connector is error proof. Please do not unplug and plug it violently;
+
+
+
+
+                                                                                      Robotic Arm Power and
+   User Ethernet： Don't connect it to the system                                          Signal Cable
+        ethernet port of the controller box.
+
+
+
+
+                                                         Figure 2
+2.Control Box Connection
+
+Plug the Robotic Arm Power and Signal Cable into the Control Box (as shown in Figure 3);
+Plug the Network Cable into the interface marked LAN on the Control Box,and plug the other end of the
+Network Cable into the PC (as shown in Figure 1);
+
+
+                                                    Network Cable         System Ethernet
+
+
+
+
+                  PC                                                                    Robotic Arm Power and
+                                                                                            Signal Cable
+
+
+
+
+                                                    Figure 3
+
+
+3.Powering on Control Box
+
+Plug the Control Box Power Cable into the AC (110V-240V) interface on the Control Box and the other end
+into the socket (as shown in Figure 4);
+Turn on the red power switch (OFF/ON) at the side of the Control Box (as shown in Figure 4);
+
+
+                                           Switch
+
+
+
+
+      Control Box Power Cable
+                                              I     ON
+
+                                             O      OFF
+
+
+
+
+                                                    Figure 4
+
+
+4.Powering on UFACTORY 850
+
+Connect the Emergency stop to controller's IO, Turn the emergency stop button clockwise, and the ROBOT
+PWR indicator will light up,indicating that the Robotic Arm is powered on (as shown in Figure 5);
+
+
+                                                                ROBOT PWR
+
+
+
+
+               Emergency stop
+
+
+
+
+                                                    Figure 5
+5.Connecting and Using UFACTORY Studio
+(a) Ensure that all the hardware connection steps have been completed;
+
+(b) Conﬁgure the IP address of the PC
+
+  (i) Set the IP address of the PC: Make sure the PC and the Control Box are in the same LAN environment.
+     The network segment of Control Box is 192.168.1.xxx (x is a number between 1 and 255), which means
+     that the IPV4 network segment of the PC must be between 192.168.1.1 and 192.168.1.255 (the end number
+     of IP address shall be diﬀerent from that of the Control Box);
+     The factory IP address of the device has been marked on the Control Box; The conﬁguration steps on PC are
+     shown in Figure 6.1-6.5;
+
+
+
+
+  Figure 6.1                                   Figure 6.2
+
+
+
+
+  Figure 6.3
+
+
+
+
+  Figure 6.4                                                                     Figure 6.5
+ (ii) Verify the IP address of the PC: Enter cmd in the search box (as shown in Figure 7.1),open a command
+      window,directly pingthe IP address of the Robotic Arm entering doc command line: ping 192.168.1.xxx
+      which can send and receive data packets successfully (as shown in Figure 7.2);
+
+
+
+
+                                                 Figure 7.1
+
+
+
+
+                                                 Figure 7.2
+
+
+（c）Access UFACTORY Studio software
+UFactory Studio is a web based GUI to control the robot, please enter your robot IP+:18333 in the browser to
+get the robot access. (For example: 192.168.1.230:18333)
+
+
+
+
+   Note: UFactory 850 User Manual,3D ﬁles,Developer Resources are also available for download on this
+   page.https://www.ufactory.cc/download/
+At this point, all installation steps have been completed. If you need to modify the network segment of the
+Control Box to adapt to the LAN segment, please see Appendix 1. If you want to download more informa-
+tion,please see Appendix 2.
+
+Appendix 1: Through the following steps, you can modify the network segment of the Control Box to ﬁt the
+current LAN segment.
+
+Assume that the network segment of the customer LAN is: 192.168.2.xxx
+
+(1)Connect the Control Box to the PC directly with a Network Cable, and then modify the IPV4 address of the
+PC to be the same as the network segment of the Control Box.The factory IP address of the device has been
+marked on the side of the Control Box.The IP settings on the PC are shown in Figure6.1-6.5;
+
+(2)Use UFACTORY Studio to connect to the Control Box,and change the network segment of the Robotic Arm
+to the LAN segment in the network settings under the setting options of UFACTORY Studio, after clicking
+save,restart UFACTORY Studio (see Figure8.1-8.3). Then close UFACTORY Studio and restart it, then remove
+one end of the Network Cable connected to the PC segment and connect it to the LAN;
+
+
+
+
+                                                 Figure 8.1
+
+
+
+
+                                                                             Figure 8.3
+
+
+
+                 Figure 8.2
+Appendix 2:
+
+  UFACTORY Studio: https://www.ufactory.cc/download/
+
+  Github: https://github.com/xArm-Developer/
+
+  Further information, please email at: support@ufactory.cc; sales@ufactory.cc
+
+
+
+
+                                                                      Scan QR code for more information
+                                                                            on the oﬃcial website
+

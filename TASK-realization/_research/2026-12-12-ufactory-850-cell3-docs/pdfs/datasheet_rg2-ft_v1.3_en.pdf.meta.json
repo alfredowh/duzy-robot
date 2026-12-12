@@ -1,0 +1,20 @@
+{
+ "url": "https://onrobot.com/storage/datasheets/rg2-ft/datasheet_rg2-ft_v1.3_en.pdf",
+ "final_url": "https://onrobot.com/storage/datasheets/rg2-ft/datasheet_rg2-ft_v1.3_en.pdf",
+ "referer": null,
+ "http": 200,
+ "content_type": "application/pdf",
+ "content_disposition": "",
+ "size": 668152,
+ "sha256": "fb9336f42fc9cfb7c56a05db8ff9fc2b5291f5ea5ac7e2b47c59bb5ad23e69d6",
+ "kind": "pdf",
+ "captured_at": "2026-12-12T08:07:49Z",
+ "purpose": "RG2-FT datasheet; WSG 50 specs",
+ "method": "http-binary",
+ "extracted": [
+  "extracts/datasheet_rg2-ft_v1.3_en.txt"
+ ],
+ "extract_notes": [
+  "PyMuPDF open failed: No module named 'fitz'"
+ ]
+}

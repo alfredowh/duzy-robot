@@ -1,0 +1,20 @@
+{
+ "url": "https://www.ufactory.cc/upfiles/download/202611/R4CHMSGSKBZE.pdf",
+ "final_url": "https://www.ufactory.cc/upfiles/download/202611/R4CHMSGSKBZE.pdf",
+ "referer": null,
+ "http": 200,
+ "content_type": "application/pdf",
+ "content_disposition": "",
+ "size": 1044359,
+ "sha256": "d2f6afe92aaf03aeff47ff40ce23f15766586215ccbbb04b0c0aa00fb3f71b55",
+ "kind": "pdf",
+ "captured_at": "2026-12-12T08:08:14Z",
+ "purpose": "850 hardware manual, developer manual, studio user manual, quick start",
+ "method": "http-binary",
+ "extracted": [
+  "extracts/R4CHMSGSKBZE.txt"
+ ],
+ "extract_notes": [
+  "PyMuPDF open failed: No module named 'fitz'"
+ ]
+}

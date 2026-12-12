@@ -1,0 +1,10 @@
+ok  robot: UFactory 850, 6 joints (J1, J2, J3, J4, J5, J6)
+!!  mode: emergency_stop: the emergency stop is pressed: that is the people at the cell's, then cell.enable()
+ok  commands: move_j, move_l, move_c, stop, enable, recover, freedrive, servo, servo_pose, jog
+ok  network: a call takes 118 ms from here (178 ms at worst of 5)
+ok  gripper: 110 mm wide, idle
+ok  cam1: 1920x1200, 249 kB in 0.24 s, saved as cam1.jpg
+ok  recording: ready, 104 GB free on the cell; 0 episode(s) waiting for upload
+--  jogging: off (not started: jog_start(); no DualShock 3 or SpaceMouse plugged into the Jetson)
+      careful: no workspace box (workspace.yaml): nothing keeps the tool off the table but the operator
+the arm won't move as it is (emergency_stop): its mode line above says what to do

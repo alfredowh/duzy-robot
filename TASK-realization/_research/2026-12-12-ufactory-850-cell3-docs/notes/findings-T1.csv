@@ -1,0 +1,6 @@
+slug,title,url,score,notes
+uf850-specs,UF850 spec table,https://www.ufactory.cc/ufactory-850/,5,5 kg / 850 mm / +-0.02 mm / 20 kg / 1 m/s
+uf850-hw-manual,Hardware manual v2.6.1 joint ranges and speeds,https://www.ufactory.cc/upfiles/download/202611/9SGBN34X4DUB.pdf,5,J1-J6 ranges; 180 deg/s; 1000 mm/s; accel and jerk limits
+uf850-report-ports,Report ports and rates,https://www.ufactory.cc/upfiles/download/202611/R4CHMSGSKBZE.pdf,5,30000 RT_FULL 250Hz (200Hz with FT) incl currents and joint torque and FT data; 30003 100Hz; 30001/30002 5Hz
+uf850-sdk-api,xArm SDK API torque current force collision,https://raw.githubusercontent.com/xArm-Developer/xArm-Python-SDK/master/doc/api/xarm_api.md,4,get_joints_torque; set_report_tau_or_i; set_collision_sensitivity 0-5; set_tcp_load
+uf850-studio-manual,Studio manual safety reduced mode collision sensitivity,https://www.ufactory.cc/upfiles/download/202610/QRC17SUM72J6.pdf,4,sensitivity 0-5 advise >=3; reduced mode; safety boundary

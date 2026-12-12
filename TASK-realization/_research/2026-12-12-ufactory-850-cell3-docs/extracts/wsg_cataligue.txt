@@ -1,0 +1,578 @@
+WSG
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+
+Bus Capable. Compact. Flexible.
+WSG Intelligent Gripper
+Servo-electric 2-finger parallel gripper with highly precise gripping force control and long stroke
+
+
+
+
+Field of Application
+All-purpose, ultra-flexible gripper for great part variety
+and sensitive components in clean environments
+
+
+
+
+Advantages – Your benefit
+Gripping force control for the delicate gripping of
+sensitive workpieces
+Large stroke for flexible workpiece handling
+Fully integrated control and power electronics for
+creating a decentralized control system
+Versatile actuation options for simple integration into
+existing servo-controlled concepts via Ethernet TCP/IP,
+Profibus-DP, Profinet or CAN bus
+Integrated plug connector in the base jaw for connection
+of the optionally available attachment fingers with
+integrated strain gauges for direct internal force
+regulation
+Integrated web server for configuration and diagnostics
+with any standard web browser
+Integrated memory card for storage of parameters,
+documentation, and value adoption for gripper exchange,
+available for sizes 32 and 50
+
+
+
+
+       Sizes                Weight             Gripping force       Stroke per jaw    Workpiece weight
+    Quantity: 3          0.32 .. 1.6 kg          20 .. 80 N          32 .. 105 mm       0.1 .. 0.4 kg
+
+
+
+
+1698
+                                                                                                                         WSG
+                                                      SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+Functional Description
+The brushless servo motor drives the toothed belt drive via          movement is transferred into a linear movement of the
+the bevel gear. The base jaws mounted on the profiled rail           base jaws via the gear and the toothed belt.
+guides are connected to the toothed belt. The rotary
+
+
+
+
+                                                                                                                                    180°
+
+
+
+
+1
+
+
+
+
+2
+           WSG
+    Integrated electronics
+    Integrated control and power electronics for decentra-
+    lized actuation of the servomotor
+
+    Encoder
+    for gripper positioning and position evaluation
+                                                                 5
+
+
+
+                                                                 6
+                                                                      Micro SD card
+                                                                      for storing of documentation and parameters
+
+                                                                      Integrated plug connector
+                                                                      for connection of attachment fingers with integrated
+                                                                      sensors
+
+3   Drive                                                        7    Electrical connection
+    DC servomotor                                                     for connection of power supply and communication
+
+4   Belt drive
+    Force transmission from the servo motor to the drive belt
+
+
+
+
+CAD data, operating manuals and other current product documents are available at www.schunk.com
+
+
+                                                                                                                            1699
+WSG
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+General Notes about the Series
+Operating principle: Linear guidance with belt drive                 Finger length: is measured from the upper edge of the
+                                                                     gripper housing in the direction of the main axis. The
+Housingmaterial: Aluminum alloy, coated
+                                                                     breach of the max. permitted finger length can bring
+Base jaw material: Aluminum alloy, anodized                          higher abrasion.
+Warranty: 24 months (details, general terms and condi-               Repeat accuracy: is defined as the spread of the limit
+tions and operating manuals can be downloaded at                     position after 100 consecutive strokes.
+www.schunk.com)                                                      Workpiece weight: is calculated for a force-fit connection
+Scope of delivery: DVD with assembly and operating                   with a coefficient of friction of 0.1 and a safety factor of 2
+manual with declaration of incorporation. A hybrid cable             against slippage of the workpiece on acceleration due to
+with connection to the WSG for size 25, the other end has            gravity g. Considerably heavier workpiece weights are
+open wires for voltage supply and RJ45 plug for Ethernet             permitted with form-fit gripping.
+communication. A memory card (integrated) for sizes 32               Closing and opening times: Minimum closing and opening
+and 50 and a programming cable with RJ45 plug. A power               times are only the movement times of the base jaws at
+cable is required for the voltage supply for operation of            max. speed, max. acceleration without electrical restric-
+the gripper in sizes 32 and 50. This is not included in the          tions (maximum current) and observance of the maximum
+scope of delivery and must be ordered separately.                    permissible mass per finger.
+Gripping force: is the arithmetic total of the gripping force        Nominal currents: may be permanently applied. The
+applied to each gripper jaw at distance P (see illustration).        information in the respective product documentation
+                                                                     must be observed for all current levels beyond the rated
+                                                                     current up to the maximum current.
+
+
+
+
+Application example
+Robot for flexible loading and               1   WSG servo-electric 2-Finger Parallel     2   Finger with integrated sensor
+unloading of sensitive workpieces                Gripper                                      electronics
+
+
+
+
+1700
+                                                                                                                                                   WSG
+                                                                  SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+SCHUNK offers more ...
+The following components make the product WSG even
+more productive – the suitable addition for the highest
+functionality, flexibility, reliability, and controlled
+production.
+
+
+
+
+     Fingers                               Power- / and Data Cable               Centering Sleeves
+
+
+
+ i    Further information regarding the products can be found on the following product pages or at www.schunk.com. Please contact us for further
+      information: SCHUNK technical hotline +49-7133-103-2696                                                                                              180°
+
+
+
+
+Options and special Information
+Integrated electronics: The WSG gripper is electrically actuated by the fully integrated control and power electronics. Hence,
+the module does not require any additional external control units.
+Versatile actuation options: Various interfaces such as Ethernet TCP/IP, Profibus-DP, CAN bus, or Profinet are available as
+communication types for sizes 32 and 50. This enables the setup of industrial bus networks as well as easy integration in
+existing control concepts. We offer various cables for transmission of supply voltage and data communication.
+
+
+
+
+                                                                                                                                                    1701
+WSG 25
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+                                                          Gripping force, O.D. gripping              Finger load
+                                                          Gripping force
+
+
+
+
+                                                                                     Finger length
+                                                                                                         M x max. 0.55 Nm        Mz max. 0.30 Nm
+                                                          Speed                                          My max. 0.55 Nm         Fz max. 30.00 N
+
+                                                          Speed
+
+                                                                                                     i   The specified torques and forces are static
+                                                                                                         values, apply for each base jaw, and may
+                                                                                                         occur simultaneously. My may occur in
+                                                                                                         addition to the torque generated by the
+                                                                                                         gripping force.
+
+
+
+
+                                                                                           Stroke
+
+
+
+
+Technical data
+Description                                  WSG 25-64-B
+ID                                           0306170
+General operating data
+Stroke per jaw                     [mm]      32
+min. / max. gripping force         [N]       5/20
+Recommended workpiece weight       [kg]      0.1
+max. permitted finger length       [mm]      40
+max. permitted weight per finger   [kg]      0.022
+Repeat accuracy                    [mm]      ±0.03
+max. speed                         [mm/s]    250
+max. acceleration                  [mm/s²]   3500
+Weight                             [kg]      0.32
+min. / max. ambient temperature    [°C]      5/50
+IP class                                     20
+Electrical operating data
+Controller electronics                       integrated
+Nominal voltage                    [V DC]    24
+Nominal current                    [A]       0.3
+max. power supply                  [A]       0.7
+Communication interface                      Ethernet TCP/IP
+Parametrized interface                       Ethernet TCP/IP
+
+
+
+
+1702
+                                                                                                                                             WSG 25
+                                                                     SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+Main view
+
+
+
+
+                                                                                                                                                              180°
+
+
+
+
+The drawing shows the basic version of the gripper with open jaws,                1 Gripper connection                  GM Fit for centering pins
+without dimensional consideration of the options described below.
+                                                                                  2 Finger connection                   IT Connection power supply and
+                                                                                  GL Fit for centering sleeves              communication
+
+
+
+
+Maximum permitted finger projection
+
+
+
+
+                                                                                      Permitted range                       Inadmissible range
+
+                                                                                  Lmax is equivalent to the maximum permitted finger length, see the chart
+                                                                                  of technical specifications.
+
+
+
+
+                                                                                                                                                       1703
+WSG 32
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+                                                           Gripping force, O.D. gripping                    Finger load
+                                                           Gripping force
+
+
+
+
+                                                                                         Finger length
+                                                                                                                M x max. 2.00 Nm          Mz max. 1.50 Nm
+                                                           Speed                                                My max. 2.00 Nm           Fz max. 50.00 N
+
+                                                           Speed
+
+                                                                                                            i   The specified torques and forces are static
+                                                                                                                values, apply for each base jaw, and may
+                                                                                                                occur simultaneously. My may occur in
+                                                                                                                addition to the torque generated by the
+                                                                                                                gripping force.
+
+
+
+
+                                                                                                   Stroke
+
+
+
+
+Technical data
+Description                                   WSG 032-068-B                      WSG 032-068-C                         WSG 032-068-P
+ID                                            0306130                            0306131                               0306132
+General operating data
+Stroke per jaw                     [mm]       34                                 34                                    34
+min. / max. gripping force         [N]        5/35                               5/35                                  5/35
+Recommended workpiece weight       [kg]       0.175                              0.175                                 0.175
+max. permitted finger length       [mm]       120                                120                                   120
+max. permitted weight per finger   [kg]       0.1                                0.1                                   0.1
+Repeat accuracy                    [mm]       ±0.03                              ±0.03                                 ±0.03
+max. speed                         [mm/s]     400                                400                                   400
+max. acceleration                  [mm/s²]    5000                               5000                                  5000
+Weight                             [kg]       0.55                               0.55                                  0.55
+min. / max. ambient temperature    [°C]       5/50                               5/50                                  5/50
+IP class                                      40                                 40                                    40
+Electrical operating data
+Controller electronics                        integrated                         integrated                            integrated
+Nominal voltage                    [V DC]     24                                 24                                    24
+Nominal current                    [A]        0.75                               0.75                                  0.75
+max. power supply                  [A]        1.6                                1.6                                   1.6
+Communication interface                       Ethernet TCP/IP                    Ethernet TCP/IP, CAN bus              Ethernet TCP/IP, Profinet
+CAN interface                      [Mbit/s]                                      1
+Parametrized interface                        Ethernet TCP/IP                    Ethernet TCP/IP                       Ethernet TCP/IP
+
+
+
+
+1704
+                                                                                                                                             WSG 32
+                                                                     SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+Main view
+
+
+
+
+                                                                                                                                                              180°
+
+
+
+
+The drawing shows the basic version of the gripper with open jaws,                1 Gripper connection                  IK Voltage supply connection and
+without dimensional consideration of the options described below.                                                           CAN bus communication
+                                                                                  2 Finger connection
+                                                                                                                            (optional)
+                                                                                  BN Bolt circle
+                                                                                  GL Fit for centering sleeves          IL Ethernet communication
+                                                                                                                            connection (optionally
+                                                                                  GM Fit for centering pins                 Profinet)
+                                                                                  IT Integrated connector for top
+                                                                                      jaw
+
+
+Maximum permitted finger projection
+
+
+
+
+                                                                                      Permitted range                       Inadmissible range
+
+                                                                                  Lmax is equivalent to the maximum permitted finger length, see the chart
+                                                                                  of technical specifications.
+
+
+                                                                                                                                                       1705
+WSG 32
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+Attachment fingers for WSG                                                  Cable connector / cable extension
+
+
+
+
+2 Finger connection                   HT Depth of the centering sleeve      IT Connecting point for              IK Cable with straight connection
+GL Fit for centering sleeves               hole in the mating part              component                        IL Cable with angular connection
+The attachment fingers are optionally available with (DV) or without (GV)   Description                ID          L2
+integrated strain gauges. The plastic insert can be reworked or exchanged
+                                                                                                                   [m]
+for customized requirement. Fastening screws and centring sleeves are
+included in the scope of delivery.                                          Connection cables
+                                                                            KA GLN0806-LK-00500-A      0307787     5
+Description         ID          Material             Scope of delivery
+                                                                            KA WLN0806-LK-00500-A      0307785     5
+Finger
+ABF WSG32/50-DV     0306160     Aluminum             1                      i   BG stands for a connection cable with a straight female connector
+                                                                                and BW for an angled female connector.
+ABF WSG32/50-GV     0306150     Aluminum             1
+
+i   With operation of the WSG with the ABF attachment fingers, two
+    pieces are normally required, optionally with or without integrated
+    strain gauges.
+
+
+
+
+1706
+Notes
+
+
+
+
+          180°
+
+
+
+
+   1707
+WSG 50
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+                                                           Gripping force                                           Finger load
+                                                           Gripping force
+
+
+
+
+                                                                                               Finger length
+                                                                                                                          M x max. 4.00 Nm        Mz max. 3.00 Nm
+                                                           Speed                                                          My max. 4.00 Nm         Fz max. 80.00 N
+
+                                                           Speed
+
+                                                                                                                    i    The specified torques and forces are static
+                                                                                                                         values, apply for each base jaw, and may
+                                                                                                                         occur simultaneously. My may occur in
+                                                                                                                         addition to the torque generated by the
+                                                                                                                         gripping force.
+
+
+
+
+                                                                                                        Stroke
+
+
+
+
+Technical data
+Description                                   WSG 050-110-B                 WSG 050-110-P                   WSG 050-210-B                 WSG 050-210-P
+ID                                            0306120                       0306122                         0306125                       0306127
+General operating data
+Stroke per jaw                     [mm]       55                            55                              105                           105
+min. / max. gripping force         [N]        5/80                          5/80                            5/80                          5/80
+Recommended workpiece weight       [kg]       0.4                           0.4                             0.4                           0.4
+max. permitted finger length       [mm]       170                           170                             170                           170
+max. permitted weight per finger   [kg]       0.3                           0.3                             0.3                           0.3
+Repeat accuracy                    [mm]       ±0.03                         ±0.03                           ±0.03                         ±0.03
+max. speed                         [mm/s]     420                           420                             420                           420
+max. acceleration                  [mm/s²]    5000                          5000                            5000                          5000
+Weight                             [kg]       1.2                           1.2                             1.6                           1.6
+min. / max. ambient temperature    [°C]       5/50                          5/50                            5/50                          5/50
+IP class                                      20                            20                              20                            20
+Electrical operating data
+Controller electronics                        integrated                    integrated                      integrated                    integrated
+Nominal voltage                    [V DC]     24                            24                              24                            24
+Nominal current                    [A]        0.9                           0.9                             0.9                           0.9
+max. power supply                  [A]        2                             2                               2                             2
+                                              Ethernet TCP/IP, Profibus,                                    Ethernet TCP/IP, Profibus,
+Communication interface                                                     Ethernet TCP/IP, Profinet                                     Ethernet TCP/IP, Profinet
+                                              CAN bus                                                       CAN bus
+Profibus interface                 [Mbit/s]   12                                                            12
+CAN interface                      [Mbit/s]   1                                                             1
+Parametrized interface                        Ethernet TCP/IP               Ethernet TCP/IP                 Ethernet TCP/IP               Ethernet TCP/IP
+
+
+
+
+1708
+                                                                                                                                            WSG 50
+                                                                     SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+Main view
+
+
+
+
+                                                                                                                                                               180°
+
+
+
+
+The drawing shows the basic version of the gripper with open jaws,                1 Gripper connection                  IK Connection to the internal
+without dimensional consideration of the options described below.                                                           terminal box
+                                                                                  2 Finger connection
+                                                                                  BN Bolt circle                        IL Ethernet communication
+                                                                                                                            connection (optionally
+                                                                                  GL Fit for centering sleeves
+                                                                                                                            Profinet)
+                                                                                  GM Fit for centering pins
+                                                                                                                        IM Integrated connector for top
+                                                                                  IT Connection power supply                jaw
+
+
+
+Maximum permitted finger projection
+
+
+
+
+                                                                                      Permitted range                       Inadmissible range
+
+                                                                                  Lmax is equivalent to the maximum permitted finger length, see the chart
+                                                                                  of technical specifications.
+
+
+                                                                                                                                                        1709
+WSG 50
+SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+WSG 50 stroke variant                                                      Attachment fingers for WSG
+
+
+
+
+The drawing shows changes in dimensions of the versions with a differing   2 Finger connection                   HT Depth of the centering sleeve
+stroke compared to the main view of the shown version.                     GL Fit for centering sleeves               hole in the mating part
+
+                                                                           The attachment fingers are optionally available with (DV) or without (GV)
+                                                                           integrated strain gauges. The plastic insert can be reworked or exchanged
+                                                                           for customized requirement. Fastening screws and centring sleeves are
+                                                                           included in the scope of delivery.
+
+                                                                           Description         ID          Material             Scope of delivery
+                                                                           Finger
+                                                                           ABF WSG32/50-DV     0306160     Aluminum             1
+                                                                           ABF WSG32/50-GV     0306150     Aluminum             1
+
+                                                                           i   With operation of the WSG with the ABF attachment fingers, two
+                                                                               pieces are normally required, optionally with or without integrated
+                                                                               strain gauges.
+
+
+
+
+1710
+                                                                                                                                 WSG 50
+                                                                   SCHUNK Grippers electric | 2-Finger Parallel Grippers | Intelligent Gripper
+
+
+
+Cable connector / cable extension
+
+
+
+
+IT Connecting point for                 IK Cable with straight connection
+    component                           IL Cable with angular connection
+Description           ID          Length                      Connection
+                                                              electric
+                                                              cabinet
+                                                              sided
+                                  [m]
+Connection cables
+KA BG08-L 4P-0500     0307767     5                           open wires
+KA BW08-L 4P-0500     0307765     5                           open wires
+                                                                                                                                                 180°
+i   BG stands for a connection cable with a straight female connector
+    and BW for an angled female connector.
+
+
+
+
+                                                                                                                                          1711
+

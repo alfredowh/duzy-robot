@@ -1,0 +1,20 @@
+{
+ "url": "https://www.hmkdirect.com/images/1_products/actuators___robotcs/cobots/schunk/wsg/wsg_cataligue.pdf",
+ "final_url": "https://www.hmkdirect.com/images/1_products/actuators___robotcs/cobots/schunk/wsg/wsg_cataligue.pdf",
+ "referer": null,
+ "http": 200,
+ "content_type": "application/pdf",
+ "content_disposition": "",
+ "size": 2633101,
+ "sha256": "4d1cfa21f79c4e9c9da9b5aa9a5c1e241eaa6fba7db966355aaa7aafe18baf04",
+ "kind": "pdf",
+ "captured_at": "2026-12-12T08:08:05Z",
+ "purpose": "WSG 50 manual/specs",
+ "method": "http-binary",
+ "extracted": [
+  "extracts/wsg_cataligue.txt"
+ ],
+ "extract_notes": [
+  "PyMuPDF open failed: No module named 'fitz'"
+ ]
+}
