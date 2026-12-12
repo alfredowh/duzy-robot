@@ -28,3 +28,7 @@ last_report: 2026-12-12
 - [~] **P17** On-demand cloud GPU for the twin: `twin-gpu up/down` (Brev duzy-gpu), idle auto-stop, laptop relays cell traffic; used only if the laptop is too slow (`subtasks/17-p17-on-demand-cloud-gpu-for-the-twin.md`)
 - [ ] **P12** Eval, demo and pitch (PM): Organiser questions answered; first good run recorded as backup video (`subtasks/14-p12-eval-demo-and-pitch-pm.md`)
 - [ ] **D2** Day-2 plan and fallbacks (plan.md, last section): status round 08:30, checks 09:30 / 11:00 / 13:00, freeze 15:00
+- [x] **P16.a** SimCell (code/twin/sim_cell.py: FakeCell as the UF850, URDF kinematics, 100 Hz / 2 deg servo, lag model, UDP mirror) + one player for sim and real (trajectory.py) + rehearse_replay.py: sim rehearsal runs (2026-12-12 20:00)
+- [x] **P16.b** Null run on cell 04: static 60 s (run 2026-12-12-01-null-static: noise 7e-6 rad, state age p99 16.7 ms, but a cell_api call 75 ms typ., up to 1 s) and the first rehearse -> replay on the real arm (run 2026-12-12-02-null-replay-wiggle: completed, arm ~0.1 s behind the stream, error <= 0.007 rad)
+- [~] **P16.c** Isaac Sim twin viewer on the team's scene (code/twin/isaac_twin.py), building
+- [~] **P16.d** L0 watchdog for the Jetson + local sim gateway (code/twin/l0_watchdog.py, sim_gateway.py), building; installing on the Jetson needs alfredo's yes

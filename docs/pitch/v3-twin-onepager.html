@@ -4,182 +4,636 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Real2sim twin one-pager</title>
-<meta name="claude:search" content="A single-screen illustrated method overview of a robot cable-insertion system with a live simulation twin. A real robot cell and its simulated copy sit on a deep teal ground, linked by a sync step, a monitor that compares sim and real, and a replay step; each step lists the tools and models it uses. Poster-like system architecture illustration.">
+<meta name="claude:search" content="A pitch one-pager for a robot cable-insertion cell with a live simulation twin. Its centre is a working mock-up of the operator console: the top camera view with the twin's silhouette laid over it, the dark rendered twin with a ghost arm, a sync state, live monitor values, a stop button that is always on screen and a guarded resume. Below it the rehearse-replay loop, the four monitor layers and the GPU stack. Dark control-room poster, product screenshot style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--sky:#9cc2ff;--nv:#76b900}
+:root{color-scheme:dark;--bg:#0a2530;--ink:#eef5f6;--mute:#a3b9bf;--dim:#8fa6ad;--line:rgba(255,255,255,.11);
+  --win:#0d171b;--pane:#142126;--sky:#8fbaff;--ok:#46d3bd;--soft:#f5b83d;--hard:#ff5a6a;--stop:#d92638;--nv:#76b900}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{color:#fff;font:16px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;
-  background:
-    radial-gradient(60% 70% at 12% 8%,rgba(255,214,150,.16),transparent 70%),
-    radial-gradient(55% 65% at 92% 18%,rgba(110,160,255,.22),transparent 70%),
-    radial-gradient(70% 60% at 50% 110%,rgba(118,185,0,.10),transparent 70%),
-    radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px) 0 0/22px 22px,
-    linear-gradient(160deg,#0f3340 0%,#0b2833 55%,#0a222c 100%)}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:clamp(12px,2.4vh,28px) max(3vw,16px) 0}
-h1{font:700 clamp(22px,3.2vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.01em}
-h1 span{color:var(--sky)}
-.key{display:flex;gap:18px;font-size:14px;color:#b9cbd2}
-.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-main{flex:1;min-height:0;padding:6px max(2vw,10px) clamp(8px,1.8vh,18px)}
-svg{display:block;width:100%;height:100%}
-.flow{stroke-dasharray:9 8;animation:run 1.4s linear infinite}
-@keyframes run{to{stroke-dashoffset:-17}}
-@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:700;max-width:17ch}
+h2{font-size:clamp(26px,2.8vw,34px);line-height:1.08;font-weight:700;max-width:24ch}
+h3{font-size:18px;line-height:1.2;font-weight:600}
+p{margin:0}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{color:var(--mute);max-width:62ch;margin-top:12px;font-size:17px}
+
+/* hero */
+.hero{background:
+  radial-gradient(40% 40% at 50% 62%,rgba(30,74,106,.55),transparent 70%),
+  radial-gradient(50% 60% at 8% 0%,rgba(255,206,140,.13),transparent 70%),
+  radial-gradient(45% 60% at 96% 6%,rgba(110,160,255,.22),transparent 70%),
+  radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.4px) 0 0/22px 22px,
+  linear-gradient(170deg,#0f3644,#0a2530 60%)}
+.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:clamp(22px,3vw,34px)}
+.lede{max-width:46ch;color:#c9dade;font-size:17px}
+.lede b{color:#fff;font-weight:600}
+.kick{color:var(--mute);font-size:14px;margin-bottom:12px}
+
+/* console */
+.con{background:var(--win);border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 90px -24px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#101c21;border-radius:18px 18px 0 0}
+.dots{display:flex;gap:7px;margin-right:4px}.dots i{width:11px;height:11px;border-radius:50%;background:#2c3a40}
+.app{font:600 15px "Space Grotesk",Inter,sans-serif;margin-right:4px}
+.chip{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.chip.mock{border-color:rgba(245,184,61,.5);color:var(--soft)}
+#wifi[data-q=warn] b{color:var(--soft)}#wifi[data-q=bad] b{color:var(--hard)}
+.steps{display:flex;gap:4px;margin-left:auto;flex-wrap:nowrap}
+.steps span{font-size:13px;padding:4px 10px;border-radius:8px;color:var(--dim);background:#17252a;white-space:nowrap}
+.steps span.on{background:var(--sky);color:#08202a;font-weight:600}
+.steps span.done{color:#d3e2e6}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px}
+.stage{padding:14px;display:grid;gap:12px;grid-template-rows:auto auto auto 1fr;border-right:1px solid var(--line)}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.view{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/10;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.view svg{display:block;width:100%;height:100%}
+.tag{position:absolute;left:10px;bottom:10px;white-space:nowrap;display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;background:rgba(6,12,15,.76);color:#fff}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--hard)}
+.tag.sim i{background:var(--sky)}
+.tag em{font-style:normal;font-weight:500;color:var(--mute)}
+.tag2{position:absolute;right:10px;top:10px;font-size:13px;color:#e8eef0;background:rgba(6,12,15,.62);padding:3px 8px;border-radius:7px}
+.pane{background:var(--pane);border-radius:12px;padding:12px 14px}
+.ph{display:flex;justify-content:space-between;gap:4px 12px;font-size:13px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+.ph b{color:var(--ink);font-weight:600}
+.track{position:relative;height:34px;border-radius:8px;background:#0e181c;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding-left:10px;font-size:13px;color:#d3e2e6;border-right:2px solid #0d171b;white-space:nowrap;overflow:hidden;background:linear-gradient(#24415a,#1c3448);z-index:1}
+.seg.on{background:linear-gradient(#35619a,#2a4f80);color:#fff}
+.fill{position:absolute;left:0;top:0;bottom:0;background:rgba(143,186,255,.16);z-index:2;pointer-events:none}
+.head{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(#fff 0 9px,rgba(255,255,255,.35) 9px calc(100% - 9px),#fff 0);z-index:2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.evt{position:absolute;bottom:3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--soft);z-index:3}
+.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 76px 84px 66px;gap:0 12px;font-size:13.5px;align-items:center}
+.pr>*{padding:5px 0;border-top:1px solid rgba(255,255,255,.05);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .h{color:var(--dim);border-top:0;font-size:13px}
+.pr .o{font-weight:600}.pr .s{color:var(--mute)}
+.pr .a{display:flex;align-items:center;gap:6px;color:#c4d3d7}
+.pr .a i{flex:none;width:7px;height:7px;border-radius:50%;background:#2f4148}
+.pr .a i.w{background:var(--sky)}
+.pr em{font-style:normal}
+
+/* rail */
+.rail{padding:14px;display:grid;gap:12px;align-content:start;background:#0f1a1e;border-radius:0 0 18px 0}
+.state{border-radius:12px;padding:14px;background:var(--pane);display:grid;gap:3px}
+.state small{font-size:13px;color:var(--mute)}
+.big{font:700 30px/1.05 "Space Grotesk",Inter,sans-serif;color:var(--ok)}
+.state[data-s=SOFT] .big{color:var(--soft)}
+.state[data-s=RESYNC] .big{color:var(--sky)}
+.state[data-s=HARD],.state[data-s=STOPPED]{background:#3a1218}
+.state[data-s=HARD] .big,.state[data-s=STOPPED] .big{color:#ff8a96}
+.motion{font-size:14px;color:#e3ecee;font-weight:500;margin:2px 0}
+.motion::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;transform:translateY(-1px)}
+.state[data-s=STOPPED] .motion::before,.state[data-s=HARD] .motion::before{background:var(--hard)}
+.state[data-s=RESYNC] .motion::before{background:var(--sky)}
+.legs{display:flex;gap:6px;margin-top:8px}
+.legs span{flex:1;text-align:center;font-size:13px;padding:3px 0;border-radius:6px;background:#0e181c;color:var(--dim)}
+.state[data-s=AGREE] .legs span:nth-child(1){background:rgba(70,211,189,.16);color:var(--ok)}
+.state[data-s=SOFT] .legs span:nth-child(2){background:rgba(245,184,61,.18);color:var(--soft)}
+.state[data-s=HARD] .legs span:nth-child(3){background:rgba(255,90,106,.22);color:#ff8a96}
+button{font:600 16px Inter,sans-serif;border:0;border-radius:12px;min-height:48px;cursor:pointer;color:#fff;padding:0 14px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+.stopb{touch-action:manipulation;background:var(--stop);font:700 26px/1 "Space Grotesk",Inter,sans-serif;box-shadow:0 5px 0 #8f1424,0 12px 28px -8px rgba(217,38,56,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;width:100%}
+.stopb small{font:500 13px Inter,sans-serif}
+.stopb:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1424}
+.ctl{display:grid;gap:10px;position:sticky;top:12px;z-index:4;background:#0f1a1e;border-radius:12px;box-shadow:0 0 0 8px #0f1a1e}
+.rs{display:grid;gap:10px;padding:12px;border-radius:12px;background:#1d1416;border:1px solid rgba(255,90,106,.35);scroll-margin:20px 0 110px}
+.rs[hidden]{display:none}
+.rs p{font-size:14px;color:#f1d7da}
+.rs label{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
+.rs input{width:22px;height:22px;accent-color:var(--ok)}
+#resume{background:#22343b;color:#dbe8eb;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#resume:not(:disabled){box-shadow:inset 0 0 0 2px var(--ok);color:#fff}
+#resume:disabled{opacity:.5}
+#resume i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(70,211,189,.35)}
+#resume span{position:relative}
+#jam{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(245,184,61,.6);color:var(--soft);font-size:14.5px;min-height:44px}
+.box{background:var(--pane);border-radius:12px;padding:12px 14px}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.bh h3{font-size:15px}.bh span{font-size:13px;color:var(--mute)}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.05)}
+.m span{color:var(--mute)}.m b{font-weight:600}.m b small{font-weight:400;color:var(--dim);font-size:13px}
+.meter{grid-column:1/-1;height:4px;border-radius:2px;background:#0e181c;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ok)}
+.spk{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.spk b{color:#ff8a96;font-weight:500}.spk b.a{color:var(--soft)}
+.spark{display:block;width:100%;height:40px;margin:2px 0 6px}
+.log{font-size:13.5px;display:grid;gap:6px;max-height:190px;overflow-y:auto;padding-right:4px;align-content:start}
+.log div{display:grid;grid-template-columns:66px 44px minmax(0,1fr);gap:6px;color:#c4d3d7}
+.log time{color:var(--dim)}
+.log b{font-weight:600;font-size:13px;line-height:1.6}
+.log .OK{color:var(--ok)}.log .SOFT{color:var(--soft)}.log .HARD,.log .STOP{color:#ff8a96}.log .OP{color:var(--sky)}
+.note{font-size:13px;color:var(--mute);padding:10px 16px;border-top:1px solid var(--line)}
+.dock{display:none}
+.dock .go{display:none;flex:none;background:#22343b;box-shadow:inset 0 0 0 2px var(--ok);font-size:15px;min-height:60px}
+.dock[data-s=STOPPED] .go,.dock[data-s=HARD] .go{display:block}
+
+/* decisions */
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,30px);margin-top:clamp(26px,3vw,40px)}
+.dec div{border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+.dec h3{margin-bottom:6px}
+.dec p{color:#b9cdd2;font-size:15.5px}
+
+/* loop */
+.loop{background:linear-gradient(180deg,#0b1d24,#0f1c22)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:clamp(26px,3vw,40px)}
+.st{background:#15262d;border:1px solid #24414a;border-radius:16px;padding:18px;position:relative}
+.st h3{font-size:21px;margin-bottom:2px}
+.st .w{font-size:14px;color:var(--mute);margin-bottom:14px}
+.st ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.st li{display:grid;grid-template-columns:9px minmax(0,1fr);gap:10px;align-items:baseline}
+.st li::before{content:"";width:9px;height:9px;border-radius:50%;background:#7d8f95}
+.st li.nv::before{background:var(--nv)}
+.st li em{font-style:normal;color:var(--mute)}
+.st.real{background:linear-gradient(160deg,#2b2620,#1b1a17);border-color:#4a4034}
+.st.sim{background:linear-gradient(160deg,#10224a,#0c1830);border-color:#2a4d8f;box-shadow:0 14px 40px -14px rgba(79,140,255,.45)}
+.st.watch{border-color:rgba(70,211,189,.45)}
+.st:not(:last-child)::after{content:"";position:absolute;right:-15px;top:28px;width:9px;height:9px;border-top:2.5px solid #8fa6ad;border-right:2.5px solid #8fa6ad;transform:rotate(45deg)}
+.ret{display:block;width:100%;height:64px;margin-top:4px;overflow:visible}
+.key{display:flex;gap:18px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--nv)}
+.key span+span::before{background:#7d8f95}
+.key span.r::before{background:none;border-top:2px dashed var(--sky);border-radius:0;height:0;width:18px;transform:translateY(-4px)}
+
+/* monitor layers */
+.mon{background:#071216}
+.layers{display:grid;gap:10px;margin-top:clamp(24px,3vw,36px)}
+.ly{display:grid;grid-template-columns:160px minmax(0,1fr) 220px;gap:20px;align-items:center;padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05)}
+.ly .n{font:700 21px "Space Grotesk",Inter,sans-serif}
+.ly .n small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
+.ly svg{display:block;width:100%;height:30px;margin-bottom:6px}
+.ly .sig{font-size:15px;color:#c8d9dd}
+.ly .act{font-weight:600;font-size:15.5px;color:var(--c)}
+.ly .act small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.facts div{padding-top:12px;border-top:1px solid var(--line)}
+.facts b{display:block;font:700 clamp(26px,2.6vw,32px)/1.1 "Space Grotesk",Inter,sans-serif;color:#fff;margin-bottom:4px}
+.facts span{font-size:14.5px;color:var(--mute)}
+
+/* stack */
+.stack{background:var(--bg)}
+.tl3{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:clamp(24px,3vw,36px)}
+.tl3::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:linear-gradient(90deg,var(--nv),rgba(118,185,0,.5) 66%,rgba(118,185,0,.12))}
+.tl3 div{padding-top:22px;position:relative;font:600 17px "Space Grotesk",Inter,sans-serif}
+.tl3 div::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--nv)}
+.tl3 div:last-child::before{border-style:dashed}
+.tl3 small{display:block;font:400 14px Inter,sans-serif;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+.tool{display:grid;padding:13px 15px 13px 17px;border-radius:12px;background:rgba(255,255,255,.045);margin-bottom:9px;position:relative;overflow:hidden}
+.tool::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--nv)}
+.tool.o::before{background:#7d8f95}
+.tool b{font:600 17px "Space Grotesk",Inter,sans-serif}.tool span{font-size:14px;color:var(--mute)}
+.hw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.hw div{padding:15px;border-radius:12px;background:#0f2e39;border:1px solid var(--line)}
+.hw b{display:block;font:600 17px "Space Grotesk",Inter,sans-serif}
+.hw em{display:inline-block;font-style:normal;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:4px 0 6px}
+.hw span{display:block;font-size:14px;color:var(--mute)}
+.foot{font-size:14.5px;color:var(--mute);margin-top:clamp(28px,3vw,44px);display:grid;gap:6px;max-width:90ch;padding-top:18px;border-top:1px solid var(--line)}
+
+@media(max-width:1020px){
+  .grid{grid-template-columns:minmax(0,1fr)}.stage{border-right:0}
+  .rail{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:0}.rail .state,.rail .ctl{grid-column:1/-1}
+  .rail .ctl .stopb{display:none}.ctl{position:static;box-shadow:none}#sg1{font-size:0;padding:0}
+  .dock{display:flex;position:sticky;bottom:0;z-index:5;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(13,23,27,.96);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+  .dock .stopb{width:auto;flex:0 0 42%;min-height:60px;font-size:22px}
+  .dock p{flex:1;font-size:14px;line-height:1.35}
+  .dock p b{display:block;font:700 18px "Space Grotesk",Inter,sans-serif;color:var(--ok)}
+  .dock[data-s=SOFT] p b{color:var(--soft)}.dock[data-s=RESYNC] p b{color:var(--sky)}.dock[data-s=HARD] p b,.dock[data-s=STOPPED] p b{color:#ff8a96}
+  .dock[data-s=STOPPED] p span,.dock[data-s=HARD] p span{display:none}
+  .steps{margin-left:0}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}.st:nth-child(2)::after{display:none}.ret{display:none}
+  .hw{grid-template-columns:repeat(2,minmax(0,1fr))}.ly{grid-template-columns:130px minmax(0,1fr)}.ly .act{grid-column:2}
+  .dec{grid-template-columns:minmax(0,1fr)}.dec div{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}}
+@media(max-width:700px){
+  .views{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:minmax(0,1fr)}.cols,.facts,.tl3{grid-template-columns:minmax(0,1fr)}
+  .tl3::before,.tl3 div::before{display:none}.tl3 div{padding-top:0}.tl3{display:none}.col-h{display:block!important}
+  .flow{grid-template-columns:minmax(0,1fr)}.st::after{display:none}.hw{grid-template-columns:minmax(0,1fr)}
+  .ly{grid-template-columns:minmax(0,1fr);gap:6px}.ly .act{grid-column:auto}.dots,.gpu{display:none}
+  .seg{font-size:0;padding:0}.seg.on::after{content:attr(data-n);font-size:13px;padding-left:10px}.pr{grid-template-columns:minmax(0,1fr) 64px 78px}.pr .s,.pr .d{display:none}
+  .dec div{display:block}}
+.col-h{display:none;font:600 15px Inter,sans-serif;color:var(--mute);margin:8px 0 10px}
+@media(max-width:1020px) and (min-width:701px){.tag em{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Rehearse in sim, <span>replay on the robot</span></h1>
-  <div class="key"><span><i style="background:var(--nv)"></i>NVIDIA</span><span><i style="background:#9aa8ae"></i>other</span></div>
-</header>
-<main>
-<svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A real robot cell on the left and its Isaac Sim twin on the right. A sync step keeps the twin equal to the cell; a monitor compares sim and real and decides agree, resync or stop; a replay step sends the rehearsed motion back to the real robot. Each step lists its tools.">
-  <defs>
-    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfaf5"/><stop offset="1" stop-color="#efe5d4"/></linearGradient>
-    <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#d9e6fb"/></linearGradient>
-    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2530" stop-opacity=".18"/><stop offset="1" stop-color="#0b2530" stop-opacity="0"/></linearGradient>
-    <linearGradient id="conesim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fdb" stop-opacity=".22"/><stop offset="1" stop-color="#2f6fdb" stop-opacity="0"/></linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#2f6fdb" stroke-opacity=".11"/></pattern>
-    <marker id="ms" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9cc2ff"/></marker>
-    <marker id="mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8f0f2"/></marker>
-    <g id="table">
-      <ellipse cx="120" cy="56" rx="290" ry="18" fill="#0b2530" opacity=".1"/>
-      <path d="M-140 20H380L430-30H-90Z"/>
-      <path d="M-140 20H380V36H-140Z" opacity=".6"/>
-      <path d="M380 20L430-30V-14L380 36Z" opacity=".4"/>
-    </g>
-    <g id="board">
-      <path d="M250-8H370L392-30H272Z"/>
-      <path d="M250-8H370V6H250Z" opacity=".65"/>
-      <rect x="300" y="-74" width="46" height="52" rx="3" opacity=".9"/>
-      <rect x="312" y="-60" width="22" height="12" rx="2" fill="#0b2530" opacity=".5"/>
-    </g>
-  </defs>
 
-  <!-- panels with soft shadows -->
-  <rect x="36" y="122" width="530" height="580" rx="28" fill="#000" opacity=".22"/>
-  <rect x="30" y="110" width="530" height="580" rx="28" fill="url(#warm)"/>
-  <rect x="1046" y="122" width="530" height="580" rx="28" fill="#000" opacity=".22"/>
-  <rect x="1040" y="110" width="530" height="580" rx="28" fill="url(#cool)"/>
-  <rect x="1040" y="110" width="530" height="580" rx="28" fill="url(#grid)"/>
-  <text x="62" y="154" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="#0b2530">Real cell</text>
-  <text x="1072" y="154" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="#2f6fdb">Isaac Sim twin</text>
+<section class="band hero">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="kick">C03 cable insertion · v3 proposal · digital twin</p>
+      <h1>Rehearse in sim, replay on the robot</h1>
+    </div>
+    <p class="lede">A live Isaac Sim twin of the cell. Every pick is <b>rehearsed in the twin first</b>, then the real UFactory arm replays the same servo batches. A monitor compares sim and real and <b>resyncs or stops</b> the moment they disagree.</p>
+  </div>
 
-  <!-- real scene -->
-  <g transform="translate(170 470) scale(.82)">
-    <g fill="#cdbca4"><use href="#table"/></g>
-    <g fill="#8ea2ac"><use href="#board"/></g>
-    <path d="M232-118C236-60 180-40 120-20" fill="none" stroke="#1a1d1f" stroke-width="6" stroke-linecap="round"/>
-    <path d="M316-380L262-140H418L360-380Z" fill="url(#cone)"/>
-    <rect x="312" y="-404" width="52" height="30" rx="8" fill="#0b2530"/>
-    <circle cx="338" cy="-374" r="9" fill="#3d5966"/>
-    <ellipse cx="0" cy="-2" rx="54" ry="16" fill="#0b2530" opacity=".2"/>
-    <path d="M-42-40V-4A42 12 0 0 0 42-4V-40Z" fill="#2b3a41"/>
-    <ellipse cx="0" cy="-40" rx="42" ry="12" fill="#46565e"/>
-    <path d="M0-44V-176L124-258L232-206V-160" fill="none" stroke="#2b3a41" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="0" cy="-176" r="24" fill="#1d282d"/>
-    <circle cx="124" cy="-258" r="21" fill="#1d282d"/>
-    <circle cx="232" cy="-206" r="17" fill="#1d282d"/>
-    <rect x="208" y="-166" width="48" height="22" rx="5" fill="#c3c8cb"/>
-    <rect x="254" y="-174" width="20" height="14" rx="3" fill="#0b2530"/>
-    <rect x="211" y="-146" width="10" height="34" rx="2" fill="#98a2a6"/>
-    <rect x="243" y="-146" width="10" height="34" rx="2" fill="#98a2a6"/>
-    <rect x="223" y="-132" width="18" height="16" rx="2" fill="#f2a33a"/>
-  </g>
+  <div class="con" id="con">
+    <div class="bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <span class="app">Twin console</span>
+      <span class="chip mock">mock-up · sample data</span>
+      <span class="chip" id="wifi" data-q="ok">cell <b>125 Hz</b> · Wi-Fi <b id="rtt">9 ms</b></span>
+      <span class="chip gpu">twin on <b>laptop RTX A5500</b> · Brev L40S off</span>
+      <div class="steps" id="steps"><span>sync</span><span>rehearse</span><span>replay + monitor</span></div>
+    </div>
+    <div class="grid">
+      <div class="stage">
+        <div class="views">
+          <div class="view"><svg id="vr" viewBox="20 40 600 375" aria-label="cam1, the fixed top camera, with the twin's silhouette drawn over the real image"></svg><span class="tag"><i></i>cam1 · top view <em>+ twin silhouette, lag-shifted</em></span><span class="tag2" id="age0">0.7 mm / px</span></div>
+          <div class="view"><svg id="vs" viewBox="20 40 600 375" aria-label="Isaac Sim side render: the blue plan with the measured arm as a white ghost"></svg><span class="tag sim"><i></i>Isaac Sim twin <em>plan + ghost</em></span><span class="tag2">ghost = measured joints · lag drawn ×5</span></div>
+        </div>
+        <div class="pane">
+          <div class="ph"><span>Rehearsed plan · <b>pick sc_plug → hover over socket 3</b></span><span><b id="phase">approach</b> · <span id="tclock">0.0 s / 12.0 s</span></span></div>
+          <div class="track" id="track"></div>
+        </div>
+        <div class="pane">
+          <div class="ph"><span><b>Every object is a prim</b> · one batched pose write per tick, no scene rebuild</span></div>
+          <div class="pr" id="prims"></div>
+        </div>
+        <div class="pane ev"><div class="bh"><h3>Events</h3><span>this run, newest first</span></div><div class="log" id="log" tabindex="0" aria-label="Event log"></div></div>
+      </div>
+      <div class="rail">
+        <div class="state" id="state" data-s="AGREE"><small>Sim vs real</small><div class="big" id="big">AGREE</div>
+          <p class="motion" id="motion">Arm moving · approach</p><small id="since">last resync: none this run</small>
+          <div class="legs"><span>agree</span><span>soft</span><span>hard</span></div></div>
+        <div class="ctl">
+          <button class="stopb" type="button" data-stop>STOP<small>Space or Esc · never gated</small></button>
+          <div class="rs" id="rs" hidden>
+            <p id="why">Stopped by operator.</p>
+            <label><input type="checkbox" id="clear"> Cell clear, someone at the e-stop</label>
+            <button id="resume" type="button" disabled><i id="hold"></i><span>Hold 1.5 s to resync and resume</span></button>
+          </div>
+          <button id="jam" type="button">Inject a jam (demo)</button>
+        </div>
+        <div class="box"><div class="bh"><h3>L0 reflex</h3><span>125 Hz · on the Jetson</span></div>
+          <div class="spk"><span>joint error, last 6 s</span><b>stop band 15 mrad</b></div>
+          <svg class="spark" id="spark" viewBox="0 0 280 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="l0"></div></div>
+        <div class="box"><div class="bh"><h3>L1 watch</h3><span>2 Hz render-and-compare</span></div>
+          <div class="spk"><span>IoU arm + plug</span><b class="a">resync &lt; 0.90</b></div>
+          <svg class="spark" id="spark1" viewBox="0 0 280 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="l1"></div></div>
+      </div>
+    </div>
+    <p class="note">Mock-up of the P15 demo UI on a looped sample run. Bands and numbers are starting guesses until the 30-minute null run at the cell.</p>
+    <p class="sr" id="sr" aria-live="polite"></p>
+    <div class="dock" id="dock" data-s="AGREE"><p><b id="dstate">AGREE</b><span id="dmotion">Arm moving · approach</span></p><button class="go" id="go" type="button">Resume ↑</button><button class="stopb" type="button" data-stop>STOP<small>never gated</small></button></div>
+  </div>
 
-  <!-- twin scene -->
-  <g transform="translate(1180 470) scale(.82)">
-    <g fill="#bed4f6"><use href="#table"/></g>
-    <g fill="#93b6ec"><use href="#board"/></g>
-    <path d="M232-118C236-60 180-40 120-20" fill="none" stroke="#2f6fdb" stroke-width="4" stroke-dasharray="5 6" stroke-linecap="round" opacity=".75"/>
-    <path d="M316-380L262-140H418L360-380Z" fill="url(#conesim)"/>
-    <rect x="312" y="-404" width="52" height="30" rx="8" fill="#5b8fe8"/>
-    <ellipse cx="0" cy="-2" rx="54" ry="16" fill="#2f6fdb" opacity=".16"/>
-    <path d="M-42-40V-4A42 12 0 0 0 42-4V-40Z" fill="#4d86e8"/>
-    <ellipse cx="0" cy="-40" rx="42" ry="12" fill="#7ea8f0"/>
-    <path d="M0-44V-176L124-258L232-206V-160" fill="none" stroke="#6f9ef0" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="0" cy="-176" r="24" fill="#3c78e0"/>
-    <circle cx="124" cy="-258" r="21" fill="#3c78e0"/>
-    <circle cx="232" cy="-206" r="17" fill="#3c78e0"/>
-    <rect x="208" y="-166" width="48" height="22" rx="5" fill="#a9c6f5"/>
-    <rect x="211" y="-146" width="10" height="34" rx="2" fill="#7ea8f0"/>
-    <rect x="243" y="-146" width="10" height="34" rx="2" fill="#7ea8f0"/>
-    <rect x="223" y="-132" width="18" height="16" rx="2" fill="#f2a33a"/>
-  </g>
+  <div class="dec">
+    <div><h3>STOP is never gated</h3><p>Big, red and on screen at every width, docked to the bottom on narrow screens. Resuming is the guarded action: tick "cell clear", hold the button, and the twin resyncs and re-rehearses from the real pose before the arm moves.</p></div>
+    <div><h3>Two views, two checks</h3><p>Left, cam1's real top view with the twin's silhouette at the lag-shifted rehearsal pose, rendered through cam1's calibration: what L1 compares. Right, the twin's plan in blue with the measured joints as a white ghost: what L0 compares.</p></div>
+    <div><h3>Words, not only colour</h3><p>Agree, soft, hard, stopped, resyncing. Soft resyncs one prim and carries on; hard stops the arm. Every change lands in the event list with its time and its number.</p></div>
+  </div>
+</div>
+</section>
 
-  <!-- flow arrows: top row real -> sync -> twin, bottom row twin -> replay -> real, middle both -> monitor -->
-  <g stroke-width="3.5" fill="none">
-    <path class="flow" d="M564 178H604" stroke="#9cc2ff" marker-end="url(#ms)"/>
-    <path class="flow" d="M996 178H1036" stroke="#9cc2ff" marker-end="url(#ms)"/>
-    <path class="flow" d="M564 372H604" stroke="#e8f0f2" marker-end="url(#mw)"/>
-    <path class="flow" d="M1036 372H996" stroke="#9cc2ff" marker-end="url(#ms)"/>
-    <path class="flow" d="M1036 573H996" stroke="#e8f0f2" marker-end="url(#mw)"/>
-    <path class="flow" d="M604 573H564" stroke="#e8f0f2" marker-end="url(#mw)"/>
-  </g>
+<section class="band loop">
+<div class="wrap">
+  <h2>One loop, one controller for sim and real</h2>
+  <p class="sub">SimCell copies the cell's own servo loop, so the same policy code drives the twin and the arm. Only the pick is mirrored: pick, lift, hover above the socket. The last millimetres of the plug-in stay with the v1 closed loop.</p>
+  <div class="flow" id="flow"></div>
+  <svg class="ret" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M875 4C875 40 850 50 800 50H180C140 50 125 40 125 12" fill="none" stroke="#8fbaff" stroke-width="2.5" stroke-dasharray="7 7" vector-effect="non-scaling-stroke"/>
+    <path d="M118 22L125 6L132 22" fill="none" stroke="#8fbaff" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="key"><span>NVIDIA</span><span>other</span><span class="r">disagree → resync a prim or replan</span></div>
+</div>
+</section>
 
-  <g id="cards"></g>
-</svg>
-</main>
+<section class="band mon">
+<div class="wrap">
+  <h2>Four layers watch the replay, the fastest one stops</h2>
+  <div class="layers" id="layers"></div>
+  <div class="facts">
+    <div><b>No F/T sensor</b><span>L0 infers a jam from rising joint effort and a TCP that stops advancing while the joint error grows.</span></div>
+    <div><b>1 s backstop</b><span>The cell stops itself 1 s after the last servo batch if the laptop goes silent (Wi-Fi drop, crash).</span></div>
+    <div><b>~0.7 mm / px</b><span>cam1's resolution: the twin is as precise as its calibration, so the last millimetre stays with compliance and search.</span></div>
+  </div>
+</div>
+</section>
+
+<section class="band stack">
+<div class="wrap">
+  <h2>NVIDIA from build day to rollout</h2>
+  <div class="tl3"><div>Build day<small>2026-12-13, the pitch</small></div><div>At the cell<small>live during every replay</small></div><div>Roadmap, v4<small>after the pitch</small></div></div>
+  <div class="cols" id="cols"></div>
+  <div class="hw" id="hw"></div>
+  <div class="foot">
+    <p>The cable is not simulated in Isaac Sim 6.0, so the twin draws none; the plug is rigid with an SDF collider and fixed to the gripper after the grasp. Newton stays on the roadmap for cables and many parallel twins.</p>
+    <p>Status: proposed (KIT-ADR-006). v2 is the demo that must work; v3 is the concept with a partial prototype. First blocker: the scene holds still in Isaac Sim 6.0.0.</p>
+  </div>
+</div>
+</section>
+
 <script>
 {
-const NV='#76b900',OT='#9aa8ae',INK='#0b2530',MUTE='#5b707a';
-// cards: x, y, w, title, title colour, rows [name, role, nvidia?], extra (monitor pills), style
-const cards=[
-  {x:610,y:100,w:380,t:'Sync real → sim',c:'#2f6fdb',rows:[
-    ['FoundationPose','6-DoF object poses',1],['OpenCV ChArUco','camera calibration',0],['cell_api','joint state, 125 Hz',0]]},
-  {x:610,y:276,w:380,t:'Monitor: sim ≈ real?',c:INK,pills:1,rows:[
-    ['Isaac Sim','render-and-compare',1],['Cosmos Reason','scene judge',1],['Joints + effort','fast stop check',0]]},
-  {x:610,y:494,w:380,t:'Replay sim → real',c:INK,rows:[
-    ['cuMotion','collision-free trajectory',1],['SimCell','one controller, sim and real',0],['cell_api','servo batches',0]]},
-  {x:44,y:560,w:500,bare:1,rows:[
-    ['UFactory 850 + WSG 50','arm and gripper',0],['cam1 + wrist cam','RGB views',0],['Jetson Orin Nano','ROS 2 cell gateway',1]]},
-  {x:1054,y:560,w:500,bare:1,rows:[
-    ['Isaac Sim 6','OpenUSD, PhysX / Newton',1],['GR00T N1.7','policy, or scripted',1],['Every object a prim','updated live',0]]}
-];
-const tiles=[
-  ['RTX A5500 laptop','live twin, monitor, UI'],
-  ['Brev L40S','twin on demand'],
-  ['RTX PRO 6000','GR00T + Cosmos Transfer training']
-];
-const ns='http://www.w3.org/2000/svg',root=document.getElementById('cards');
-const mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);(p||root).append(e);return e};
-const txt=(p,x,y,s,a)=>{const e=mk('text',Object.assign({x,y,'font-family':'Inter,system-ui,sans-serif'},a),p);e.textContent=s;return e};
-function row(g,x,y,[name,role,nv],light){
-  mk('circle',{cx:x+8,cy:y-5,r:6,fill:nv?NV:OT},g);
-  const n=txt(g,x+24,y,name,{'font-size':17,'font-weight':600,fill:light?'#fff':INK});
-  txt(g,x+24+n.getComputedTextLength()+10,y,role,{'font-size':15.5,fill:light?'#b9cbd2':MUTE});
+const $=id=>document.getElementById(id);
+const steps=[
+  {t:'Sync',w:'real → twin, every object a prim',c:'real',r:[['cell_api state()','joints at 125 Hz',0],['cam1 + ChArUco','board and table pose',0],['FoundationPose','6-DoF poses, stretch',1]]},
+  {t:'Rehearse',w:'in Isaac Sim, faster than real time',c:'sim',r:[['Isaac Sim 6.0','PhysX, SDF contact, OpenUSD',1],['cuMotion','collision-aware path',1],['SimCell','the cell\'s servo loop',0]]},
+  {t:'Replay',w:'the same batches on the arm',c:'',r:[['cell_api servo()','timed batches, 100 Hz',0],['UFactory 850 + WSG 50','arm and gripper',0],['Jetson Orin Nano','ROS 2 gateway + L0 watchdog',1]]},
+  {t:'Monitor',w:'during the replay, every tick',c:'watch',r:[['Isaac Sim replicator','render-and-compare',1],['Joints + effort','L0 reflex',0],['Cosmos Reason','phase judge, stretch',1]]}];
+$('flow').innerHTML=steps.map(s=>`<div class="st ${s.c}"><h3>${s.t}</h3><p class="w">${s.w}</p><ul>${s.r.map(([a,b,n])=>`<li class="${n?'nv':''}"><span><b>${a}</b> <em>${b}</em></span></li>`).join('')}</ul></div>`).join('');
+
+// each layer: a trace whose tick spacing shows its rate
+const layers=[
+  ['L0','reflex',125,'125 Hz','Heartbeat; joint error against the lag-shifted rehearsal; effort against the free-space baseline; gripper width','Stop at once','never waits for vision','#ff5a6a'],
+  ['L1','watch',3,'1–5 Hz','Twin rendered from calibrated cam1 against the real image: silhouette IoU of arm and plug, edge distance; pose residual','Resync a prim','repeated: pause','#f5b83d'],
+  ['L2','re-register',.6,'on trigger','Full pose estimate (FoundationPose / MegaPose) and a wrist-camera close-up','Teleport, replan','then resume','#8fbaff'],
+  ['L3','judge',.25,'phase ends, stretch','Cosmos Reason on the real and the rendered frame','Log and explain','ask a human','#cdd8db']];
+const trace=hz=>{const n=Math.min(120,Math.max(2,Math.round(hz*1.2)));let d='';for(let i=0;i<n;i++){const x=(i+.5)/n*600;d+=`M${x.toFixed(1)} 30V${hz>50?12:hz>2?8:4}`}return d};
+$('layers').innerHTML=layers.map(([n,s,hz,r,sig,act,a2,c])=>`<div class="ly" style="--c:${c}"><div class="n">${n} ${s}<small>${r}</small></div><div><svg viewBox="0 0 600 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29.5H600" stroke="rgba(255,255,255,.12)"/><path d="${trace(hz)}" stroke="${c}" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity="${hz>50?.45:.75}"/></svg><p class="sig">${sig}</p></div><div class="act">${act}<small>${a2}</small></div></div>`).join('');
+
+const cols=[
+  ['Build day',[['Isaac Sim 6.0','the twin, rehearsal, headless render',1],['cuMotion','collision-aware paths, fallback UF850 IK',1],['GR00T N1.7 + Cosmos Transfer','policy training, augmentation',1]]],
+  ['At the cell',[['Isaac Sim headless + replicator','render-and-compare',1],['cuMotion','replan after a resync',1],['Cosmos Reason','phase-boundary judge, stretch',1]]],
+  ['Roadmap, v4',[['Isaac Lab 3 + Newton 1.0','N parallel twins, sim runs ahead; Newton for cables',1],['FoundationPose / MegaPose','L2 re-register; FoundationPose wants depth, MegaPose works from RGB; on the RTX PRO 6000',1],['Real-is-Sim (RAI Institute)','prior work; we add the monitor',0]]]];
+$('cols').innerHTML=cols.map(([h,ts])=>`<div class="col"><p class="col-h">${h}</p>${ts.map(([a,b,n])=>`<div class="tool ${n?'':'o'}"><b>${a}</b><span>${b}</span></div>`).join('')}</div>`).join('');
+const hw=[['RTX A5500 laptop','live','twin, L1 watch, this console; the only link to the cell'],['Jetson Orin Nano','cell gateway + L0','a plain-Python L0 watchdog beside the gateway: from the laptop one state() call takes ~75 ms, so a stop check there reaches only 5–13 Hz (null run)'],['RTX PRO 6000','offline','GR00T training, batch rehearsal'],['Brev L40S','on demand','the twin when the laptop is too slow; stops itself when idle']];
+$('hw').innerHTML=hw.map(([a,e,b])=>`<div><b>${a}</b><em>${e}</em><span>${b}</span></div>`).join('');
+
+/* ---------- drawing helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const grad=(d,id,v,stops,r)=>{const g=el(r?'radialGradient':'linearGradient',Object.assign({id},v),d);stops.forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a??1},g));return `url(#${id})`};
+// tapered link between two points
+const link=(p,q,w1,w2)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+  return `M${p[0]+nx*w1/2} ${p[1]+ny*w1/2}L${q[0]+nx*w2/2} ${q[1]+ny*w2/2}L${q[0]-nx*w2/2} ${q[1]-ny*w2/2}L${p[0]-nx*w1/2} ${p[1]-ny*w1/2}Z`};
+const BASE=[205,300],L1=160,L2=158,COL=66,GRIP=58;
+function ik(tx,ty){
+  const wx=tx,wy=ty-GRIP,sx=BASE[0],sy=BASE[1]-COL;
+  const dx=wx-sx,dy=wy-sy,dd=Math.min(Math.hypot(dx,dy),L1+L2-1);
+  const a=Math.atan2(dy,dx),b=Math.acos((L1*L1+dd*dd-L2*L2)/(2*L1*dd)),th=a-b;
+  return {b:[BASE[0],BASE[1]-30],s:[sx,sy],e:[sx+L1*Math.cos(th),sy+L1*Math.sin(th)],w:[wx,wy]};
 }
-function draw(){
-  root.textContent='';
-  for(const c of cards){
-    const g=mk('g',{}),pad=22,lh=34,top=c.bare?0:44+(c.pills?44:0),h=top+c.rows.length*lh+(c.bare?0:12);
-    if(!c.bare){
-      mk('rect',{x:c.x+5,y:c.y+9,width:c.w,height:h,rx:20,fill:'#000',opacity:.22},g);
-      mk('rect',{x:c.x,y:c.y,width:c.w,height:h,rx:20,fill:'#fff'},g);
-      txt(g,c.x+pad,c.y+31,c.t,{'font-size':19,'font-weight':700,fill:c.c,'font-family':'Space Grotesk,Inter,sans-serif'});
-    }
-    if(c.pills){
-      let px=c.x+pad;
-      for(const [s,bg,fg] of [['agree','#eef1f2',INK],['resync','#e3edfc','#2f6fdb'],['stop','#fde6eb','#e0345a']]){
-        const r=mk('rect',{x:px,y:c.y+50,height:28,rx:14,fill:bg},g);
-        const t=txt(g,px+14,c.y+69,s,{'font-size':14.5,'font-weight':600,fill:fg});
-        const w=t.getComputedTextLength()+28;r.setAttribute('width',w);px+=w+8;
-      }
-    }
-    c.rows.forEach((r,i)=>row(g,c.x+(c.bare?0:pad),c.y+top+24+i*lh,r));
+
+/* ---------- twin: Isaac Sim side render ---------- */
+function simScene(svg){
+  const d=el('defs',{},svg),id='s';
+  el('rect',{x:0,y:0,width:640,height:440,fill:grad(d,'sb',{x1:0,y1:0,x2:0,y2:1},[[0,'#0d1c3a'],[1,'#050c1c']])},svg);
+  el('ellipse',{cx:170,cy:70,rx:300,ry:200,fill:grad(d,'sk',{},[[0,'#2a5bb0',.35],[1,'#2a5bb0',0]],1)},svg);
+  const g=el('g',{stroke:'#4f8cff','stroke-opacity':.1},svg);
+  for(let x=0;x<=640;x+=40)el('path',{d:`M${x} 40V300`},g);
+  for(let y=60;y<=300;y+=40)el('path',{d:`M0 ${y}H640`},g);
+  el('ellipse',{cx:BASE[0],cy:300,rx:150,ry:34,fill:grad(d,'sg',{},[[0,'#4f8cff',.3],[1,'#4f8cff',0]],1)},svg);
+  el('path',{d:'M20 300H620L640 330H0Z',fill:grad(d,'st',{x1:0,y1:0,x2:0,y2:1},[[0,'#1d3157'],[1,'#122244']])},svg);
+  el('path',{d:'M0 330H640V350H0Z',fill:'#24406e'},svg);
+  el('rect',{x:0,y:350,width:640,height:90,fill:'#08132a'},svg);
+  const fl=el('g',{stroke:'#4f8cff','stroke-opacity':.14},svg);
+  for(let i=-12;i<=28;i++)el('path',{d:`M${320+(i*40-320)*.9} 350L${320+(i*40-320)*1.5} 440`},fl);
+  [372,400].forEach(y=>el('path',{d:`M0 ${y}H640`},fl));
+  const tg=el('g',{stroke:'#8fbaff','stroke-opacity':.1},svg);for(let i=0;i<=30;i++)el('path',{d:`M${i*22} 300L${i*22-10+ (i*22-320)*.05} 330`},tg);
+  el('path',{d:'M20 300H620',stroke:'#8fbaff','stroke-opacity':.5,'stroke-width':1.2},svg);
+  el('path',{d:'M0 330.5H640',stroke:'#8fbaff','stroke-opacity':.35},svg);
+  const sh=grad(d,'ss',{},[[0,'#000',.5],[1,'#000',0]],1);
+  el('ellipse',{cx:485,cy:304,rx:100,ry:9,fill:sh},svg);
+  el('path',{d:'M400 300V262H570V300Z',fill:'#2b4f8f'},svg);
+  el('path',{d:'M400 262L418 244H586L570 262Z',fill:'#3c69b4'},svg);
+  el('path',{d:'M570 262L586 244V284L570 300Z',fill:'#1f3c70'},svg);
+  el('path',{d:'M400 262H570',stroke:'#8fbaff','stroke-opacity':.7,'stroke-width':1.2},svg);
+  [430,465,500,535].forEach(x=>el('path',{d:`M${x-6} 259L${x+3} 248H${x+15}L${x+6} 259Z`,fill:'#0b1a38',stroke:'#8fbaff','stroke-opacity':.5},svg));
+  el('rect',{x:284,y:286,width:38,height:14,rx:3,fill:'#2a4a86'},svg);
+  el('rect',{x:284,y:286,width:38,height:2.5,rx:1,fill:'#fff',opacity:.18},svg);
+  const lab=el('g',{'font-family':'Inter,sans-serif','font-size':13,'font-weight':600,fill:'#9cc2ff'},svg);
+  el('rect',{x:394,y:238,width:198,height:68,fill:'none',stroke:'#8fbaff','stroke-opacity':.7,'stroke-dasharray':'3 3'},lab);
+  el('text',{x:398,y:232},lab).textContent='taskboard · Δ 0.4 px';
+  const plug=el('g',{},svg);
+  el('rect',{x:-3,y:-4,width:6,height:12,rx:1,fill:'#8fbaff'},plug);
+  el('rect',{x:-9,y:-22,width:18,height:19,rx:2,fill:'#f2a33a'},plug);
+  el('rect',{x:-9,y:-22,width:5,height:19,rx:1.5,fill:'#ffd08a',opacity:.6},plug);
+  el('rect',{x:-5,y:-30,width:10,height:9,rx:2,fill:'#2b4f8f'},plug);
+  const plab=el('text',{'font-family':'Inter,sans-serif','font-size':13,'font-weight':600,fill:'#9cc2ff'},svg);plab.textContent='sc_plug';
+  const lg=grad(d,'sl',{x1:0,y1:0,x2:0,y2:1},[[0,'#7fb0ff'],[1,'#1f4fae']]);
+  const mk=ghost=>{
+    const g=el('g',{},svg);
+    const st=ghost?{fill:'none',stroke:'#fff','stroke-width':1.6,'stroke-dasharray':'5 4','stroke-linejoin':'round',opacity:.9}:{fill:lg};
+    if(!ghost){el('ellipse',{cx:BASE[0],cy:302,rx:46,ry:7,fill:sh},g);
+      el('path',{d:`M${BASE[0]-32} 300V270A32 8 0 0 1 ${BASE[0]+32} 270V300Z`,fill:'#2e66cf'},g);
+      el('rect',{x:BASE[0]-32,y:284,width:64,height:4,fill:'#163a85'},g);
+      el('ellipse',{cx:BASE[0],cy:270,rx:32,ry:8,fill:'#5d93f0'},g);}
+    const L=[0,1,2].map(()=>el('path',st,g));
+    const js=[16,13,10].map(r=>el('circle',ghost?{r:3.5,fill:'#fff',opacity:.95}:{r,fill:'#1b4fb8',stroke:'#9cc2ff','stroke-width':1.5},g));
+    const grip=el('g',{},g),gs=ghost?{fill:'none',stroke:'#fff','stroke-width':1.6,opacity:.9}:{fill:'#5d93f0'};
+    el('rect',Object.assign({x:-20,y:0,width:40,height:14,rx:4},gs),grip);
+    const fs=ghost?gs:{fill:'#2e66cf'};
+    const f1=el('rect',Object.assign({y:14,width:8,height:34,rx:2},fs),grip),f2=el('rect',Object.assign({y:14,width:8,height:34,rx:2},fs),grip);
+    return {L,js,grip,f1,f2};
+  };
+  return {arm:mk(false),ghost:mk(true),plug,plab};
+}
+function poseSide(a,tx,ty,open){
+  const k=ik(tx,ty);
+  a.L[0].setAttribute('d',link(k.b,k.s,26,24));a.L[1].setAttribute('d',link(k.s,k.e,24,19));a.L[2].setAttribute('d',link(k.e,k.w,19,15));
+  [k.s,k.e,k.w].forEach((p,i)=>{a.js[i].setAttribute('cx',p[0]);a.js[i].setAttribute('cy',p[1])});
+  a.grip.setAttribute('transform',`translate(${k.w[0]} ${k.w[1]})`);
+  const o=open?14:9;a.f1.setAttribute('x',-o-8);a.f2.setAttribute('x',o);
+}
+function placeSide(V,x,y,held){
+  const px=held?x:303,py=held?y-4:286;
+  V.plug.setAttribute('transform',`translate(${px} ${py})`);
+  V.plab.setAttribute('x',px+16);V.plab.setAttribute('y',py-30);
+}
+
+/* ---------- real: cam1, fixed top view (slightly oblique) ---------- */
+const D0=236,KZ=.42;  // depth of the arm's plane on the table; height lifts a point up the image
+const P=(x,ySide)=>[x,D0-(300-ySide)*KZ];
+function camScene(svg){
+  const d=el('defs',{},svg);
+  el('rect',{x:0,y:0,width:640,height:440,fill:grad(d,'cw',{x1:0,y1:0,x2:.3,y2:1},[[0,'#bba47d'],[1,'#7f6a4c']])},svg);
+  const gr=el('g',{stroke:'#5b4a33',fill:'none'},svg);
+  for(let i=0;i<34;i++){const y=44+i*11.5+((i*37)%7),o=.04+((i*53)%9)/100;el('path',{d:`M0 ${y}C${120+(i*29)%90} ${y-6+(i%3)*3} ${330+(i*41)%120} ${y+7-(i%4)*2} 640 ${y-1}`,'stroke-opacity':o,'stroke-width':.6+(i%3)*.5},gr)}
+  el('ellipse',{cx:560,cy:70,rx:380,ry:260,fill:grad(d,'ck',{},[[0,'#fff4dc',.32],[1,'#fff4dc',0]],1)},svg);
+  // taskboard from above: top face, front face
+  el('rect',{x:408,y:154,width:170,height:100,rx:3,fill:'#000',opacity:.28},svg);
+  el('rect',{x:400,y:134,width:170,height:100,rx:3,fill:'#8d9da5'},svg);
+  el('rect',{x:400,y:234,width:170,height:16,fill:'#56666e'},svg);
+  el('path',{d:'M400 134.5H570',stroke:'#fff',opacity:.35},svg);
+  [434,469,504,539].forEach((x,i)=>{el('rect',{x:x-8,y:204,width:16,height:12,rx:2,fill:'#0b0f11'},svg);
+    const t=el('text',{x,y:196,'text-anchor':'middle','font-family':'Inter,sans-serif','font-size':12,'font-weight':600,fill:'#1d2a30',opacity:.7},svg);t.textContent=i+1});
+  // ChArUco on the board corner
+  const ch=el('g',{},svg);el('rect',{x:410,y:142,width:36,height:28,fill:'#f4f4f0'},ch);
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((i+j)%2)el('rect',{x:410+i*9,y:142+j*9.3,width:9,height:9.3,fill:'#111'},ch);
+  // holder
+  el('rect',{x:288,y:226,width:38,height:18,rx:3,fill:'#000',opacity:.25},svg);
+  el('rect',{x:284,y:222,width:38,height:16,rx:3,fill:'#4b4038'},svg);
+  // cable, plug
+  const cable=el('path',{fill:'none','stroke-linecap':'round',stroke:'#141618','stroke-width':6},svg);
+  const plug=el('g',{},svg);
+  el('rect',{x:-9,y:-7,width:18,height:14,rx:2,fill:'#f2a33a'},plug);
+  el('rect',{x:-9,y:-7,width:18,height:4,rx:1.5,fill:'#ffd08a',opacity:.7},plug);
+  // arm
+  const shad=el('g',{fill:'#000',opacity:.25,transform:'translate(6 8)'},svg);
+  const SH=[0,1,2].map(()=>el('path',{'stroke-linejoin':'round',stroke:'#000','stroke-width':6},shad)),shg=el('rect',{width:44,height:20,rx:5},shad);
+  el('circle',{cx:BASE[0]+6,cy:D0+8,r:37,fill:'#000',opacity:.25},svg);
+  el('circle',{cx:BASE[0],cy:D0,r:36,fill:'#7c8589'},svg);
+  el('circle',{cx:BASE[0],cy:D0-6,r:32,fill:'#b6bdc0'},svg);
+  const lg=grad(d,'cl',{x1:0,y1:0,x2:0,y2:1},[[0,'#eef1f2'],[1,'#8d979b']]);
+  const L=[0,1,2].map(()=>el('path',{fill:lg,stroke:'#cfd5d8','stroke-width':6,'stroke-linejoin':'round'},svg));
+  const js=[17,14,11].map(r=>{const g=el('g',{},svg);el('circle',{r,fill:'#e3e7e9',stroke:'#7c8589','stroke-width':1.5},g);el('circle',{r:r*.45,fill:'#9aa4a8'},g);return g});
+  const grip=el('g',{},svg);
+  el('rect',{x:-22,y:-10,width:44,height:20,rx:5,fill:'#d5d9db',stroke:'#7c8589'},grip);
+  el('circle',{r:8,fill:'#b6bdc0',stroke:'#7c8589'},grip);
+  el('rect',{x:22,y:-6,width:14,height:12,rx:2,fill:'#141a1d'},grip);el('circle',{cx:29,r:3,fill:'#3c5763'},grip);
+  const f1=el('rect',{y:-6,width:7,height:12,rx:1.5,fill:'#5d676b'},grip),f2=el('rect',{y:-6,width:7,height:12,rx:1.5,fill:'#5d676b'},grip);
+  // twin silhouette overlay (L1)
+  const sil=el('g',{fill:'none',stroke:'#8fbaff','stroke-width':1.8,'stroke-dasharray':'4 3',opacity:.95},svg);
+  const SL=[0,1,2].map(()=>el('path',{},sil)),sg=el('rect',{width:40,height:16,rx:4},sil),sp=el('rect',{width:18,height:14,rx:2},sil);
+  const t=el('text',{'font-family':'Inter,sans-serif','font-size':13,'font-weight':600,fill:'#dbe8ff'},svg);t.textContent='twin silhouette';
+  el('rect',{x:20,y:40,width:600,height:375,fill:grad(d,'cv',{cx:.5,cy:.5,r:.75},[[.6,'#000',0],[1,'#000',.45]],1),'pointer-events':'none'},svg);
+  return {cable,plug,SH,shg,L,js,grip,f1,f2,SL,sg,sp,t};
+}
+function camPose(V,tx,ty,open,held,px,py,pheld){
+  const k=ik(tx,ty),q=[P(...k.b),P(...k.s),P(...k.e),P(...k.w)],tip=P(tx,ty);
+  V.L[0].setAttribute('d',link(q[0],q[1],26,24));V.L[1].setAttribute('d',link(q[1],q[2],24,19));V.L[2].setAttribute('d',link(q[2],q[3],19,15));
+  [q[1],q[2],q[3]].forEach((p,i)=>V.js[i].setAttribute('transform',`translate(${p[0]} ${p[1]})`));
+  V.SH.forEach((s,i)=>s.setAttribute('d',V.L[i].getAttribute('d')));
+  const gy=(q[3][1]+tip[1])/2;V.shg.setAttribute('x',q[3][0]-22);V.shg.setAttribute('y',gy-10);
+  V.grip.setAttribute('transform',`translate(${q[3][0]} ${gy})`);
+  const o=open?15:10;V.f1.setAttribute('x',-o-7);V.f2.setAttribute('x',o);
+  const pp=held?P(tx,ty-4):[303,D0-14*KZ-6];
+  V.plug.setAttribute('transform',`translate(${pp[0]} ${pp[1]+(held?10:0)})`);
+  V.cable.setAttribute('d',`M${pp[0]-9} ${pp[1]+(held?10:0)}C${pp[0]-60} ${pp[1]+40} 160 330 20 360`);
+  // silhouette of the twin's plan pose, from cam1's calibrated pose
+  const s=ik(px,py),sq=[P(...s.b),P(...s.s),P(...s.e),P(...s.w)],st=P(px,py);
+  V.SL[0].setAttribute('d',link(sq[0],sq[1],26,24));V.SL[1].setAttribute('d',link(sq[1],sq[2],24,19));V.SL[2].setAttribute('d',link(sq[2],sq[3],19,15));
+  const sgy=(sq[3][1]+st[1])/2;V.sg.setAttribute('x',sq[3][0]-20);V.sg.setAttribute('y',sgy-8);
+  const spp=pheld?P(px,py-4):[303,D0-14*KZ-6];V.sp.setAttribute('x',spp[0]-9);V.sp.setAttribute('y',spp[1]+(pheld?10:0)-7);
+  V.t.setAttribute('x',sq[2][0]+18);V.t.setAttribute('y',sq[2][1]-14);
+}
+const SV=simScene($('vs')),CV=camScene($('vr'));
+
+// keyframes: t, tip x, tip y (side view), gripper open
+const K=[[0,240,200,1],[.14,303,240,1],[.24,303,290,1],[.30,303,290,0],[.42,303,222,0],[.72,504,214,0],[.86,504,236,0],[1,504,236,0]];
+const segs=[['approach',0,.24],['grasp',.24,.30],['lift',.30,.42],['move to hover',.42,.86],['hover',.86,1]];
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+function at(t){t=Math.max(0,Math.min(1,t));let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],u=ease((t-a[0])/(b[0]-a[0]||1));return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,u<1?a[3]:b[3],t>=.30]}
+
+/* ---------- console ---------- */
+const DUR=12,LAG=.025;
+$('track').innerHTML=segs.map(([n,a,b],i)=>`<div class="seg" id="sg${i}" data-n="${n}" style="left:${a*100}%;width:${(b-a)*100}%">${n}</div>`).join('')+'<div class="fill" id="fill"></div><i class="evt" id="evt" style="left:59%;display:none"></i><div class="head" id="head"></div>';
+const L0=[['Joint error','mrad',15,'err'],['Effort vs baseline','%',20,'eff'],['Heartbeat age','ms',40,'hb'],['Gripper width','mm',0,'gw']];
+const L1v=[['Edge distance, sc_plug','≤ 2 px','edge'],['Pose residual','≤ 2 mm','res']];
+$('l0').innerHTML=L0.map(([n,u,lim,k])=>`<div class="m"><span>${n}</span><b id="${k}">–</b>${lim?`<div class="meter"><i id="${k}m"></i></div>`:''}</div>`).join('');
+$('l1').innerHTML=L1v.map(([n,lim,k])=>`<div class="m"><span>${n}</span><b><span id="${k}" style="color:inherit">–</span> <small>${lim}</small></b></div>`).join('');
+const PR=[['Arm joints (ghost)','cell_api state()',125,'none'],['Gripper width','gripper_state()',15,'0.5 mm'],['sc_plug in hand','FK × in-hand offset',125,'0.3 mm'],['Free plug, SFP','pose estimate',3,'0.5 mm'],['Board, port, holder','cam1 + ChArUco',1,'0.5 mm'],['Table','cam1 board marker',0,'1 mm']];
+$('prims').innerHTML='<span class="h">Prim</span><span class="h s">Source</span><span class="h">Rate</span><span class="h d">Deadband</span><span class="h">Write</span>'+PR.map(([o,src,hz,db],i)=>`<span class="o">${o}</span><span class="s">${src}</span><span>${hz?hz+' Hz':'on trigger'}</span><span class="d s">${db}</span><span class="a"><i id="pw${i}"></i><em id="pa${i}">–</em></span>`).join('');
+const pLast=PR.map(()=>performance.now()-500);
+function prims(now){PR.forEach(([,,hz],i)=>{const per=hz?Math.max(1000/hz,60):9e9,dot=$('pw'+i);
+  if(!paused&&now-pLast[i]>per){pLast[i]=now;dot.className='w'}else if(now-pLast[i]>90)dot.className='';
+  const ago=now-pLast[i];$('pa'+i).textContent=hz>=15?(paused?'held':'live'):!hz?'at start':ago<1000?(ago|0)+' ms':(ago/1000).toFixed(1)+' s'})}
+function sparkInit(svg,bandY,col,below){
+  el('rect',{x:0,y:below?bandY:0,width:280,height:below?40-bandY:bandY,fill:col,opacity:.13},svg);
+  el('line',{x1:0,x2:280,y1:bandY,y2:bandY,stroke:col,'stroke-opacity':.75,'stroke-dasharray':'3 3','vector-effect':'non-scaling-stroke'},svg);
+  return el('path',{fill:'none',stroke:'#46d3bd','stroke-width':1.8,'vector-effect':'non-scaling-stroke'},svg);
+}
+const spl=sparkInit($('spark'),10,'#ff5a6a',0),spl1=sparkInit($('spark1'),28,'#f5b83d',1);
+const hist=Array(90).fill(3),hist1=Array(90).fill(.95);
+const line=(h,f)=>h.map((v,i)=>`${i?'L':'M'}${(i/(h.length-1)*280).toFixed(1)} ${f(v).toFixed(1)}`).join('');
+
+let t0=performance.now(),paused=false,pausedAt=0,mode='AGREE',jamT=-1,jamPose=null,stopped=false,lastPh=-1,resyncs=0,lastSoft=-1,motion='',forced=null,timers=[];
+const logs=[],clock=()=>new Date().toTimeString().slice(0,8);
+function log(sev,s){logs.unshift([clock(),sev,s]);if(logs.length>40)logs.pop();
+  $('log').innerHTML=logs.map(([a,v,b])=>`<div><time>${a}</time><b class="${v}">${v}</b><span>${b}</span></div>`).join('')}
+function setState(s,since){mode=s;$('state').dataset.s=s;$('dock').dataset.s=s;
+  const w={HARD:'HARD · stopped',STOPPED:'STOPPED',RESYNC:'RESYNCING'}[s]||s;$('big').textContent=w;$('dstate').textContent=w;if(since)$('since').textContent=since;
+  $('sr').textContent='Sim versus real: '+w+(since?'. '+since:'')}
+function setMotion(m){if(m===motion)return;motion=m;$('motion').textContent=m;$('dmotion').textContent=m}
+function set(k,v,frac){$(k).innerHTML=v;const m=$(k+'m');if(m){m.style.width=Math.min(100,frac*100)+'%';m.style.background=frac>.8?'var(--hard)':frac>.5?'var(--soft)':'var(--ok)'}}
+const narrow=()=>matchMedia('(max-width:1020px)').matches;
+const clear=$('clear'),rb=$('resume');
+
+function stop(who,why){
+  holdEnd();timers.forEach(clearTimeout);timers=[];forced=null;clear.checked=false;rb.disabled=true;
+  if(stopped){log('STOP','STOP sent again ('+who+')');return}
+  stopped=true;if(!paused){paused=true;pausedAt=performance.now()}
+  setState(who==='operator'?'STOPPED':'HARD',why);
+  setMotion(`Arm stopped by ${who} · ${clock()}`);
+  $('why').textContent=why+'. Resume resyncs every prim and re-rehearses from the real pose before the arm moves.';
+  $('rs').hidden=false;$('jam').disabled=true;log(who==='operator'?'OP':'HARD',why);
+  if(reduce)requestAnimationFrame(frame);
+}
+// STOP fires on press, not on release; click covers keyboard activation
+document.querySelectorAll('[data-stop]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(e.button===0)stop('operator','STOP by operator')});b.onclick=e=>{if(e.detail===0)stop('operator','STOP by operator')}});
+addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  if(e.key==='Escape'||(e.code==='Space'&&!spaceFree())){e.preventDefault();stop('operator','STOP by operator (key)')}});
+// Space belongs to text fields and to the cell-clear checkbox; Esc always stops
+function spaceFree(){const a=document.activeElement;return !!a&&a.getClientRects().length>0&&(a.tagName==='TEXTAREA'||a.isContentEditable||(a.tagName==='INPUT'&&/text|number|search|checkbox/.test(a.type)))}
+addEventListener('keyup',e=>{if(e.code==='Space'&&!spaceFree())e.preventDefault()},true);
+$('go').onclick=()=>{$('rs').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});clear.focus({preventScroll:true})};
+clear.onchange=()=>{rb.disabled=!clear.checked};
+let holdT=0,holdRaf=0;
+function holdStart(){if(rb.disabled||holdT)return;const me=holdT=performance.now();const tick=()=>{if(holdT!==me)return;if(rb.disabled||!clear.checked){holdEnd();return}const f=Math.min(1,(performance.now()-me)/1500);$('hold').style.width=f*100+'%';if(f>=1){holdEnd();resume()}else holdRaf=requestAnimationFrame(tick)};tick()}
+function holdEnd(){cancelAnimationFrame(holdRaf);holdT=0;$('hold').style.width='0'}
+rb.addEventListener('pointerdown',holdStart);['pointerup','pointerleave','pointercancel'].forEach(e=>rb.addEventListener(e,holdEnd));
+rb.addEventListener('contextmenu',e=>e.preventDefault());rb.addEventListener('blur',holdEnd);addEventListener('blur',holdEnd);document.addEventListener('visibilitychange',holdEnd);
+rb.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)holdStart()}});rb.addEventListener('keyup',e=>{if(e.key==='Enter')holdEnd()});
+function resume(){
+  stopped=false;clear.blur();rb.blur();$('rs').hidden=true;clear.checked=false;rb.disabled=true;
+  log('OP','Resume confirmed: cell clear');setState('RESYNC','resyncing all prims from the real cell');
+  const seq=[[0,0,'Arm held · resyncing 6 prims',()=>log('OK','Synced 6 prims from the real pose')],
+             [900,1,'Arm held · re-rehearsing from the real pose',()=>log('OK','Rehearsal OK in sim from the real pose')],
+             [1800,2,'Arm moves in 3 s',null],[2400,2,'Arm moves in 2 s',null],[3000,2,'Arm moves in 1 s',null],
+             [3600,null,'',()=>{jamT=-1;jamPose=null;t0+=performance.now()-pausedAt;paused=false;forced=null;$('jam').disabled=false;
+               setState('AGREE','last resync: all prims · '+clock());log('OK','Replay resumes · AGREE');if(reduce)requestAnimationFrame(frame)}]];
+  timers=seq.map(([ms,st,m,f])=>setTimeout(()=>{forced=st;if(m)setMotion(m);f&&f();if(reduce)requestAnimationFrame(frame)},ms));
+}
+$('jam').onclick=()=>{if(stopped||paused)return;const T=((performance.now()-t0)/1000)%DUR/DUR;jamT=performance.now();
+  log('SOFT',T>=.30&&T<.42?'Demo: plug snags on the holder, TCP stalls':T>=.30?'Demo: plug catches on an unseen obstacle, TCP stalls':'Demo: gripper meets an unseen obstacle, TCP stalls');if(reduce)requestAnimationFrame(frame)};
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+log('OK','cam1 → base calibration loaded');log('OK','L0 / L1 bands loaded: starting guesses');log('OK','Board pose from cam1 + ChArUco');log('OK','Rehearsal OK in sim · 0 collisions');log('OK','Synced 6 prims · replay starts');
+function frame(now){
+  const tt=paused?pausedAt:now;
+  let T=((tt-t0)/1000)%DUR/DUR;if(reduce)T=.5;
+  const cyc=Math.floor((tt-t0)/1000/DUR);
+  const ph=forced??(T<.015?0:T<.03?1:2);
+  if(ph!==lastPh){[...$('steps').children].forEach((s,i)=>s.className=i<ph?'done':i===ph?'on':'');lastPh=ph}
+  const si=Math.max(0,segs.findIndex(([,a,b])=>T>=a&&T<b)),seg=segs[si];
+  segs.forEach((_,i)=>$('sg'+i).classList.toggle('on',i===si));
+  const jamOn=jamT>0?Math.min(1,(now-jamT)/700):0;
+  const [px,py,open,held]=at(T);
+  let real=at(T-LAG);
+  if(jamT>0){jamPose=jamPose||real;real=jamPose}
+  const [rx,ry,ro,rh]=real;
+  poseSide(SV.arm,px,py,open);placeSide(SV,px,py,held);poseSide(SV.ghost,rx,ry,ro);
+  const sh=at(T-LAG);camPose(CV,rx,ry,ro,rh,sh[0],sh[1],sh[3]);
+  $('head').style.left=T*100+'%';$('fill').style.width=T*100+'%';
+  $('tclock').textContent=`${(T*DUR).toFixed(1)} s / ${DUR}.0 s`;$('phase').textContent=seg[0];
+  if(!paused){const nx=segs[si+1];setMotion(reduce?`Arm moving · ${seg[0]}`:nx?`Arm moving · ${seg[0]} · next ${nx[0]} in ${Math.ceil((nx[1]-T)*DUR)} s`:'Arm holding at hover · plug-in goes to the closed loop')}
+  const soft=T>.56&&T<.62&&!reduce&&!jamOn;
+  const mv=Math.hypot(at(T)[0]-at(T-.01)[0],at(T)[1]-at(T-.01)[1]),n=Math.random();
+  const gap=Math.hypot(px-rx,py-ry);
+  const err=2+mv*.35+n*1.2+(jamOn?gap*.25:0),eff=3+mv*.4+n*2+(held?2:0)+jamOn*24,hb=4+n*4,
+        iou=.95-n*.01-(soft?.07:0)-(jamOn?Math.min(.3,gap*.004):0),edge=1.2+n*.3+(soft?1.7:0)+jamOn*3,res=.8+n*.4+(soft?.6:0);
+  if(!paused){hist.push(err);hist.shift();hist1.push(iou);hist1.shift()}
+  if(!paused){
+    set('err',`${err.toFixed(1)} <small>/ 15 mrad</small>`,err/15);set('eff',`${eff.toFixed(0)} <small>/ 20 %</small>`,eff/20);set('hb',`${hb.toFixed(0)} <small>/ 40 ms</small>`,hb/40);
+    set('gw',`${ro?'34.0':rh?'8.2':'34.0'} <small>mm</small>`,0);
+    $('edge').textContent=edge.toFixed(1)+' px';$('res').textContent=res.toFixed(1)+' mm';
+    $('edge').style.color=edge>2?'var(--soft)':'';
+    const r=7+Math.round(n*7);$('rtt').textContent=r+' ms';$('wifi').dataset.q=r>50?'bad':r>17?'warn':'ok';
+    $('age0').textContent=`0.7 mm / px · frame ${28+Math.round(n*10)} ms`;
   }
-  const tw=(1540-2*20)/3;
-  tiles.forEach(([n,r],i)=>{
-    const g=mk('g',{}),x=30+i*(tw+20);
-    mk('rect',{x,y:716,width:tw,height:62,rx:16,fill:'rgba(255,255,255,.07)',stroke:'rgba(255,255,255,.16)'},g);
-    row(g,x+20,753,[n,r,1],1);
-  });
+  spl.setAttribute('d',line(hist,v=>40-Math.min(v,20)/20*40));spl.setAttribute('stroke',hist[89]>12?'#ff5a6a':'#46d3bd');
+  spl1.setAttribute('d',line(hist1,v=>40-(Math.max(.8,Math.min(1,v))-.8)/.2*40));spl1.setAttribute('stroke',hist1[89]<.9?'#f5b83d':'#46d3bd');
+  if(!stopped&&!paused){
+    if(jamOn&&(err>15||eff>20))stop('L0 monitor',err>15?`L0: joint error ${err.toFixed(0)} mrad > 15, TCP stalled · STOP sent on the next 8 ms tick`:`L0: effort ${eff.toFixed(0)} % > 20 %, TCP stalled · STOP sent on the next 8 ms tick`);
+    else if(soft&&mode==='AGREE'&&lastSoft!==cyc){lastSoft=cyc;setState('SOFT','L1: sc_plug edge 2.9 px > 2 px · resyncing sc_plug');$('evt').style.display='';log('SOFT','L1: sc_plug edge distance 2.9 px > 2 px')}
+    else if(!soft&&mode==='SOFT'){resyncs++;setState('AGREE',`last resync: sc_plug in-hand offset +2.0 mm · ${clock()} · ${resyncs}×`);log('OK','Resync sc_plug in-hand offset +2.0 mm · AGREE')}
+    if(T<.01&&cyc>0&&logs[0]&&!/Next pick/.test(logs[0][2]))log('OK','Next pick · rehearsal OK in sim');
+  }
+  prims(now);
+  if(!reduce||(jamOn>0&&jamOn<1))requestAnimationFrame(frame);
 }
-draw();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+requestAnimationFrame(frame);
 }
 </script>
 </body>

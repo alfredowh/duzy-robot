@@ -1,0 +1,9 @@
+[
+ {
+  "try": 1,
+  "outcome": "done",
+  "fit_shift_s": -0.1,
+  "err_at_fit_rad": 0.025488786615693204,
+  "err_raw_rad": 0.02619831194633271
+ }
+]
