@@ -7,8 +7,8 @@ Writes into --out:
     images/frame_<i>.png   undistorted (pinhole, same K as the calibration)
     camera.yaml            M3T LoaderColorCamera metafile
     frames.csv             i, gateway stamp, call time, and the robot's tcp_pose read right after the frame
-    <body>.obj/.yaml       copied from --body-dir
-    config.yaml            for m3t_port_tracker (model_sphere_radius: set by align_init_pose.py)
+    config.yaml            for m3t_port_tracker: mesh_directory = --body-dir (the mesh is not copied, so all runs share
+                           its region models in <body-dir>/m3t_models); model_sphere_radius: set by align_init_pose.py
 Then: align_init_pose.py --seq <out>   (writes <body>_detector.yaml), then run the tracker.
 """
 import argparse
@@ -37,14 +37,15 @@ def main():
     out = pathlib.Path(a.out)
     (out / "images").mkdir(parents=True, exist_ok=True)
     intr = cell_cam.Intrinsics(cell_cam.intrinsics_path(a.camera, a.intrinsics))
+    mesh_dir = cell_cam.mesh_directory(a.body_dir, a.body)  # checked before connecting
     cell = cell_cam.connect()
-    cell_cam.copy_body(a.body_dir, a.body, out)
     cell_cam.write_loader_camera(out / "camera.yaml", intr.K, intr.width, intr.height)
     (out / "config.yaml").write_text(
         "%YAML:1.0\n"
         'camera_mode: "loader"\n'
         'camera_metafile: "camera.yaml"\n'
         'data_directory: "."\n'
+        f'mesh_directory: "{mesh_dir}"\n'
         'output_directory: "out"\n'
         f'bodies: [ "{a.body}" ]\n'
         f"model_sphere_radius: {a.sphere_radius:.3f}\n"

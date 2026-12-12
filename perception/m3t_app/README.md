@@ -54,8 +54,30 @@ cd synth && xvfb-run -a ../build/m3t_port_tracker config.yaml && cd ..
 python tools/evaluate_poses.py synth/gt_poses.csv synth/out/poses.csv
 ```
 `synth/out/overlays/` shows the model overlaid on every frame.
-The first run generates `out/models/<body>_region_model.bin` (~10-40 s);
-later runs reuse it - delete it whenever the mesh or `model_sphere_radius` changes.
+The first run generates the body's region model (~10-40 s, ~80 MB); later runs reuse it (see below).
+
+### Meshes and region models: computed once, shared by all runs
+
+M3T's region model holds the body's contour points seen from 2562 directions on a sphere (radius
+`model_sphere_radius`, rendered with M3T's own virtual camera, so it does not depend on the real camera). The
+tracker keeps it in `model_directory` (default `<mesh_directory>/m3t_models`) as
+`<body>_<mesh hash>_r<radius in mm>.bin` and reuses it in every run that uses the same mesh file and radius.
+
+| config key | default | meaning |
+|---|---|---|
+| `mesh_directory` | `data_directory` | `<body>.obj` and `<body>.yaml` (`prep_meshes.py` output). The tools write `--body-dir` here and no longer copy meshes into each run |
+| `model_directory` | `<mesh_directory>/m3t_models` | where the region models are stored |
+| `model_sphere_radius` | 0.8 | camera-object distance [m]; rounded to the nearest step of 0.1 m x 2^(k/2) (..., 0.071, 0.100, 0.141, 0.200, 0.283, 0.400, 0.566, 0.800, 1.131, ...; at most ~19% off), and up to at least 0.63 x the body's diameter, which M3T needs |
+| `snap_model_sphere_radius` | 1 | 0 uses `model_sphere_radius` exactly (one model per distinct value) |
+
+- **Keep one copy of each mesh.** M3T reuses a stored model only for the very same mesh file (it compares the path
+  on disk, not the contents): a copy elsewhere, or the same folder on another machine, generates its own model once
+  (~30 s per body and radius). For a wrist camera (~0.08-0.1 m) and the top camera (~0.8 m) that is two models per
+  body.
+- **Editing a mesh in place is safe:** the name carries a hash of `<body>.obj` and `<body>.yaml`, so a changed mesh
+  gets a new model. Old ones stay in `m3t_models/` until you delete them.
+- The tracker prints the model file and the radius it uses for each body, and `(new: generating it)` when it builds
+  one.
 
 ## 2b. Test in Isaac Sim / Isaac Lab (browser workstation)
 
@@ -109,9 +131,9 @@ mode opens it (FFmpeg) and undistorts with the same K, D. `align_init_pose.py --
 
 ## 3. Real data
 
-Per body, put in `data_directory`:
-- `<body>.obj`, `<body>.yaml`  - from `prep_meshes.py`
-- `<body>_detector.yaml`       - initial pose in the camera frame:
+Per body:
+- in `mesh_directory`: `<body>.obj`, `<body>.yaml`  - from `prep_meshes.py`, shared by all runs
+- in `data_directory`: `<body>_detector.yaml`       - initial pose in the camera frame:
   ```bash
   python tools/make_detector_yaml.py --body portB_assembly \
       --base-flange flange.npy --flange-cam handeye.npy \

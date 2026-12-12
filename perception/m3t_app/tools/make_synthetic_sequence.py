@@ -12,10 +12,10 @@ The camera is a pinhole camera; the body moves along a small smooth trajectory.
 Writes into --out:
   images/frame_<i>.png        the sequence
   camera.yaml                 M3T LoaderColorCamera metafile
-  <body>.yaml / <body>.obj    copied body files
   <body>_detector.yaml        initial pose = ground truth of frame 0 + a known error
   gt_poses.csv                ground-truth pose per frame (camera frame)
-  config.yaml                 config for m3t_port_tracker
+  config.yaml                 config for m3t_port_tracker (mesh_directory = --body-dir: the mesh is not copied,
+                              so every sequence reuses the region models in <body-dir>/m3t_models)
 
 Usage
   python make_synthetic_sequence.py --body-dir meshes --body portB_assembly --out synth
@@ -23,7 +23,6 @@ Usage
   python evaluate_poses.py synth/gt_poses.csv synth/out/poses.csv
 """
 import argparse
-import shutil
 from pathlib import Path
 
 import cv2
@@ -92,9 +91,10 @@ def main():
     np.random.seed(a.seed)
 
     out = Path(a.out); (out / "images").mkdir(parents=True, exist_ok=True)
-    src = Path(a.body_dir)
+    src = Path(a.body_dir).expanduser().resolve()
     for ext in (".obj", ".yaml"):
-        shutil.copy(src / f"{a.body}{ext}", out / f"{a.body}{ext}")
+        if not (src / f"{a.body}{ext}").exists():
+            raise SystemExit(f"{src / (a.body + ext)} not found (run prep_meshes.py first)")
     mesh = trimesh.load(src / f"{a.body}.obj", force="mesh")
 
     K = np.array([[a.f, 0, a.width / 2], [0, a.f, a.height / 2], [0, 0, 1.0]])
@@ -140,6 +140,7 @@ def main():
         'camera_mode: "loader"\n'
         'camera_metafile: "camera.yaml"\n'
         'data_directory: "."\n'
+        f'mesh_directory: "{src}"\n'
         'output_directory: "out"\n'
         f'bodies: [ "{a.body}" ]\n'
         f"model_sphere_radius: {a.z}\n"

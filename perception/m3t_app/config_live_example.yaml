@@ -28,10 +28,11 @@ opencv_camera:
   # (OpenCV's naming is offset from sensor naming - pick the one with right colours)
   # bayer_code: 46
 
-data_directory: "data"          # <body>.obj, <body>.yaml, <body>_detector.yaml
+data_directory: "data"          # <body>_detector.yaml (start pose, per run)
+mesh_directory: "data"          # <body>.obj, <body>.yaml; region models go to <mesh_directory>/m3t_models
 output_directory: "out"
 bodies: [ "portB_assembly" ]
-model_sphere_radius: 0.12       # typical camera-object distance [m]
+model_sphere_radius: 0.12       # typical camera-object distance [m]; rounded to 0.141 (sqrt(2) ladder)
 n_corr_iterations: 5
 save_overlays: 0                # 1 writes overlay PNGs every frame (slow)
 max_frames: -1                  # -1 = until the camera stops

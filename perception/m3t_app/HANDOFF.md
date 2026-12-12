@@ -71,8 +71,10 @@ set -a; . ~/.config/forgis/cell.env; set +a                     # CELL_HOST, CEL
     **T_cam_body in the camera frame**; the sigmas are in body axes.
   - `save_overlays: 1` writes overlay PNGs; `display: 1` shows a live window (`q` stops it).
   - Start pose: `<body>_detector.yaml` (`link2world_pose` = T_cam_body). `model_sphere_radius` should be the
-    camera-object distance. The region model is cached in `out/models` and rebuilt when parameters change
-    (about 30 s).
+    camera-object distance; it is rounded to a sqrt(2) ladder (0.071, 0.1, 0.141, ... 0.8 m). Meshes are read from
+    `mesh_directory` (the tools write `--body-dir` there, no copies). The region model (about 30 s, ~80 MB) is
+    stored once in `<mesh_directory>/m3t_models/<body>_<mesh hash>_r<mm>.bin` and reused by every run with the same
+    mesh file and rounded radius (README section 2, "Meshes and region models").
   - Headless runs need `xvfb-run -a` (OpenGL through GLFW).
 - `m3t_no_xfeatures2d.patch`: makes M3T build against OpenCV without contrib (`git apply` in the 3DObjectTracking
   root).

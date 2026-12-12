@@ -157,15 +157,28 @@ def write_loader_camera(path, K, width, height, load_directory="images") -> None
     )
 
 
-def copy_body(body_dir, body: str, dst) -> None:
-    """<body>.obj and <body>.yaml (the M3T body metafile from prep_meshes.py) into dst."""
-    src, dst = pathlib.Path(body_dir), pathlib.Path(dst)
+def mesh_directory(body_dir, body: str) -> pathlib.Path:
+    """The absolute folder with <body>.obj and <body>.yaml (prep_meshes.py output), checked.
+
+    Runs point at this folder (config mesh_directory) instead of copying the mesh: M3T reuses a stored region model
+    only for the very same mesh file, so one copy of each mesh means one model per body and radius, for all runs."""
+    src = pathlib.Path(body_dir).expanduser().resolve()
     for ext in (".obj", ".yaml"):
-        f = src / (body + ext)
-        if not f.exists():
-            raise SystemExit(f"{f} not found (run prep_meshes.py first; --body-dir is its output folder)")
-        if (dst / f.name).resolve() != f.resolve():
-            (dst / f.name).write_bytes(f.read_bytes())
+        if not (src / (body + ext)).exists():
+            raise SystemExit(f"{src / (body + ext)} not found (run prep_meshes.py first; --body-dir is its output folder)")
+    return src
+
+
+def config_mesh_directory(folder) -> pathlib.Path:
+    """mesh_directory of folder/config.yaml (relative to the folder), else data_directory, as the tracker reads it."""
+    folder = pathlib.Path(folder)
+    fs = cv2.FileStorage(str(folder / "config.yaml"), cv2.FILE_STORAGE_READ)
+    node = fs.getNode("mesh_directory")
+    if node.empty():
+        node = fs.getNode("data_directory")
+    d = node.string() if not node.empty() else "."
+    fs.release()
+    return folder / d  # an absolute d replaces folder
 
 
 def set_config_value(path, key: str, value) -> None:

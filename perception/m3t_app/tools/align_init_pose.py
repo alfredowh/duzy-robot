@@ -13,13 +13,18 @@ M3T's StaticDetector needs a start pose within roughly 10 mm / 10 deg. This tool
    (for SFP_module_connector: the LC/connector end, +Z). Depth comes from the clicked length.
 2. The green outline is the CAD silhouette at the current pose. Nudge it until it matches:
      drag (left mouse)   move in the image plane        w a s d   up / left / down / right
-     r / f               closer / farther               j / l     spin about the view axis
-     i / k , u / o       tilt about the camera x / y    x         flip 180 deg about the long axis
-     c                   turn 90 deg about long axis    e         swap ends (180 deg spin)
+     r / f               closer / farther               e         swap ends (180 deg about the view axis)
+     i / k               turn about the body's x axis (red arrow)
+     u / o               turn about the body's y axis (green arrow)
+     j / l               turn about the body's z axis (blue arrow)
+     x                   flip 180 deg about the long axis   c   turn 90 deg about the long axis
      [ / ]               smaller / larger steps         SHIFT     5x step (W A S D R F J L ...)
      z                   zoom on the object / full view  n         click the ends again
      Enter or Space      save and quit                  q / Esc   quit without saving
+   Turns are about the drawn arrows, through the point they start from (the bounding-box centre), and follow the
+   body as it turns. i, o, l turn counter-clockwise seen from the arrow's tip (right-hand rule); k, u, j clockwise.
 Writes <body>_detector.yaml (T_cam_body, metres) and sets model_sphere_radius in config.yaml to the distance.
+The mesh is read from config.yaml's mesh_directory (--seq) or --body-dir (--live); it is not copied.
 """
 from __future__ import annotations
 
@@ -129,8 +134,11 @@ def draw_pose(disp, T, K, body: Body, view: View):
     pts = np.array([c, c + [0.4 * body.L, 0, 0], c + [0, 0.4 * body.L, 0], c + [0, 0, 0.4 * body.L]])
     p, _ = project(T, K, pts)
     p = view.to_disp(p)
-    for k, col in enumerate([(0, 0, 255), (0, 255, 0), (255, 0, 0)]):
+    for k, (col, label) in enumerate(zip([(0, 0, 255), (0, 255, 0), (255, 0, 0)], ["x i/k", "y u/o", "z j/l"])):
         cv2.arrowedLine(disp, tuple(np.int32(p[0])), tuple(np.int32(p[k + 1])), col, 2, cv2.LINE_AA, tipLength=0.15)
+        tip = tuple(np.int32(p[k + 1] + 6))
+        cv2.putText(disp, label, tip, cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(disp, label, tip, cv2.FONT_HERSHEY_SIMPLEX, 0.5, col, 1, cv2.LINE_AA)
     return uv, z
 
 
@@ -176,6 +184,7 @@ def main():
     if a.seq:
         folder = pathlib.Path(a.seq)
         body_name = a.body or body_from_config(folder)
+        mesh_dir = cell_cam.config_mesh_directory(folder)
         img = cv2.imread(str(folder / "images" / f"frame_{a.frame}.png"))
         if img is None:
             raise SystemExit(f"no {folder}/images/frame_{a.frame}.png")
@@ -186,17 +195,20 @@ def main():
         folder = pathlib.Path(a.out)
         folder.mkdir(parents=True, exist_ok=True)
         body_name = a.body
-        cell_cam.copy_body(a.body_dir, body_name, folder)
+        mesh_dir = cell_cam.mesh_directory(a.body_dir, body_name)
         intr = cell_cam.Intrinsics(cell_cam.intrinsics_path(a.camera, a.intrinsics))
         raw, meta, _ = cell_cam.grab(cell_cam.connect(), a.camera)
         img = intr.undistort(raw)
         cv2.imwrite(str(folder / "align_frame.png"), img)
         K = intr.K
-        write_live_config(folder, body_name, intr, a.camera, a.bridge_port)
+        write_live_config(folder, body_name, intr, a.camera, a.bridge_port, mesh_dir)
     else:
         raise SystemExit("give --seq <folder> or --live")
 
-    body = Body(folder / f"{body_name}.obj")
+    obj = mesh_dir / f"{body_name}.obj"
+    if not obj.exists():
+        raise SystemExit(f"{obj} not found (mesh_directory in config.yaml, or --body-dir)")
+    body = Body(obj)
     det_path = folder / f"{body_name}_detector.yaml"
     print(f"body {body_name}: extents {np.round(body.ext * 1e3, 2)} mm, long axis "
           f"{'xyz'[body.long]} (end A = +{'xyz'[body.long]}), faces toward camera: {'xyz'[body.up]}")
@@ -274,7 +286,7 @@ def main():
                 info = [f"distance {np.linalg.norm(c) * 1e3:.0f} mm  (x {c[0] * 1e3:.0f}, y {c[1] * 1e3:.0f},"
                         f" z {c[2] * 1e3:.0f} mm)   step {step['mm']:.2f} mm / {step['deg']:.2f} deg"]
                 if state["help"]:
-                    info += ["drag / wasd move   r f closer/farther   j l spin   i k u o tilt",
+                    info += ["drag / wasd move   r f closer/farther   turn about the arrows: i k (x) u o (y) j l (z)",
                              "x flip   c 90deg   e swap ends   [ ] step   SHIFT 5x   z zoom   n reclick",
                              "Enter save   q quit   h hide help"]
                 text(disp, info)
@@ -313,19 +325,19 @@ def main():
             dm, dd = step["mm"] * 1e-3 * mult, step["deg"] * mult
             moves = {"a": [-dm, 0, 0], "d": [dm, 0, 0], "w": [0, -dm, 0], "s": [0, dm, 0],
                      "r": [0, 0, -dm], "f": [0, 0, dm]}
-            cam_rot = {"j": ([0, 0, 1], -dd), "l": ([0, 0, 1], dd), "i": ([1, 0, 0], dd), "k": ([1, 0, 0], -dd),
-                       "u": ([0, 1, 0], -dd), "o": ([0, 1, 0], dd), "e": ([0, 0, 1], 180.0)}
-            body_rot = {"x": 180.0, "c": 90.0}
+            # about the drawn body axes (right-multiplied: the axis turns with the body), or the camera's view axis
+            ex, ey, ez = np.eye(3)
+            body_rot = {"i": (ex, dd), "k": (ex, -dd), "o": (ey, dd), "u": (ey, -dd), "l": (ez, dd), "j": (ez, -dd),
+                        "x": (np.eye(3)[body.long], 180.0), "c": (np.eye(3)[body.long], 90.0)}
+            cam_rot = {"e": (ez, 180.0)}
             if c in moves:
                 T[:3, 3] += moves[c]
-            elif c in cam_rot:
-                cc = centre_cam(T)
-                dR = rot(*cam_rot[c])
-                T[:3, :3] = dR @ T[:3, :3]
-                T[:3, 3] = cc - T[:3, :3] @ body.centre
-            elif c in body_rot:
-                cc = centre_cam(T)
-                T[:3, :3] = T[:3, :3] @ rot(np.eye(3)[body.long], body_rot[c])
+            elif c in body_rot or c in cam_rot:
+                cc = centre_cam(T)  # the pivot: the bounding-box centre, where the arrows start
+                if c in body_rot:
+                    T[:3, :3] = T[:3, :3] @ rot(*body_rot[c])
+                else:
+                    T[:3, :3] = rot(*cam_rot[c]) @ T[:3, :3]
                 T[:3, 3] = cc - T[:3, :3] @ body.centre
             else:
                 continue
@@ -333,7 +345,7 @@ def main():
     cv2.destroyAllWindows()
 
 
-def write_live_config(folder, body_name, intr, camera, port):
+def write_live_config(folder, body_name, intr, camera, port, mesh_dir):
     """config.yaml for m3t_port_tracker's opencv mode, reading cell_mjpeg_bridge.py's stream (raw frames: the
     tracker undistorts them with the same K and D as here)."""
     cfg = folder / "config.yaml"
@@ -352,6 +364,7 @@ def write_live_config(folder, body_name, intr, camera, port):
         f"    rows: 1\n    cols: {len(intr.D)}\n    dt: d\n    data: [ {D} ]\n"
         f"  fisheye: {int(intr.fisheye)}\n"
         'data_directory: "."\n'
+        f'mesh_directory: "{mesh_dir}"\n'
         'output_directory: "out"\n'
         f'bodies: [ "{body_name}" ]\n'
         "model_sphere_radius: 0.8\n"

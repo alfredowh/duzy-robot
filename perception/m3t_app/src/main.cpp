@@ -3,11 +3,24 @@
 // Usage:  m3t_port_tracker <config.yaml>
 //
 // The config (OpenCV FileStorage YAML) selects the camera, the bodies to track
-// and the output. Every body <name> needs, in data_directory:
-//   <name>.obj            mesh (from prep_meshes.py)
-//   <name>.yaml           M3T body metafile (from prep_meshes.py)
-//   <name>_detector.yaml  initial pose of the body in the camera frame
-//                         (M3T StaticDetector metafile, key link2world_pose)
+// and the output. Every body <name> needs:
+//   in mesh_directory (default: data_directory), shared by all runs:
+//     <name>.obj            mesh (from prep_meshes.py)
+//     <name>.yaml           M3T body metafile (from prep_meshes.py)
+//   in data_directory, per run:
+//     <name>_detector.yaml  initial pose of the body in the camera frame
+//                           (M3T StaticDetector metafile, key link2world_pose)
+//
+// Region models (M3T's contour points of the body seen from 2562 directions)
+// are computed once and kept in model_directory (default:
+// <mesh_directory>/m3t_models) as <name>_<mesh hash>_r<radius mm>.bin, so every
+// run with the same mesh file and radius reuses them. The radius is
+// model_sphere_radius rounded to the nearest step of a sqrt(2) ladder
+// (0.1 m * 2^(k/2): ... 0.071, 0.100, 0.141, 0.200, 0.283, 0.400, 0.566, 0.800,
+// 1.131 ...); snap_model_sphere_radius: 0 uses the exact value instead.
+// M3T reuses a stored model only for the very same mesh FILE (it compares
+// paths, not contents): a copy of the mesh elsewhere, or another machine,
+// generates its own model once.
 //
 // Output (output_directory):
 //   poses.csv            one row per frame and body: pose in camera frame,
@@ -35,6 +48,9 @@
 
 #include <Eigen/Dense>
 #include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -189,6 +205,41 @@ class CsvPosePublisher : public m3t::Publisher {
 };
 
 // -----------------------------------------------------------------------------
+// Region model cache helpers
+// -----------------------------------------------------------------------------
+// 64-bit FNV-1a over the bytes of the given files: names a model after the mesh
+// it was generated from, so editing a mesh in place never reuses a stale model.
+static bool HashFiles(const std::vector<fs::path> &paths, uint64_t *hash) {
+  uint64_t h = 1469598103934665603ULL;
+  for (const auto &p : paths) {
+    std::ifstream ifs(p, std::ios::binary);
+    if (!ifs) {
+      std::cerr << "Could not read " << p << std::endl;
+      return false;
+    }
+    char buf[1 << 16];
+    while (ifs.read(buf, sizeof(buf)) || ifs.gcount() > 0) {
+      for (std::streamsize i = 0; i < ifs.gcount(); ++i) {
+        h ^= (unsigned char)buf[i];
+        h *= 1099511628211ULL;
+      }
+    }
+  }
+  *hash = h;
+  return true;
+}
+
+// Nearest step of 0.1 m * 2^(k/2) (in log scale) that M3T accepts for a body
+// of the given diameter: it needs radius - diameter/2 >= 0.2 * radius, i.e.
+// radius >= 0.625 * diameter. Steps are about 19% apart at most.
+static float SnapSphereRadius(float radius, float diameter) {
+  int k = (int)std::lround(2.0 * std::log2(radius / 0.1));
+  float snapped = 0.1f * std::pow(2.0f, k / 2.0f);
+  while (snapped < 0.63f * diameter) snapped = 0.1f * std::pow(2.0f, ++k / 2.0f);
+  return snapped;
+}
+
+// -----------------------------------------------------------------------------
 int main(int argc, char *argv[]) {
   if (argc != 2) {
     std::cerr << "Usage: m3t_port_tracker <config.yaml>" << std::endl;
@@ -207,6 +258,14 @@ int main(int argc, char *argv[]) {
   };
 
   const fs::path data_dir = rel((std::string)fsr["data_directory"]);
+  const fs::path mesh_dir = fsr["mesh_directory"].empty()
+                                ? data_dir
+                                : rel((std::string)fsr["mesh_directory"]);
+  const fs::path model_dir = fsr["model_directory"].empty()
+                                 ? mesh_dir / "m3t_models"
+                                 : rel((std::string)fsr["model_directory"]);
+  const bool snap_radius = fsr["snap_model_sphere_radius"].empty() ||
+                           (int)fsr["snap_model_sphere_radius"] != 0;
   const fs::path out_dir = rel((std::string)fsr["output_directory"]);
   fs::create_directories(out_dir);
   std::vector<std::string> body_names;
@@ -259,16 +318,29 @@ int main(int argc, char *argv[]) {
 
   // Bodies: one Body + RegionModel + RegionModality + Link + Optimizer +
   // StaticDetector each, all refined once after detection
-  const fs::path model_dir = out_dir / "models";
   fs::create_directories(model_dir);
   auto refiner = std::make_shared<m3t::Refiner>("refiner");
   std::vector<std::shared_ptr<m3t::Link>> links;
   for (const auto &name : body_names) {
-    auto body = std::make_shared<m3t::Body>(name, data_dir / (name + ".yaml"));
+    const fs::path body_yaml = mesh_dir / (name + ".yaml");
+    auto body = std::make_shared<m3t::Body>(name, body_yaml);
+    if (!body->SetUp()) return -1;  // loads the mesh: diameter, geometry path
+    float radius = sphere_radius;
+    if (snap_radius)
+      radius = SnapSphereRadius(sphere_radius, body->maximum_body_diameter());
+    uint64_t hash;
+    if (!HashFiles({body->geometry_path(), body_yaml}, &hash)) return -1;
+    char model_name[256];
+    std::snprintf(model_name, sizeof(model_name), "%s_%08x_r%04d.bin",
+                  name.c_str(), (unsigned)(hash >> 32),
+                  (int)std::lround(radius * 1000.0f));
+    const fs::path model_path = model_dir / model_name;
+    std::cout << name << ": region model " << model_path
+              << (fs::exists(model_path) ? "" : " (new: generating it)")
+              << ", sphere radius " << radius << " m" << std::endl;
     renderer_geometry->AddBody(body);
     auto region_model = std::make_shared<m3t::RegionModel>(
-        name + "_region_model", body, model_dir / (name + "_region_model.bin"),
-        sphere_radius);
+        name + "_region_model", body, model_path, radius);
     auto region_modality = std::make_shared<m3t::RegionModality>(
         name + "_region_modality", body, camera, region_model);
     auto link = std::make_shared<m3t::Link>(name, body);
