@@ -45,7 +45,7 @@ FLIP_ABOUT_AXIS_DEG = {"SFP": 180.0}
 # 2026-12-13 (seated SFP, fusion_dryrun --record-seated): +26.0 deg about tool x (other axes < 1 deg). Range +-20 around it.
 GRIP_PIVOT_CENTRE_DEG = {"SFP": 0.0, "SC": 0.0}   # CAD grasp (2026-12-13 repaired gripper); the old human SFP grasp was +26   # SC: the steep grasp is out of the sim arm's reach (joint limits); real SC grasp not measured yet
 GRIP_PIVOT_DEG = 20.0
-GRIP_OTHER_DEG = 3.0
+GRIP_OTHER_DEG = 0.0   # parallel jaws: a clamped plug can only turn about the closing axis (anything else opens a gap)
 GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axes (only when GRIP_TIP_MM has no entry)
 # where the plug tip (the plug point at the cage mouth when seated) sits in the FLANGE frame (link6, mm), the real gripper:
 # - the fingers hold the plug off the flange axis: contact midpoint 67 mm from the housing's left edge, 78 from the right
@@ -398,6 +398,18 @@ class FusionScene:
                 w = np.array(UsdGeom.Xformable(p).ComputeLocalToWorldTransform(0)).T
                 pts.append((np.linalg.inv(body) @ w @ np.c_[v, np.ones(len(v))].T).T[:, :3])
         pts = np.concatenate(pts)
+        self.plug_pts_body, self.plug_body0 = pts, body
+        # finger pads (installed tips) in their jaw body frames, for clamping the jaws onto the plug
+        self.pads = {}
+        for jaw in ("LeftJaw", "RightJaw"):
+            jb = frame(self.m.bodies[jaw].GetPrim())
+            pp = []
+            for q in Usd.PrimRange(self.m.stage.GetPrimAtPath(f"/World/Cell/UF850/{jaw}/Geometry")):
+                if q.GetTypeName() == "Mesh" and q.GetName() == "InstalledTip":
+                    v, _ = triangles(q)
+                    w = np.array(UsdGeom.Xformable(q).ComputeLocalToWorldTransform(0)).T
+                    pp.append((np.linalg.inv(jb) @ w @ np.c_[v, np.ones(len(v))].T).T[:, :3])
+            self.pads[jaw] = np.concatenate(pp) if pp else None
         tip_body = np.linalg.inv(body) @ frame(s.tip)
         dist = np.linalg.norm(pts - tip_body[:3, 3], axis=1)
         far = pts[dist > dist.max() - 0.003]
@@ -596,6 +608,29 @@ class FusionScene:
         gl.glEndList()
         return h
 
+    def _clamp(self, hand, jaw_pose):
+        """close each jaw along the closing axis until its pad touches the plug where they overlap (parallel gripper)"""
+        T = hand @ self.s.housing_tool
+        iT = np.linalg.inv(T)
+        c = self.closing
+        body = frame(self.m.stage.GetPrimAtPath("/World/Station/Baseplate/" + self.s.plug))
+        Q = (iT @ body @ np.c_[self.plug_pts_body, np.ones(len(self.plug_pts_body))].T).T[:, :3]
+        ax = [a for a in np.eye(3) if abs(a @ c) < 0.5]
+        self.clamp_gap_mm = {}
+        for jaw, M in jaw_pose.items():
+            P = (iT @ M @ np.c_[self.pads[jaw], np.ones(len(self.pads[jaw]))].T).T[:, :3]
+            inside = np.all([(Q @ a >= (P @ a).min()) & (Q @ a <= (P @ a).max()) for a in ax], axis=0)
+            if not inside.any():
+                M2 = M
+            else:
+                side = np.sign((P @ c).mean())
+                face = (P @ c).min() if side > 0 else (P @ c).max()         # the pad's inner face
+                plug = (Q[inside] @ c).max() if side > 0 else (Q[inside] @ c).min()
+                d = plug - face
+                M2 = T @ pose(c * d * 1000) @ iT @ M
+                self.clamp_gap_mm[jaw] = round(-d * side * 1000, 3)   # how far the jaw moved in (+) or out (-)
+            self.m.ops[self.names.index(jaw)].Set(Gf.Matrix4d(M2.T.tolist()))
+
     def _finger_colours(self, rng):
         """recolour the finger bodies and tips (display lists are compiled with their colour)"""
         if not hasattr(self, "_finger_idx"):
@@ -726,15 +761,20 @@ class FusionScene:
         for name, L in zip(arm_ik.LINKS, links):
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(L.T.tolist()))
         hand_ik = self.arm_mount @ links[-1] @ np.linalg.inv(self.hand_to_link6)
+        jaw_pose = {}
         for name in ("WSG50", "LeftJaw", "RightJaw"):
             if pick and name != "WSG50":   # open fingers
                 M_j = hand_ik @ self.open_jaw[name]
             else:
                 M_j = hand_ik @ np.linalg.inv(ref["WSG50"]) @ ref[name]
-            if name != "WSG50":            # off-centre fingers (flange axes)
+            if name != "WSG50" and pick:   # open fingers centred on where the plug will be clamped (flange axes)
                 M_j = hand_ik @ self.hand_to_link6 @ self.jaw_shift @ np.linalg.inv(self.hand_to_link6) @ np.linalg.inv(hand_ik) @ M_j
+            elif name != "WSG50":          # closed: the pad touches the plug (set below, once the plug is placed)
+                jaw_pose[name] = M_j
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(M_j.T.tolist()))
         s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug]).T.tolist()))
+        if not pick and self.pads.get("LeftJaw") is not None:
+            self._clamp(hand_ik, jaw_pose)
         other = self.board @ s.reference[self.other]
         if getattr(self, "other_in_holder", False):   # the other plug still in its start holder (recorded frame 0)
             other = self.board @ self.m.frames[0].transpose(0, 2, 1)[self.names.index(self.other)]
