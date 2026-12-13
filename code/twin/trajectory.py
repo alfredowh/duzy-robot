@@ -73,15 +73,26 @@ def at(traj: Traj, t: float) -> list[float]:
 Monitor = Callable[[float, dict], str | None]  # (t, state) -> a reason to stop, or None
 
 
+def _unreachable(e: BaseException) -> bool:
+    """cell_api's Unreachable: the connection could not be opened, so NOTHING was sent (safe to send again). By name:
+    SimCell and the tests do not import cell_api."""
+    return any(c.__name__ == "Unreachable" for c in type(e).__mro__)
+
+
 def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, read_every_s: float = 0.02,
          monitor: Monitor | None = None, on_state: Callable[[float, dict], None] | None = None,
-         on_start: Callable[[float], None] | None = None) -> tuple[list, str]:
+         on_start: Callable[[float], None] | None = None, link_retry_s: float = 0.8) -> tuple[list, str]:
     """Stream traj to the cell through the servo, then stop. A sender thread sends, every send_every_s, the next
     window_s of points timed from now (as the guide's policy loop); the calling thread reads the state and runs the
     monitor. Separate threads because one state() over the event Wi-Fi takes 75 ms typical, up to ~0.5 s
     (2026-12-12): reading must never starve the servo (it stops itself 1 s after its last batch). A monitor's reason
     -> stop() at once (never gated). on_start(began): called with the stream's time 0 (time.monotonic()) as it
-    begins (the Jetson L0 watchdog's start). Returns (log [(t, joints, mode)], outcome)."""
+    begins (the Jetson L0 watchdog's start). Returns (log [(t, joints, mode)], outcome).
+    link_retry_s: a batch or a state() whose connection could not be opened (cell_api Unreachable: nothing was sent;
+    over the event Wi-Fi one connect sometimes misses, 2026-12-13 run 2 of the wave) is tried again at once, for up to
+    link_retry_s after the last call that got through; the servo still holds window_s of the plan meanwhile. Any other
+    error, or a link down for longer, stops the arm as before. 0 = no retry."""
+    import sys
     import threading
 
     cell.servo_start()
@@ -96,6 +107,7 @@ def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, rea
 
     def sender() -> None:
         due = 0.0
+        last_ok = time.monotonic()
         while not halt.is_set():
             now = time.monotonic() - began
             if now > end + 0.6:
@@ -105,7 +117,12 @@ def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, rea
                 pts = [(max(0.05, min(window_s, end - now + 0.2)), traj[-1][1])]
             try:
                 cell.servo([t for t, _ in pts], [q for _, q in pts])
+                last_ok = time.monotonic()
             except BaseException as e:  # noqa: BLE001  # a refused batch: the reader stops the arm
+                gap = time.monotonic() - last_ok
+                if _unreachable(e) and gap < link_retry_s and not halt.is_set():
+                    print(f"[play] servo batch not sent (link), {gap:.2f} s since the last one: again", file=sys.stderr)
+                    continue  # nothing was sent: the same window again, from now
                 errors.append(e)
                 halt.set()
                 return
@@ -114,10 +131,19 @@ def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, rea
 
     thread = threading.Thread(target=sender, name="servo sender", daemon=True)
     thread.start()
+    last_read = time.monotonic()
     try:
         while True:
             asked = time.monotonic() - began
-            state = cell.state()
+            try:
+                state = cell.state()
+                last_read = time.monotonic()
+            except BaseException as e:
+                gap = time.monotonic() - last_read
+                if _unreachable(e) and gap < link_retry_s and not errors:
+                    print(f"[play] state() not sent (link), {gap:.2f} s since the last one: again", file=sys.stderr)
+                    continue
+                raise
             now = time.monotonic() - began  # the reply's time: a slow call must not look like a tracking error
             log.append((now, list(state["position"]), state.get("mode"), asked, state.get("stamp")))
             if on_state:

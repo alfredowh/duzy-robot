@@ -552,7 +552,7 @@ class Console:
                         with self.lock:
                             self.jetson["state"] = "watching"
                     return on_start
-            cell = TimedCell(self.targets.cell(target, timeout_s=5.0), self.latency.append)
+            cell = TimedCell(self.targets.cell(target, timeout_s=5.0, connect_s=0.4), self.latency.append)  # a lost SYN: retried (play)
             band_check = joint_band_monitor(traj, a.band)
             with self.lock:
                 self.phase, self.t_plan, self.sync = "replay", 0.0, "AGREE"
