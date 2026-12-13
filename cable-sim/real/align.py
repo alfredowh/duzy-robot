@@ -1,3 +1,13 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "cell-api[images] @ git+https://github.com/corentinplumet/cell-api@v0.4.0",  # the release the cells run
+#     "numpy",
+#     "opencv-python",
+#     "torch",
+# ]
+# ///
 """Wrist-camera alignment on the real cell. Alignment only: this tool never inserts.
 
 Procedure:
@@ -16,7 +26,7 @@ first step is limited (--max-total-mm, --max-total-deg). Images, predictions and
 output folder.
 
 Example:
-  python cable-sim/real/align.py --host 10.0.0.20 --token $CELL_TOKEN --plug SC
+  python cable-sim/real/align.py --plug SC      # ROBOT_IP and ROBOT_TOKEN come from .env
 """
 import json
 import threading

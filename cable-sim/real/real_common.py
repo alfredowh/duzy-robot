@@ -117,9 +117,50 @@ def normalize_frame(bgr):
 
 
 # ----------------------------------------------------------------------------- cell
+def find_env_file():
+    """The nearest .env in the script folder or above it, else in the current folder."""
+    for d in (HERE, *HERE.parents, Path.cwd()):
+        if (d / ".env").is_file():
+            return d / ".env"
+    return None
+
+
+def read_env_file(path):
+    """KEY=VALUE lines. Comments, blank lines, 'export' and quotes are allowed."""
+    values = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.removeprefix("export ").split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        else:
+            value = value.split(" #", 1)[0].strip()
+        values[key.strip()] = value
+    return values
+
+
+def cell_settings(env_file=None):
+    """Cell address and token. Order: shell environment, then the .env file.
+    Names: ROBOT_IP and ROBOT_TOKEN (CELL_HOST and CELL_TOKEN also work)."""
+    path = Path(env_file) if env_file else find_env_file()
+    file = read_env_file(path) if path else {}
+    def get(*names):
+        for source in (os.environ, file):
+            for n in names:
+                if source.get(n):
+                    return source[n]
+        return None
+    return get("ROBOT_IP", "CELL_HOST"), get("ROBOT_TOKEN", "CELL_TOKEN"), path
+
+
 def add_cell_args(p):
-    p.add_argument("--host", default=os.environ.get("CELL_HOST"), help="cell address (or CELL_HOST)")
-    p.add_argument("--token", default=os.environ.get("CELL_TOKEN"), help="team token (or CELL_TOKEN)")
+    p.add_argument("--host", help="cell address (default: ROBOT_IP from the environment or .env)")
+    p.add_argument("--token", help="team token (default: ROBOT_TOKEN from the environment or .env)")
+    p.add_argument("--env-file", type=Path, help="file with ROBOT_IP and ROBOT_TOKEN "
+                   "(default: the nearest .env above this folder)")
     p.add_argument("--camera", default="cam2", help="wrist camera name (calibration: cam2)")
     p.add_argument("--plug", choices=("SFP", "SC"), required=True)
     p.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
@@ -143,8 +184,12 @@ def connect(args):
     if args.sim_cell:
         from sim_cell import SimCell
         return SimCell(args.plug, args.sim_start, args.sim_grasp, getattr(args, "sim_mode", "align"))
+    host, token, path = cell_settings(args.env_file)
+    args.host, args.token = args.host or host, args.token or token
     if not args.host or not args.token:
-        sys.exit("Give --host and --token (or CELL_HOST and CELL_TOKEN).")
+        sys.exit(f"No cell address or token. Put ROBOT_IP and ROBOT_TOKEN in a .env file "
+                 f"(searched from {HERE} upward), export them, or give --host and --token.")
+    print(f"Cell {args.host} (settings: {path or 'environment or command line'})", flush=True)
     try:
         from cell_api import Cell
     except ImportError:

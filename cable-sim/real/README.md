@@ -9,21 +9,21 @@ Two GUI tools for the UF850 cell. Neither tool inserts a connector. Keep a perso
 
 ## Install (robot laptop)
 
-The tools need the cell API with images, PyTorch, NumPy and OpenCV (no OpenUSD, no SciPy). From the repository root:
+Only [uv](https://docs.astral.sh/uv/) is needed. Each tool declares its dependencies inline (PEP 723): the cell API 0.4.0 (the release the cells run, from github.com/corentinplumet/cell-api) with images, PyTorch, NumPy and OpenCV. The first `uv run` builds and caches the environment, which takes a few minutes because of PyTorch. Later runs start at once.
 
 ```bash
-cd Hackathon-NvidiaxForgis-CellsAPI && uv sync --all-extras && cd ..
-uv pip install --python Hackathon-NvidiaxForgis-CellsAPI/.venv/bin/python torch   # CPU wheel is enough
-export CELL_HOST=<cell address> CELL_TOKEN=<team token>
-PY=Hackathon-NvidiaxForgis-CellsAPI/.venv/bin/python
+uv run cable-sim/real/align.py --plug SC
+./cable-sim/real/align.py --plug SC          # the same, through the uv shebang
 ```
+
+The tools read `ROBOT_IP` and `ROBOT_TOKEN` automatically from the nearest `.env` file in `cable-sim/real/` or a folder above it (the workspace `.env` works). Variables already exported in the shell take priority, then `--host` and `--token` override both. Use `--env-file PATH` for another file. `CELL_HOST` and `CELL_TOKEN` also work. The token is never printed.
 
 Weights default to `cable-sim/correction_data/hybrid_v5_v4` (SFP v5 `relative192`, SC v4 `relative256`). Copy that folder to the laptop, or give `--weights DIR`.
 
 ## 1. Measure the bias
 
 ```bash
-$PY cable-sim/real/bias_check.py --plug SC
+uv run cable-sim/real/bias_check.py --plug SC
 ```
 
 1. Jaws open to 2 cm and free drive turns on. Put the connector between the jaws, then **Close jaws**.
@@ -40,13 +40,13 @@ Results go to `cable-sim/real/runs/bias_<plug>_<time>/`: `rows.csv`, all frames,
 Evaluate a saved run again, optionally with other weights:
 
 ```bash
-$PY cable-sim/real/bias_check.py --evaluate cable-sim/real/runs/bias_SC_... --weights OTHER_DIR
+uv run cable-sim/real/bias_check.py --evaluate cable-sim/real/runs/bias_SC_... --weights OTHER_DIR
 ```
 
 ## 2. Align
 
 ```bash
-$PY cable-sim/real/align.py --plug SC            # add --translation-only for the first tests
+uv run cable-sim/real/align.py --plug SC            # add --translation-only for the first tests
 ```
 
 1. Jaws open to 2 cm (`--open-width 0.02`) and free drive turns on. Put the connector between the jaws, then **Close jaws** (`--force`, default 20 N).

@@ -1,3 +1,13 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "cell-api[images] @ git+https://github.com/corentinplumet/cell-api@v0.4.0",  # the release the cells run
+#     "numpy",
+#     "opencv-python",
+#     "torch",
+# ]
+# ///
 """Measure the static bias of a wrist model on the real cell, with known ground truth. No insertion.
 
 Capture procedure (GUI):
