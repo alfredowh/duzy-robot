@@ -1,0 +1,31 @@
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board [12.0, -16.0, 7.0]
+SC initial holder edge support: 99.8%
+SFP RGB edge support: holder 98.7%, plug 84.4%
+SFP holder error: 0.053 mm, 0.025 deg
+SFP plug error: 0.325 mm, 0.408 deg
+SFP grasp error: 0.250 mm, 0.408 deg
+SFP grasp check: 0.27 mm, 0.38 deg, jaw gap 14.50 mm
+SFP extraction along holder axis: 65.1 mm
+SFP wrist 0: dx -2.572 dy 2.128 mm, yaw -1.746 deg
+SFP wrist 1: dx -0.932 dy 0.291 mm, yaw -0.327 deg
+SFP wrist 2: dx -0.337 dy 0.041 mm, yaw 0.048 deg
+SFP wrist 3: dx 0.028 dy 0.024 mm, yaw -0.011 deg
+SFP completed 40 mm insertion command
+SFP after release: depth 39.89 mm, lateral error 0.18 mm
+SC RGB edge support: holder 99.8%, plug 86.7%
+SC holder error: 0.042 mm, 0.053 deg
+SC plug error: 0.427 mm, 1.026 deg
+SC grasp error: 0.298 mm, 1.026 deg
+SC grasp check: 0.32 mm, 1.06 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.6 mm
+SC wrist 0: dx -2.448 dy 1.960 mm, yaw -2.083 deg
+SC wrist 1: dx -0.875 dy 0.352 mm, yaw -0.286 deg
+SC wrist 2: dx -0.303 dy 0.071 mm, yaw -0.053 deg
+SC wrist 3: dx -0.084 dy 0.071 mm, yaw -0.016 deg
+SC completed 14 mm insertion command
+SC after release: depth 13.86 mm, lateral error 0.24 mm
+SFP final: seated by pose, depth 39.89 mm, lateral 0.18 mm, angle 0.79 deg
+SC final: seated by pose, depth 13.86 mm, lateral 0.24 mm, angle 1.53 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.064 mm, height 15.118 mm, yaw -0.054 deg
+SC before descent: lateral 0.139 mm, height 15.088 mm, yaw 0.019 deg

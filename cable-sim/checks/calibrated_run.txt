@@ -1,0 +1,107 @@
+Isaac Sim / CPU PhysX / Mesa EGL / 24 fps / cable off
+RGB fits control each pick. A fixed joint assists the grasp. Ground truth controls transfer and insertion.
+The end check measures pose after release. Latch engagement and retention force were not tested.
+The robot controller and collision shapes were unchanged for these tests.
+Cam1 uses nominal pinhole intrinsics. The cam2 file estimates the wrist mount pose.
+
+overhead vs JSON: max K error 4.96492e-05 px, translation error 2.60667e-05 mm, rotation error 1.95865e-06 deg
+wrist vs JSON: max K error 1.32092e-05 px, translation error 2.01868e-05 mm, rotation error 3.5144e-06 deg
+Wrist fisheye coefficients verified. Clipping range (0.01, 20)
+
+../calibrations/overhead_camera_calibration.json  SHA256 3a4b50320416b856927337d7c374030216d36d9458520ce749b5ec34314a6b8e
+../calibrations/wrist_camera_calibration.json  SHA256 1eaae9da73e2a3b25c2f000621e7a7e7f0b4dac464f1a9b3318be5cf9c731b82
+cable_cell.usda  SHA256 585959bc1d9fec564f9c280ec68422f76d244e7771bd1fff4bcef9ef36d3dda7
+
+BASELINE  /  board coordinates in mm, mm, degrees
+492 samples, 20.50 seconds. The contact report run reproduced all recorded body poses.
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board (0, 0, 0)
+SC initial holder edge support: 100.0%
+SFP RGB edge support: holder 100.0%, plug 97.9%
+SFP holder error: 0.003 mm, 0.010 deg
+SFP plug error: 0.291 mm, 0.761 deg
+SFP grasp error: 0.565 mm, 0.761 deg
+SFP grasp check: 0.51 mm, 0.69 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.1 mm
+SFP: stopped at contact or alignment limit.
+SFP before release: depth -12.10 mm, lateral error 5.93 mm
+SFP after release: depth -9.92 mm, lateral error 6.11 mm
+SC RGB edge support: holder 100.0%, plug 98.5%
+SC holder error: 0.008 mm, 0.027 deg
+SC plug error: 0.464 mm, 0.815 deg
+SC grasp error: 0.297 mm, 0.815 deg
+SC grasp check: 0.30 mm, 0.63 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 65.0 mm
+SC: stopped at contact or alignment limit.
+SC before release: depth 2.02 mm, lateral error 2.02 mm
+SC after release: depth 2.13 mm, lateral error 2.09 mm
+SFP final: not seated, depth 162.10 mm, lateral 110.44 mm, angle 115.28 deg
+SC final: not seated, depth 2.13 mm, lateral 2.09 mm, angle 0.47 deg
+
+First contact per pair and phase for camera parts and other arm contacts with fixtures
+ 7.475 s  SFP / Ground truth insertion ('CameraPost/Camera/Case', 'UF850/Arm/link4/collisions')
+ 8.900 s  SFP / Release ('CameraPost/Camera/Case', 'UF850/Arm/link4/collisions')
+16.863 s  SC / Ground truth transfer ('UF850/WSG50/WristCamera/Case', 'ParkedSFP/Geometry/Boot0')
+16.867 s  SC / Ground truth transfer ('UF850/WSG50/WristCamera/Barrel', 'ParkedSFP/Geometry/LatchCollision')
+16.883 s  SC / Ground truth transfer ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/Boot0')
+17.183 s  SC / Ground truth insertion ('UF850/WSG50/WristCamera/Barrel', 'ParkedSFP/Geometry/ShellCollision')
+17.188 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/ShellCollision')
+17.188 s  SC / Ground truth insertion ('UF850/WSG50/WristCamera/Glass', 'ParkedSFP/Geometry/ShellCollision')
+17.217 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'PortA_NIC/NIC_card/Part13_0')
+17.262 s  SC / Ground truth insertion ('UF850/WSG50/CaseCollider', 'ParkedSFP/Geometry/Boot0')
+19.450 s  SC / Release ('UF850/WSG50/WristBracket', 'PortA_NIC/NIC_card/Part13_0')
+
+OFFSET  /  board coordinates in mm, mm, degrees
+594 samples, 24.75 seconds. The contact report run reproduced all recorded body poses.
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board [12.0, -16.0, 7.0]
+SC initial holder edge support: 99.7%
+SFP RGB edge support: holder 100.0%, plug 95.5%
+SFP holder error: 0.023 mm, 0.049 deg
+SFP plug error: 0.312 mm, 0.546 deg
+SFP grasp error: 0.427 mm, 0.546 deg
+SFP grasp check: 0.42 mm, 0.39 deg, jaw gap 14.47 mm
+SFP extraction along holder axis: 65.1 mm
+SFP before release: depth 40.00 mm, lateral error 0.01 mm
+SFP after release: depth 39.80 mm, lateral error 0.36 mm
+SC RGB edge support: holder 99.7%, plug 94.5%
+SC holder error: 0.023 mm, 0.045 deg
+SC plug error: 0.311 mm, 1.164 deg
+SC grasp error: 0.109 mm, 1.164 deg
+SC grasp check: 0.10 mm, 0.79 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.9 mm
+SC: stopped at contact or alignment limit.
+SC before release: depth -0.12 mm, lateral error 7.12 mm
+SC after release: depth 16.02 mm, lateral error 34.75 mm
+SFP final: seated by pose, depth 42.89 mm, lateral 0.37 mm, angle 0.97 deg
+SC final: not seated, depth 16.02 mm, lateral 34.75 mm, angle 87.12 deg
+
+First contact per pair and phase for camera parts and other arm contacts with fixtures
+14.529 s  SFP / Release ('UF850/RightJaw/Geometry/ForceSensor', 'PortA_NIC/card_holder_part2_card_clamp/Mesh')
+16.183 s  SC / RGB approach ('UF850/WSG50/CaseCollider', 'ParkedSFP/Geometry/Boot0')
+22.308 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/Boot0')
+22.312 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/Boot1')
+22.583 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/LatchCollision')
+22.633 s  SC / Ground truth insertion ('UF850/WSG50/WristCamera/Barrel', 'ParkedSFP/Geometry/LatchCollision')
+22.650 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'PortA_NIC/NIC_card/Part13_0')
+22.650 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/ShellCollision')
+22.650 s  SC / Ground truth insertion ('UF850/WSG50/WristBracket', 'PortA_NIC/NIC_card/Part1_0')
+22.650 s  SC / Ground truth insertion ('UF850/WSG50/WristCamera/Barrel', 'PortA_NIC/card_holder_part2_card_clamp/Mesh')
+23.725 s  SC / Release ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/LatchCollision')
+23.725 s  SC / Release ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/ShellCollision')
+23.725 s  SC / Release ('UF850/WSG50/WristBracket', 'PortA_NIC/NIC_card/Part13_0')
+24.008 s  SC / Release ('UF850/WSG50/WristBracket', 'PortA_NIC/card_holder_part2_card_clamp/Mesh')
+24.033 s  SC / Release ('UF850/WSG50/WristBracket', 'ParkedSFP/Geometry/Boot0')
+
+Overhead (1920, 1200), wrist (1024, 768), cable off.
+Offline CAD test. Noise sigma is 2 RGB levels. Poses are in mm and degrees.
+(0, 0, 0) SFP holder 0.040 mm, 0.020 deg. Grasp 0.013 mm, 0.044 deg.
+(0, 0, 0) SC holder 0.028 mm, 0.007 deg. Grasp 0.040 mm, 0.099 deg.
+(12, -16, 7) SFP holder 0.040 mm, 0.070 deg. Grasp 0.110 mm, 0.145 deg.
+(12, -16, 7) SC holder 0.026 mm, 0.079 deg. Grasp 0.129 mm, 0.272 deg.
+(-18, -20, -9) SFP holder 0.058 mm, 0.133 deg. Grasp 0.236 mm, 0.468 deg.
+(-18, -20, -9) SC holder 0.019 mm, 0.133 deg. Grasp 0.037 mm, 0.111 deg.
+SFP rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SFP rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.

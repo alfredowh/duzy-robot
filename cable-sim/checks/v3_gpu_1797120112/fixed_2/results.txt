@@ -1,0 +1,30 @@
+Wrist CNN device: cuda, weights: /home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/correction_data/wrist-1797117674-19640/results
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board [0.0, 0.0, 0.0]
+SC initial holder edge support: 98.4%
+SFP RGB edge support: holder 98.6%, plug 92.4%
+SFP holder error: 0.081 mm, 0.185 deg
+SFP plug error: 0.918 mm, 3.495 deg
+SFP grasp error: 1.950 mm, 3.495 deg
+SFP grasp check: 1.67 mm, 3.01 deg, jaw gap 14.58 mm
+SFP extraction along holder axis: 64.9 mm
+SFP wrist 0: dx -0.441 dy -1.637 mm, yaw -0.124 deg
+SFP wrist 1: dx -0.187 dy -0.201 mm, yaw -0.117 deg
+SFP wrist 2: dx 0.127 dy -0.065 mm, yaw -0.049 deg
+SFP skipped: TCP tracking limit at -4 mm, lag [-0.31856131  0.88636888  4.0377354 ] mm
+SFP after release: depth -0.01 mm, lateral error 0.41 mm
+SC RGB edge support: holder 98.4%, plug 87.7%
+SC holder error: 0.043 mm, 0.035 deg
+SC plug error: 0.590 mm, 0.362 deg
+SC grasp error: 0.631 mm, 0.362 deg
+SC grasp check: 0.63 mm, 0.37 deg, jaw gap 9.90 mm
+SC extraction along holder axis: 65.1 mm
+SC wrist 0: dx 0.845 dy -2.637 mm, yaw 0.182 deg
+SC wrist 1: dx 0.731 dy -0.372 mm, yaw -0.004 deg
+SC wrist 2: dx -0.028 dy -0.075 mm, yaw -0.025 deg
+SC skipped: TCP tracking limit at -8 mm, lag [0.13017312 2.07733674 3.66632782] mm
+SC after release: depth 2.12 mm, lateral error 1.01 mm
+SFP final: not seated, depth -0.01 mm, lateral 0.41 mm, angle 3.14 deg
+SC final: not seated, depth 2.12 mm, lateral 1.01 mm, angle 2.15 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.430 mm, height 14.266 mm, yaw -0.095 deg
+SC before descent: lateral 0.484 mm, height 15.236 mm, yaw -0.183 deg
