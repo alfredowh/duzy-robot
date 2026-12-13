@@ -16,6 +16,7 @@ d = (dx, dy) mm moves the tip onto the socket axis; phi (rotation vector, deg) t
 orientation. Applying both gives the aligned plug at the same height. The height above the mouth is an extra output.
 """
 import math
+import os
 
 import cv2
 import numpy as np
@@ -58,6 +59,10 @@ OPEN_FRAME = {"SFP": 40, "SC": 420}                      # a recorded frame with
 # mode: "insert" (plug in the gripper, put it in) or "pick" (plug seated in the target, gripper open above it: take it out).
 # Labels are the same in both modes: the correction that brings the plug (held, or where it would be if grasped now) onto
 # the target's axis, in the target's socket axes.
+# run B: each part moves on its own relative to the board, about its centre: up to (mm in x/y, yaw deg, tilt deg).
+# Off by default; FUSION_PART_JITTER="10,5,2" (fusion_generate.py --part-jitter) switches it on.
+PART_JITTER = tuple(float(v) for v in os.environ.get("FUSION_PART_JITTER", "0,0,0").split(","))
+PARTS = {("port", "SFP"): "PortA_NIC", ("port", "SC"): "PortB_SC", ("holder", "SFP"): "SFPPark", ("holder", "SC"): "SCPark"}
 TASKS = {("port", "insert"): 0.35, ("holder", "insert"): 0.25, ("holder", "pick"): 0.25, ("port", "pick"): 0.15}
 CAGE_HALF = (7.6, 6.2)     # mm, SFP cage opening half sizes (cage A measured from the CAD)
 CAGE_A_CENTRE = (-0.65, 0.0)
@@ -353,7 +358,9 @@ class FusionScene:
         self.window_q = [self.arm.angles(self.frames_np[k][self.i_world], [self.frames_np[k][i] for i in idx])
                          for k in self.window]
         ref = s.reference
-        self.hand_to_link6 = np.linalg.inv(ref["WSG50"]) @ ref["link6"]   # rigid flange: link6 = WSG50 @ this
+        # the arm links are stored relative to the arm mount prim, the gripper in world: bring link6 to world first
+        self.arm_mount = frame(self.m.bodies["link6"].GetPrim().GetParent())
+        self.hand_to_link6 = np.linalg.inv(ref["WSG50"]) @ self.arm_mount @ ref["link6"]   # rigid flange (world): link6 = WSG50 @ this
         # jaw closing axis in tool (TCP) axes, from the reference grasp
         ref = s.reference
         tool = ref["WSG50"] @ s.housing_tool
@@ -390,8 +397,42 @@ class FusionScene:
 
     def task_frame(self):
         if self.target == "holder":
-            return self.board @ self.holder_rim0
-        return self.socket_frame()
+            return getattr(self, "part_delta", {}).get(("holder", self.plug), np.eye(4)) @ self.board @ self.holder_rim0
+        return self.socket_frame()   # the port prims carry their own part offset
+
+    def _jitter_parts(self, rng):
+        """run B: move each part (NIC holder with Port A, SC port, both start holders) on its own, about its centre.
+        The offset is the outermost local op of the part prim, so everything on the part (cages, mouth frames) follows."""
+        mm, yaw, tilt = PART_JITTER
+        if not hasattr(self, "part_ops"):
+            self.part_ops, self.part_delta = {}, {}
+            if not any(PART_JITTER):
+                return {}
+            for key, name in PARTS.items():
+                prim = self.m.stage.GetPrimAtPath("/World/Station/Baseplate/" + name)
+                xf = UsdGeom.Xformable(prim)
+                op = xf.AddTransformOp(opSuffix="partJitter")
+                xf.SetXformOpOrder([op] + [o for o in xf.GetOrderedXformOps() if o.GetOpName() != op.GetOpName()])
+                self.part_ops[key] = (prim, op)
+        if not self.part_ops:
+            return {}
+        cache = UsdGeom.BBoxCache(0, ["default", "render"])
+        out = {}
+        for key, (prim, op) in self.part_ops.items():
+            op.Set(Gf.Matrix4d(np.eye(4).tolist()))
+            parent = frame(prim.GetParent())
+            b = cache.ComputeWorldBound(prim).ComputeAlignedRange()
+            c = np.array((b.GetMin() + b.GetMax()) / 2)
+            self._part_centre0 = getattr(self, "_part_centre0", {})
+            self._part_centre0[key] = c
+            v = rng.uniform(-1, 1, 5) * [mm, mm, tilt, tilt, yaw]
+            R = pose([0, 0, 0], [v[2], v[3], v[4]])
+            Dw = pose([v[0], v[1], 0]) @ pose(c * 1000) @ R @ pose(-c * 1000)   # world: turn about the centre, then shift
+            op.Set(Gf.Matrix4d((np.linalg.inv(parent) @ Dw @ parent).T.tolist()))
+            self.part_delta[key] = Dw
+            out[PARTS[key]] = np.round(v, 3).tolist()
+            cache.Clear()
+        return out
 
     # ---- per group: board, cameras, grasp, label, tape
     def randomize(self, rng):
@@ -400,6 +441,7 @@ class FusionScene:
         yaw, bx, by = (c + rng.uniform(*BOARD_RANGE[k]) for c, k in ((cyaw, "yaw"), (cx, "x"), (cy, "y")))
         self.board = pose([bx, by, 0], [0, 0, yaw])
         self.station_op.Set(Gf.Matrix4d((self.board @ self.station_scale).T.tolist()))
+        parts = self._jitter_parts(rng)
         keys = list(TASKS)
         self.set_task(*keys[rng.choice(len(keys), p=np.array([TASKS[k] for k in keys]))])
         j = rng.uniform(-1, 1, 6)
@@ -427,7 +469,7 @@ class FusionScene:
             gl.glPixelStorei(gl.GL_UNPACK_ALIGNMENT, 1)
             gl.glTexSubImage2D(gl.GL_TEXTURE_2D, 0, 0, 0, t.shape[1], t.shape[0], gl.GL_RGB, gl.GL_UNSIGNED_BYTE, t)
         self._set_extra("tape", self.board_prim, self._tape_list(rng) if rng.random() < 0.85 else None)
-        return dict(board_mm_deg=[bx, by, yaw], cam1_jitter=(j * [*[CAM1_JITTER[0] * 1000] * 3, *[CAM1_JITTER[1]] * 3]).round(3).tolist(),
+        return dict(board_mm_deg=[bx, by, yaw], parts=parts, task=[self.target, self.mode], cam1_jitter=(j * [*[CAM1_JITTER[0] * 1000] * 3, *[CAM1_JITTER[1]] * 3]).round(3).tolist(),
                     cam2_mount=(mt * [*[CAM2_MOUNT[0]] * 3, *[CAM2_MOUNT[1]] * 3]).round(3).tolist(),
                     grip_rotvec_deg=np.degrees(rv).round(3).tolist(), grip_mm=(np.asarray(shift)).round(3).tolist())
 
@@ -569,11 +611,11 @@ class FusionScene:
         k = self.window[j]
         F = self.frames_np[k]
         ref = s.reference
-        q, pos_err, ang_err = self._ik(F[self.i_world], hand @ self.hand_to_link6, j)
+        q, pos_err, ang_err = self._ik(F[self.i_world], np.linalg.inv(self.arm_mount) @ hand @ self.hand_to_link6, j)
         links = self.arm.fk(F[self.i_world], q)
         for name, L in zip(arm_ik.LINKS, links):
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(L.T.tolist()))
-        hand_ik = links[-1] @ np.linalg.inv(self.hand_to_link6)
+        hand_ik = self.arm_mount @ links[-1] @ np.linalg.inv(self.hand_to_link6)
         for name in ("WSG50", "LeftJaw", "RightJaw"):
             if pick and name != "WSG50":   # open fingers
                 M_j = hand_ik @ self.open_jaw[name]
@@ -581,7 +623,15 @@ class FusionScene:
                 M_j = hand_ik @ np.linalg.inv(ref["WSG50"]) @ ref[name]
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(M_j.T.tolist()))
         s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug]).T.tolist()))
-        s.ops[self.other].Set(Gf.Matrix4d((self.board @ s.reference[self.other]).T.tolist()))
+        other = self.board @ s.reference[self.other]
+        if getattr(self, "part_delta", None):   # the other plug sits in its holder or its port: it moves with that part
+            here = [k for k in self.part_delta if k[1] == ("SC" if self.plug == "SFP" else "SFP")]
+            if here:
+                cent = {k: self.part_delta[k] for k in here}
+                # nearest part by the plug position before the offsets (holder vs port of the other plug)
+                near = min(cent, key=lambda q: np.linalg.norm(self._part_centre0.get(q, other[:3, 3]) - other[:3, 3]))
+                other = self.part_delta[near] @ other
+        s.ops[self.other].Set(Gf.Matrix4d(other.T.tolist()))
         if cable and rng is not None and rng.random() < 0.85:
             self._set_extra("cable", self.world_prim, self._cable_list(rng, shift @ s.reference[s.plug]))
         else:
@@ -590,7 +640,7 @@ class FusionScene:
         nominal_tip = hand @ np.linalg.inv(s.reference["WSG50"]) @ np.linalg.inv(s.inv_tip)
         return dict(d_mm=(-M[:2, 3] * 1000).tolist(), phi_deg=(-np.degrees(Rot.from_matrix(M[:3, :3]).as_rotvec())).tolist(),
                     height_mm=float(M[2, 3] * 1000), frame=int(k), ik_err_mm=pos_err * 1000, ik_err_deg=math.degrees(ang_err),
-                    q_deg=np.degrees(q).round(3).tolist(),
+                    q_deg=np.degrees(q).round(3).tolist(), hand=hand_ik, hand_wanted=hand,
                     nominal_tip=nominal_tip[:3, 3])
 
     # ---- lighting

@@ -184,6 +184,7 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
     base = fr.frame(sc.m.stage.GetPrimAtPath("/World/Cell/UF850/Arm"))
     data = {"board_centre_vs_model": list(board_centre), "frame": "robot base (state()['tcp_pose']); tool = TCP",
             "note": "socket z points out of the socket; network d/phi are in these socket axes about the plug tip"}
+    rep = {}
     for plug, target in (("SFP", "port"), ("SC", "port"), ("SFP", "holder"), ("SC", "holder")):
         sc.prepare(plug)
         sc.set_task(target, "insert")
@@ -191,16 +192,17 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
         rim = sc.s.rim                                  # the socket frame the labels use (turned, FLIP_ABOUT_AXIS_DEG)
         S = np.linalg.inv(base) @ rim
         sc.slip = sc.nominal_slip()
-        sc.place([0, 0, 0], [0, 0, 0], None, cable=False)   # seated, nominal (measured) grasp, the turned approach included
-        tool = fr.frame(sc.m.stage.GetPrimAtPath(sc.m.bodies_path["WSG50"])) @ sc.s.housing_tool if hasattr(sc.m, "bodies_path") \
-            else np.array(sc.m.bodies["WSG50"].ComputeLocalToWorldTransform(0)).T @ sc.s.housing_tool
-        tip = fr.frame(sc.s.tip)
+        lab = sc.place([0, 0, 0], [0, 0, 0], None, cable=False)   # seated, nominal (measured) grasp, the turned approach included
+        tool = lab["hand_wanted"] @ sc.s.housing_tool      # TCP of the wanted gripper pose (independent of the IK result)
+        tip = fr.frame(sc.s.tip)                         # the plug is placed exactly (it does not depend on the arm)
+        rep[key] = dict(ik_err_mm=round(lab["ik_err_mm"], 3))
         tool_tip = np.linalg.inv(tool) @ tip
         data[key] = {"base_R_socket": S[:3, :3].round(6).tolist(), "base_p_socket_m": S[:3, 3].round(5).tolist(),
                       "tool_p_tip_m": tool_tip[:3, 3].round(5).tolist(),
                       "base_R_tool_seated": (np.linalg.inv(base) @ tool)[:3, :3].round(6).tolist(),
                       "socket_z_in_base": S[:3, 2].round(4).tolist()}
     open(out, "w").write(json.dumps(data, indent=1))
+    print("export IK at the seated pose:", rep)
     return data
 
 

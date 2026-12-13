@@ -75,11 +75,13 @@ def main():
     p.add_argument("--cam1-calibration", help="cam1 calibration JSON (format of overhead_camera_calibration.json)")
     p.add_argument("--board-centre", default="0,0,0", help="measured board pose vs the model: x_mm,y_mm,yaw_deg")
     p.add_argument("--min-free-gb", type=float, default=2.0, help="stop when the disk has less free space")
+    p.add_argument("--part-jitter", default="0,0,0", help="run B: per-part offsets mm,yaw_deg,tilt_deg (e.g. 10,5,2)")
     a = p.parse_args()
     if a.gpu:
         os.environ["LIBGL_ALWAYS_SOFTWARE"] = "0"
     a.out.mkdir(parents=True, exist_ok=False)
     (a.out / "settings.json").write_text(json.dumps({**vars(a), "out": str(a.out)}, indent=2))
+    os.environ["FUSION_PART_JITTER"] = a.part_jitter   # read by fusion_render in the workers
     jobs = []
     for plug in a.plugs:
         n = max(1, min(a.workers, a.groups))
