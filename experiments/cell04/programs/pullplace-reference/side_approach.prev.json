@@ -1,0 +1,58 @@
+{
+ "note": "side approach to port 2 (Port A), owner BB 2026-12-12 ~22:30: retreat from lift_up, reorient the wrist in free space at x 450 mm, go above lin_pre_insert, then a vertical move_l down to lin_pre_insert; replaces lift_up -> align_j6 -> lin_pre_insert, whose joint path swings the gripper tip to x 790 mm over the NIC bracket (collision, pedal STOP 22:20:41). Joints from a numeric IK on the sim-world FK (code/sim/world, URDF + tcp_offset 0.174 m; FK vs controller 1-11 mm at the key poses); swept TCP x <= 629 mm on every joint segment.",
+ "via": [
+  {
+   "name": "side_w1_retreat",
+   "joints": [
+    0.14778110466149055,
+    0.24025557571916237,
+    -0.6276205371255629,
+    -3.110324823976429,
+    0.3695205293029483,
+    1.6155570071408678
+   ],
+   "tcp_fk_mm": [
+    450.0,
+    70.0,
+    350.0
+   ]
+  },
+  {
+   "name": "side_w2_reorient",
+   "joints": [
+    -0.19011384911647947,
+    -0.28264801692105274,
+    -1.1189261314183367,
+    -5.769117906804119,
+    -1.2787093696179501,
+    5.434347914374542
+   ],
+   "tcp_fk_mm": [
+    450.0,
+    40.0,
+    350.0
+   ]
+  },
+  {
+   "name": "side_v_above_pre_insert",
+   "joints": [
+    -0.1480346701003126,
+    -0.7273082102003107,
+    -1.6814490052386135,
+    -5.764832745121215,
+    -1.3650374520098605,
+    5.523821833790206
+   ],
+   "tcp_fk_mm": [
+    620.0,
+    37.0,
+    317.0
+   ]
+  }
+ ],
+ "then": {
+  "vertical_move_l_to": "lin_pre_insert",
+  "speed_m_s": 0.01,
+  "continue": "replay.py --from-pose lin_pre_insert"
+ }
+}

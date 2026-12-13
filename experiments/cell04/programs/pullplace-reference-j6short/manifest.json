@@ -1,0 +1,341 @@
+{
+  "run": "2026-12-12-16-teach-run5",
+  "written": "2026-12-12T17:57:23.359+01:00",
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 2365,
+      "sha256": "e830a4be445968a6feb37b06e11b319356f9f048c4e88ec4857fb92afab76c13"
+    },
+    {
+      "file": "code/VERSION.txt",
+      "bytes": 189,
+      "sha256": "9fbc7d20c0baff0ca08021f92e80bccc55620c793de40f7c7615ac7c224117d5"
+    },
+    {
+      "file": "code/joint_jog_log.py",
+      "bytes": 18794,
+      "sha256": "c04fb8b269a92a0d4a7a8b66f98388c4e5137a6736adedcd45b21a9b0f5630aa"
+    },
+    {
+      "file": "code/replay.py",
+      "bytes": 38749,
+      "sha256": "c5776d1c292e36b4955af3bd2ea34258d4a946b560e205c8bf1c29a1d07a7686"
+    },
+    {
+      "file": "code/run_record.py",
+      "bytes": 5712,
+      "sha256": "0dfb625e7f9a770bc9916083787cc36f2d2fbdda73add4f516afe3ce2d7803d5"
+    },
+    {
+      "file": "code/teach_record.py",
+      "bytes": 24873,
+      "sha256": "01c25baef1f5f9e9b8b8e085c736d9406df3547a50bc9cbb2c676bb701d350b0"
+    },
+    {
+      "file": "frames/01_start_t0000002ms_cam1.jpg",
+      "bytes": 241519,
+      "sha256": "1ec6827770811dfed30d8a35045bea639de0b3b01b607aedea62d9a2b4283fc5"
+    },
+    {
+      "file": "frames/01_start_t0000002ms_cam2.jpg",
+      "bytes": 116003,
+      "sha256": "8fe90d30049ff986bbe5eb41879e5bef43a9e82f9cc5e45a6dd29853501ec4de"
+    },
+    {
+      "file": "frames/02_start_t0063717ms_cam1.jpg",
+      "bytes": 244058,
+      "sha256": "00ae824f9e919d17e2e2383ceb29e65b067c35452bcef7502d29a5dbe61123f5"
+    },
+    {
+      "file": "frames/02_start_t0063717ms_cam2.jpg",
+      "bytes": 105754,
+      "sha256": "a61e89ca34caf6f7c1f68b3be26e880bfcdc6f108948df338fcef95ec9142331"
+    },
+    {
+      "file": "frames/03_grip_open_t0074354ms_cam1.jpg",
+      "bytes": 242992,
+      "sha256": "3c7a7da166dcff3360aef6c04688fa29f500d59d673cf3b837a143e8f9eb2b15"
+    },
+    {
+      "file": "frames/03_grip_open_t0074354ms_cam2.jpg",
+      "bytes": 104087,
+      "sha256": "12a0cdc55187de9dd9f32a549c806cc45f3d43f325d44acf68fd50d46b2cbdeb"
+    },
+    {
+      "file": "frames/04_grip_move_t0086783ms_cam1.jpg",
+      "bytes": 242751,
+      "sha256": "34ea5d4d9906826a264e354692dbd16515cdc19c7503248fd51c47079d94fcf7"
+    },
+    {
+      "file": "frames/04_grip_move_t0086783ms_cam2.jpg",
+      "bytes": 106317,
+      "sha256": "fbadd4c6f492dd86719b09eb1317c13cc84df8cd0d3b5c55b0fde6740489451c"
+    },
+    {
+      "file": "frames/05_pre_connector1_t0450675ms_cam1.jpg",
+      "bytes": 273343,
+      "sha256": "c5b75661e84c451798b9cb6c33f65df717512037a99dfcbf34ab8ddc8716b891"
+    },
+    {
+      "file": "frames/05_pre_connector1_t0450675ms_cam2.jpg",
+      "bytes": 133789,
+      "sha256": "8e32b43d426838f4212312f072dc890afe806c57672241c75fb6453f38ffedad"
+    },
+    {
+      "file": "frames/06_approach1_t0505522ms_cam1.jpg",
+      "bytes": 304167,
+      "sha256": "ab67c8a69f7e9b3bbbe3e9c4d0398d2e51fb2379e3d24446f6a874109c133a8f"
+    },
+    {
+      "file": "frames/06_approach1_t0505522ms_cam2.jpg",
+      "bytes": 98145,
+      "sha256": "1ba092391a1d58191747846e77523da2d48b0dfa13ffbce15bb58167131ba92a"
+    },
+    {
+      "file": "frames/07_grasp1_t0520857ms_cam1.jpg",
+      "bytes": 256358,
+      "sha256": "fa003f69bacd85edc79d6abeb3baeb84656aed7d4e5b3dbb00db4080d373cec5"
+    },
+    {
+      "file": "frames/07_grasp1_t0520857ms_cam2.jpg",
+      "bytes": 91132,
+      "sha256": "6472dc7a9a05042276cc7c4647fa3274c3bd2a19aeaddc12ce495c37bb37c928"
+    },
+    {
+      "file": "frames/08_grip_move_t0541172ms_cam1.jpg",
+      "bytes": 256789,
+      "sha256": "9fcea3757e073b9bb39a15fb5ca0aca2d31023c33b3e56f3ea92ca26fa6c5326"
+    },
+    {
+      "file": "frames/08_grip_move_t0541172ms_cam2.jpg",
+      "bytes": 90861,
+      "sha256": "48586541a08428e51c1b224ab62602d7d3d146121e5a788152a2e54efbd75aba"
+    },
+    {
+      "file": "frames/09_pull_out_t0584027ms_cam1.jpg",
+      "bytes": 257514,
+      "sha256": "5fc41bf28be27322c71149061358202e3f84d86ff212b99e26016f75455bde7d"
+    },
+    {
+      "file": "frames/09_pull_out_t0584027ms_cam2.jpg",
+      "bytes": 85179,
+      "sha256": "a25529fd2f20a0efc8149ab950f5a0344653d429baa05d2b4e7a4e86856c79f0"
+    },
+    {
+      "file": "frames/10_lift_up_t0616876ms_cam1.jpg",
+      "bytes": 272748,
+      "sha256": "c149b46aef87a75bb57b261985f2ab57e047cc39633b96d2b151afff7645d0b4"
+    },
+    {
+      "file": "frames/10_lift_up_t0616876ms_cam2.jpg",
+      "bytes": 104905,
+      "sha256": "1518afbdead3ef31c81ccbc1a3dad5f820532237e9c53f8cd59878ef77edcc67"
+    },
+    {
+      "file": "frames/11_align_j6_t0692998ms_cam1.jpg",
+      "bytes": 271324,
+      "sha256": "194f4d2adf2c259ef4b6af9f3f4ef2c571207ba4586f09b1c530c249d75eae9c"
+    },
+    {
+      "file": "frames/11_align_j6_t0692998ms_cam2.jpg",
+      "bytes": 123331,
+      "sha256": "8e652d54aa13659003900c9f758eb691a2664d48264f561a7dac0bef05dd191f"
+    },
+    {
+      "file": "frames/12_lin_pre_insert_t0755922ms_cam1.jpg",
+      "bytes": 269781,
+      "sha256": "d0f6373ad7c6218279a1c887ade0e4e7ef465c846f9d44713e0086f5e28c1911"
+    },
+    {
+      "file": "frames/12_lin_pre_insert_t0755922ms_cam2.jpg",
+      "bytes": 117717,
+      "sha256": "01f2d68752adb89f242f6fb62c76d52e32d5a2d002bb64a35738904944110266"
+    },
+    {
+      "file": "frames/13_lin_at_port2_t0822459ms_cam1.jpg",
+      "bytes": 254585,
+      "sha256": "45ce196d0c701f6a508da85a08b1d523994230bfd20988064ff4fc246442ad9f"
+    },
+    {
+      "file": "frames/13_lin_at_port2_t0822459ms_cam2.jpg",
+      "bytes": 105882,
+      "sha256": "ac3854981eebaca64823e67a67d5bcd7d569da2e931b56832f9b917c9236e93d"
+    },
+    {
+      "file": "frames/14_insert_t0940105ms_cam1.jpg",
+      "bytes": 266370,
+      "sha256": "6c7223dbfe135bf140d5e4ebd2af48f0ab5595b9c316f153a2c728fda7f6d8a9"
+    },
+    {
+      "file": "frames/14_insert_t0940105ms_cam2.jpg",
+      "bytes": 112179,
+      "sha256": "e3b6c7bd4bf1a77aca0b58703d4a24247dc1289ec0d8f04cbc9af799788dc9fc"
+    },
+    {
+      "file": "frames/15_insert_final_t0983821ms_cam1.jpg",
+      "bytes": 265412,
+      "sha256": "3748a5f061c3daa4fdbff934171e5ed3351d0626f24739c07c63793276054e54"
+    },
+    {
+      "file": "frames/15_insert_final_t0983821ms_cam2.jpg",
+      "bytes": 111176,
+      "sha256": "38ee2a5715f6774cc7389b0d06d805af9ded98217b6a4ad24d386d176a19e5f0"
+    },
+    {
+      "file": "frames/16_insert_deep_t1014156ms_cam1.jpg",
+      "bytes": 267290,
+      "sha256": "e753acdc18c5b915a7070ecc0fcb18923d06dfcc7e06834d375d0f4eb4c18931"
+    },
+    {
+      "file": "frames/16_insert_deep_t1014156ms_cam2.jpg",
+      "bytes": 114347,
+      "sha256": "eadc0a81a95e5068598651f5b129d0bfb5e4b20d92f8caebdf73299eb72d4da8"
+    },
+    {
+      "file": "frames/17_grip_move_t1039909ms_cam1.jpg",
+      "bytes": 266325,
+      "sha256": "2550d6df1a3f216cd78f16931a3dc67b22cee2539c783be191b2beb4fe9d4462"
+    },
+    {
+      "file": "frames/17_grip_move_t1039909ms_cam2.jpg",
+      "bytes": 114987,
+      "sha256": "2d35889b1e0889357e5c3bcf63b04089e8c514bf8e9348366ac2589559f719a5"
+    },
+    {
+      "file": "frames/18_lin_retreat_up_t1062110ms_cam1.jpg",
+      "bytes": 266372,
+      "sha256": "5d2a896fa22c22a5568e7f3dab6ef4efddeb7b1ab098fc2fdfdc90f3bc4b457b"
+    },
+    {
+      "file": "frames/18_lin_retreat_up_t1062110ms_cam2.jpg",
+      "bytes": 114365,
+      "sha256": "a3e1077dda501b5a1fa2b38f023b4fd061b9722535319da02d824f963da4b327"
+    },
+    {
+      "file": "frames/19_grip_move_t1083273ms_cam1.jpg",
+      "bytes": 266401,
+      "sha256": "a41f191511b16b62ce39d0670632acda90ed263d1ba79fd02f93d0e8c7421262"
+    },
+    {
+      "file": "frames/19_grip_move_t1083273ms_cam2.jpg",
+      "bytes": 114554,
+      "sha256": "127cadc340349bd4224b0b1b0e50d186a077ca525703e5266c5fe555f3f51f0a"
+    },
+    {
+      "file": "frames/20_regrasp_t1093090ms_cam1.jpg",
+      "bytes": 265604,
+      "sha256": "6dc3b6d60a4a1eb37d5ad084446062e882969d014f67d2702a98c1d144069b2f"
+    },
+    {
+      "file": "frames/20_regrasp_t1093090ms_cam2.jpg",
+      "bytes": 113258,
+      "sha256": "53eeb8a808f8add83f4d09379271561c3cd9a89fb34032ed2aa5bc0bad5400b7"
+    },
+    {
+      "file": "frames/21_press_1_t1129943ms_cam1.jpg",
+      "bytes": 266813,
+      "sha256": "a54b6ee3cf692374fa815f1a526a4233274242212cda12126883ea775cf1be7c"
+    },
+    {
+      "file": "frames/21_press_1_t1129943ms_cam2.jpg",
+      "bytes": 114146,
+      "sha256": "0886f7af9f28e1b6553743b69a7d17e362b891b8579b6b578d791ee4a312ad89"
+    },
+    {
+      "file": "frames/22_press_2_t1152808ms_cam1.jpg",
+      "bytes": 266774,
+      "sha256": "c50e23c33670862ca7578140bd7d9bdb7e05be0191e83ba3f7087e6ebbfdaa81"
+    },
+    {
+      "file": "frames/22_press_2_t1152808ms_cam2.jpg",
+      "bytes": 113971,
+      "sha256": "5a31fad3690aac16420ad90eb0b6e39408d6e49f5538d2d8469e3726ae8e122e"
+    },
+    {
+      "file": "frames/23_grip_move_t1155822ms_cam1.jpg",
+      "bytes": 267389,
+      "sha256": "a8c3387b3a8e84b36af01897640983164b902c1f7c9c6bd354c812baa8ca6c1a"
+    },
+    {
+      "file": "frames/23_grip_move_t1155822ms_cam2.jpg",
+      "bytes": 113908,
+      "sha256": "47bea053276a21d996b547509d1dabd3d05ced21f1711543003142bd22ea7be6"
+    },
+    {
+      "file": "frames/24_grip_move_t1215771ms_cam1.jpg",
+      "bytes": 268319,
+      "sha256": "3472ad7d2298230afa078c11d1cbae69930af2723c7dd79d89ef60410a566f05"
+    },
+    {
+      "file": "frames/24_grip_move_t1215771ms_cam2.jpg",
+      "bytes": 115526,
+      "sha256": "2206fcc809a1cba83a3952a178541b5accdf7a0e90e142ec28c16de5489ce5e6"
+    },
+    {
+      "file": "frames/25_press_3_t1263598ms_cam1.jpg",
+      "bytes": 266644,
+      "sha256": "0235efb17cc6a5d7c576b07f20fc7356b671c8ca2f499f0f2a8048621f2b4f0c"
+    },
+    {
+      "file": "frames/25_press_3_t1263598ms_cam2.jpg",
+      "bytes": 115694,
+      "sha256": "15cfe88bd62133f7d92ef169cf7ec5a34f1ac7be99439577b03c0fcce9292911"
+    },
+    {
+      "file": "frames/26_grip_move_t1282675ms_cam1.jpg",
+      "bytes": 265974,
+      "sha256": "48560d8b9a59f454036622ebc9ebfd2d96cef274e1aeb5750c91ad200890c8b9"
+    },
+    {
+      "file": "frames/26_grip_move_t1282675ms_cam2.jpg",
+      "bytes": 114896,
+      "sha256": "9e9efa50e3a9e67f5af167a1f1009682166064b53026a6640e88a219bca09a4e"
+    },
+    {
+      "file": "frames/27_release_t1288690ms_cam1.jpg",
+      "bytes": 266610,
+      "sha256": "be2967a8885c56b2d997bc53e60c64b3f94be4f6873588982bddcf86291270c4"
+    },
+    {
+      "file": "frames/27_release_t1288690ms_cam2.jpg",
+      "bytes": 114142,
+      "sha256": "d2d2b400dbfd5c6c4003fa3b1c9587994d4253cd01478e25f50c4460759d310e"
+    },
+    {
+      "file": "frames/28_lin_retreat_t1319543ms_cam1.jpg",
+      "bytes": 271587,
+      "sha256": "6eb3e67feb5d0f07b97bbea8384824108041d7ba0060bd8082be95d943a9f320"
+    },
+    {
+      "file": "frames/28_lin_retreat_t1319543ms_cam2.jpg",
+      "bytes": 115816,
+      "sha256": "6952042ca5d616eb276d59fcc1475b781b642f3d80c8b55e9951592bfca2ea03"
+    },
+    {
+      "file": "frames/29_end_t1336864ms_cam1.jpg",
+      "bytes": 272128,
+      "sha256": "3287e1d577b419992a0ec0ea8558b378cfc9e14a91537c679efcd37fb2869efe"
+    },
+    {
+      "file": "frames/29_end_t1336864ms_cam2.jpg",
+      "bytes": 114588,
+      "sha256": "2766081800c78acc32c5ab9505c7eb83ec09e9abc769480d3f39b0572d8bd2c2"
+    },
+    {
+      "file": "key_poses.json",
+      "bytes": 31822,
+      "sha256": "8768d4082afd32c268dfd81e5b2bd5dd3eda7e8d871243adcf0b58f95495be8d"
+    },
+    {
+      "file": "trajectory.csv",
+      "bytes": 2295079,
+      "sha256": "be50a4a34acaa7bea81993aed792c4688c095fdb4b1a5c6a728860b8e965385f"
+    },
+    {
+      "file": "trajectory.json",
+      "bytes": 7976281,
+      "sha256": "f7f964393e49f916b443dc5e8cf1ee615fcf0712d132edd3e0f9ea88e52255ce"
+    }
+  ]
+}

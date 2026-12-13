@@ -1,0 +1,5 @@
+local-only/
+__pycache__/
+.pytest_cache/
+*.pyc
+cell.env

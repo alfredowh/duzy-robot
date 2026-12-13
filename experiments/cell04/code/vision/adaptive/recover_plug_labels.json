@@ -1,0 +1,367 @@
+{
+ "what": "real cam1 stream frames (960x600) of the 2026-12-13 runs, labelled by eye (vision-servo, 2026-12-13) for recover_plug.py --eval-locate",
+ "label": "plug true = a lying (dropped) plug is visible; px = the metal body centre picked by eye (about +-8 px); arm_in_view = the gripper is in the frame (the recovery takes its cam1 frame at the hover, arm out of view)",
+ "distinct_drops": "the positives come from 3 drops only (batch-pull-0017 r2, cycle-pull-0022 r2-r3, cycle-pull-0038 r2) plus the arm-in-view frames of the same spots: the hit rate does not generalise",
+ "frames": [
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_1_approach1_i0.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_1_approach1_i1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_1_approach1_jacref.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_jac_approach1_mx.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_jac_approach1_my.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_jac_approach1_px.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_jac_approach1_py.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_mx.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_my.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_px.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_py.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_align_i0.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_jacref.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_release_0.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    610,
+    95
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view (leaning)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_seat_t1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0016/cam1/r1_0_home.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r1_0_home.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r1_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r1_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r1_3_put_back.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    617,
+    88
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r2_0_home.jpg",
+   "plug": true,
+   "arm_in_view": false,
+   "px": [
+    610,
+    155
+   ],
+   "note": "lying plug, arm out of view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0020/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0020/cam1/r1_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0020/cam1/r1_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r1_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r1_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r1_3_put_back.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    615,
+    152
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r2_0_hover.jpg",
+   "plug": true,
+   "arm_in_view": false,
+   "px": [
+    615,
+    155
+   ],
+   "note": "lying plug, arm out of view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r2_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r2_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r2_3_put_back.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r3_0_hover.jpg",
+   "plug": true,
+   "arm_in_view": false,
+   "px": [
+    615,
+    155
+   ],
+   "note": "lying plug, arm out of view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r3_1_approach1.jpg",
+   "plug": true,
+   "arm_in_view": false,
+   "px": [
+    615,
+    155
+   ],
+   "note": "lying plug, arm out of view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0032/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_3_put_back.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    617,
+    157
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r2_0_hover.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    615,
+    155
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r2_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0037/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/clear_approach_r1_1.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/clear_putback_r1_1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/clear_return_r1_1.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    620,
+    160
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_0_hover.jpg",
+   "plug": false,
+   "arm_in_view": false,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_1_approach1.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_2_lift_up.jpg",
+   "plug": false,
+   "arm_in_view": true,
+   "note": "no lying plug visible (in the holder, in the gripper, or none)"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_3_put_back.jpg",
+   "plug": true,
+   "arm_in_view": true,
+   "px": [
+    617,
+    150
+   ],
+   "note": "lying plug partly under / beside the fingers, arm in view"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r2_0_hover.jpg",
+   "plug": true,
+   "arm_in_view": false,
+   "px": [
+    612,
+    148
+   ],
+   "note": "lying plug, arm out of view"
+  }
+ ]
+}

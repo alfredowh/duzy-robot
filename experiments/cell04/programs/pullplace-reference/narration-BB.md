@@ -1,0 +1,110 @@
+# BB narration log, teach pullplace, 2026-12-12T14:32:45+01:00
+- 14:33:49 BB: the position given as start is stored as key pose 'start' (first pose of the program)
+- 14:36:29 BB: program = plug out of the LOWER slot, into the UPPER connector; camera views at every waypoint; report with RSE-like trajectory visualization AFTER teaching
+- 14:37:45 BB: go (freedrive on, recording)
+- 14:38:38 BB: point 1 = start of the route -> key pose 'start'
+- 14:39:14 BB: stage 2 = drive to point 2, lowering and approaching the connector -> key pose 'approach'
+- 14:40:29 BB: stage 3 = drive onto the connector (final approach) -> key pose 'lin_at_connector' (move_l in replay)
+- 14:41:17 BB: save next point (no name given) -> key pose 'lin_grasp' (assumed grasp position, move_l)
+- 14:41:27 BB: point 4 = levelling/aligning to the connector -> rename 'lin_grasp' to 'lin_align' after the run (before replay)
+- 14:41:44 BB: close -> key pose 'lin_grasp_pos' then gripper close
+- 14:42:11 BB: ok save -> key pose 'pull_out' (connector pulled out of the lower slot, move_l)
+- 14:42:16 BB: 'zaciśnięcie chwytaka' - the save was for the gripper closing; 'pull_out' was marked at the grasp pose (arm not moved) -> undone
+- 14:42:34 BB: now pulling the connector out of the port
+- 14:43:36 FINDING: after gripper close the cell left freedrive (mode ready); BB could not move the arm; freedrive(True) again by teach-rse at BB's request; Wi-Fi degraded (ping ~800 ms, sampling ~0.2 Hz). Position before the close = 'lin_grasp_pos' (mark 5)
+- 14:44:10 BB: pulled out, I am up -> key pose 'pull_out'
+- 14:44:36 BB: save this point -> key pose 'above_target'
+- 14:44:47 BB: this is the descent to the second (upper) port
+- 14:45:43 BB: driving to and inserting the connector into the second port
+- 14:46:10 BB: now the entry into the connector -> key pose 'lin_pre_insert' (pose before insertion)
+- 14:46:41 BB: THE CONNECTOR FELL OUT of the gripper (after lin_pre_insert, during the entry into port 2). Grip was 'c' (close, default force), measured 9.6 mm, grip_detected True
+- 14:47:10 BB: open the gripper and return by the reverse motion to home
+- 14:47:53 BB: return to the start position -> reverse move_j above_target, pull_out, approach, start at 0.2 rad/s (near-board poses skipped)
+- 14:51:34 BB: start pass 2 - the arm drives the taught points, freedrive to correct, BB says 'nadpisz punkt' to overwrite (teach_touchup.py)
+- 14:52:24 BB: jedz -> start kept (arm already there), move_j to approach
+- 14:52:43 BB: each time say which point we are at
+- 14:53:04 BB: jedz -> approach kept, move_l to lin_at_connector
+- 14:55:51 FINDING: move_l approach->lin_at_connector with J5 ~3 deg (wrist singularity) spun J4/J6, J6 reached 360 deg limit -> arm error stop (state 4). Tool now uses move_j when |J5|<10 deg; touch-up restarted (run 10 partial)
+- 14:56:13 BB: there was a break in work (cell/network down), BB knows. Ping no reply, port 5560 closed
+- 14:58:45 cell gateway back (was restarted, mode disabled); recover/enable at BB's order
+- 14:59:10 BB: jedz dalej, freedrive again -> start, approach kept; freedrive on at step 3 lin_at_connector
+- 14:59:58 BB: jedz dalej -> move_j to lin_at_connector
+- 15:00:28 BB: now correcting the grasp of the connector, freedrive on -> lin_at_connector kept, step 4 lin_grasp freedrive
+- 15:03:30 BB: back to the previous point -> freedrive off, move_j to lin_at_connector
+- 15:04:48 BB: save this point as the next one -> step 4 lin_grasp overwritten with the current pose
+- 15:05:31 BB: freedrive now (step 5 lin_grasp_pos)
+- 15:06:14 BB: save this as a new point -> step 5 lin_grasp_pos overwritten
+- 15:06:33 BB: close the gripper now -> gripper_move 0 mm 40 N (stronger than pass-1 default close, connector fell out then)
+- 15:06:49 BB: save this point as the gripper clamping point -> added pose 'lin_grip_closed'
+- 15:07:10 BB: now pulling the plug out (by hand, freedrive)
+- 15:07:37 BB: plug pulled out, save this point -> pull_out overwritten
+- 15:08:24 BB: I have moved up now -> added pose 'lift_up'
+- 15:08:47 BB: now moving over the upper connector, port no. 2
+- 15:09:32 BB: I am above the connector now, next point -> above_target overwritten
+- 15:10:14 BB: centring onto the connector, save -> lin_pre_insert overwritten
+- 15:10:50 BB: REMEMBER: the insertion move must be very precise, it must be executed very precisely
+- 15:12:00 BB: plug inserted, save as next point; next step moves the robot away from the connector -> added pose 'insert'
+- 15:12:43 BB: again another approach into the port -> the z=182 point renamed 'lin_back_off' (backed off, not inserted); waiting for the new insert
+- 15:13:13 BB: save, plug inserted into the port -> 'insert' read from the cell
+- 15:13:56 BB: open, but not fully -> gripper_move 25 mm 20 N
+- 15:14:25 BB: retreat from the connector, save -> 'lin_retreat' read from the cell
+- 15:14:50 BB: and now it goes to the start point -> last program step 'home' = start joints; touch-up finished, move_j to start
+- 15:15:30 BB: end the program -> move_j to home (= start)
+- 15:16:49 BB: ok jest (plug in lower slot, E-stop manned) -> replay stage A start..lin_grasp_pos
+- 15:17:39 replay stage A stopped at step 1 by a false force anomaly (estimated TCP force 55-86 N at rest = model offset). BB: run all points at once -> full replay, --force-limit 150 --force-jump 0
+- 15:19:56 smooth servo replay started from home (56.6 s)
+- 15:20:38 smooth servo replay stopped at t~17 s near lin_grasp_pos (z=-2.7 mm): estimated TCP force spiked to 7608 N as J5 crossed 0 (singular wrench estimate, not contact); servo timing fine (10 ms periods)
+- 15:21:45 BB: now up -> recover, move_j to pull_out (along the taught plug axis) at 0.1 rad/s, gripper open 25 mm
+- 16:21:14 pedal STOP test: KEY_B 16:20:21, STOP confirmed in 780 ms, lift move stopped, mode disabled; arm found at J4 -104.7 (moved by someone else before the test). BB: back to home
+- 16:22:48 pass 3 (refine pull-out and insert in freedrive) started from run 11; start kept
+- 16:23:25 BB: jedz -> move to approach
+- 16:24:03 BB: jedz -> approach kept, move to lin_at_connector
+- 16:24:36 pedal STOP at 16:24:05 (86 ms) during approach->lin_at_connector. BB: back to the previous point, I want to correct -> recover, move_j approach, freedrive on (step 3 lin_at_connector)
+- 17:04:43 BB: close the gripper now -> lin_at_connector and lin_grasp dropped, lin_grasp_pos = current (527,68,35 mm), gripper 0 mm 40 N
+- 17:05:13 BB: save this point -> lin_grip_closed overwritten
+- 17:06:47 BB: brake on -> freedrive off (arm holds)
+- 17:07:16 BB: brake off, continue free run -> recover, freedrive on
+- 17:20:03 BB: open the gripper -> gripper_open outside the touch-up steps (tool at step 8 pull_out)
+- 17:20:17 BB: close -> gripper_move 0 mm 40 N (outside touch-up steps)
+- 17:29:21 BB: I want to do run 5 in freedrive, first back to home -> touch-up pass 3 ended, move_j home
+- 17:32:44 E-stop released; recover; arm at J1 -222 J4 121 J6 146 (TCP -760,445,566): unwind to home per group at 0.15 rad/s
+- 17:34:35 unwind done, arm at home (ready)
+- 17:34:56 BB: start run 5, freedrive on -> go
+- 17:36:09 BB: save this point as the first of the run 5 trajectory -> 'start'
+- 17:36:19 BB: the gripper should be open -> gripper open (recorded event)
+- 17:36:38 gripper_open returned error 29 (axis blocked at full stroke, opened to 109.9 mm, not recorded) -> recorded as gripper_move 100 mm 20 N
+- 17:42:36 BB: save this as the second point of run 5 -> 'pre_connector1'
+- 17:43:31 BB: save this point -> 'approach1'
+- 17:43:46 BB: now the connector is between the fingers -> 'grasp1'
+- 17:44:06 BB: close -> gripper_move 0 mm 40 N
+- 17:44:26 BB: now the connector will be pulled out
+- 17:44:49 BB: pulled out -> 'pull_out'
+- 17:45:22 BB: save this point -> 'lift_up'
+- 17:46:38 BB: save this point, aligning the connector, rotation on J6 -> 'align_j6'
+- 17:47:41 BB: save this point -> 'lin_pre_insert'
+- 17:48:27 BB: save this point -> 'insert' (assumed)
+- 17:48:52 'insert' mark was rejected by the tool (garbled input); point stored as 'lin_at_port2' (724,115,171 mm: near port 2, above the pass-2 insert z=153)
+- 17:50:41 BB: save this point -> 'insert'
+- 17:51:33 BB: save this point -> 'insert_final'
+- 17:52:06 BB: save this point -> 'insert_deep'
+- 17:52:25 BB: open the gripper -> gripper_move 25 mm 20 N (partial, as pass 2)
+- 17:52:54 BB: save this point as the next one -> 'lin_retreat_up'
+- 17:53:08 BB: close the gripper -> gripper_move 0 mm 40 N
+- 17:53:25 gripper closed on the connector again (12.1 mm, grip True). BB: the current one is the next point -> 'regrasp'
+- 17:54:02 BB: save this point -> 'press_1'
+- 17:54:21 BB: save the point and open the gripper -> 'press_2', gripper_move 25 mm 20 N
+- 17:55:21 BB: close -> gripper_move 0 mm 40 N
+- 17:56:16 BB: save and go on -> 'press_3'
+- 17:56:41 BB: open the gripper and save the point -> gripper_move 25 mm 20 N, 'release'
+- 17:57:12 BB: save this point -> 'lin_retreat'
+- 17:57:22 BB: after this point it goes home = the first point, save it as the last -> recording ended; 'home' = copy of 'start' appended; 'lin_retreat_up2' (30 mm up from release) inserted before lin_retreat
+- 17:58:18 move_j to run-5 home (= start 390,57,364)
+- 17:58:53 BB: run the whole program -> replay run 5 key poses, lin 10 mm/s, insert 5 mm/s, force guard off
+- 17:59:02 BB: if I stop it, I want to correct positions (-> touch-up of run 5 from the stopped step)
+- 17:59:37 replay run 5 stopped at step 3 (move_j start->pre_connector1, J6 358 -> 94 = 264 deg turn) with robot state 5 / error at J6 144; recover
+- 17:59:52 BB: continue the run -> replay run 5 --from-pose pre_connector1
+- 18:02:19 replay stopped at insert (move_l 5 mm/s over 15 mm + 20 deg turn exceeded 17.3 s); grip at step 4 only 5.6 mm (taught 12.0), gripper now empty. BB: continue the motion through the points -> replay --from-pose insert
+- 18:03:14 replay stopped in lin_retreat by the joint envelope guard (J3 3 deg outside on a 300 mm move_l, false); envelope for move_l widened to 15 deg; resume --from-pose lin_retreat
+- 18:03:47 replay run 5 finished: lin_retreat, home reached
+- 18:04:48 BB: run the whole program again -> replay run 5, speed 0.15, lin 10 mm/s, insert 5 mm/s, move_l timeout now rotation-aware
+- 18:08:27 FULL replay of run 5 without a stop (run 2026-12-12-21-replay-run5): grasp 11.9 mm holding, insert + insert_final + insert_deep, open 25 mm, re-grasp empty (plug already seated), press, release, retreat, home (0.003 deg)
