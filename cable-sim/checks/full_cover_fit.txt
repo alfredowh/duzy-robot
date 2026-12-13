@@ -1,0 +1,10 @@
+FullCover, simulation and offline geometry checks
+
+Both stage entry points select FullCover on load. Bare, Catalog, Flush and FullCover switched both jaws together in an OpenUSD session. All tip triangles matched the installed STL coordinates to within 0.00002 mm. Each installed cell tip has a convex decomposition collider. Bare has no installed tip prim.
+
+The offline fit test used the visible CAD surfaces, without fasteners. The maximum measured depth of overlap on 36,495 rays through the cover was 0.00000 mm (0.20 mm grid). Projected rear-face and hardware triangle intersections also gave a maximum positive overlap of 0.00000 mm. The tip boss and both base pads touch the seating faces. The base pad sides also touch the guide shoulders at Y = ±13.50 mm. The centre recess has a 10.50 mm gap at Y = 0.01 mm, Z = -32 mm in the jaw frame. These results do not include manufacturing tolerances.
+
+Isaac Sim, insert_plugs.py, default FullCover variant, assisted grasps, cable disabled.
+SFP final: seated by pose, depth 40.22 mm, lateral 0.08 mm, angle 0.19 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.02 mm, angle 0.33 deg
+Physical mounting, latch engagement and retention were not tested.

@@ -1,0 +1,18 @@
+December 13, original WSG fingers with the contact tips removed.
+
+Offline OpenUSD check, both fingers in the cell and in the standalone gripper.
+Guide triangles match the catalog mesh.
+Finger body: 1,240 original triangles. Detached contact tip: 922 original triangles.
+The two sets together match all 2,162 original ForceSensor triangles.
+The cell has active guide and finger colliders. Both contact tips are inactive.
+
+Isaac Sim, insert_plugs.py, CAD targets, assisted grasp, cable disabled.
+SFP extraction along holder axis: 65.0 mm
+SFP before release: depth 40.00 mm, lateral error 0.01 mm
+SFP after release: depth 40.00 mm, lateral error 0.01 mm
+SC extraction along holder axis: 65.0 mm
+SC before release: depth 14.00 mm, lateral error 0.01 mm
+SC after release: depth 14.00 mm, lateral error 0.01 mm
+SFP final: seated by pose, depth 40.00 mm, lateral 0.01 mm, angle 0.00 deg
+SC final: seated by pose, depth 14.00 mm, lateral 0.01 mm, angle 0.00 deg
+Latch engagement, grip force and retention were not measured.
