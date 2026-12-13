@@ -26,10 +26,12 @@ From this directory, run the following commands. The first command needs Python 
 
 ```bash
 python build_scene.py
-~/isaacsim/python.sh render_scene.py
+~/isaacsim/python.sh render_scene.py --with-cable
 ```
 
-The renderer saves the [overhead board view](media/overhead.png). Use `--cell` for the cell overview and both mounted cameras.
+The still renderer uses RTX path tracing, 64 samples per pixel, six light bounces, and denoising. Use `--realtime` for a fast preview. For the same rendering method in the Isaac Sim viewport, select **RTX - Interactive (Path Tracing)**. The dome uses a 1K copy of an indoor lighting panorama from the local Isaac Sim installation. The panorama approximates indoor reflections. A patch from the board photo controls the roughness of the black plate. [Photo Studio 01 by Sergej Majboroda, CC0](https://polyhaven.com/a/photo_studio_01)
+
+The renderer saves the [overhead board view](media/overhead.png) and two views of the board at an angle. [Board overview](media/board_oblique.png) · [Board detail](media/board_detail.png). Use `--cell --with-cable` for the cell overview, the [jaw close-up](media/gripper_jaws.png), and both mounted cameras.
 
 ## Physics
 
@@ -72,7 +74,7 @@ To rebuild, render, and check the full cell, run these commands from this direct
 
 ```bash
 python build_cell.py
-~/isaacsim/python.sh render_scene.py --cell
+~/isaacsim/python.sh render_scene.py --cell --with-cable
 ~/isaacsim/python.sh check_cell.py
 ```
 
