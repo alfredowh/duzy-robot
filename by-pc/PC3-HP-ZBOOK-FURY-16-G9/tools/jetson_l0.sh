@@ -14,6 +14,11 @@
 # HEARTBEAT_S, L0_SRC.
 set -euo pipefail
 
+# ssh calls this script back as its SSH_ASKPASS (login without a terminal, e.g. Claude Code's `!`): a password box
+if [[ -n "${_JETSON_L0_ASKPASS:-}" ]]; then
+  exec zenity --password --title "Jetson login: ${1:-password}"
+fi
+
 JETSON=${JETSON:-corentinplumet@192.168.252.29}
 GATEWAY=${GATEWAY:-192.168.16.30:5560}   # the gateway's wired address on the Jetson (not 127.0.0.1: README_l0.md)
 L0_UDP=${L0_UDP:-0.0.0.0:5591}
@@ -33,7 +38,11 @@ remote() { ssh "${USE[@]}" "$JETSON" "$@"; }
 case "${1:-}" in
   login)
     if have_master; then echo "already connected to $JETSON"; exit 0; fi
-    ssh "${CM[@]}" -o ControlMaster=yes -o ControlPersist=8h -o ConnectTimeout=10 -fN "$JETSON"
+    if [[ ! -t 0 ]] && command -v zenity >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+      echo "no terminal here: the password box opens on the desktop"
+      export _JETSON_L0_ASKPASS=1 SSH_ASKPASS="$(realpath "$0")" SSH_ASKPASS_REQUIRE=force
+    fi
+    ssh -o NumberOfPasswordPrompts=1"${CM[@]}" -o ControlMaster=yes -o ControlPersist=8h -o ConnectTimeout=10 -fN "$JETSON"
     echo "connected to $JETSON for 8 h (the password is not kept; '$0 logout' closes it)"
     ;;
   logout)
