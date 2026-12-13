@@ -1,6 +1,7 @@
 """Render pre-contact wrist crops from recorded Isaac Sim grasps."""
 import argparse
 import csv
+import fcntl
 import json
 import os
 import shutil
@@ -14,9 +15,14 @@ import cv2
 import numpy as np
 from pxr import Gf, UsdGeom
 from scipy.spatial.transform import Rotation
+from gripper_frames import (CONTROLLER_FROM_REPAIRED_TCP, REPAIRED_TCP_FROM_CONTROLLER,
+                            housing_for_current_grasp)
 from camera_config import WRIST, load_calibration
 from sim_camera import ROOT, gl
 from vision_video import Motion
+from relative_servo import relative_label, apply_relative
+
+REL_FIELDS = "local_x_mm local_y_mm local_z_mm rx_deg ry_deg rz_deg".split()
 
 BASE = "/World/Station/Baseplate/"
 CROP = (384, 152, 256, 256)
@@ -51,9 +57,9 @@ class Samples:
         np.testing.assert_allclose([attr(f"k{i}") for i in range(1,5)], d, atol=1e-8)
         assert tuple(attr("imageSize")) == (1024, 768)
         self.camera = cam
-        self.tool_camera = np.array(cal["tool_from_camera"]["matrix"])
+        self.tool_camera = REPAIRED_TCP_FROM_CONTROLLER @ np.array(cal["tool_from_camera"]["matrix"])
         self.flip = np.diag([1,-1,-1,1])
-        self.housing_tool = pose([0,0,-75.5]) @ self.flip
+        self.housing_tool = pose([0,0,-75.5]) @ self.flip @ CONTROLLER_FROM_REPAIRED_TCP
         actual = np.linalg.inv(frame(m.bodies["WSG50"].GetPrim()) @ self.housing_tool) @ frame(cam) @ self.flip
         np.testing.assert_allclose(actual, self.tool_camera, atol=2e-6)
         self.lens_k, self.lens_d = k,d
@@ -91,10 +97,19 @@ class Samples:
         self.seated = np.eye(4)
         self.seated[:3,:3] = np.column_stack((x,np.cross(z,x),z))
         self.reference = dict(zip(m.bodies, m.frames[index].transpose(0,2,1)))
+        # Register the old grasp to the repaired housing. The fingers and plug keep their poses.
+        housing = self.reference["WSG50"]
+        repaired = housing_for_current_grasp(housing, m.jaw_center_x)
+        delta = repaired[:3, 3] - housing[:3, 3]
+        for name in ("WSG50", "link6"):
+            value = self.reference[name].copy()
+            value[:3, 3] += delta
+            self.reference[name] = value
+            self.ops[name].Set(Gf.Matrix4d(value.T.tolist()))
         self.inv_tip = np.linalg.inv(frame(self.tip))
         self.rel = self.inv_tip @ self.reference["WSG50"] @ self.housing_tool
 
-    def randomize(self, rng):
+    def randomize(self, rng, relative):
         # The parked plugs reset their USD transform stacks. Move the other one explicitly.
         yaw = rng.uniform(-12,12)
         bx = rng.uniform(-25,25)
@@ -116,8 +131,10 @@ class Samples:
         self.set_lens(k,d)
         mount = jitter([1.5,1.5,1.5,.65,.65,.65])
         self.camera_delta = pose(mount[:3],mount[3:])
-        grasp = jitter([.2,.9,1.2,1.6,.8,1.2])
-        self.tilt = jitter([.65,.65])
+        self.relative = relative
+        bounds = [.35,2.5,2.5,5.,4.,4.] if relative else [.2,.9,1.2,1.6,.8,1.2]
+        grasp = jitter(bounds)
+        self.tilt = jitter([.65,.65]) if not relative else np.zeros(2)
         light = [*rng.uniform(-1,1,2),rng.uniform(.45,1.5),0.]
         self.motion.cam.light_direction = light
         ambient = rng.uniform(.32,.68)
@@ -125,13 +142,29 @@ class Samples:
         self.domain = dict(board_mm_deg=[bx,by,yaw],strength=strength,K=k.tolist(),D=d.tolist(),
                            mount_mm_deg=mount.tolist(),grasp_mm_deg=grasp.tolist(),
                            tilt_deg=self.tilt.tolist(),light=light,ambient=ambient)
+        if relative:
+            self.domain.pop("tilt_deg")  # Tilt varies per image in the CSV.
         return pose(grasp[:3],grasp[3:])
 
-    def sample(self, rng, slip):
+    def sample(self, rng, slip, appearance=None, texture=False):
         span = rng.choice([.5,2.,7.], p=[.4,.3,.3])
         x,y = rng.uniform(-span,span,2)
         height = rng.uniform(5,25)
         yaw = rng.uniform(-4,4)
+        relative = getattr(self, "relative", False)
+        if relative:
+            # One grasp per group. Include both approach and near-aligned views.
+            span_deg = rng.choice([.5,2.,5.], p=[.35,.3,.35])
+            self.tilt = rng.uniform(-span_deg, span_deg, 2)
+            yaw = rng.uniform(-span_deg, span_deg)
+            height = rng.uniform(12,18)
+        if appearance is not None:
+            if rng.random() < .35:
+                x,y = rng.uniform(-.35,.35,2)
+                self.tilt = rng.uniform(-.35,.35,2)
+                yaw = rng.uniform(-.35,.35)
+                height = rng.uniform(14,16)
+            rng = appearance
         target = self.rim @ pose([x,y,height], [*self.tilt,yaw]) @ self.seated
         shift = target @ self.inv_tip
         hand = target @ self.rel @ slip @ np.linalg.inv(self.rel) @ self.inv_tip
@@ -151,6 +184,9 @@ class Samples:
         gl.glLightfv(gl.GL_LIGHT0, gl.GL_DIFFUSE, [rng.uniform(.36,.75)]*3+[1.])
         src = self.motion.cam.render(self.k @ np.linalg.inv(camera)[:3], self.size,
                                      clipping_range=self.motion.wrist.clipping_range)
+        if texture:
+            from wrist_layout import vary_background
+            src = vary_background(self,src,self.k @ np.linalg.inv(camera)[:3],rng)
         rgb = cv2.remap(src,self.map,None,cv2.INTER_LINEAR)
         rgb = cv2.GaussianBlur(rgb,(5,5),rng.uniform(.4,1.2))
         gain = rng.uniform(.87,1.45)*rng.uniform(.9,1.1,3)
@@ -166,12 +202,48 @@ class Samples:
                 yy,xx = np.ogrid[-128:128,-128:128]
                 mask = 1-rng.uniform(.1,.45)*np.clip((a*xx+b*yy+rng.uniform(-90,90))/65,0,1)
                 rgb = (rgb*mask[:,:,None]).astype(np.uint8)
-        return rgb, [*delta,-yaw,height,*tool_delta]
+        label = [*delta,-yaw,height,*tool_delta]
+        if relative:
+            grip = self.seated @ self.rel
+            virtual = tool @ np.linalg.inv(grip)
+            desired = self.rim @ pose([0,0,height]) @ self.seated
+            tip = frame(self.tip)
+            action = relative_label(virtual, tip, desired)
+            corrected = apply_relative(tool, grip, action) @ np.linalg.inv(tool) @ tip
+            np.testing.assert_allclose(corrected, desired, atol=1e-7)
+            label.extend([*action, *self.tilt])
+        return rgb, label
+
+
+def complete_group(folder, out, plug, group, split, randomize, relative):
+    try:
+        if randomize:
+            json.loads((folder/"domain.json").read_text())
+        with (folder/"labels.csv").open() as f:
+            rows = list(csv.reader(f))
+        if len(rows) != 20:
+            return False
+        for i, row in enumerate(rows):
+            path = folder/f"{i:02}.jpg"
+            if (row[:4] != [str(path.relative_to(out)), plug, split, str(group)]
+                    or len(row) != len(FIELDS) + (8 if relative else 0)
+                    or not np.isfinite(np.asarray(row[4:], dtype=float)).all()
+                    or not path.read_bytes().endswith(b"\xff\xd9")):
+                return False
+        return True
+    except (FileNotFoundError, ValueError, csv.Error):
+        return False
 
 
 def worker(args):
-    out, start, stop, seed, randomize, gpu = args
+    out, start, stop, seed, randomize, gpu, relative, resume, paired = args
     s = Samples()
+    if paired:
+        from wrist_layout import Layout, layout
+        fixtures = Layout(s.motion.stage)
+        # Exclude the arm chain. Its recorded joint poses do not follow a displaced gripper.
+        s.motion.cam.objects = [(p,k) for p,k in s.motion.cam.objects
+                                if "/UF850/Arm/" not in str(p.GetPath())]
     if gpu and not any(gpu_name in gl.glGetString(gl.GL_RENDERER).lower()
                        for gpu_name in (b"nvidia",b"geforce",b"quadro",b"tesla")):
         raise RuntimeError("No NVIDIA OpenGL renderer. Omit --gpu to use Mesa.")
@@ -183,6 +255,8 @@ def worker(args):
     for plug in ("SFP","SC"):
         if randomize:
             s.station.Set(Gf.Matrix4d(s.station_scale.T.tolist()))
+        if paired:
+            fixtures.reset()
         s.prepare(plug)
         s.base_rim = s.rim.copy()
         assert np.linalg.norm(s.base_rim[:3,3]) < .3, "Check the USD station scale"
@@ -191,19 +265,53 @@ def worker(args):
                 raise RuntimeError("Less than 10 GiB free")
             split = "test" if group%10==0 else "val" if group%10==1 else "train"
             folder = out/plug/f"{group:05}"
+            if resume and folder.is_dir() and complete_group(folder,out,plug,group,split,randomize,relative):
+                continue
             folder.mkdir(parents=True,exist_ok=True)
             rng = np.random.default_rng([seed, int(plug=="SC"),group])
             if randomize:
-                slip = s.randomize(rng)
+                if paired:
+                    fixtures.reset()
+                slip = s.randomize(rng, relative)
+                if paired:
+                    layouts = [layout(rng,rng.random()<.5),layout(rng)]
+                    s.domain["layouts"] = layouts
+                    s.domain["board_mm_deg"] = layouts[0]["board_mm_deg"]
                 (folder/"domain.json").write_text(json.dumps(s.domain,indent=2))
             else:
                 slip = pose(rng.uniform(-1,1,3)*[.15,.85,1.2], [0,0,rng.uniform(-1,1)])
             with (folder/"labels.csv").open("w") as f:
                 writer = csv.writer(f)
                 for i in range(20):
-                    rgb, label = s.sample(rng,slip)
+                    if paired:
+                        for retry in range(10):
+                            views = []
+                            pose_seed = [seed,int(plug=="SC"),group,i,5] + ([retry] if retry else [])
+                            for index,spec in enumerate(layouts):
+                                fixtures.apply(s,spec)
+                                view, action = s.sample(np.random.default_rng(pose_seed),slip,rng,
+                                                        texture=(index==1 or rng.random()<.25))
+                                if index:
+                                    np.testing.assert_allclose(action,label,atol=2e-4)
+                                else:
+                                    label = action
+                                views.append(view[48:240,32:224])
+                            rgb = np.hstack(views)
+                            # Test the actual encoded views before committing a pair.
+                            ok, encoded = cv2.imencode(".jpg",rgb[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,96])
+                            if not ok:
+                                raise IOError(folder)
+                            left,right = np.hsplit(cv2.imdecode(encoded,cv2.IMREAD_COLOR),2)
+                            if min(np.ptp(left),np.ptp(right))>30 and not np.array_equal(left,right):
+                                break
+                        else:
+                            raise RuntimeError(f"No valid paired observation in {folder}, sample {i}")
+                    else:
+                        rgb, label = s.sample(rng,slip)
                     path = folder/f"{i:02}.jpg"
-                    if not cv2.imwrite(str(path),rgb[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,96]):
+                    if paired:
+                        path.write_bytes(encoded.tobytes())
+                    elif not cv2.imwrite(str(path),rgb[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,96]):
                         raise IOError(path)
                     writer.writerow([path.relative_to(out),plug,split,group,*np.round(label,7)])
             if group%50==0:
@@ -217,19 +325,50 @@ if __name__ == "__main__":
     p.add_argument("--workers",type=int,default=6)
     p.add_argument("--seed",type=int,default=261212)
     p.add_argument("--randomize",action="store_true",help="Randomize the scene, grasp, camera and lighting.")
+    p.add_argument("--paired",action="store_true",help="v5 paired layouts with shared local action")
+    p.add_argument("--relative",action="store_true",help="Randomize grasp and tilt for relative wrist corrections.")
+    p.add_argument("--resume",action="store_true",help="Keep complete groups and rebuild partial groups with the same seed.")
     p.add_argument("--gpu",action="store_true",help="Require an NVIDIA EGL renderer.")
     a = p.parse_args()
+    if a.paired:
+        a.relative = True
+    if a.relative:
+        a.randomize = True
     if a.gpu:
         os.environ["LIBGL_ALWAYS_SOFTWARE"]="0"
     if min(a.workers,a.groups)<1:
         p.error("Use positive counts")
-    a.out.mkdir(parents=True,exist_ok=False)
-    (a.out/"settings.json").write_text(json.dumps(vars(a),default=str,indent=2))
+    if (a.out.parent.absolute() == ROOT / "correction_data" and (a.resume or not a.out.exists())
+            and a.out.parent.resolve() == Path("/mnt/Data/forgis_hackathon_2026/duzy-robot/cable-sim/correction_data")):
+        from move_data import relocate_corrections
+        relocate_corrections()
+    a.out = a.out.resolve()
+    print(f"Dataset directory: {a.out}",flush=True)
+    if a.out.exists() and not a.resume:
+        p.error(f"{a.out} exists. Add --resume with the same generation options.")
+    a.out.mkdir(parents=True,exist_ok=a.resume)
+    lock = (a.out/".generation.lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        p.error(f"A generator is already running in {a.out}")
+    settings = a.out/"settings.json"
+    if a.resume and settings.exists():
+        previous = json.loads(settings.read_text())
+        for key in ("seed","groups","randomize","relative","gpu","paired"):
+            if previous.get(key,False) != getattr(a,key):
+                p.error(f"{key} must match {settings}: {previous.get(key,False)}")
+        print("Resuming. Only incomplete groups will be rendered.",flush=True)
+    elif any(path != a.out/".generation.lock" for path in a.out.iterdir()):
+        p.error("Missing settings.json in a non-empty dataset")
+    else:
+        settings.write_text(json.dumps(vars(a),default=str,indent=2))
     bounds = np.linspace(0,a.groups,min(a.workers,a.groups)+1,dtype=int).tolist()
-    jobs = [(a.out,l,r,a.seed,a.randomize,a.gpu) for l,r in zip(bounds,bounds[1:])]
+    jobs = [(a.out,l,r,a.seed,a.randomize,a.gpu,a.relative,a.resume,a.paired) for l,r in zip(bounds,bounds[1:])]
     with ProcessPoolExecutor(a.workers) as pool:
         list(pool.map(worker,jobs))
-    with (a.out/"labels.csv").open("w") as f:
-        csv.writer(f).writerow(FIELDS)
+    with (a.out/"labels.csv.tmp").open("w") as f:
+        csv.writer(f).writerow(FIELDS + (REL_FIELDS + ["roll_deg","pitch_deg"] if a.relative else []))
         for path in sorted(a.out.glob("*/*/labels.csv")):
             f.write(path.read_text())
+    (a.out/"labels.csv.tmp").replace(a.out/"labels.csv")

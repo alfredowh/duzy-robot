@@ -1,0 +1,5 @@
+trial,board_x_mm,board_y_mm,board_yaw_deg,start_x_mm,start_y_mm,start_yaw_deg,plug,start_roll_deg,start_pitch_deg,corrections,predicted_xy_mm,pre_xy_mm,pre_yaw_deg,pre_roll_deg,pre_pitch_deg,pre_angle_deg,depth_mm,final_xy_mm,angle_deg,seated,stop
+fixed_1,0,0,0,-1.67,3.57,1.36,SFP,0,0,3,0.062,0.229,-0.007,0.010,-0.003,0.013,39.99,0.23,0.06,1,
+fixed_1,0,0,0,-1.67,3.57,1.36,SC,0,0,3,0.069,0.732,-0.233,0.601,0.375,0.747,2.22,1.56,0.38,0,"TCP tracking limit at -8 mm, lag [-0.05285149  2.04518101  3.42970698] mm"
+moved_1,-11.9,-20.48,7.02,-1.67,3.57,1.36,SFP,0,0,2,0.081,0.179,0.041,-0.313,0.535,0.621,39.93,0.17,0.67,1,
+moved_1,-11.9,-20.48,7.02,-1.67,3.57,1.36,SC,0,0,3,0.117,0.010,0.083,-0.021,-0.112,0.141,14.16,0.24,0.46,1,

@@ -8,6 +8,7 @@ from scipy.spatial.transform import Rotation as R
 
 from isaacsim import SimulationApp
 
+from gripper_frames import JAW_CENTER_X, housing_for_current_grasp, recorded_center
 from grasp import grasp_axes, pull_axis
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -19,15 +20,20 @@ parser.add_argument("--vision", type=Path, metavar="DIR", help="Pick from RGB. S
 parser.add_argument("--board", type=float, nargs=3, default=(0,0,0), metavar=("X_MM","Y_MM","YAW_DEG"),
                     help="Move the board and cable before a vision test.")
 parser.add_argument("--servo", action="store_true", help="Use the trained wrist CNN with --vision.")
+parser.add_argument("--sc-border-probe",type=Path, help="Diagnostic only: replace 24 left columns with a reference image strip")
+parser.add_argument("--sc-grasp-from", type=Path, help="Simulation diagnostic: impose SC hand-to-body transform from motion.npz.")
 parser.add_argument("--servo-device",choices=("cpu","cuda"),default="cpu",help="Device for wrist CNN inference.")
-parser.add_argument("--servo-weights",type=Path,help="Directory with the two jitter256 checkpoints.")
+parser.add_argument("--servo-weights",type=Path,help="Directory with the two relative256 or jitter256 checkpoints.")
+parser.add_argument("--approach-tilt", type=float, nargs=2, default=(0,0), metavar=("ROLL_DEG","PITCH_DEG"))
 parser.add_argument("--approach-error", type=float, nargs=3, default=(0,0,0), metavar=("X_MM","Y_MM","YAW_DEG"))
 args = parser.parse_args()
+if args.sc_grasp_from and (not args.servo or args.with_cable):
+    parser.error("--sc-grasp-from requires cable-off wrist servoing")
 if args.servo_weights and not args.servo:
     parser.error("--servo-weights requires --servo")
 if args.servo and not args.vision:
     parser.error("--servo requires --vision")
-if any(args.approach_error) and not args.servo:
+if (any(args.approach_error) or any(args.approach_tilt)) and not args.servo:
     parser.error("--approach-error requires --servo")
 if args.vision and (args.fit_only or args.video):
     parser.error("Use --vision alone. Use vision_video.py for its replay.")
@@ -144,7 +150,7 @@ class Arm:
         self.limits = np.deg2rad([[j.GetLowerLimitAttr().Get() for j in self.joints],
                                   [j.GetUpperLimitAttr().Get() for j in self.joints]])
         self.q = np.deg2rad([j.GetPrim().GetAttribute("state:angular:physics:position").Get() for j in self.joints])
-        self.tcp = translation([0,0,-.074])
+        self.tcp = np.linalg.solve(frame(TOOL), frame(TOOL+"/GraspTCP"))
         self.flange_tcp = np.linalg.inv(frame(ARM+"Arm/link6"))@frame(TOOL)@self.tcp
         for j in self.joints:
             drive = UsdPhysics.DriveAPI.Get(j.GetPrim(),"angular")
@@ -189,6 +195,16 @@ def hold(body):
     # The temporary joint models a known grasp after the fingers close.
     j = UsdPhysics.FixedJoint.Define(stage,"/World/DemoGrasp")
     local = np.linalg.inv(frame(TOOL))@frame(body)
+    if body == BASE+"ParkedSC" and args.sc_grasp_from:
+        # Change only the fixed joint. The controller never receives this transform.
+        with np.load(args.sc_grasp_from) as recording:
+            paths = list(recording["paths"])
+            index = next(int(i) for i,event in recording["events"]
+                         if event in ("SC / Ground truth insertion","SC / Wrist alignment"))
+            poses = recording["poses"][index].transpose(0,2,1)
+            housing = housing_for_current_grasp(poses[paths.index(TOOL)], recorded_center(recording))
+            local = np.linalg.solve(housing, poses[paths.index(body)])
+        print(f"SC imposed grasp from {args.sc_grasp_from}",flush=True)
     j.CreateBody0Rel().SetTargets([TOOL])
     j.CreateBody1Rel().SetTargets([body])
     j.CreateLocalPos0Attr(Gf.Vec3f(*local[:3,3]))
@@ -280,7 +296,7 @@ def attempt(arm,label):
     if pulled < .035:
         raise RuntimeError("Plug did not clear the holder.")
     if args.servo:
-        return servo.insert(arm,label,fit.holder,lambda: frame(TOOL)@arm.tcp,phase,args.approach_error)
+        return servo.insert(arm,label,fit.holder,lambda: frame(TOOL)@arm.tcp,phase,args.approach_error,args.approach_tilt)
     phase(label+" / Ground truth transfer")
     if vision:
         _,model,rim,goal,_ = geometry(label)
@@ -336,6 +352,13 @@ try:
         if args.servo:
             from wrist_servo import WristServo
             servo = WristServo(vision,args.servo_weights,args.servo_device)
+            if args.sc_border_probe:
+                from sim_camera import cv2
+                donor = cv2.imread(str(args.sc_border_probe))
+                if donor is None or donor.shape != (256,256,3):
+                    raise ValueError("Expected a 256x256 diagnostic crop")
+                servo.sc_border = donor[:,:24].copy()
+                print(f"SC diagnostic left 24 columns from {args.sc_border_probe}",flush=True)
             mode = "wrist CNN"
         print(f"Isaac Sim / RGB picks / assisted grasps / {mode} insertion / board {args.board}",flush=True)
     if args.video or args.vision:
@@ -385,7 +408,7 @@ try:
     sim.detach_stage()
     if args.vision:
         print(f"Camera, post or arm-to-socket contact pairs: {len(clearance_pairs)}", flush=True)
-        np.savez_compressed(args.vision/"motion.npz", poses=np.array(replay.frames),
+        np.savez_compressed(args.vision/"motion.npz", poses=np.array(replay.frames), jaw_center_x_m=JAW_CENTER_X,
                             paths=[str(b.GetPath()) for b in replay.bodies],
                             events=events, board=args.board, success=success, fps=24,
                             cable=args.with_cable, mast_size=MAST_SIZE, wrist_size=WRIST_SIZE)

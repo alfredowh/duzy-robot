@@ -34,8 +34,10 @@ def report(folder):
             tip = poses[int(index)-1,col].T @ np.linalg.inv(frame(body)) @ frame(model+"/Tip")
             delta = np.linalg.inv(frame(port)) @ tip
             angle = Rotation.from_matrix(delta[:3,:3] @ np.column_stack((x,np.cross(z,x),z)).T)
+            roll,pitch,_ = angle.as_euler("xyz",degrees=True)
             print(f"{label} before descent: lateral {np.linalg.norm(delta[:2,3])*1000:.3f} mm, "
-                  f"height {delta[2,3]*1000:.3f} mm, yaw {angle.as_euler('xyz',degrees=True)[2]:.3f} deg")
+                  f"height {delta[2,3]*1000:.3f} mm, yaw {angle.as_euler('xyz',degrees=True)[2]:.3f} deg, "
+                  f"roll {roll:.3f} deg, pitch {pitch:.3f} deg, total {angle.magnitude()*180/np.pi:.3f} deg")
 
 
 if __name__=="__main__":

@@ -3,7 +3,7 @@
     customLayerData = {
         dictionary cameraSettings = {
             dictionary Perspective = {
-                double3 position = (1.98, -0.19, 1.56)
+                double3 position = (1.65, 0.85, 1.56)
                 double3 target = (-0.07, -0.18, 0.16)
             }
             string boundCamera = "/World/Cell/CellView"
@@ -141,7 +141,7 @@ over "World"
         def Xform "Worktable"
         {
             quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
-            double3 xformOp:translate = (-0.09624999999999997, -0.19499999999999995, 0)
+            double3 xformOp:translate = (-0.15374999999999997, -0.0549999999999999, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def Cube "Apron0" (
@@ -334,7 +334,7 @@ over "World"
         def Xform "RobotBench"
         {
             quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
-            double3 xformOp:translate = (-0.05625000000000015, -0.16499999999999992, 0.015)
+            double3 xformOp:translate = (-0.11375000000000014, -0.02499999999999991, 0.015)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def Cube "Top" (
@@ -973,8 +973,8 @@ over "World"
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double size = 1
-                float3 xformOp:scale = (0.29, 0.03, 0.03)
-                double3 xformOp:translate = (0.03874999999999999, 0.14, 0.015)
+                float3 xformOp:scale = (0.03, 0.29, 0.03)
+                double3 xformOp:translate = (0.38625, -0.009999999999999953, 0.015)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -987,7 +987,7 @@ over "World"
                 float physxCollision:restOffset = 0
                 double size = 1
                 float3 xformOp:scale = (0.03, 0.03, 1.02)
-                double3 xformOp:translate = (0.09, 0.14, 0.54)
+                double3 xformOp:translate = (0.38625, -0.07231343459775898, 0.54)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -998,7 +998,7 @@ over "World"
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
                 float3 xformOp:scale = (0.0004, 0.006, 1.02)
-                double3 xformOp:translate = (0.0749, 0.14, 0.54)
+                double3 xformOp:translate = (0.37115, -0.07231343459775898, 0.54)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1009,7 +1009,7 @@ over "World"
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
                 float3 xformOp:scale = (0.006, 0.0004, 1.02)
-                double3 xformOp:translate = (0.09, 0.12490000000000001, 0.54)
+                double3 xformOp:translate = (0.38625, -0.08741343459775898, 0.54)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1019,8 +1019,8 @@ over "World"
             {
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
-                float3 xformOp:scale = (0.29, 0.0004, 0.006)
-                double3 xformOp:translate = (0.03874999999999999, 0.12490000000000001, 0.015)
+                float3 xformOp:scale = (0.0004, 0.29, 0.006)
+                double3 xformOp:translate = (0.37115, -0.009999999999999953, 0.015)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1031,7 +1031,7 @@ over "World"
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
                 float3 xformOp:scale = (0.0004, 0.006, 1.02)
-                double3 xformOp:translate = (0.1051, 0.14, 0.54)
+                double3 xformOp:translate = (0.40135, -0.07231343459775898, 0.54)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1042,7 +1042,7 @@ over "World"
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
                 float3 xformOp:scale = (0.006, 0.0004, 1.02)
-                double3 xformOp:translate = (0.09, 0.15510000000000002, 0.54)
+                double3 xformOp:translate = (0.38625, -0.057213434597758975, 0.54)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1052,8 +1052,8 @@ over "World"
             {
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
-                float3 xformOp:scale = (0.29, 0.0004, 0.006)
-                double3 xformOp:translate = (0.03874999999999999, 0.15510000000000002, 0.015)
+                float3 xformOp:scale = (0.0004, 0.29, 0.006)
+                double3 xformOp:translate = (0.40135, -0.009999999999999953, 0.015)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1063,8 +1063,8 @@ over "World"
             {
                 rel material:binding = </World/Cell/Looks/Dark>
                 double size = 1
-                float3 xformOp:scale = (0.29, 0.006, 0.0004)
-                double3 xformOp:translate = (0.03874999999999999, 0.14, 0.0301)
+                float3 xformOp:scale = (0.006, 0.29, 0.0004)
+                double3 xformOp:translate = (0.38625, -0.009999999999999953, 0.0301)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1076,8 +1076,8 @@ over "World"
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double size = 1
-                float3 xformOp:scale = (0.032, 0.026, 0.03)
-                double3 xformOp:translate = (0.059, 0.14, 0.045)
+                float3 xformOp:scale = (0.026, 0.032, 0.03)
+                double3 xformOp:translate = (0.38625, -0.10331343459775898, 0.045)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1091,7 +1091,7 @@ over "World"
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.005
-                double3 xformOp:translate = (0.059, 0.14, 0.061)
+                double3 xformOp:translate = (0.38625, -0.10331343459775898, 0.061)
                 uniform token[] xformOpOrder = ["xformOp:translate"]
             }
 
@@ -1103,8 +1103,8 @@ over "World"
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double size = 1
-                float3 xformOp:scale = (0.032, 0.026, 0.03)
-                double3 xformOp:translate = (0.121, 0.14, 0.045)
+                float3 xformOp:scale = (0.026, 0.032, 0.03)
+                double3 xformOp:translate = (0.38625, -0.04131343459775898, 0.045)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1118,7 +1118,7 @@ over "World"
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.005
-                double3 xformOp:translate = (0.121, 0.14, 0.061)
+                double3 xformOp:translate = (0.38625, -0.04131343459775898, 0.061)
                 uniform token[] xformOpOrder = ["xformOp:translate"]
             }
 
@@ -1131,7 +1131,7 @@ over "World"
                 float physxCollision:restOffset = 0
                 double size = 1
                 float3 xformOp:scale = (0.044, 0.045, 0.065)
-                double3 xformOp:translate = (0.09, 0.14, 0.913)
+                double3 xformOp:translate = (0.38625, -0.07231343459775898, 0.7326865011035698)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1143,8 +1143,8 @@ over "World"
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double size = 1
-                float3 xformOp:scale = (0.03, 0.115, 0.03)
-                double3 xformOp:translate = (0.09, 0.08400000000000002, 0.913)
+                float3 xformOp:scale = (0.04697363, 0.03, 0.03)
+                double3 xformOp:translate = (0.362763185444417, -0.07231343459775898, 0.7326865011035698)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             }
 
@@ -1153,9 +1153,9 @@ over "World"
             )
             {
                 uniform token basis = "catmullRom"
-                int[] curveVertexCounts = [10]
+                int[] curveVertexCounts = [8]
                 rel material:binding = </World/Cell/Looks/Rubber>
-                point3f[] points = [(0.09, 0.16, -0.54), (0.09, 0.16, -0.54), (0.108, 0.16, -0.02), (0.108, 0.16, 0.79), (0.108, 0.16, 1.04), (0.09, 0.14, 1.065), (0.09, 0.105, 1.04), (0.09, 0.065, 0.95), (0.09, 0.034, 0.91), (0.09, 0.034, 0.91)]
+                point3f[] points = [(0.40425, -0.052313436, -0.54), (0.40425, -0.052313436, -0.54), (0.40425, -0.052313436, -0.02), (0.40425, -0.052313436, 0.8326865), (0.38625, -0.072313435, 0.8526865), (0.33927637, -0.072313435, 0.7876865), (0.33927637, -0.072313435, 0.7326865), (0.33927637, -0.072313435, 0.7326865)]
                 uniform token type = "cubic"
                 float[] widths = [0.006] (
                     interpolation = "constant"
@@ -1166,13 +1166,13 @@ over "World"
                 prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
             )
             {
-                double height = 0.5203114451941261
+                double height = 0.52
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.003
                 token visibility = "invisible"
-                quatf xformOp:orient = (0.99985033, 0, 0.017299922, 0)
-                double3 xformOp:translate = (0.099, 0.16, -0.28)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:translate = (0.40425, -0.05231343459775897, -0.28)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
 
@@ -1180,13 +1180,13 @@ over "World"
                 prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
             )
             {
-                double height = 0.81
+                double height = 0.8526865011035698
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.003
                 token visibility = "invisible"
                 quatf xformOp:orient = (1, 0, 0, 0)
-                double3 xformOp:translate = (0.108, 0.16, 0.385)
+                double3 xformOp:translate = (0.40425, -0.05231343459775897, 0.4063432505517849)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
 
@@ -1194,13 +1194,13 @@ over "World"
                 prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
             )
             {
-                double height = 0.25
+                double height = 0.03352610922848044
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.003
                 token visibility = "invisible"
-                quatf xformOp:orient = (1, 0, 0, 0)
-                double3 xformOp:translate = (0.108, 0.16, 0.915)
+                quatf xformOp:orient = (0.89346236, 0.3338417, -0.30045754, 0)
+                double3 xformOp:translate = (0.39525, -0.062313434597758975, 0.8426865011035698)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
 
@@ -1208,13 +1208,13 @@ over "World"
                 prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
             )
             {
-                double height = 0.03672873534441385
+                double height = 0.08019676946033034
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.003
                 token visibility = "invisible"
-                quatf xformOp:orient = (0.9166968, 0.29700813, -0.2673073, 0)
-                double3 xformOp:translate = (0.099, 0.15000000000000002, 1.0525)
+                quatf xformOp:orient = (0.30780962, -0, -0.95144796, 0)
+                double3 xformOp:translate = (0.362763185444417, -0.07231343459775898, 0.8201865011035698)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
 
@@ -1222,48 +1222,20 @@ over "World"
                 prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
             )
             {
-                double height = 0.043011626335213084
+                double height = 0.05500000000000005
                 float physxCollision:contactOffset = 0.00005
                 float physxCollision:restOffset = 0
                 double radius = 0.003
                 token visibility = "invisible"
-                quatf xformOp:orient = (0.45758158, 0.88916767, 0, -0)
-                double3 xformOp:translate = (0.09, 0.12250000000000001, 1.0525)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-            }
-
-            def Capsule "SignalCableCollision5" (
-                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
-            )
-            {
-                double height = 0.09848857801796113
-                float physxCollision:contactOffset = 0.00005
-                float physxCollision:restOffset = 0
-                double radius = 0.003
-                token visibility = "invisible"
-                quatf xformOp:orient = (0.20759149, 0.97821563, 0, -0)
-                double3 xformOp:translate = (0.09, 0.08500000000000002, 0.995)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-            }
-
-            def Capsule "SignalCableCollision6" (
-                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
-            )
-            {
-                double height = 0.05060632371551992
-                float physxCollision:contactOffset = 0.00005
-                float physxCollision:restOffset = 0
-                double radius = 0.003
-                token visibility = "invisible"
-                quatf xformOp:orient = (0.32371667, 0.94615406, 0, -0)
-                double3 xformOp:translate = (0.09, 0.049500000000000016, 0.9299999999999999)
+                quatf xformOp:orient = (6.123234e-17, 0, 1, 0)
+                double3 xformOp:translate = (0.339276370888834, -0.07231343459775898, 0.7601865011035698)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
 
             def Xform "Camera"
             {
-                quatf xformOp:orient = (0.012453566, -0.008545387, 0.13857527, 0.9902367)
-                double3 xformOp:translate = (0.0964630552022321, 0.09586931497984467, 0.4526828954809848)
+                quatf xformOp:orient = (0.6976137, 0.10094775, 0.08285343, 0.7044714)
+                double3 xformOp:translate = (0.32225965796731854, -0.07072221866463982, 0.6689377794442226)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
                 def Cube "Case" (
@@ -1307,28 +1279,49 @@ over "World"
                     uniform token[] xformOpOrder = ["xformOp:translate"]
                 }
 
-                def Camera "RGB"
+                def Camera "RGB" (
+                    prepend apiSchemas = ["OmniLensDistortionOpenCvPinholeAPI"]
+                )
                 {
                     float2 clippingRange = (0.012, 20)
                     float focalLength = 26
-                    float horizontalAperture = 36.56639
-                    float horizontalApertureOffset = -0.009522498
-                    float verticalAperture = 22.853994
-                    float verticalApertureOffset = 0.009522498
+                    float horizontalAperture = 37.107426
+                    float horizontalApertureOffset = 0.24885385
+                    token omni:lensdistortion:model = "opencvPinhole"
+                    float omni:lensdistortion:opencvPinhole:cx = 946.6239
+                    float omni:lensdistortion:opencvPinhole:cy = 603.75244
+                    float omni:lensdistortion:opencvPinhole:fx = 1345.2833
+                    float omni:lensdistortion:opencvPinhole:fy = 1346.4026
+                    int2 omni:lensdistortion:opencvPinhole:imageSize = (1920, 1200)
+                    float omni:lensdistortion:opencvPinhole:k1 = -0.09532618
+                    float omni:lensdistortion:opencvPinhole:k2 = 0.16817026
+                    float omni:lensdistortion:opencvPinhole:k3 = -0.14707597
+                    float omni:lensdistortion:opencvPinhole:k4 = 0
+                    float omni:lensdistortion:opencvPinhole:k5 = 0
+                    float omni:lensdistortion:opencvPinhole:k6 = 0
+                    float omni:lensdistortion:opencvPinhole:p1 = 0.00045911
+                    float omni:lensdistortion:opencvPinhole:p2 = 0.00148661
+                    float verticalAperture = 23.172861
+                    float verticalApertureOffset = 0.08211827
                     double3 xformOp:translate = (0, 0, -0.002)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
                 }
             }
         }
 
-        def "UF850"
+        def "UF850" (
+            variants = {
+                string fingerTips = "FullCover"
+            }
+            prepend variantSets = "fingerTips"
+        )
         {
             def Xform "Arm" (
                 prepend references = @./assets/nvidia/uf850/uf850.usd@
             )
             {
                 quatd xformOp:orient = (0.7071067690849304, 0, 0, 0.7071067690849304)
-                double3 xformOp:translate = (0.053749999999999964, -0.6649999999999999, 0.03)
+                double3 xformOp:translate = (-0.003750000000000031, -0.5249999999999999, 0.03)
 
                 over "link1"
                 {
@@ -1353,13 +1346,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.08062257748298551
+                        double height = 0.08062257748298553
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9980676, -0.021994457, -0.05811459, 0)
-                        double3 xformOp:translate = (-0.049165939029304995, -0.0027767677912768213, -0.1289999926090241)
+                        double3 xformOp:translate = (-0.04916593902930494, -0.0027767677912767796, -0.1289999926090241)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1367,13 +1360,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.07141428428542848
+                        double height = 0.07141428428542852
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9950367, 0.04090174, -0.09071393, 0)
-                        double3 xformOp:translate = (-0.06028835027521662, -0.00391341552774481, -0.05399999260902408)
+                        double3 xformOp:translate = (-0.06028835027521667, -0.003913415527744768, -0.05399999260902408)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1381,13 +1374,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.041231056256176624
+                        double height = 0.04123105625617665
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9925076, 0.043248553, 0.114272974, -0)
-                        double3 xformOp:translate = (-0.062058173429811736, -0.008589709573403076, 0.0010000073909759433)
+                        double3 xformOp:translate = (-0.06205817342981185, -0.008589709573403034, 0.0010000073909759433)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1462,13 +1455,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.06782329983125272
+                        double height = 0.06782329983125268
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.7136782, -0.01414956, 0.7003308, 0)
-                        double3 xformOp:translate = (0.024520510823956683, 0.061064792803151025, 0.010992560335066265)
+                        double3 xformOp:translate = (0.02452051082395673, 0.061064792803150914, 0.010992560335066279)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1476,13 +1469,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.14035668847618188
+                        double height = 0.14035668847618193
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.7222415, 0.026861193, 0.69111913, -0)
-                        double3 xformOp:translate = (0.12847906390489774, 0.05902673083118032, 0.014662103183372424)
+                        double3 xformOp:translate = (0.1284790639048978, 0.05902673083118021, 0.014662103183372424)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1490,13 +1483,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.1473091986265625
+                        double height = 0.14730919862656242
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.7077299, 0.08023292, 0.70191246, -0)
-                        double3 xformOp:translate = (0.271716766292209, 0.04793908073699921, 0.01782827282397359)
+                        double3 xformOp:translate = (0.271716766292209, 0.047939080736999096, 0.01782827282397359)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1504,13 +1497,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.046097722286464506
+                        double height = 0.046097722286464485
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.7843339, 0.10545515, 0.6113097, -0)
-                        double3 xformOp:translate = (0.36699725163645663, 0.035761550888458615, 0.02326765508233046)
+                        double3 xformOp:translate = (0.36699725163645663, 0.03576155088845856, 0.02326765508233046)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1546,13 +1539,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.03201562118716419
+                        double height = 0.032015621187164285
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.51100355, -0.34183642, 0.7886845, 0)
-                        double3 xformOp:translate = (0.002801371037897127, -0.024730579255586527, -0.036224916221507975)
+                        double3 xformOp:translate = (0.0028013710378971546, -0.024730579255586582, -0.036224916221508016)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1560,13 +1553,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.03499999999999996
+                        double height = 0.034999999999999996
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.7407503, -0.58722913, 0.3262682, 0)
-                        double3 xformOp:translate = (0.024163239320891094, -0.003913446231439466, -0.0421677737929949)
+                        double3 xformOp:translate = (0.024163239320891178, -0.003913446231439466, -0.04216777379299494)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1574,13 +1567,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.06422616289332563
+                        double height = 0.06422616289332561
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.7126274, -0.68434083, 0.15440151, 0)
-                        double3 xformOp:translate = (0.03968900565543901, 0.042633026112929684, -0.03995949572628904)
+                        double3 xformOp:translate = (0.03968900565543909, 0.042633026112929684, -0.03995949572628908)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1616,13 +1609,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.0646838465151849
+                        double height = 0.06468384651518491
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9858122, -0.06656374, -0.15408944, 0)
-                        double3 xformOp:translate = (0.09341845018381875, -0.035212866493378486, -0.32152551617972897)
+                        double3 xformOp:translate = (0.09341845018381878, -0.03521286649337854, -0.321525516179729)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1630,13 +1623,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.10198529305738152
+                        double height = 0.10198529305738151
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9894747, 0.028590411, -0.1418535, 0)
-                        double3 xformOp:translate = (0.06927806213952836, -0.03385346634429051, -0.24214892204577954)
+                        double3 xformOp:translate = (0.06927806213952839, -0.03385346634429057, -0.2421489220457796)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1644,13 +1637,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.09633794683301061
+                        double height = 0.09633794683301074
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.99172705, -0.027483104, -0.12538807, 0)
-                        double3 xformOp:translate = (0.042983665196162535, -0.03411281644466527, -0.1467102641187627)
+                        double3 xformOp:translate = (0.04298366519616256, -0.03411281644466532, -0.1467102641187627)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1664,7 +1657,7 @@ over "World"
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9870709, 0.035283446, -0.1563525, 0)
-                        double3 xformOp:translate = (0.02102482587370111, -0.03373900829128541, -0.06945957063919075)
+                        double3 xformOp:translate = (0.02102482587370111, -0.03373900829128547, -0.0694595706391907)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1700,13 +1693,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.023345235059857528
+                        double height = 0.023345235059857517
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.6236962, 0.68673337, -0.3733635, 0)
-                        double3 xformOp:translate = (0.0295504453860177, 0.010066912077215774, -0.03858221289591645)
+                        double3 xformOp:translate = (0.029550445386017712, 0.010066912077215774, -0.03858221289591649)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1714,13 +1707,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.040755367744629796
+                        double height = 0.040755367744629734
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.64542794, 0.7603099, -0.073155545, 0)
-                        double3 xformOp:translate = (0.02218981709862755, -0.019931841995601194, -0.04457353205729685)
+                        double3 xformOp:translate = (0.022189817098627572, -0.019931841995601166, -0.04457353205729686)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1728,13 +1721,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.031304951684997015
+                        double height = 0.03130495168499705
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.77780664, 0.6160576, 0.12445849, -0)
-                        double3 xformOp:translate = (0.02329595059673273, -0.05493203630273423, -0.04468696550608971)
+                        double3 xformOp:translate = (0.02329595059673275, -0.0549320363027342, -0.044686965506089735)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1770,13 +1763,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.016309506430300075
+                        double height = 0.01630950643030007
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9797386, 0.06409775, 0.18974662, -0)
-                        double3 xformOp:translate = (0.028828783781534015, -0.042756818137198185, -0.012566767245499655)
+                        double3 xformOp:translate = (0.028828783781534, -0.04275681813719821, -0.0125667672454996)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1784,13 +1777,13 @@ over "World"
                         prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI"]
                     )
                     {
-                        double height = 0.010488088481701517
+                        double height = 0.010488088481701508
                         float physxCollision:contactOffset = 0.00005
                         float physxCollision:restOffset = 0
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.96385336, -0.008376517, -0.26630157, 0)
-                        double3 xformOp:translate = (0.02916871810526809, -0.04369636138131354, -0.0005666962812101439)
+                        double3 xformOp:translate = (0.029168718105268075, -0.04369636138131357, -0.0005666962812100884)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1829,7 +1822,7 @@ over "World"
                         double radius = 0.00225
                         token visibility = "invisible"
                         quatf xformOp:orient = (0.9982803, -0.04145158, -0.041451577, 0)
-                        double3 xformOp:translate = (-0.04500000119799902, -0.0349999984597156, 0.08499999999999999)
+                        double3 xformOp:translate = (-0.04500000119799896, -0.03499999845971561, 0.08499999999999999)
                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
                     }
 
@@ -1863,15 +1856,21 @@ over "World"
             {
                 float physics:mass = 1.25
                 quatf xformOp:orient = (0.8191541, -0.0000449952, -0.00007493324, -0.5735735)
-                double3 xformOp:translate = (-0.15628060169557387, -0.11005126537557747, 0.348427683771435)
+                double3 xformOp:translate = (-0.21378060169557386, 0.02994873462442255, 0.348427683771435)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Xform "GraspTCP"
+                {
+                    double3 xformOp:translate = (-0.0050000000000000044, 0, -0.074)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
 
                 def Xform "Geometry" (
                     prepend apiSchemas = ["MaterialBindingAPI"]
                     prepend references = @./assets/gripper/wsg50_meshes.usdc@</Geometry/Housing>
                 )
                 {
-                    rel material:binding = </World/Cell/Looks/Dark> (
+                    rel material:binding = </World/Cell/Looks/Alloy> (
                         bindMaterialAs = "strongerThanDescendants"
                     )
                 }
@@ -2049,11 +2048,11 @@ over "World"
             {
                 float physics:mass = 0.09
                 quatf xformOp:orient = (0.8191541, -0.0000449952, -0.00007493324, -0.5735735)
-                double3 xformOp:translate = (-0.16380519227586884, -0.08937808173392942, 0.34842384741481264)
+                double3 xformOp:translate = (-0.22301532649866312, 0.05532036909371788, 0.3484229755155803)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
                 def Xform "Geometry" (
-                    prepend references = @./assets/gripper/wsg50_meshes.usdc@</Geometry/Jaw>
+                    prepend references = @./assets/gripper/cell_jaw.usda@
                 )
                 {
                     quatf xformOp:orient = (1, 0, 0, 0)
@@ -2091,7 +2090,7 @@ over "World"
                 uniform token physics:axis = "X"
                 rel physics:body0 = </World/Cell/UF850/WSG50>
                 rel physics:body1 = </World/Cell/UF850/LeftJaw>
-                point3f physics:localPos0 = (0, 0, 0)
+                point3f physics:localPos0 = (-0.005, 0, 0)
                 point3f physics:localPos1 = (0, 0, 0)
                 quatf physics:localRot0 = (1, 0, 0, 0)
                 quatf physics:localRot1 = (1, 0, 0, 0)
@@ -2106,11 +2105,11 @@ over "World"
             {
                 float physics:mass = 0.09
                 quatf xformOp:orient = (0.8191541, -0.0000449952, -0.00007493324, -0.5735735)
-                double3 xformOp:translate = (-0.1487560111152789, -0.13072444901722552, 0.3484315201280574)
+                double3 xformOp:translate = (-0.2079661453380732, 0.013974001810421792, 0.348430648228825)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
                 def Xform "Geometry" (
-                    prepend references = @./assets/gripper/wsg50_meshes.usdc@</Geometry/Jaw>
+                    prepend references = @./assets/gripper/cell_jaw.usda@
                 )
                 {
                     quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
@@ -2148,7 +2147,7 @@ over "World"
                 uniform token physics:axis = "X"
                 rel physics:body0 = </World/Cell/UF850/WSG50>
                 rel physics:body1 = </World/Cell/UF850/RightJaw>
-                point3f physics:localPos0 = (0, 0, 0)
+                point3f physics:localPos0 = (-0.005, 0, 0)
                 point3f physics:localPos1 = (0, 0, 0)
                 quatf physics:localRot0 = (1, 0, 0, 0)
                 quatf physics:localRot1 = (1, 0, 0, 0)
@@ -2156,6 +2155,124 @@ over "World"
                 float physics:upperLimit = 0.055
                 custom float state:linear:physics:position = 0.022
             }
+            variantSet "fingerTips" = {
+                "Bare" {
+
+                }
+                "Catalog" {
+                    over "LeftJaw"
+                    {
+                        over "Geometry"
+                        {
+                            def Mesh "InstalledTip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                                prepend references = @./assets/gripper/tips.usdc@</Tips/Catalog>
+                            )
+                            {
+                                uniform token physics:approximation = "convexDecomposition"
+                                custom float physxCollision:contactOffset = 0.00005
+                                custom float physxCollision:restOffset = 0
+                            }
+                        }
+                    }
+
+                    over "RightJaw"
+                    {
+                        over "Geometry"
+                        {
+                            def Mesh "InstalledTip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                                prepend references = @./assets/gripper/tips.usdc@</Tips/Catalog>
+                            )
+                            {
+                                uniform token physics:approximation = "convexDecomposition"
+                                custom float physxCollision:contactOffset = 0.00005
+                                custom float physxCollision:restOffset = 0
+                            }
+                        }
+                    }
+
+                }
+                "Flush" {
+                    over "LeftJaw"
+                    {
+                        over "Geometry"
+                        {
+                            def Mesh "InstalledTip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                                prepend references = @./assets/gripper/tips.usdc@</Tips/Flush>
+                            )
+                            {
+                                uniform token physics:approximation = "convexDecomposition"
+                                custom float physxCollision:contactOffset = 0.00005
+                                custom float physxCollision:restOffset = 0
+                            }
+                        }
+                    }
+
+                    over "RightJaw"
+                    {
+                        over "Geometry"
+                        {
+                            def Mesh "InstalledTip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                                prepend references = @./assets/gripper/tips.usdc@</Tips/Flush>
+                            )
+                            {
+                                uniform token physics:approximation = "convexDecomposition"
+                                custom float physxCollision:contactOffset = 0.00005
+                                custom float physxCollision:restOffset = 0
+                            }
+                        }
+                    }
+
+                }
+                "FullCover" {
+                    over "LeftJaw"
+                    {
+                        over "Geometry"
+                        {
+                            def Mesh "InstalledTip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                                prepend references = @./assets/gripper/tips.usdc@</Tips/FullCover>
+                            )
+                            {
+                                uniform token physics:approximation = "convexDecomposition"
+                                custom float physxCollision:contactOffset = 0.00005
+                                custom float physxCollision:restOffset = 0
+                            }
+                        }
+                    }
+
+                    over "RightJaw"
+                    {
+                        over "Geometry"
+                        {
+                            def Mesh "InstalledTip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+                                prepend references = @./assets/gripper/tips.usdc@</Tips/FullCover>
+                            )
+                            {
+                                uniform token physics:approximation = "convexDecomposition"
+                                custom float physxCollision:contactOffset = 0.00005
+                                custom float physxCollision:restOffset = 0
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+
+        def Camera "JawView"
+        {
+            float2 clippingRange = (0.012, 20)
+            float focalLength = 29
+            float horizontalAperture = 22
+            float verticalAperture = 16.5
+            quatf xformOp:orient = (0.50963897, 0.74754775, -0.35195, -0.23994108)
+            double3 xformOp:translate = (-0.3610268627412032, -0.09177479163396914, 0.23243664203413095)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
 
         def Camera "CellView"
@@ -2164,8 +2281,8 @@ over "World"
             float focalLength = 25
             float horizontalAperture = 22
             float verticalAperture = 16.5
-            quatf xformOp:orient = (0.62681454, 0.33097205, 0.32936147, 0.6237644)
-            double3 xformOp:translate = (1.98, -0.19, 1.56)
+            quatf xformOp:orient = (0.4372147, 0.22795239, 0.402206, 0.7714346)
+            double3 xformOp:translate = (1.65, 0.85, 1.56)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
     }
@@ -2175,7 +2292,7 @@ over "World"
         over "Table"
         {
             float3 xformOp:scale = (1430, 700, 25)
-            double3 xformOp:translate = (-256.25, -194.99999999999997, -12.5)
+            double3 xformOp:translate = (-313.75, -54.999999999999936, -12.5)
         }
     }
 }

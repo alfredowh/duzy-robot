@@ -177,6 +177,7 @@ def cam1_centre(tcp_pose, frames, plug, cal):
 def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../calibrations/cam1_20261213.json"):
     from pxr import Gf
     import fusion_render as fr
+    import gripper_frames
     sc = fr.FusionScene(0, cam1_calibration=cam1_calibration, board_centre=board_centre)
     x, y, yaw = board_centre
     sc.board = fr.pose([x, y, 0], [0, 0, yaw])
@@ -193,7 +194,8 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
         S = np.linalg.inv(base) @ rim
         sc.slip = sc.nominal_slip()
         lab = sc.place([0, 0, 0], [0, 0, 0], None, cable=False)   # seated, nominal (measured) grasp, the turned approach included
-        tool = lab["hand_wanted"] @ sc.s.housing_tool      # TCP of the wanted gripper pose (independent of the IK result)
+        # the CONTROLLER's TCP (cell state()["tcp_pose"]): the sim tool frame is the repaired grasp TCP (gripper_frames.py)
+        tool = lab["hand_wanted"] @ sc.s.housing_tool @ gripper_frames.REPAIRED_TCP_FROM_CONTROLLER
         tip = fr.frame(sc.s.tip)                         # the plug is placed exactly (it does not depend on the arm)
         rep[key] = dict(ik_err_mm=round(lab["ik_err_mm"], 3))
         tool_tip = np.linalg.inv(tool) @ tip

@@ -4,6 +4,7 @@ import numpy as np
 from pxr import Gf, Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
 
+from gripper_frames import JAW_CENTER_X
 from camera_config import MAST, MAST_SIZE, disable_cable
 from sim_camera import Camera, ROOT, WristFisheye, camera_matrix, gl
 
@@ -44,7 +45,7 @@ def set_reference_pose(stage):
     place(ROBOT+"WSG50", housing)
     for name, shift in [("LeftJaw", -.0025), ("RightJaw", .0025)]:
         jaw = housing.copy()
-        jaw[:3, 3] += shift * housing[:3, 0]
+        jaw[:3, 3] += (JAW_CENTER_X + shift) * housing[:3, 0]
         place(ROBOT+name, jaw)
 
     sfp = np.eye(4)

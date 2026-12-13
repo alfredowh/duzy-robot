@@ -1,0 +1,16 @@
+# Keep reports and CSV results from simulation runs.
+/checks/**/*
+!/checks/**/
+!/checks/**/report.txt
+!/checks/**/*.csv
+
+# Keep generated videos, local datasets, and training checkpoints out of Git.
+*.mp4
+*.mov
+*.webm
+/correction_data
+/doper/work
+*.pt
+*.pth
+*.ckpt
+*.safetensors

@@ -359,3 +359,40 @@ SFP holder error: 0.028 mm, 0.076 deg
 SFP plug error: 1.483 mm, 0.250 deg
 SFP grasp error: 1.395 mm, 0.250 deg
 SFP grasp check: 1.23 mm, 0.57 deg, jaw gap 14.50 mm
+SFP extraction along holder axis: 64.9 mm
+SFP wrist 0: dx 0.921 dy 3.837 mm, yaw -1.551 deg
+SFP wrist 1: dx 0.717 dy 0.984 mm, yaw -0.360 deg
+SFP wrist 2: dx 0.186 dy 0.163 mm, yaw -0.154 deg
+SFP wrist 3: dx -0.018 dy 0.035 mm, yaw 0.087 deg
+SFP completed 40 mm insertion command
+Contact at 16.604 s: /World/Cell/UF850/RightJaw/Geometry/ForceSensor and /World/Station/Baseplate/PortA_NIC/card_holder_part2_card_clamp/Mesh
+SFP after release: depth 40.13 mm, lateral error 0.29 mm
+SC RGB edge support: holder 99.9%, plug 95.6%
+SC holder error: 0.029 mm, 0.175 deg
+SC plug error: 0.524 mm, 1.083 deg
+SC grasp error: 0.308 mm, 1.083 deg
+SC grasp check: 0.32 mm, 0.99 deg, jaw gap 9.88 mm
+SC extraction along holder axis: 65.0 mm
+SC wrist 0: dx -0.589 dy 3.769 mm, yaw -2.293 deg
+SC wrist 1: dx -0.291 dy 0.933 mm, yaw -0.326 deg
+SC wrist 2: dx -0.151 dy 0.183 mm, yaw -0.024 deg
+SC wrist 3: dx -0.076 dy 0.048 mm, yaw -0.007 deg
+SC completed 14 mm insertion command
+SC after release: depth 13.99 mm, lateral error 0.08 mm
+SFP final: seated by pose, depth 40.13 mm, lateral 0.29 mm, angle 0.97 deg
+SC final: seated by pose, depth 13.99 mm, lateral 0.08 mm, angle 0.44 deg
+Camera, post or arm-to-socket contact pairs: 1
+2026-12-13T00:16:46Z [11,613ms] [Warning] [omni.usd] Encountered USD Warnings but USD Diagnostics are currently muted. To view USD Warnings, please set the '/persistent/app/usd/muteUsdDiagnostics' setting to false in Preferences page.
+2026-12-13T00:16:46Z [11,614ms] [Warning] [omni.fabric.plugin] Unsupported type encountered during VtValue extraction
+2026-12-13T00:16:46Z [11,614ms] [Warning] [omni.fabric.plugin] Attempting to set an invalid data source to array attribute
+
+2026-12-13T00:16:46Z [11,616ms] [Warning] [omni.fabric.plugin] Warning: attribute material:binding not found for path /World/Cell/UF850/WSG50/Geometry/Looks
+
+2026-12-13T00:16:46Z [11,620ms] [Warning] [omni.fabric.plugin] Unsupported type encountered during VtValue extraction
+2026-12-13T00:16:46Z [11,620ms] [Warning] [omni.fabric.plugin] Attempting to set an invalid data source to array attribute
+
+2026-12-13T00:16:46Z [11,641ms] [Warning] [omni.fabric.plugin] Warning: attribute timeVaryingAttributes not found for bucket id a
+
+2026-12-13T00:16:48Z [13,522ms] [Warning] [omni.physx.plugin] Detected a rigid at /World/Station/Baseplate/ParkedSC with more than 4 velocity iterations being added to a TGS scene.The related behavior changed recently, please consult the changelog. This warning will only print once.
+2026-12-13T00:18:11Z [96,263ms] [Warning] [omni.usd] Unexpected reference count of 2 for UsdStage '/home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/cable_cell.usda' while being closed in UsdContext (this may indicate it is still resident in memory).
+[96.377s] Simulation App Shutting Down

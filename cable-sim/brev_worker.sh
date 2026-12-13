@@ -23,9 +23,22 @@ else
 fi
 cp settings.json results/
 sha256sum labels.csv > results/labels.sha256
-echo "Training SFP and SC for $epochs epochs each"
-train=(python correction_model.py --device "$device" --kind jitter256 --data . --out results --epochs "$epochs")
-if [[ $device == cuda ]] && (( $(python -c 'import torch; print(torch.cuda.device_count())') >= 2 )); then
+connector=$(python -c 'import json; print(json.load(open("settings.json")).get("connector") or "")')
+plugs=(SFP SC)
+selection=()
+if [[ -n $connector ]]; then
+    [[ $connector == SC || $connector == SFP ]] || exit 2
+    plugs=("$connector")
+    selection=(--plug "$connector")
+fi
+echo "Training ${plugs[*]} for $epochs epochs each"
+kind=jitter256
+if grep -q ',local_x_mm,' labels.csv; then kind=relative256; fi
+if python -c 'import json,sys; sys.exit(0 if json.load(open("settings.json")).get("paired") else 1)'; then
+    kind=relative192
+fi
+train=(python correction_model.py --device "$device" --kind "$kind" --data . --out results --epochs "$epochs")
+if [[ -z $connector && $device == cuda ]] && (( $(python -c 'import torch; print(torch.cuda.device_count())') >= 2 )); then
     echo "Training SFP and SC concurrently on GPUs 0 and 1"
     CUDA_VISIBLE_DEVICES=0 "${train[@]}" --plug SFP > results/SFP.log 2>&1 &
     sfp=$!
@@ -37,12 +50,12 @@ if [[ $device == cuda ]] && (( $(python -c 'import torch; print(torch.cuda.devic
     cat results/SFP.log results/SC.log | tee results/train.log
     ((status == 0)) || exit "$status"
 else
-    "${train[@]}" | tee results/train.log
+    "${train[@]}" "${selection[@]}" | tee results/train.log
 fi
-python predict_correction.py --data . --weights results --kinds jitter256 | tee results/test.log
-for plug in SFP SC; do
-    test -s "results/${plug}_jitter256.pt"
-    grep -q "^$plug jitter256 " results/test.log
+python predict_correction.py --data . --weights results --kinds "$kind" "${selection[@]}" | tee results/test.log
+for plug in "${plugs[@]}"; do
+    test -s "results/${plug}_${kind}.pt"
+    grep -q "^$plug $kind " results/test.log
 done
 # Keep an unpacked copy on the stopped VM. Exclude the open log from the archive.
 tar --exclude=results/worker.log -cf results.tar results

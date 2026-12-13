@@ -1,9 +1,10 @@
 """Build the parked cable station. All part dimensions below are in millimetres."""
 import math
+import numpy as np
 from pathlib import Path
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
 
-from cad_mesh import glb, stl
+from cad_mesh import glb, mesh, stl
 from cable_physics import contact_settings, moving_plug, strand
 
 ROOT = Path(__file__).resolve().parent
@@ -30,13 +31,13 @@ def material(name, color, metallic=0, roughness=.55):
     materials[name] = (mat, color)
 
 
-material("Plate", (.024, .023, .022))
-material("Table", (.79, .77, .72))
-material("Grey", (.16, .18, .21))
+material("Plate", (.019, .018, .020), roughness=.42)
+material("Table", (.76, .74, .69), roughness=.37)
+material("Grey", (.145, .15, .175), roughness=.68)
 material("Ivory", (.86, .73, .48))
 material("Red", (.50, .009, .008))
 material("Black", (.014, .014, .015))
-material("Fibre", (.89, .115, .018))
+material("Fibre", (.89, .115, .018), roughness=.33)
 
 
 def group(name, pos=(0, 0, 0)):
@@ -76,6 +77,7 @@ def part(parent, name, pos, angles=(0,0,0)):
 def fixture(parent, model, pos=(0,0,0), angles=(0,0,0), color="Grey"):
     shape = stl(stage,part(parent,model,pos,angles).AppendChild("Mesh"),sources[model],materials[color][0])
     UsdPhysics.CollisionAPI.Apply(shape.GetPrim())
+    return shape
 
 
 def component(parent, model, pos, angles, moving=False):
@@ -87,7 +89,44 @@ def component(parent, model, pos, angles, moving=False):
             UsdPhysics.MeshCollisionAPI.Apply(child).CreateApproximationAttr("convexHull")
 
 
-fixture(board,"taskboard_3-rail_version",color="Plate")
+plate = fixture(board,"taskboard_3-rail_version",color="Plate")
+# A patch from the board photo controls the spread of reflections on the black plate.
+points = np.asarray(plate.GetPointsAttr().Get())
+uv = UsdGeom.PrimvarsAPI(plate).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, "vertex")
+uv.Set(Vt.Vec2fArray.FromNumpy(np.ascontiguousarray(points[:, :2] / [48,72], dtype="f4")))
+plate_path = materials["Plate"][0].GetPath()
+reader = UsdShade.Shader.Define(stage, plate_path.AppendChild("UV"))
+reader.CreateIdAttr("UsdPrimvarReader_float2")
+reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st")
+finish_map = UsdShade.Shader.Define(stage, plate_path.AppendChild("Finish"))
+finish_map.CreateIdAttr("UsdUVTexture")
+finish_map.CreateInput("file", Sdf.ValueTypeNames.Asset).Set("textures/plate_finish.png")
+finish_map.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("raw")
+finish_map.CreateInput("wrapS", Sdf.ValueTypeNames.Token).Set("repeat")
+finish_map.CreateInput("wrapT", Sdf.ValueTypeNames.Token).Set("repeat")
+finish_map.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(reader.ConnectableAPI(),"result")
+finish_map.CreateInput("scale", Sdf.ValueTypeNames.Float4).Set((.44,.44,.44,1))
+finish_map.CreateInput("bias", Sdf.ValueTypeNames.Float4).Set((.18,.18,.18,0))
+surface = UsdShade.Shader.Get(stage, plate_path.AppendChild("Surface"))
+surface.GetInput("roughness").ConnectToSource(finish_map.ConnectableAPI(),"r")
+# Reinforced tape crosses the plate edge and lies flat on the table.
+material("TapeFibre", (.49, .47, .43), roughness=.39)
+for index, (x, edge, run, tail) in enumerate([(25,0,38,33), (110,0,28,40),
+                                              (103,250,42,36), (185,250,24,28)]):
+    inward = 1 if edge == 0 else -1
+    vertices, faces = [], []
+    for fibre in range(15):
+        offset = x + fibre * .92
+        base = len(vertices)
+        for along, height in [(run,12.12), (.2,12.12), (-.8,.4), (-tail,.15)]:
+            center = offset + .024*along
+            vertices.extend([(center+dx,edge+inward*along,height) for dx in (-.13,.13)])
+        for k in (0,2,4):
+            faces.extend([(base+k,base+k+1,base+k+3),(base+k,base+k+3,base+k+2)])
+    ribbon = mesh(stage,board.AppendChild(f"Tape{index}"),np.array(vertices),
+                  np.array(faces)[:, ::-1] if inward == 1 else np.array(faces),
+                  materials["TapeFibre"][0])
+    ribbon.CreateDoubleSidedAttr(True)
 card = part(board,"PortA_NIC",(60,185,0))
 fixture(card,"card_holder_part1_base",(0,0,4))
 fixture(card,"card_holder_part2_card_clamp",(0,0,16))
@@ -215,12 +254,24 @@ stage.SetStartTimeCode(0)
 stage.SetEndTimeCode(600)
 contact_settings(stage)
 sky = UsdLux.DomeLight.Define(stage,"/World/Fill")
-sky.CreateIntensityAttr(320)
-sun = UsdLux.DistantLight.Define(stage,"/World/Key")
-sun.CreateIntensityAttr(1800)
-sun.CreateAngleAttr(14)
-sun.AddRotateXYZOp().Set((32,-28,0))
+sky.CreateTextureFileAttr("textures/photo_studio_01_1k.hdr")
+sky.CreateTextureFormatAttr("latlong")
+sky.AddRotateZOp().Set(62)
+sky.CreateIntensityAttr(400)
+sky.CreateColorAttr((.88, .93, 1.0))
+# Large ceiling panels make broad highlights on the metal parts.
+for name, xyz, size, angle, intensity, color in [
+        ("Key", (-.38,-.32,.90), (.85,.38), (19,-20,8), 5800, (1,.94,.85)),
+        ("CeilingFill", (.55,.32,1.15), (.95,.45), (-12,20,-10), 3200, (.94,.97,1))]:
+    panel = UsdLux.RectLight.Define(stage, "/World/" + name)
+    panel.AddTranslateOp().Set(xyz)
+    panel.AddRotateXYZOp().Set(angle)
+    panel.CreateWidthAttr(size[0])
+    panel.CreateHeightAttr(size[1])
+    panel.CreateColorAttr(color)
+    panel.CreateIntensityAttr(intensity)
 for name,eye,aim in [("Overview",(.29,-.58,.65),(0,-.015,.065)),
+                     ("BoardDetail",(.46,-.05,.48),(0,-.005,.053)),
                      ("Overhead",(0,.01,.79),(0,.0101,0))]:
     cam = UsdGeom.Camera.Define(stage,"/World/"+name)
     matrix = Gf.Matrix4d().SetLookAt(Gf.Vec3d(*eye),Gf.Vec3d(*aim),Gf.Vec3d(0,1,0) if name=="Overhead" else Gf.Vec3d(0,0,1))

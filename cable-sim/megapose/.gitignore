@@ -2,3 +2,5 @@
 upstream/
 data/
 *.log
+.runtime/
+__pycache__/

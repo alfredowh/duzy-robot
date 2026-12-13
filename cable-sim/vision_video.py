@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pxr import Usd, UsdGeom, Gf
 
 from parked_pose import cad_templates, project, transform
+from gripper_frames import recorded_center
 from camera_config import MAST, MAST_SIZE, WRIST_SIZE, disable_cable
 from sim_camera import Camera, ROOT, WristFisheye, camera_matrix, projection
 from vision_run import offset_board
@@ -45,8 +46,14 @@ class Motion:
             disable_cable(stage)
         offset_board(stage, data["board"])
         self.frames = data["poses"]
+        self.jaw_center_x = recorded_center(data)
         self.events = {int(i):name for i,name in data["events"]}
         self.success = bool(data["success"])
+        log = path/"results.txt"
+        self.relative_plugs = set()
+        if log.exists():
+            self.relative_plugs = {line.split()[0] for line in log.read_text().splitlines()
+                                   if " wrist " in line and "rotvec " in line}
         self.ops = []
         self.bodies = {}
         for name in data["paths"]:
@@ -147,7 +154,8 @@ def compose(run, canvas, i, label, phase):
     action = phase.removeprefix("RGB ").removeprefix("Ground truth ").capitalize()
     mode = "RGB + CAD" if phase.startswith("RGB") else "Simulation ground truth"
     if phase == "Wrist alignment":
-        mode = "Wrist CNN   /   XY + yaw"
+        mode = ("Wrist CNN   /   XYZ + rotation" if label in run.relative_plugs
+                else "Wrist CNN   /   XY + yaw")
     elif phase == "Axial insertion":
         mode = "CNN alignment   /   TCP feedback"
     elif phase == "Release":

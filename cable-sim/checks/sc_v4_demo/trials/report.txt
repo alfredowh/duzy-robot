@@ -1,0 +1,112 @@
+Both seated without a stop: 0/3
+Isaac Sim / cpu inference / assisted grasp / cable off
+Latch engagement and retention were not measured.
+SFP_jitter256.pt SHA256 ca91efc29aee009bab17e233374f266d2405f6d6c897d4b4f0135f9c369b89a7
+SC_relative256.pt SHA256 173f4c6ee3573d119c15ea62f908b88c4337c0a77a8457928e0dd68054b8eebf
+
+nominal  --board 0 0 0 --approach-error 0 0 0
+Wrist CNN device: cpu, weights: /home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/checks/sc_v4_demo/weights
+SFP wrist checkpoint: SFP_jitter256.pt
+SC wrist checkpoint: SC_relative256.pt
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board [0.0, 0.0, 0.0]
+SC initial holder edge support: 98.5%
+SFP RGB edge support: holder 99.1%, plug 89.6%
+SFP holder error: 0.067 mm, 0.045 deg
+SFP plug error: 0.279 mm, 0.705 deg
+SFP grasp error: 0.488 mm, 0.705 deg
+SFP grasp check: 0.46 mm, 0.64 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.0 mm
+SFP wrist 0: dx 0.074 dy 0.021 mm, yaw 0.161 deg
+SFP completed 40 mm insertion command
+SFP after release: depth 39.99 mm, lateral error 0.09 mm
+SC RGB edge support: holder 98.5%, plug 88.2%
+SC holder error: 0.051 mm, 0.003 deg
+SC plug error: 0.265 mm, 0.808 deg
+SC grasp error: 0.117 mm, 0.808 deg
+SC grasp check: 0.12 mm, 0.60 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.9 mm
+SC wrist 0: dx 0.692 dy -0.065 mm, local dz -0.005 mm, rotvec 0.703 0.289 -0.211 deg
+SC wrist 1: dx 0.217 dy 0.007 mm, local dz -0.006 mm, rotvec 0.184 0.029 -0.012 deg
+SC wrist 2: dx 0.013 dy -0.055 mm, local dz -0.017 mm, rotvec 0.164 -0.107 -0.029 deg
+SC skipped: TCP tracking limit at -8 mm, lag [-0.08320172  2.06752897  3.63404392] mm
+SC after release: depth 2.22 mm, lateral error 1.28 mm
+SFP final: seated by pose, depth 39.99 mm, lateral 0.09 mm, angle 0.11 deg
+SC final: not seated, depth 2.22 mm, lateral 1.28 mm, angle 0.41 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.075 mm, height 14.928 mm, yaw -0.156 deg, roll 0.006 deg, pitch -0.005 deg, total 0.156 deg
+SC before descent: lateral 0.641 mm, height 14.992 mm, yaw -0.168 deg, roll 0.720 deg, pitch 0.247 deg, total 0.780 deg
+
+step  --board 0 0 0 --approach-error 3 -2 2
+Wrist CNN device: cpu, weights: /home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/checks/sc_v4_demo/weights
+SFP wrist checkpoint: SFP_jitter256.pt
+SC wrist checkpoint: SC_relative256.pt
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board [0.0, 0.0, 0.0]
+SC initial holder edge support: 98.5%
+SFP RGB edge support: holder 99.1%, plug 89.6%
+SFP holder error: 0.067 mm, 0.045 deg
+SFP plug error: 0.279 mm, 0.705 deg
+SFP grasp error: 0.488 mm, 0.705 deg
+SFP grasp check: 0.46 mm, 0.64 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.0 mm
+SFP wrist 0: dx -2.703 dy 2.009 mm, yaw -1.757 deg
+SFP wrist 1: dx -0.940 dy 0.224 mm, yaw -0.333 deg
+SFP wrist 2: dx -0.355 dy 0.066 mm, yaw -0.107 deg
+SFP wrist 3: dx -0.033 dy -0.035 mm, yaw -0.049 deg
+SFP completed 40 mm insertion command
+SFP after release: depth 39.99 mm, lateral error 0.26 mm
+SC RGB edge support: holder 98.5%, plug 88.2%
+SC holder error: 0.051 mm, 0.003 deg
+SC plug error: 0.265 mm, 0.808 deg
+SC grasp error: 0.117 mm, 0.808 deg
+SC grasp check: 0.12 mm, 0.60 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.9 mm
+SC wrist 0: dx -2.078 dy 2.024 mm, local dz 0.015 mm, rotvec 0.669 0.346 -2.164 deg
+SC wrist 1: dx -0.838 dy 0.524 mm, local dz -0.026 mm, rotvec 0.227 0.010 -0.445 deg
+SC wrist 2: dx -0.319 dy 0.048 mm, local dz -0.022 mm, rotvec 0.179 -0.020 -0.104 deg
+SC wrist 3: dx -0.032 dy 0.097 mm, local dz -0.006 mm, rotvec -0.099 0.077 0.017 deg
+SC skipped: TCP tracking limit at -8 mm, lag [0.09815581 2.06154784 3.55316234] mm
+SC after release: depth 2.20 mm, lateral error 1.42 mm
+SFP final: seated by pose, depth 42.89 mm, lateral 0.40 mm, angle 0.03 deg
+SC final: not seated, depth 2.20 mm, lateral 1.42 mm, angle 0.82 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.270 mm, height 14.999 mm, yaw -0.016 deg, roll -0.012 deg, pitch -0.001 deg, total 0.020 deg
+SC before descent: lateral 0.880 mm, height 14.947 mm, yaw -0.249 deg, roll 0.738 deg, pitch 0.250 deg, total 0.819 deg
+
+shifted  --board 12 -16 7 --approach-error 3 -2 2
+Wrist CNN device: cpu, weights: /home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/checks/sc_v4_demo/weights
+SFP wrist checkpoint: SFP_jitter256.pt
+SC wrist checkpoint: SC_relative256.pt
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board [12.0, -16.0, 7.0]
+SC initial holder edge support: 99.8%
+SFP RGB edge support: holder 98.7%, plug 84.4%
+SFP holder error: 0.053 mm, 0.025 deg
+SFP plug error: 0.325 mm, 0.408 deg
+SFP grasp error: 0.250 mm, 0.408 deg
+SFP grasp check: 0.27 mm, 0.38 deg, jaw gap 14.50 mm
+SFP extraction along holder axis: 65.1 mm
+SFP wrist 0: dx -2.572 dy 2.128 mm, yaw -1.746 deg
+SFP wrist 1: dx -0.932 dy 0.291 mm, yaw -0.327 deg
+SFP wrist 2: dx -0.337 dy 0.041 mm, yaw 0.048 deg
+SFP wrist 3: dx 0.028 dy 0.024 mm, yaw -0.011 deg
+SFP completed 40 mm insertion command
+SFP after release: depth 39.89 mm, lateral error 0.18 mm
+SC RGB edge support: holder 99.8%, plug 86.7%
+SC holder error: 0.042 mm, 0.053 deg
+SC plug error: 0.427 mm, 1.026 deg
+SC grasp error: 0.298 mm, 1.026 deg
+SC grasp check: 0.32 mm, 1.06 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.6 mm
+SC wrist 0: dx -2.299 dy 2.022 mm, local dz -0.001 mm, rotvec -0.330 -1.499 -2.052 deg
+SC wrist 1: dx -0.587 dy 0.526 mm, local dz 0.021 mm, rotvec -0.253 -0.594 -0.605 deg
+SC wrist 2: dx -0.344 dy -0.011 mm, local dz -0.002 mm, rotvec 0.205 -0.774 -0.503 deg
+SC wrist 3: dx 0.041 dy 0.078 mm, local dz 0.024 mm, rotvec -0.136 -0.815 -0.487 deg
+SC wrist 4: dx 0.010 dy -0.065 mm, local dz 0.007 mm, rotvec 0.166 -0.776 -0.478 deg
+SC wrist 5: dx 0.192 dy 0.024 mm, local dz 0.028 mm, rotvec -0.104 -0.813 -0.466 deg
+SC wrist 6: dx -0.005 dy -0.060 mm, local dz -0.001 mm, rotvec 0.237 -0.773 -0.469 deg
+SC wrist 7: dx 0.319 dy -0.052 mm, local dz 0.018 mm, rotvec -0.044 -0.798 -0.454 deg
+SC skipped: Relative wrist alignment did not converge.
+SC after release: depth 7.43 mm, lateral error 5.01 mm
+SFP final: seated by pose, depth 39.89 mm, lateral 0.18 mm, angle 0.79 deg
+SC final: not seated, depth 7.43 mm, lateral 5.01 mm, angle 108.62 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.064 mm, height 15.118 mm, yaw -0.054 deg, roll -0.173 deg, pitch 0.721 deg, total 0.743 deg

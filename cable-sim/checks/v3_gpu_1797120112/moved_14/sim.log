@@ -374,3 +374,25 @@ SC extraction along holder axis: 65.0 mm
 SC wrist 0: dx -0.275 dy 2.643 mm, yaw 1.418 deg
 SC wrist 1: dx -0.088 dy 0.403 mm, yaw 0.252 deg
 SC wrist 2: dx -0.051 dy 0.137 mm, yaw 0.043 deg
+SC completed 14 mm insertion command
+SC after release: depth 14.06 mm, lateral error 0.13 mm
+SFP final: not seated, depth 1.21 mm, lateral 0.34 mm, angle 2.59 deg
+SC final: seated by pose, depth 14.06 mm, lateral 0.13 mm, angle 0.13 deg
+Camera, post or arm-to-socket contact pairs: 0
+2026-12-13T00:15:58Z [11,086ms] [Warning] [omni.usd] Encountered USD Warnings but USD Diagnostics are currently muted. To view USD Warnings, please set the '/persistent/app/usd/muteUsdDiagnostics' setting to false in Preferences page.
+2026-12-13T00:15:58Z [11,086ms] [Warning] [omni.fabric.plugin] Unsupported type encountered during VtValue extraction
+2026-12-13T00:15:58Z [11,086ms] [Warning] [omni.fabric.plugin] Attempting to set an invalid data source to array attribute
+
+2026-12-13T00:15:58Z [11,089ms] [Warning] [omni.fabric.plugin] Warning: attribute material:binding not found for path /World/Cell/UF850/WSG50/Geometry/Looks
+
+2026-12-13T00:15:58Z [11,093ms] [Warning] [omni.fabric.plugin] Unsupported type encountered during VtValue extraction
+2026-12-13T00:15:58Z [11,093ms] [Warning] [omni.fabric.plugin] Attempting to set an invalid data source to array attribute
+
+2026-12-13T00:15:58Z [11,117ms] [Warning] [omni.fabric.plugin] Warning: attribute timeVaryingAttributes not found for bucket id c
+
+2026-12-13T00:15:59Z [12,891ms] [Warning] [omni.physx.plugin] Detected a rigid at /World/Station/Baseplate/ParkedSC with more than 4 velocity iterations being added to a TGS scene.The related behavior changed recently, please consult the changelog. This warning will only print once.
+2026-12-13T00:17:00Z [73,966ms] [Error] [omni.kit.app._impl] [py stderr]: Traceback (most recent call last):
+2026-12-13T00:17:00Z [73,966ms] [Error] [omni.kit.app._impl] [py stderr]:   File "/home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/insert_plugs.py", line 393, in <module>
+    raise RuntimeError("The vision run failed.")
+2026-12-13T00:17:00Z [73,967ms] [Error] [omni.kit.app._impl] [py stderr]: RuntimeError: The vision run failed.
+There was an error running python

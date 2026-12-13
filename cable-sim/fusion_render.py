@@ -30,6 +30,7 @@ from camera_config import MAST_SIZE
 from generate_corrections import Samples, frame, pose
 from sim_camera import triangles
 import arm_ik
+import gripper_frames
 import fusion_prep as fp
 
 STAGES = {
@@ -42,7 +43,7 @@ STAGES = {
 FLIP_ABOUT_AXIS_DEG = {"SFP": 180.0}
 # plug pivot between the fingers about the jaw closing axis (tool x), relative to the recorded sim grasp. Measured on the cell
 # 2026-12-13 (seated SFP, fusion_dryrun --record-seated): +26.0 deg about tool x (other axes < 1 deg). Range +-20 around it.
-GRIP_PIVOT_CENTRE_DEG = {"SFP": 26.0, "SC": 0.0}   # SC: the steep grasp is out of the sim arm's reach (joint limits); real SC grasp not measured yet
+GRIP_PIVOT_CENTRE_DEG = {"SFP": 0.0, "SC": 0.0}   # CAD grasp (2026-12-13 repaired gripper); the old human SFP grasp was +26   # SC: the steep grasp is out of the sim arm's reach (joint limits); real SC grasp not measured yet
 GRIP_PIVOT_DEG = 20.0
 GRIP_OTHER_DEG = 3.0
 GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axes (only when GRIP_TIP_MM has no entry)
@@ -52,8 +53,12 @@ GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axe
 # - depth: the seated record puts the tip at 178 mm from the flange (fingertips at the cage mouth); the sim's recorded grasp
 #   had it at 211 (fingertips 33 mm short of the cage). y from the record (4.8).
 # SC: not measured; the same finger offset in x, the sim's depth with a wide range until a seated SC record exists.
-GRIP_TIP_MM = {"SFP": (7.0, 4.8, 178.0), "SC": (7.0, -1.4, 194.2)}
-GRIP_TIP_RANGE_MM = {"SFP": (3.5, 4.0, 5.0), "SC": (3.5, 3.0, 8.0)}
+# 2026-12-13 update: the repaired-gripper CAD (feature/cable-insertion-sim, gripper_frames.py) puts the jaw midpoint 5 mm
+# along flange -x (78 mm from the image-left housing edge in the wrist view; Kosma's ruler: 67/78 mm seen from the front,
+# the same side). The CAD grasp is the centre (None = the sim's recorded grasp on the repaired housing); the ranges cover
+# the estimate's error. The morning +7 mm / 178 mm came from a record that carried the board error and a hand grasp.
+GRIP_TIP_MM = {"SFP": None, "SC": None}
+GRIP_TIP_RANGE_MM = {"SFP": (2.5, 3.0, 5.0), "SC": (2.5, 3.0, 5.0)}
 CAM1_JITTER = (0.015, 2.0)  # m, deg: calibration error. The board, not the camera, moves (see BOARD_RANGE)
 CAM1_CLIP = (0.10, 10.0)    # m: the near plane keeps the camera's own case and post out of the image
 BOARD_RANGE = dict(x=(-40, 40), y=(-40, 40), yaw=(-12, 12))   # mm, mm, deg around board_centre
@@ -368,7 +373,11 @@ class FusionScene:
         ref = s.reference
         # the arm links are stored relative to the arm mount prim, the gripper in world: bring link6 to world first
         self.arm_mount = frame(self.m.bodies["link6"].GetPrim().GetParent())
-        self.hand_to_link6 = np.linalg.inv(ref["WSG50"]) @ self.arm_mount @ ref["link6"]   # rigid flange (world): link6 = WSG50 @ this
+        # rigid flange-housing mount from the cell CAD (cable_cell.usda static pose): housing 96.5 mm below the flange on its
+        # axis, axes diag(1, -1, -1). Not from the recording: the cell moved the arm base after it was recorded.
+        flange_housing = np.diag([1.0, -1.0, -1.0, 1.0])
+        flange_housing[2, 3] = 0.0965
+        self.hand_to_link6 = np.linalg.inv(flange_housing)
         # jaw closing axis in tool (TCP) axes, from the reference grasp
         ref = s.reference
         tool = ref["WSG50"] @ s.housing_tool
@@ -394,7 +403,7 @@ class FusionScene:
         tip_rest = body0 @ np.linalg.inv(ref[s.plug]) @ np.linalg.inv(s.inv_tip)
         self.holder_rim0 = tip_rest @ np.linalg.inv(s.seated)
         Fo = self.m.frames[OPEN_FRAME[plug]].transpose(0, 2, 1)
-        wsg_o = Fo[self.names.index("WSG50")]
+        wsg_o = gripper_frames.housing_for_current_grasp(Fo[self.names.index("WSG50")], self.m.jaw_center_x)   # repaired housing
         self.open_jaw = {n: np.linalg.inv(wsg_o) @ Fo[self.names.index(n)] for n in ("LeftJaw", "RightJaw")}
         # the recorded sim grasp: plug tip in the flange frame (mm), for the finger shift
         self.jaw_shift = np.eye(4)
@@ -470,7 +479,8 @@ class FusionScene:
         rv = self.pivot_axis() * math.radians(pivot) + np.radians(a) * (1 - np.abs(self.closing))
         other_axes = np.eye(3)[np.argsort(-np.abs(self.closing))]
         if self.plug in GRIP_TIP_MM:
-            shift = np.add(GRIP_TIP_MM[self.plug], rng.uniform(-1, 1, 3) * GRIP_TIP_RANGE_MM[self.plug])
+            centre = GRIP_TIP_MM[self.plug] if GRIP_TIP_MM[self.plug] is not None else self.sim_tip_flange
+            shift = np.add(centre, rng.uniform(-1, 1, 3) * GRIP_TIP_RANGE_MM[self.plug])
             self.slip = self.grasp_slip(rv, shift)
         else:
             shift = sum(c * rng.uniform(-1, 1) * mm for c, mm in zip(other_axes, GRIP_MM))
@@ -577,7 +587,8 @@ class FusionScene:
         """the grasp at the centre of the range (the measured real grasp)"""
         rv = self.pivot_axis() * math.radians(GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0))
         if self.plug in GRIP_TIP_MM:
-            return self.grasp_slip(rv, GRIP_TIP_MM[self.plug])
+            centre = GRIP_TIP_MM[self.plug] if GRIP_TIP_MM[self.plug] is not None else self.sim_tip_flange
+            return self.grasp_slip(rv, centre)
         S = np.eye(4)
         S[:3, :3] = Rot.from_rotvec(rv).as_matrix()
         return S

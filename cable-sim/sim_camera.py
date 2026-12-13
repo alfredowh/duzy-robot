@@ -166,8 +166,6 @@ def gripper_finish():
 
 def surface(prim):
     name = str(prim.GetPath())
-    if "Jaw/Geometry/" in name:
-        return (.066, .068, .075), None
     if "/Arm/" in name:
         return (.92, .94, .96), None
     mat = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]
@@ -203,8 +201,8 @@ class Camera:
         gl.glEnable(gl.GL_NORMALIZE)
         gl.glEnable(gl.GL_LIGHTING)
         gl.glEnable(gl.GL_LIGHT0)
-        gl.glLightModelfv(gl.GL_LIGHT_MODEL_AMBIENT, [.54, .54, .54, 1])
-        gl.glLightfv(gl.GL_LIGHT0, gl.GL_DIFFUSE, [.53, .53, .53, 1])
+        gl.glLightModelfv(gl.GL_LIGHT_MODEL_AMBIENT, [.38, .39, .41, 1])
+        gl.glLightfv(gl.GL_LIGHT0, gl.GL_DIFFUSE, [.65, .61, .56, 1])
         gl.glEnable(gl.GL_COLOR_MATERIAL)
         gl.glClearColor(.16,.19,.23,1)
         self.textures = {}
@@ -234,6 +232,15 @@ class Camera:
         v = vertices[faces].astype('f')
         normals = np.cross(v[:,1]-v[:,0], v[:,2]-v[:,0])
         normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-14)
+        normals = normals.repeat(3, axis=0)
+        if prim.IsA(UsdGeom.Mesh):
+            mesh = UsdGeom.Mesh(prim)
+            authored = np.asarray(mesh.GetNormalsAttr().Get())
+            layout = mesh.GetNormalsInterpolation()
+            if layout == "vertex" and authored.shape == vertices.shape:
+                normals = authored[faces].reshape(-1, 3)
+            elif layout == "faceVarying" and authored.shape == normals.shape:
+                normals = authored
         color, path = surface(prim)
         if str(prim.GetPath()).endswith("/WSG50/Geometry/Body"):
             color, path = (1, 1, 1), "housing"
@@ -247,7 +254,7 @@ class Camera:
         gl.glEnableClientState(gl.GL_VERTEX_ARRAY)
         gl.glEnableClientState(gl.GL_NORMAL_ARRAY)
         gl.glVertexPointerf(v.reshape(-1,3))
-        gl.glNormalPointerf(normals.repeat(3, axis=0))
+        gl.glNormalPointerf(normals)
         if path:
             gl.glEnableClientState(gl.GL_TEXTURE_COORD_ARRAY)
             gl.glTexCoordPointerf(uv)

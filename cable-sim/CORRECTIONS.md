@@ -1,5 +1,119 @@
 # Wrist correction dataset
 
+## Paired wrist corrections v5
+
+Run `./train_v5.sh` from this directory. Leave the terminal open. This starts GPU
+rendering locally, verifies the dataset, then requests two fresh stoppable H200
+VMs in `alfredowijaya-6e2f59-hq`. Each gets only its connector's data. The launcher
+downloads and checks results and requests a stop for each VM independently.
+If Brev rejects one VM, the other job continues. Check each connector log.
+The launcher prints the directory containing both logs and `instances.txt`.
+
+- The default folder is `/mnt/Data/projects/forgis_hackathon_2026/datasets/correction_data/v5`.
+- The default is 2,500 groups per plug, 20 pairs per group, 300 epochs and 12 render workers.
+- Set `WORKERS=6` for fewer workers. Use `RENDER=cpu` for a new software-rendered dataset.
+- After an interrupted generation, repeat the same command. Matching complete groups are skipped.
+  After VM provisioning, repeating the command requests new machines.
+- `./train_v5.sh --local-test` uses temporary storage and CPU rendering, trains both models for
+  one epoch and skips cloud provisioning.
+
+The 100,000 JPEG files each contain two native 192 × 192 views side by side.
+Use one view for inference. Both views share the same six-axis action, hand
+displacement and camera calibration. The loader splits them before normalization.
+The crop is columns 416–607 and rows 200–391 of the original 1024 × 768 frame.
+Each view gets its own exposure and image effects. A depth pass protects the
+moving tool, plug and active port when adding synthetic background textures.
+The fixed arm chain is omitted from paired kinematic renders.
+The training loss is the supervised smooth L1 loss plus 0.25 times the smooth L1
+disagreement between paired predictions. The model logs disagreement on unseen
+groups. The simulator selects `SC_relative192.pt` and `SFP_relative192.pt` when available.
+
+About 25% of views use the nominal board pose. Half of those keep the original
+fixture layout. An additional 35% near-alignment sampling branch uses ±0.35 mm
+lateral, ±0.35° per axis and 14–16 mm height. Other draws use the v4 distribution.
+
+| Fixture | Board axis | Travel from CAD origin | Yaw |
+|---|---|---:|---:|
+| NIC | Y | −7 to 0 mm | ±4° |
+| SC adapter | Y | ±30 mm | ±10° |
+| SFP holder | X | ±23 mm | ±9° |
+| SC holder | X | −25 to +19 mm | ±6° |
+
+These are augmentation settings inferred from the mesh. Physical travel and
+clearance require measurement. Fixture motion applies to training only.
+The current full demo still assumes the CAD relation between holder and port for
+coarse approach. For large independent offsets, estimate the port separately
+before entering the wrist model's working range.
+
+[Example training pairs](media/v5_pairs.jpg)
+
+## Relative wrist corrections v4
+
+The workspace link `correction_data` points to
+`/mnt/Data/projects/forgis_hackathon_2026/datasets/correction_data` after migration.
+For the previous Data layout, run `python3 move_data.py --corrections-only` once
+while the generator and Brev jobs are idle. This moves the directory on the same
+disk and updates the link. The v4 launcher also checks the old link before packing.
+
+Run from this directory. Use a new dataset path. The following commands create 100,000
+images and train two models on Brev. Omit `--gpu` for CPU rendering.
+
+```bash
+python generate_corrections.py correction_data/v4 --resume --relative --seed 261216 --groups 2500 --workers 16 --gpu &&
+python check_corrections.py correction_data/v4 &&
+python3 brev_pair.py --data correction_data/v4 --epochs 300
+```
+
+With a complete dataset, run only the last command. It prepares two archives
+before renting two new single-H200 VMs in `alfredowijaya-6e2f59-hq`.
+Each receives only its own connector images and labels. Keep the launcher running.
+It downloads and verifies each result and requests a stop for each VM independently.
+The printed `pair-*/` directory contains `instances.txt`, `SFP.log`, `SC.log` and
+the combined `results/` directory. If one job fails, check its log and VM status.
+The other job can finish. For a CPU test without Brev, use
+`python3 brev_pair.py --local-test` in the training environment.
+
+
+The generator prints the resolved output path. With `--resume`, it checks
+the generation settings, skips complete groups and regenerates incomplete groups.
+Stop any older generator before resuming. The alternative single-VM launcher `brev_corrections.sh` creates a fresh
+VM by default. Set `BREV_TYPE` to an exact type from `brev search` to pin the
+VM size. With two or more GPUs the worker runs one connector per GPU and uses
+only GPUs 0 and 1. Launcher `--reuse` reuses a training archive on a new VM.
+Launcher `--resume NAME` reconnects to an existing VM.
+
+Use the downloaded results directory printed by the launcher as WEIGHTS.
+Run the same cases as v3 first. Add `--tilt 2 -2` for a separate roll and pitch stress test.
+
+```bash
+export CORRECTION_SITE="$HOME/code/intel_hackathon_2026/sim-vla/.venv/lib/python3.12/site-packages"
+python servo_trials.py "checks/v4_$(date +%s)" --device cuda --weights "$WEIGHTS" --pairs 20 --jobs 3
+```
+
+The generator keeps a fixed grasp for 20 images. It varies the hand relative to the
+plug by up to ±0.35, ±2.5 and ±2.5 mm and ±5°, ±4° and ±4° in tool axes.
+It samples plug roll, pitch and yaw relative to the socket per image up to ±5°,
+with extra samples near alignment. Height is 12 to 18 mm. As in v3, 20% of
+groups have reduced camera and grasp variation. These are geometric samples.
+The generator does not check whether the jaws can hold each sampled pose.
+
+The relative256 model uses the same native 256 × 256 camera crop. Its outputs are
+local_x_mm, local_y_mm, local_z_mm and a rotation vector rx_deg, ry_deg, rz_deg.
+These are increments in a frame fixed to the gripper at the nominal plug tip.
+The rotation vector represents one axis-angle rotation. Do not add it to Euler angles.
+For the label, move the actual plug tip onto the socket axis, align all three
+axes and preserve its height. Express this rigid motion at the nominal pivot.
+The local Z component compensates for tilt and the offset of the true tip from
+the pivot. It does not command insertion depth.
+
+At inference, apply the scaled increment to the measured TCP with apply_relative.
+Take another image after each move. Stop after eight observations or when
+translation is below 0.20 mm and rotation is below 0.22°. A timeout aborts insertion.
+The overhead estimate still supplies the approach and socket normal for descent.
+The controller does not read the actual plug transform for wrist alignment.
+The trial CSV includes the measured roll, pitch, yaw and total rotation error
+before descent. These measurements use simulation poses after the run.
+
 ## Randomized dataset v2
 
 The 40,000 new images are in `correction_data/v2`. Each plug has 16,000 training images, 2,000 validation images and 2,000 test images. The 20 images in a group share the same camera, board, grasp, plug tilt, ambient light and light direction. Split by group. For each image, the plug position, yaw, light intensity and camera response vary. The CSV schema is the same as v1. See `settings.json` for the seed and `<plug>/<group>/domain.json` for the sampled parameters.

@@ -7,7 +7,7 @@ import shutil
 import subprocess
 
 
-def pack(root, out, small):
+def pack(root, out, small, connector=None):
     root = root.resolve()
     settings = json.loads((root/"settings.json").read_text())
     groups = settings["groups"]
@@ -25,6 +25,8 @@ def pack(root, out, small):
             if small and group>=selected:
                 continue
             plug = row["plug"]
+            if connector and plug != connector:
+                continue
             image = row["image"]
             number = int(Path(image).stem)
             if (plug not in ("SC","SFP") or not 0<=group<selected or not 0<=number<20
@@ -37,12 +39,14 @@ def pack(root, out, small):
             files.add(image)
             size += path.stat().st_size
             writer.writerow(row)
-    if len(files)!=40*selected:
-        raise ValueError(f"Expected {40*selected} images, found {len(files)}")
+    expected = (20 if connector else 40)*selected
+    if len(files)!=expected:
+        raise ValueError(f"Expected {expected} images, found {len(files)}")
     if shutil.disk_usage(out).free < size+len(files)*1024+10*1024**3+128*1024**2:
         raise OSError("Packing would leave less than 10 GiB free")
-    if not small:
+    if not small and not connector:
         shutil.copyfile(root/"labels.csv",out/"labels.csv")
+    settings["connector"] = connector
     settings.update(groups=selected,source_groups=groups)
     (out/"settings.json").write_text(json.dumps(settings,indent=2))
     print(f"Packing {len(files)} verified paths from {root} ({size/1e9:.2f} GB of JPEGs)",flush=True)

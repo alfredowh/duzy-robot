@@ -1,0 +1,15 @@
+$ ./run.sh base-sfp-plug
+base-sfp-plug manual [589 194 665 419] projected [586 194 662 432]
+base-sfp-holder manual [547 367 655 518] projected [549 368 653 517]
+base-sc-plug manual [240 138 295 335] projected [248 141 289 326]
+base-sc-holder manual [214 280 314 398] projected [217 257 309 399]
+offset-sfp-plug manual [515 134 582 368] projected [520 134 577 375]
+offset-sfp-holder manual [484 305 587 455] projected [488 308 585 458]
+offset-sc-plug manual [170 119 219 312] projected [174 122 212 305]
+offset-sc-holder manual [145 252 245 381] projected [149 241 239 381]
+Offline check passed. 12 pose and grasp errors match the classical logs.
+Cloning into 'upstream'...
+fatal: unable to access 'https://github.com/megapose6d/megapose6d.git/': Could not resolve host: github.com
+exit code 128
+$ nvidia-smi
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
