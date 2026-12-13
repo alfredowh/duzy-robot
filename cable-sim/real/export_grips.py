@@ -31,4 +31,4 @@ for plug in ("SFP", "SC"):
     np.testing.assert_allclose(lab[:3], d[:3, 3] * 1000, atol=1e-9)
     out[plug] = dict(tcp_to_tip=grip.tolist(), away_from_socket_in_tip=away.tolist())
     print(plug, "tip offset from TCP (mm):", np.round(np.linalg.inv(grip)[:3, 3] * 1000, 2), "away axis in tip frame:", np.round(away, 3))
-json.dump(dict(note="tcp_to_tip maps TCP (state tcp_pose frame) to the nominal plug tip, from generate_corrections.Samples.prepare: seated @ rel. Labels: relative_servo.relative_label.", **out), open(sys.argv[1], "w"), indent=2)
+json.dump(dict(note="tcp_to_tip stores G = inverse(virtual tip pose) @ repaired TCP pose, from generate_corrections.Samples.prepare: seated @ rel. Labels: relative_servo.relative_label.", **out), open(sys.argv[1], "w"), indent=2)

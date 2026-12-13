@@ -1,7 +1,7 @@
 """Shared parts of the real-cell wrist tools: cell I/O, model, pose math and a small OpenCV GUI.
 
 Conventions are the same as in the training generator (generate_corrections.py):
-- TCP is the frame of cell.state()["tcp_pose"]. The wrist calibration uses the same frame.
+- TCP uses the repaired jaw centre. Live converts poses to and from the controller TCP.
 - grips.json gives G for each plug. V = TCP @ inv(G) is the action frame: origin at the nominal
   plug tip, axes aligned with the socket rim when the plug is aligned, +Z away from the socket.
 - The model predicts a = [x, y, z mm, rotation vector deg] in V. The command is
@@ -23,6 +23,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 CABLE_SIM = HERE.parent
+sys.path.insert(0, str(CABLE_SIM))
+from gripper_frames import CONTROLLER_FROM_REPAIRED_TCP, REPAIRED_TCP_FROM_CONTROLLER
+
 REPO = CABLE_SIM.parent
 DEFAULT_WEIGHTS = CABLE_SIM / "correction_data/hybrid_v5_v4"
 FULL_SIZE = (1024, 768)
@@ -248,7 +251,11 @@ class Live:
         p = s["tcp_pose"]
         if any(math.isnan(v) for v in p):
             raise RuntimeError("The cell does not measure the TCP pose.")
-        return pose_to_matrix(p)
+        return pose_to_matrix(p) @ CONTROLLER_FROM_REPAIRED_TCP
+
+    def move_tcp(self, target, speed):
+        controller_target = target @ REPAIRED_TCP_FROM_CONTROLLER
+        return self.cell.move_l(matrix_to_pose(controller_target), speed=speed)
 
 
 def predict(model, frames):

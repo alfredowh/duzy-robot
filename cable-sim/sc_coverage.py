@@ -11,6 +11,7 @@ from pxr import Usd, UsdGeom
 from scipy.spatial.transform import Rotation
 from scipy.spatial.distance import cdist
 from vision_run import offset_board
+from gripper_frames import CONTROLLER_FROM_REPAIRED_TCP, housing_for_current_grasp, recorded_center
 from sim_camera import ROOT
 
 BASE = "/World/Station/Baseplate/"
@@ -18,6 +19,7 @@ BODY = BASE+"ParkedSC"
 HAND = "/World/Cell/UF850/WSG50"
 TOOL = np.diag([1.,-1.,-1.,1.])
 TOOL[2,3] = -.0755
+TOOL = TOOL @ CONTROLLER_FROM_REPAIRED_TCP
 BOUNDS = np.array([.35,2.5,2.5,5.,4.,4.])
 FIELDS = "x_mm y_mm z_mm roll_deg pitch_deg yaw_deg".split()
 
@@ -25,7 +27,8 @@ FIELDS = "x_mm y_mm z_mm roll_deg pitch_deg yaw_deg".split()
 def grasp(data, index):
     paths = list(data["paths"])
     poses = data["poses"][index].transpose(0,2,1)
-    return np.linalg.inv(poses[paths.index(BODY)]) @ poses[paths.index(HAND)] @ TOOL
+    housing = housing_for_current_grasp(poses[paths.index(HAND)], recorded_center(data))
+    return np.linalg.solve(poses[paths.index(BODY)], housing @ TOOL)
 
 
 def reference():

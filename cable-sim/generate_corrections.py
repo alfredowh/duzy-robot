@@ -15,6 +15,8 @@ import cv2
 import numpy as np
 from pxr import Gf, UsdGeom
 from scipy.spatial.transform import Rotation
+from gripper_frames import (CONTROLLER_FROM_REPAIRED_TCP, REPAIRED_TCP_FROM_CONTROLLER,
+                            housing_for_current_grasp)
 from camera_config import WRIST, load_calibration
 from sim_camera import ROOT, gl
 from vision_video import Motion
@@ -55,9 +57,9 @@ class Samples:
         np.testing.assert_allclose([attr(f"k{i}") for i in range(1,5)], d, atol=1e-8)
         assert tuple(attr("imageSize")) == (1024, 768)
         self.camera = cam
-        self.tool_camera = np.array(cal["tool_from_camera"]["matrix"])
+        self.tool_camera = REPAIRED_TCP_FROM_CONTROLLER @ np.array(cal["tool_from_camera"]["matrix"])
         self.flip = np.diag([1,-1,-1,1])
-        self.housing_tool = pose([0,0,-75.5]) @ self.flip
+        self.housing_tool = pose([0,0,-75.5]) @ self.flip @ CONTROLLER_FROM_REPAIRED_TCP
         actual = np.linalg.inv(frame(m.bodies["WSG50"].GetPrim()) @ self.housing_tool) @ frame(cam) @ self.flip
         np.testing.assert_allclose(actual, self.tool_camera, atol=2e-6)
         self.lens_k, self.lens_d = k,d
@@ -95,6 +97,15 @@ class Samples:
         self.seated = np.eye(4)
         self.seated[:3,:3] = np.column_stack((x,np.cross(z,x),z))
         self.reference = dict(zip(m.bodies, m.frames[index].transpose(0,2,1)))
+        # Register the old grasp to the repaired housing. The fingers and plug keep their poses.
+        housing = self.reference["WSG50"]
+        repaired = housing_for_current_grasp(housing, m.jaw_center_x)
+        delta = repaired[:3, 3] - housing[:3, 3]
+        for name in ("WSG50", "link6"):
+            value = self.reference[name].copy()
+            value[:3, 3] += delta
+            self.reference[name] = value
+            self.ops[name].Set(Gf.Matrix4d(value.T.tolist()))
         self.inv_tip = np.linalg.inv(frame(self.tip))
         self.rel = self.inv_tip @ self.reference["WSG50"] @ self.housing_tool
 

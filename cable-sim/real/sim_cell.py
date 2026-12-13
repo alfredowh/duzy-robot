@@ -15,6 +15,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
+from gripper_frames import CONTROLLER_FROM_REPAIRED_TCP, REPAIRED_TCP_FROM_CONTROLLER
 from real_common import matrix_to_pose, pose_to_matrix  # noqa: E402
 
 
@@ -89,7 +90,7 @@ class SimCell:
     # ---- the cell_api.Cell calls the tools use
     def state(self):
         with self.lock:
-            return dict(tcp_pose=matrix_to_pose(self.T), mode=self.mode, position=[0.0] * 6)
+            return dict(tcp_pose=matrix_to_pose(self.T @ REPAIRED_TCP_FROM_CONTROLLER), mode=self.mode, position=[0.0] * 6)
 
     def image_array(self, camera):
         time.sleep(0.05)
@@ -99,7 +100,7 @@ class SimCell:
     def move_l(self, pose, speed=0, acceleration=0):
         if self.mode == "freedrive":
             raise RuntimeError("refused: freedrive is on")
-        target = pose_to_matrix(pose)
+        target = pose_to_matrix(pose) @ CONTROLLER_FROM_REPAIRED_TCP
         dist = np.linalg.norm(target[:3, 3] - self.T[:3, 3])
         time.sleep(min(2.0, dist / max(speed, 1e-3)) if speed else 0.2)
         if self.stopped:

@@ -290,7 +290,7 @@ def main():
             freedrive(False)
         A = st["entry"].copy()
         A[2, 3] += (args.entry_mm + args.height_mm) / 1000  # straight up along base +Z (socket axis)
-        cell.move_l(matrix_to_pose(A), speed=min(args.speed, 0.003))
+        live.move_tcp(A, speed=min(args.speed, 0.003))
         st["A"] = A
         (out / "A.json").write_text(json.dumps(matrix_to_pose(A)))
         capture("sweep", "zero", [0.0] * 6)
@@ -301,7 +301,7 @@ def main():
             raise RuntimeError("no pose A yet")
         if is_free():
             freedrive(False)
-        cell.move_l(matrix_to_pose(st["A"]), speed=args.speed)
+        live.move_tcp(st["A"], speed=args.speed)
 
     def sweep():
         abort.clear()
@@ -309,7 +309,7 @@ def main():
         for name, d in default_offsets(args.rot_deg):
             if abort.is_set():
                 raise RuntimeError("stopped")
-            cell.move_l(matrix_to_pose(apply_relative(st["A"], grip, d)), speed=args.speed)
+            live.move_tcp(apply_relative(st["A"], grip, d), speed=args.speed)
             capture("sweep", name, d)
         go_A()
         do_eval()

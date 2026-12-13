@@ -1,5 +1,6 @@
 """Align the plug from cam2. Use nominal CAD dimensions for the axial motion."""
 import os
+from gripper_frames import GRASP_POINT, housing_for_current_grasp, recorded_center
 from relative_servo import checkpoint_kind
 import sys
 import numpy as np
@@ -54,10 +55,13 @@ class WristServo:
         with np.load(ROOT/"checks/insertion_clearance/motion.npz") as data:
             index = next(int(i) for i,event in data["events"] if event==label+" / Ground truth insertion")
             poses = dict(zip(data["paths"],data["poses"][index].transpose(0,2,1)))
+            housing = housing_for_current_grasp(poses["/World/Cell/UF850/WSG50"], recorded_center(data))
         body = "Parked"+label
         body_to_tip = np.linalg.inv(cad(body)) @ cad(model+"/Tip")
         tip = poses["/World/Station/Baseplate/"+body] @ body_to_tip
-        tip_to_tcp = np.linalg.inv(tip) @ poses["/World/Cell/UF850/WSG50"] @ offset(z=-74)
+        tcp = np.eye(4)
+        tcp[:3, 3] = GRASP_POINT
+        tip_to_tcp = np.linalg.solve(tip, housing @ tcp)
         return rim, seated @ tip_to_tcp
 
     def insert(self, arm, label, holder, tcp, phase, perturb, tilt=(0,0)):

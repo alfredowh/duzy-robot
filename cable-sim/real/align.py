@@ -149,7 +149,7 @@ def main():
                                "Re-position by hand and try again, or raise --max-total-*.")
         record("step", tcp, frames, a, preds, dict(gain=gain, target_pose=matrix_to_pose(target)))
         gui.log(f"step {session['step']}: {fmt(a)} gain {gain:.2f}")
-        cell.move_l(matrix_to_pose(target), speed=args.speed)
+        live.move_tcp(target, speed=args.speed)
         return False
 
     def do_step():

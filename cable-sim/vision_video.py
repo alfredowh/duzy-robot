@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pxr import Usd, UsdGeom, Gf
 
 from parked_pose import cad_templates, project, transform
+from gripper_frames import recorded_center
 from camera_config import MAST, MAST_SIZE, WRIST_SIZE, disable_cable
 from sim_camera import Camera, ROOT, WristFisheye, camera_matrix, projection
 from vision_run import offset_board
@@ -45,6 +46,7 @@ class Motion:
             disable_cable(stage)
         offset_board(stage, data["board"])
         self.frames = data["poses"]
+        self.jaw_center_x = recorded_center(data)
         self.events = {int(i):name for i,name in data["events"]}
         self.success = bool(data["success"])
         log = path/"results.txt"

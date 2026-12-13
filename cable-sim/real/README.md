@@ -60,7 +60,7 @@ Converged means only that the model predicts zero. Use `bias_check.py` to learn 
 
 ## Conventions
 
-`grips.json` holds the transform G from the cell TCP (`state()["tcp_pose"]`, the frame of the wrist calibration) to the nominal plug tip, from `generate_corrections.py`. `export_grips.py` writes it with the simulation environment. The model action is in `V = TCP @ inv(G)`: origin at the nominal tip, axes of the socket rim when aligned, +Z away from the socket. The command is `TCP @ inv(G) @ step(gain · a) @ G`, the same as `relative_servo.apply_relative`. `test_real_math.py` checks this against the simulation code.
+`grips.json` holds the nominal grasp transform G for the repaired TCP, from `generate_corrections.py`. The cell API and the original wrist calibration use the controller TCP at (0, 0, 172) mm in flange axes. The tools use (−5, 0, 172) mm for the repaired TCP. They convert state reads and motion targets at the API boundary. This assumes the controller still uses its original TCP. `export_grips.py` writes it with the simulation environment. The model action is in `V = TCP @ inv(G)`: origin at the nominal tip, axes of the socket rim when aligned, +Z away from the socket. The command is `TCP @ inv(G) @ step(gain · a) @ G`, the same as `relative_servo.apply_relative`. `test_real_math.py` checks this against the simulation code.
 
 ## Offline tests
 

@@ -8,6 +8,7 @@ from scipy.spatial.transform import Rotation as R
 
 from isaacsim import SimulationApp
 
+from gripper_frames import JAW_CENTER_X, housing_for_current_grasp, recorded_center
 from grasp import grasp_axes, pull_axis
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -149,7 +150,7 @@ class Arm:
         self.limits = np.deg2rad([[j.GetLowerLimitAttr().Get() for j in self.joints],
                                   [j.GetUpperLimitAttr().Get() for j in self.joints]])
         self.q = np.deg2rad([j.GetPrim().GetAttribute("state:angular:physics:position").Get() for j in self.joints])
-        self.tcp = translation([0,0,-.074])
+        self.tcp = np.linalg.solve(frame(TOOL), frame(TOOL+"/GraspTCP"))
         self.flange_tcp = np.linalg.inv(frame(ARM+"Arm/link6"))@frame(TOOL)@self.tcp
         for j in self.joints:
             drive = UsdPhysics.DriveAPI.Get(j.GetPrim(),"angular")
@@ -201,7 +202,8 @@ def hold(body):
             index = next(int(i) for i,event in recording["events"]
                          if event in ("SC / Ground truth insertion","SC / Wrist alignment"))
             poses = recording["poses"][index].transpose(0,2,1)
-            local = np.linalg.inv(poses[paths.index(TOOL)]) @ poses[paths.index(body)]
+            housing = housing_for_current_grasp(poses[paths.index(TOOL)], recorded_center(recording))
+            local = np.linalg.solve(housing, poses[paths.index(body)])
         print(f"SC imposed grasp from {args.sc_grasp_from}",flush=True)
     j.CreateBody0Rel().SetTargets([TOOL])
     j.CreateBody1Rel().SetTargets([body])
@@ -406,7 +408,7 @@ try:
     sim.detach_stage()
     if args.vision:
         print(f"Camera, post or arm-to-socket contact pairs: {len(clearance_pairs)}", flush=True)
-        np.savez_compressed(args.vision/"motion.npz", poses=np.array(replay.frames),
+        np.savez_compressed(args.vision/"motion.npz", poses=np.array(replay.frames), jaw_center_x_m=JAW_CENTER_X,
                             paths=[str(b.GetPath()) for b in replay.bodies],
                             events=events, board=args.board, success=success, fps=24,
                             cable=args.with_cable, mast_size=MAST_SIZE, wrist_size=WRIST_SIZE)

@@ -1,0 +1,16 @@
+Gripper repair, Isaac Sim and offline checks
+Reference: left housing edge as seen from the wrist camera. Housing width 146 mm.
+Target midpoint 78 mm. Housing X offset -5 mm. Wrist camera mount fixed to housing.
+
+PhysX slide test, unloaded full-cover jaws:
+Jaw gap 44.000 mm, midpoint 77.998 mm from left.
+Jaw gap 22.000 mm, midpoint 77.998 mm from left.
+Jaw gap 60.000 mm, midpoint 77.998 mm from left.
+
+Baseline full-cover insertion, CAD targets, assisted grasp, cable disabled:
+SFP final: seated by pose, depth 39.98 mm, lateral 0.08 mm, angle 0.62 deg
+SC final: seated by pose, depth 14.10 mm, lateral 0.17 mm, angle 0.61 deg
+
+Offline: both saved assets measure 78.000 mm from the image-left edge.
+Controller pose read and command round trip passed for 200 orientations using a mock cell.
+No hardware commands were sent. Latch engagement and retention were not measured.
