@@ -174,7 +174,7 @@ def cam1_centre(tcp_pose, frames, plug, cal):
 
 
 # ------------------------------------------------------------------ export from the CAD
-def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../calibrations/cam1_20261213.json"):
+def export_frames(out, board_centre=(-4.5, -4.0, 2.7), cam1_calibration="../calibrations/cam1_20261213.json"):
     from pxr import Gf
     import fusion_render as fr
     import gripper_frames
@@ -213,7 +213,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["export-frames"])
     p.add_argument("--out", default="fusion_frames.json")
-    p.add_argument("--board-centre", default="53,-144,2.7")
+    p.add_argument("--board-centre", default="-4.5,-4,2.7")
     a = p.parse_args()
     d = export_frames(a.out, tuple(float(v) for v in a.board_centre.split(",")))
     print(json.dumps({k: v["base_p_socket_m"] for k, v in d.items() if isinstance(v, dict)}, indent=1))

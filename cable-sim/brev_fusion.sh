@@ -21,7 +21,7 @@ INIT_DIR=${INIT_DIR:-}                # optional: a results folder; every networ
                                       # With 4+ GPUs the four networks then train at the same time (fine does not wait for coarse)
 PATIENCE=${PATIENCE:-5}               # epochs without improvement before a network stops
 CAM1_CAL=${CAM1_CAL:-calibrations/cam1_20261213.json}   # cam1 calibration JSON inside the repo
-BOARD_CENTRE=${BOARD_CENTRE:-53,-144,2.7}   # board pose vs the model (x mm, y mm, yaw deg), fitted from a cam1 frame
+BOARD_CENTRE=${BOARD_CENTRE:--4.5,-4,2.7}   # board pose vs the model (x mm, y mm, yaw deg): cam1 fit 53,-144,2.7 minus the arm-base move in the 2026-12-13 cell (-57.5,+140)
 PAIRS=${PAIRS:-5000}                  # image pairs per network (plug x stage); 20 pairs per scene group
 EPOCHS=${EPOCHS:-15}
 TRAIN_MINUTES=${TRAIN_MINUTES:-10}    # per network
