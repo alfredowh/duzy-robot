@@ -1,0 +1,51 @@
+Offline holder test on the saved USD camera
+=========================================
+
+This is a detector experiment. It does not drive the robot. It measures the two holder centres on the plane of the board. It does not measure plug pose, grip accuracy, seating or retention.
+The saved 1920 x 1200 USD camera has a focal length of 1365.19 px. The later overhead_camera_calibration.json uses a different projection and nonzero lens distortion. The weights include the training projection. Do not use them for real motion.
+
+To reproduce, use the OpenUSD environment from cable-sim and a compatible PyTorch installation. CORRECTION_SITE is optional if torch is on the Python path.
+
+export CORRECTION_SITE="$HOME/code/intel_hackathon_2026/sim-vla/.venv/lib/python3.12/site-packages"
+python holder_experiment.py checks/holder_cnn.pt
+
+To render the dataset, retrain and run the test, choose new output paths.
+python holder_experiment.py /tmp/new_holders.pt --train /tmp/new_holders.npz
+
+The training images use reduced CAD renders with variable blur, lighting, contrast and noise. The CNN predicts two heatmaps in a fixed overhead crop. It projects the candidates onto the known plane and fits the two CAD centres with one translation and yaw. It rejects spacing errors above 4 mm and absolute yaw above 20 degrees. These checks do not confirm plug presence.
+
+The test renders full camera frames, then adds blur. It uses three fixed offsets and nine other board poses from a separate seed. Each blur level uses the same 12 scenes. Errors are conditional on this simulation, with fixed calibration and no arm motion or plug settling. The 2 mm threshold is an experimental comparison. It is not a measured grasp tolerance.
+The real thumbnail is 385 x 241 and shows empty holders. The strongest unfiltered responses gave an invalid pair. The thumbnail informed the geometry check and is not an independent transfer test.
+
+585959bc1d9fec564f9c280ec68422f76d244e7771bd1fff4bcef9ef36d3dda7  cable_cell.usda
+03d7b5c25a6f34ec76dfb30145093cb2a8e89c95a1944de5b4e608dbc434fca7  checks/holder_cnn.pt
+
+epoch 5 loss 2.2784
+epoch 10 loss 2.2722
+epoch 15 loss 2.2704
+epoch 20 loss 2.2688
+epoch 25 loss 2.2678
+epoch 30 loss 2.2674
+
+Offline cam1. Saved USD pinhole. Both plugs parked. Cable off.
+480 training scenes. 12 test scenes, two holders per scene. Same renderer.
+Added Gaussian sigma (native px), method, returned, within 2 mm, median and p95 XY error (mm) on returned holders.
+Full pipeline checks holder and plug. All errors refer to holder centres only.
+Raw edges omit rejection. Gated edges check only holder support. CNN checks pair geometry.
+0 full 24 24 [0.064 0.11 ]
+0 raw edges 24 24 [0.064 0.11 ]
+0 gated edges 24 24 [0.064 0.11 ]
+0 CNN 24 24 [0.183 0.308]
+2 full 0 0 -
+2 raw edges 24 24 [0.317 0.653]
+2 gated edges 0 0 -
+2 CNN 24 24 [0.131 0.223]
+4 full 0 0 -
+4 raw edges 24 2 [119.853 213.355]
+4 gated edges 0 0 -
+4 CNN 24 24 [0.104 0.201]
+6 full 0 0 -
+6 raw edges 24 0 [136.492 265.554]
+6 gated edges 0 0 -
+6 CNN 24 24 [0.107 0.185]
+Real thumbnail with old simulation projection. Pair gate: rejected
