@@ -178,6 +178,7 @@ cable-sim/.venv/bin/python cable-sim/cosmos_orchestrator.py --dry-run --cam1 a.j
   ```
 
   Skills read `seated/seated_<PLUG>_<target>.json` (or `FUSION_SEATED_DIR`). The final slide then ends at the real seated depth instead of the CAD's.
+- **Cosmos or another orchestrator on a different machine:** run the skills as an HTTP service, as described in [`SKILL_SERVER.md`](SKILL_SERVER.md) (`skill_server.py`, token-protected; the client example is `skill_client_example.py`).
 - **Step by step without Cosmos:** `fusion_execute.py`. **Measure the real error with no motion:** `fusion_dryrun.py`. **Simulation check per task:** `sim_closed_loop.py --task port-insert|holder-insert|holder-pick|port-pick`. More detail is in [`FUSION_RUNBOOK.md`](FUSION_RUNBOOK.md).
 
 ## Wrist CNN insertion
