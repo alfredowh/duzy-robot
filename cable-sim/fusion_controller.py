@@ -22,7 +22,8 @@ import math
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
-TARGET = (0.25, 1.0)          # mm, deg: aligned (one look of the fine network, or the mean of AVERAGE looks)
+TARGET = (0.25, 1.0)          # mm, deg: the alignment we want (true error)
+STOP = (0.15, 1.0)            # mm, deg: PREDICTED error at which to stop (sim: SC 47 % vs 35 % at 0.25; SFP unchanged; 0.10 runs out of looks)
 NEAR = (0.6, 2.0)             # within this the fine stage averages looks before moving or declaring alignment
 SWITCH_IN = (2.5, 4.0)        # coarse -> fine
 SWITCH_OUT = (3.5, 5.0)       # fine -> coarse
@@ -40,7 +41,7 @@ def _norms(v):
 
 
 class Controller:
-    def __init__(self, gain=GAIN, average=AVERAGE, max_looks=MAX_LOOKS, target=TARGET):
+    def __init__(self, gain=GAIN, average=AVERAGE, max_looks=MAX_LOOKS, target=STOP):
         self.gain, self.average, self.max_looks, self.target = gain, average, max_looks, target
         self.reset()
 

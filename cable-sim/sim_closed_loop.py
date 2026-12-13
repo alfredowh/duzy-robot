@@ -63,12 +63,12 @@ def errors(xyz, R):
     return float(np.hypot(xyz[0], xyz[1])), float(np.degrees(np.linalg.norm(Rot.from_matrix(R).as_rotvec())))
 
 
-def trial(scene, nets, rng, gain, max_looks, device, average=1):
+def trial(scene, nets, rng, gain, max_looks, device, average=1, stop=None):
     """one approach with the shared controller (fusion_controller.Controller)"""
     scene.randomize(rng)
     xyz = np.r_[rng.uniform(-1, 1, 2) * fr.STAGES["coarse"]["xy"], fc.COARSE_HEIGHT]
     R = Rot.from_euler("xyz", rng.uniform(-1, 1, 3) * 15.0, degrees=True).as_matrix()   # approach tilt < 15 deg
-    ctl = fc.Controller(gain=gain, average=average, max_looks=max_looks)
+    ctl = fc.Controller(gain=gain, average=average, max_looks=max_looks, target=stop or fc.TARGET)
     history = []
     while True:
         img1, img2, lab = look(scene, rng, ctl.stage, xyz, R)
@@ -97,6 +97,7 @@ def main():
     p.add_argument("--trials", type=int, default=50)
     p.add_argument("--gains", type=float, nargs="+", default=[0.85])
     p.add_argument("--max-looks", type=int, default=fc.MAX_LOOKS)
+    p.add_argument("--stop-mm", type=float, nargs="+", default=[fc.STOP[0]], help="predicted lateral error at which to stop")
     p.add_argument("--average", type=int, nargs="+", default=[1], help="looks averaged near the target (1 = none)")
     p.add_argument("--cam1-calibration", default="../calibrations/cam1_20261213.json")
     p.add_argument("--board-centre", default="53,-144,2.7")
@@ -109,15 +110,15 @@ def main():
                            board_centre=tuple(float(v) for v in a.board_centre.split(",")))
     scene.prepare(a.plug)
     summary = {}
-    for gain, avg in [(g, v) for g in a.gains for v in a.average]:
+    for gain, avg, stop_mm in [(g, v, m) for g in a.gains for v in a.average for m in a.stop_mm]:
         rng = np.random.default_rng([a.seed, int(gain * 100)])   # same scenes for every variant of one gain
         res, t0 = [], time.time()
         for i in range(a.trials):
-            res.append(trial(scene, nets, rng, gain, a.max_looks, a.device, avg))
+            res.append(trial(scene, nets, rng, gain, a.max_looks, a.device, avg, (stop_mm, fc.STOP[1])))
         counts = {k: sum(r["result"] == k for r in res) for k in ("aligned", "false_aligned", "out_of_looks", "unreachable")}
         fin = np.array([r["final"] for r in res if "final" in r])
         looks = np.array([r["looks"] for r in res if r["result"] == "aligned"])
-        s = dict(gain=gain, average=avg, trials=a.trials, **counts,
+        s = dict(gain=gain, average=avg, stop_mm=stop_mm, trials=a.trials, **counts,
                  success=counts["aligned"] / a.trials,
                  # stopped as aligned AND truly within a looser band (ASSUMED insertable: chamfer capture not measured)
                  stopped_within_0p4mm_1p5deg=sum(r["result"] in ("aligned", "false_aligned") and r["final"][0] <= 0.4
@@ -130,7 +131,7 @@ def main():
                  final_angle_deg_p50=float(np.median(fin[:, 1])) if len(fin) else None,
                  final_angle_deg_p95=float(np.percentile(fin[:, 1], 95)) if len(fin) else None,
                  seconds=round(time.time() - t0, 1))
-        summary[f"gain{gain}_avg{avg}"] = s
+        summary[f"gain{gain}_avg{avg}_stop{stop_mm}"] = s
         print(json.dumps(s), flush=True)
     out = a.weights / f"closed_loop_{a.plug}_controller.json"
     out.write_text(json.dumps(summary, indent=1))
