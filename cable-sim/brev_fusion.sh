@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 org=${BREV_ORG:-alfredowijaya-6e2f59-hq}
 # 2 GPUs (SFP and SC train at the same time) and many vCPUs (rendering and image decoding run on the CPU);
 # in order of preference, all stoppable
-TYPES=${TYPES:-gpu-l40s-d.2gpu-64vcpu-384gb,a100-80gb.2x,l40s-48gb.2x}
+TYPES=${TYPES:-a100-80gb.2x,l40s-48gb.2x,gpu-l40s-d.2gpu-64vcpu-384gb}
 MAX_PRICE=${MAX_PRICE:-5.48}          # $/h of the most expensive type above (brev search gpu --stoppable)
 CAM1_CAL=${CAM1_CAL:-calibrations/cam1_20261213.json}   # cam1 calibration JSON inside the repo
 BOARD_CENTRE=${BOARD_CENTRE:-53,-144,2.7}   # board pose vs the model (x mm, y mm, yaw deg), fitted from a cam1 frame
@@ -178,17 +178,33 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 if remote ls | grep -Fq "$name"; then echo "Name already exists" >&2; exit 1; fi
-state=pending
-remote create "$name" --type "$TYPES" --detached 2>&1 | tee "$out/create.log"
-state=created
-deadline=$((SECONDS + 1200)); delay=10
-while true; do
-    if reply=$(timeout 60 brev --org "$org" exec "$name" 'nvidia-smi -L && echo FUSION_GPU_READY' 2>&1) &&
-            grep -q FUSION_GPU_READY <<<"$reply"; then echo "$reply"; break; fi
-    echo "$reply" | tail -n 2
-    (( SECONDS >= deadline )) && { echo "Timed out waiting for $name" >&2; exit 1; }
-    sleep "$delay"; (( delay < 40 )) && delay=$((delay * 2))
+# One type at a time: a VM that ends in FAILURE (provider problem) is deleted and the next type is tried.
+IFS=, read -ra types <<< "$TYPES"
+ready=false
+for type in "${types[@]}"; do
+    state=pending
+    if ! remote create "$name" --type "$type" --detached 2>&1 | tee -a "$out/create.log"; then
+        if remote ls | grep -Fq "$name"; then state=created; else state=absent; continue; fi
+    fi
+    state=created
+    echo "$type" > "$out/type.txt"
+    deadline=$((SECONDS + 1200)); delay=10
+    while true; do
+        if reply=$(timeout 60 brev --org "$org" exec "$name" 'nvidia-smi -L && echo FUSION_GPU_READY' 2>&1) &&
+                grep -q FUSION_GPU_READY <<<"$reply"; then echo "$reply"; ready=true; break; fi
+        echo "$reply" | grep -v "Connection failed" | tail -n 1
+        if grep -q "status: FAILURE" <<<"$reply" || (( SECONDS >= deadline )); then
+            echo "$type did not come up; deleting $name and trying the next type" >&2
+            remote delete "$name" || true
+            for i in $(seq 1 30); do remote ls | grep -Fq "$name" || break; sleep 10; done
+            state=absent
+            break
+        fi
+        sleep "$delay"; (( delay < 40 )) && delay=$((delay * 2))
+    done
+    "$ready" && break
 done
+"$ready" || { echo "No VM type came up: $TYPES" >&2; exit 1; }
 for attempt in 1 2 3; do
     remote copy "$out/input.tar" "$name:/tmp/$name.tar" && break
     (( attempt == 3 )) && exit 1; sleep $((15 * attempt))
