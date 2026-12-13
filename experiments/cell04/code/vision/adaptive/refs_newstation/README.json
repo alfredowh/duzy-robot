@@ -1,0 +1,22 @@
+{
+ "pose_tcp_mm": [
+  396.8,
+  14.7,
+  54.1
+ ],
+ "note": "arm straightened 30 mm above the SFP holder at the new board (BB freedrive datum), gripper open 100 mm; cam1 team calibration b24fe30; cam1 frame dropped: a person was at the board edge",
+ "frames": {
+  "cam2": {
+   "file": "code/vision/adaptive/refs_newstation/cam2_above_sfp_z54.jpg",
+   "shape": [
+    720,
+    960,
+    3
+   ],
+   "frames": 1023,
+   "age_ms": 8,
+   "waited_s": 2.5,
+   "backend": "cell"
+  }
+ }
+}

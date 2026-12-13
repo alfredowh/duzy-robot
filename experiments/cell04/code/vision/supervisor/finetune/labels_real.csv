@@ -1,0 +1,57 @@
+# K0 holder state of real cam1 frames, labelled by LOOKING at the right-holder crop (contact sheet), cross-checked with the round outcome.
+# Frozen 2026-12-13 00:45 CET (runs up to cycle-pull-0038; later runs are not in this set).
+# Policy: FULL = the plug is seated upright in the right holder (the gripper may be in view). EMPTY = no plug in the holder (in the gripper,
+# lying elsewhere, a hand over it). DROP = neither: the plug tilted against the holder or held by the gripper over the holder during a
+# put-back. Flag rim = the plug rests on the holder rim, not seated (labelled EMPTY; the headline accuracy is reported with and without).
+# Flag stale = the still shows an earlier moment than its tag (the cam1 stream lags; the label follows the picture, not the tag).
+# source: run = _tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/<run>/cam1/<file>; grabs = local-only/datasets/20261212-shared-grabs/cam1/<file>
+source,run,file,label,flag,note
+run,2026-12-13-batch-pull-0016,r1_0_home.jpg,FULL,,base model said EMPTY 3/3
+run,2026-12-13-batch-pull-0017,r1_0_home.jpg,FULL,,
+run,2026-12-13-batch-pull-0017,r1_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-batch-pull-0017,r1_2_lift_up.jpg,EMPTY,,plug out of view in the gripper
+run,2026-12-13-batch-pull-0017,r1_3_put_back.jpg,DROP,,gripper carries the tilted plug over the holder
+run,2026-12-13-batch-pull-0017,r2_0_home.jpg,EMPTY,rim,known miss: plug lying on the holder rim
+run,2026-12-13-cycle-pull-0020,r1_0_hover.jpg,FULL,,
+run,2026-12-13-cycle-pull-0020,r1_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-cycle-pull-0020,r1_2_lift_up.jpg,EMPTY,lifted,plug visible in the gripper above
+run,2026-12-13-cycle-pull-0022,r1_0_hover.jpg,FULL,,
+run,2026-12-13-cycle-pull-0022,r1_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-cycle-pull-0022,r1_2_lift_up.jpg,FULL,gripper stale,still shows the grasp moment: plug still in the holder
+run,2026-12-13-cycle-pull-0022,r1_3_put_back.jpg,DROP,,gripper carries the tilted plug
+run,2026-12-13-cycle-pull-0022,r2_0_hover.jpg,EMPTY,rim,plug on the rim; the round still grasped (approach pushed it in?)
+run,2026-12-13-cycle-pull-0022,r2_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-cycle-pull-0022,r2_2_lift_up.jpg,EMPTY,lifted,plug visible in the gripper above
+run,2026-12-13-cycle-pull-0022,r2_3_put_back.jpg,DROP,,gripper inserting the plug
+run,2026-12-13-cycle-pull-0022,r3_0_hover.jpg,EMPTY,rim,plug on the rim; round 3 failed (not held)
+run,2026-12-13-cycle-pull-0022,r3_1_approach1.jpg,EMPTY,rim,
+run,2026-12-13-cycle-pull-0032,r1_0_hover.jpg,FULL,,base model said EMPTY (amendment 7 evidence)
+run,2026-12-13-cycle-pull-0033,r1_0_hover.jpg,FULL,,base model said EMPTY 4/5
+run,2026-12-13-cycle-pull-0033,r1_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-cycle-pull-0033,r1_2_lift_up.jpg,EMPTY,,
+run,2026-12-13-cycle-pull-0033,r1_3_put_back.jpg,DROP,,hand and gripper with the plug
+run,2026-12-13-cycle-pull-0033,r2_0_hover.jpg,EMPTY,hand,hand over the holder; plug in the gripper
+run,2026-12-13-cycle-pull-0033,r2_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-cycle-pull-0037,r1_0_hover.jpg,EMPTY,,
+run,2026-12-13-cycle-pull-0038,clear_approach_r1_1.jpg,FULL,,
+run,2026-12-13-cycle-pull-0038,clear_putback_r1_1.jpg,EMPTY,,
+run,2026-12-13-cycle-pull-0038,clear_return_r1_1.jpg,DROP,,gripper holds the plug beside the holder
+run,2026-12-13-cycle-pull-0038,r1_0_hover.jpg,FULL,,
+run,2026-12-13-cycle-pull-0038,r1_1_approach1.jpg,FULL,gripper,
+run,2026-12-13-cycle-pull-0038,r1_2_lift_up.jpg,EMPTY,,
+run,2026-12-13-cycle-pull-0038,r1_3_put_back.jpg,DROP,,gripper carries the plug
+run,2026-12-13-cycle-pull-0038,r2_0_hover.jpg,EMPTY,lying,plug lying on the table away from the holder
+run,2026-12-12-repeat-pull-2234,r1_0_start.jpg,FULL,,
+run,2026-12-12-repeat-pull-2234,r1_0b_approach1.jpg,FULL,gripper,
+run,2026-12-12-repeat-pull-2234,r1_1_lift_up.jpg,EMPTY,,
+run,2026-12-12-repeat-pull-2234,r1_2_put_back.jpg,DROP,,plug tilted against the holder, gripper releasing
+run,2026-12-12-repeat-pull-2239,r1_0_start.jpg,DROP,,plug tilted against the holder (seg_check uses it as a FULL ref)
+run,2026-12-12-repeat-pull-2239,r1_0b_approach1.jpg,FULL,gripper,
+run,2026-12-12-repeat-pull-2239,r1_1_lift_up.jpg,EMPTY,,
+run,2026-12-12-repeat-pull-2239,r1_2_put_back.jpg,DROP,,plug tilted against the holder
+run,2026-12-12-repeat-pull-2239,r2_0_start.jpg,FULL,,source of refs/holder_full.jpg
+run,2026-12-12-repeat-pull-2239,r2_0b_approach1.jpg,FULL,gripper,
+run,2026-12-12-repeat-pull-2239,r2_1_lift_up.jpg,EMPTY,,
+run,2026-12-12-repeat-pull-2239,r2_2_put_back.jpg,DROP,,plug tilted against the holder
+grabs,20261212-shared-grabs,000001_grab.jpg,EMPTY,,
+grabs,20261212-shared-grabs,000002_grab.jpg,EMPTY,,

@@ -1,0 +1,244 @@
+# Synthetic-data scene for cell 04 (Challenge C02), KIT-ADR-008 amendment 2. Read by replicator_cell04.py and to_coco.py.
+# Units: millimetres in this file unless a key says _m; angles in degrees; quaternions x,y,z,w; OpenCV camera axes.
+# Every number marked `guessed: true` (or listed in `guessed_dims`) is an assumption, not a measurement.
+schema: cell04-synth/1
+
+# Paths are relative to TASK-realization/ (the folder three levels above this file).
+paths:
+  world: code/sim/world/cell04_world.yaml                 # frames: board, holders, ports, robot base, cameras (KIT-ADR-009)
+  calibration: configs/calibration/cell04_cameras.yaml    # intrinsics, hand-eye, cam1 pose (KIT-ADR-011)
+  key_poses: programs/pullplace-reference/key_poses.json  # taught TCP poses (controller tcp_pose) and joints
+  # Michal's cable-sim checkout. It is local-only (not in git). Environment CABLE_SIM_DIR overrides; the first existing one wins.
+  cable_sim_candidates:
+    - local-only/team-repo/cable-sim
+    - TASK-realization/local-only/team-repo/cable-sim
+  scene_usd: cable_cell.usda                              # inside the cable-sim dir; the scene base (write_usd_layer.py sublayers the same file)
+
+render:
+  # source_size = the size the calibration was solved at; size = what is rendered and what the real frames have.
+  # The aspect ratio must be equal (asserted). Intrinsics are scaled with the half-pixel convention (c+0.5)*s-0.5,
+  # which reproduces the 1024x768 set in cell04_world.yaml.
+  cam1: {source_size: [1920, 1200], size: [960, 600]}     # real cam1 frames are 1920x1200; half size saves render time
+  cam2: {source_size: [2048, 1536], size: [1024, 768]}    # real cam2 frames are 1024x768
+  rt_subframes: 8             # render sub-frames before a capture (lets light and material edits settle; estimate)
+  renderer: RaytracedLighting # or RealTimePathTracing (slower, better soft shadows)
+  cam2_lens: opencv_pinhole   # opencv_pinhole = native OmniLensDistortionOpenCvPinholeAPI with the calibrated rational model; pinhole = K only
+  min_visible_px: 40          # an instance with a smaller visible bounding box is dropped from the labels
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Objects. `prim` is the USD prim in Michal's cable_cell.usda (the scene base) that carries the semantic label; `cad` is the
+# CAD file it was built from (under cable-sim/Challenge_2_Cable_insertion/). Dimensions are bounding boxes of the CAD (mm).
+# bbox_source: replicator = Replicator bounding_box_2d_tight; analytic = projected 3D box (no part-level mesh to label).
+# ---------------------------------------------------------------------------------------------------------------------
+objects:
+  - name: sfp_plug
+    category: sfp_plug
+    prim: /World/Station/Baseplate/ParkedSFP/Geometry/SFP_module_connector
+    cad: 03_Card_and_connectors/SFP_module_connector/SFP_module_connector.stl   # also .glb (colours)
+    dims_mm: [14.8, 56.4, 12.2]            # CAD bounding box (x across, y along the plug axis, z); tip at local y=-23.7, pull tab end at +32.7
+    dims_source: CAD bounding box of SFP_module_connector.stl (includes the pull tab / bail). The brief's 56 x 13.4 x 8.5 mm is the module body.
+    guessed: false
+    bbox_source: replicator
+    keypoints:                             # local frame of the plug prim, mm; frame = Michal's ParkedSFP/Geometry
+      tip:     [0.0, -23.5, 0.0]           # Michal's `Tip` frame (CAD)
+      tab_end: [0.0, 32.5, 0.0]            # end of the pull tab / latch: Michal's Latch proxy centre 26 + half length 6.5 (guessed from his proxy box)
+    guessed_keypoints: [tab_end]
+  - name: sc_plug
+    category: sc_plug
+    prim: /World/Station/Baseplate/ParkedSC/Geometry/SC_plug_connector
+    cad: 03_Card_and_connectors/SC_plug_connector/SC_plug_connector.stl
+    dims_mm: [57.4, 25.0, 10.1]            # CAD bounding box (duplex SC plug with boots)
+    guessed: false
+    bbox_source: replicator
+    keypoints:
+      tip: [11.65, 0.0, 0.0]               # Michal's SC `Tip` frame, in the SC_plug_connector frame
+    guessed_keypoints: []
+  - name: plug_holder
+    category: plug_holder                  # grey cable-end holder (two instances: SFP and SC)
+    prims:
+      - /World/Station/Baseplate/SFPPark
+      - /World/Station/Baseplate/SCPark
+    cad: 02_Board_attachments/cable_end_holder_part1_base.stl + cable_end_holder_part2_{SFP,SC}_end_clamp.stl
+    dims_mm: [51.0, 30.0, 33.0]            # base 51 x 30 x 7 plus clamp up to 31.8 high (CAD bounding boxes)
+    guessed: false
+    bbox_source: replicator
+    keypoints: {}
+  - name: port_a
+    category: port_a                       # SFP cage on the NIC bracket, upper cage
+    frame: /World/Station/Baseplate/PortA_NIC/SFPSocketMouth   # Michal's mouth frame (z out of the socket) = world frame `port_a`
+    cad: 03_Card_and_connectors/NIC_card/NIC_card.stl          # whole card; the cage is a part of it, not a separate mesh
+    dims_mm: [13.4, 8.5, 15.0]             # mouth width, mouth height, cage depth
+    guessed: true                          # SFP cage opening 13.4 x 8.5 mm is the standard SFP module size, depth 15 mm is a guess
+    bbox_source: analytic                  # 3D box in the mouth frame, x +-w/2, y +-h/2, z from -depth to 0, projected
+    keypoints:                             # mouth corners in the mouth frame; which mouth axis is the long side is a guess
+      mouth_tl: [-6.7, 4.25, 0.0]
+      mouth_tr: [6.7, 4.25, 0.0]
+      mouth_br: [6.7, -4.25, 0.0]
+      mouth_bl: [-6.7, -4.25, 0.0]
+    guessed_keypoints: [mouth_tl, mouth_tr, mouth_br, mouth_bl]
+  - name: port_b
+    category: port_b                       # blue SC duplex adapter
+    prim: /World/Station/Baseplate/PortB_SC/SC_port
+    frame: /World/Station/Baseplate/PortB_SC/SCSocketMouth
+    cad: 03_Card_and_connectors/SC_port/SC_port.stl
+    dims_mm: [46.5, 27.4, 14.5]            # CAD bounding box (adapter with clamps and fasteners)
+    guessed: false
+    bbox_source: replicator
+    keypoints:                             # mouth of the duplex adapter, Michal's collision walls: 22.1 mm long, 9.25 mm wide
+      mouth_tl: [-11.05, 4.6, 0.0]
+      mouth_tr: [11.05, 4.6, 0.0]
+      mouth_br: [11.05, -4.6, 0.0]
+      mouth_bl: [-11.05, -4.6, 0.0]
+    guessed_keypoints: [mouth_tl, mouth_tr, mouth_br, mouth_bl]
+  - name: board
+    category: board                        # black task board, 3-rail version
+    prim: /World/Station/Baseplate/taskboard_3_rail_version
+    cad: 01_Taskboard/taskboard_3-rail_version.stl
+    dims_mm: [212.5, 250.0, 12.0]          # CAD bounding box. The brief said 300 x 400 mm: the CAD, the cam1 PnP fit (0.4 px) and the image say 212.5 x 250.
+    guessed: false
+    bbox_source: analytic                  # top-face rectangle plus the 12 mm edge, projected
+    keypoints:                             # board frame = centre of the bottom face (cell04_world.yaml frame `board`)
+      corner_0: [-106.25, -125.0, 12.0]
+      corner_1: [106.25, -125.0, 12.0]
+      corner_2: [106.25, 125.0, 12.0]
+      corner_3: [-106.25, 125.0, 12.0]
+    guessed_keypoints: []
+
+# Categories of the COCO export (order = category id - 1).
+categories: [sfp_plug, sc_plug, plug_holder, port_a, port_b, board]
+
+# Prims of Michal's scene that are not part of the real cell as we see it and are therefore hidden.
+hidden_prims:
+  - /World/Station/Cable          # static strands routed for his holder position; our own cable curve replaces it
+  - /World/Cell/CameraPost
+  - /World/Overview
+  - /World/Overhead
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Poses: nothing is typed here. Anchors come from cell04_world.yaml:
+#   board (T_base_board), port_a, port_b, holder_sfp, holder_sc, sfp_grip_parked, cam1; robot.tcp_offset; cam2 hand-eye.
+# The SFP holder and the parked plug are moved from Michal's position to the real one (holder_sfp, sfp_grip_parked).
+# ---------------------------------------------------------------------------------------------------------------------
+cameras:
+  cam1:
+    calibration_key: cam1
+    world_frame: cam1               # parent board, from the ChArUco solve (z 0.42 m above the table in base)
+    jitter: {xyz_mm: 15.0, rot_deg: 1.5}  # cam1 was moved after the solve; the refit below comes from 4 hand-picked board corners (about +-3 px, tilt +-3 deg)
+    # PROVISIONAL refit of the cam1 pose (README "cam1 scale"). The calibrated pose (cell04_cameras.yaml) puts cam1 0.46 m from the board; in the real
+    # frames the board spans 1.6 px/mm, which is 0.85 m at the nominal 8 mm lens. PnP (IPPE, nominal K) on the board's top corners in the real goal
+    # frame `local-only/datasets/bench-pullout-taught-pose-real/goal/approach1_cam1.jpg` (corner px: (1262,620) (922,620) (922,1030) (1262,1030), reproj 2.6 px).
+    # Remove this key to use the calibration again.
+    pose_override:
+      source: PnP of 4 hand-picked board corners in the real approach1 cam1 frame, 2026-12-13 (provisional)
+      xyz_board_cam_m: [0.1669, -0.0662, 0.849]
+      rot_board_cam: [[-0.995, -0.0162, -0.0981], [-0.008, 0.9965, -0.0829], [0.0991, -0.0817, -0.9917]]
+    intrinsics_note: nominal 8 mm / 5.86 um, no distortion (one static board view cannot calibrate it)
+  cam2:
+    calibration_key: cam2
+    world_frame: cam2               # parent flange_mount; T_tcp_cam from the hand-eye (daniilidis)
+    distortion: rational            # 14 coefficients, OpenCV order k1 k2 p1 p2 k3 k4 k5 k6 s1..s4 taux tauy
+    handeye_jitter: {xyz_mm: 1.5, rot_deg: 0.3}   # hand-eye board spread 1.99 mm / 0.46 deg rms
+    look_poses:                     # key poses of programs/pullplace-reference; the stage names are those of C1
+      - name: approach1
+        stage: grasp
+        weight: 0.5
+        plug_state: {holder: 0.85, gripper: 0.15}
+      - name: lin_at_port2
+        stage: pre_insert
+        weight: 0.5
+        plug_state: {holder: 0.10, gripper: 0.90}
+    offsets:                        # sampled in the tool frame of the (board-relative) taught pose, uniform
+      xyz_mm: 10.0
+      yaw_deg: 8.0
+      tilt_deg: 2.0                 # roll and pitch about the tool x and y axes
+      yaw_only_fraction: 0.5        # these samples have tilt 0: the only ones the C1 regressor can use (it predicts dx dy dz dyaw)
+
+randomization:
+  table_extension_mm: {x: [-1000.0, 700.0], y: [-600.0, 700.0]}   # slab flush with Michal's table top so that cam1 never sees past the table edge (board frame)
+  board_shift:                      # board B/C positions of the challenge: the whole board (with holders, ports, plugs) moves on the table
+    xy_mm: 30.0
+    yaw_deg: 10.0
+    probability: 0.7
+    c1_label_frame: board_relative  # taught pose follows the board (retargeted); the label is the offset from THAT pose
+  lighting:
+    # Matched against the real cam1 frames (README "Light, measured"). Nominal values; every one is randomised around it
+    # (+-30 % intensity, +-500 K colour temperature, small position jitter), not replaced by a wide range.
+    # Units: UsdLux intensity with normalize=false in Isaac Sim 5.1 (Michal's scene: dome 320, distant 1800). The tone mapper
+    # is a fixed exposure (/rtx/post/histogram/enabled = false), so intensities map to pixel values 1:1 between runs.
+    dome_intensity: [224.0, 416.0]      # 320 +-30 %
+    dome_temp_k: [5500.0, 6500.0]       # 6000 +-500 K (the warm cast of the real frames is the cam1 gain below, not the lamp tint)
+    key_intensity: [1260.0, 2340.0]     # 1800 +-30 %
+    key_dir_jitter_deg: 8.0             # was 20: small position jitter
+    top_light:                          # the lamp above the cell
+      height_m: [1.05, 1.25]            # 1.15 +-0.1 m
+      intensity: [28000.0, 52000.0]     # 40000 +-30 %
+      tint_rgb_min: [0.97, 0.93, 0.85]  # about 6000 K +-500 K
+      tint_rgb_max: [1.0, 1.0, 0.95]
+    cam1_wb_gain:                       # post gain on cam1 RGB: the real camera shows a yellow table (R 230, G 222, B 133 against R 232, G 227, B 226 raw)
+      r: [0.97, 1.0]
+      g: [0.91, 0.99]
+      b: [0.47, 0.61]                   # 0.54 +-0.07
+    cam1_vignette:                      # real cam1 corners fall off to black (lens)
+      r0: 0.72                          # radius (0 centre, 1 corner) where the falloff starts
+      strength: 0.92                    # gain at the corner is 1 - strength
+  table:                            # Michal's /World/Looks/Table material
+    diffuse_rgb_min: [0.72, 0.72, 0.70]
+    diffuse_rgb_max: [0.98, 0.98, 0.95]
+    roughness: [0.25, 0.75]
+    textures: []                    # optional list of image files on Brev (wood, laminate); empty = colour only
+  board_plate:
+    diffuse_rgb: [[0.012, 0.012, 0.015], [0.06, 0.06, 0.068]]   # the black board; pixel value about 50 (albedo 0.03) to 70 (0.06), real plate 49..67
+    roughness: [0.35, 0.8]
+    specular: [0.0, 0.01]         # specularColor grey level of the plate; very sensitive: 0.06 already lifts a 0.05 albedo plate from pixel 64 to 113
+  tape:                             # translucent packing-tape strips seen on every real frame
+    count: [2, 6]
+    width_mm: [12.0, 45.0]
+    length_mm: [60.0, 220.0]
+    opacity: [0.15, 0.45]
+  distractors:
+    count: [1, 4]
+    region_mm: {x: [-520.0, 520.0], y: [-420.0, 150.0]}     # centre of a distractor, board frame; its box must lie inside table_rect_mm
+    table_rect_mm: {x: [-950.0, 440.0], y: [-520.0, 140.0]} # Michal's table top: centre (-256.25, -195), 1430 x 700
+    keep_out_margin_mm: 30.0
+    kinds:
+      - {name: laptop_box, size_mm: [[300, 360], [200, 260], [15, 28]], color_min: [0.02, 0.02, 0.02], color_max: [0.2, 0.2, 0.22], guessed: true}
+      - {name: tape_roll, size_mm: [[60, 80], [60, 80], [20, 30]], color_min: [0.6, 0.55, 0.4], color_max: [0.9, 0.85, 0.7], shape: cylinder, guessed: true}
+      - {name: cardboard, size_mm: [[150, 240], [100, 180], [3, 8]], color_min: [0.55, 0.4, 0.22], color_max: [0.75, 0.55, 0.35], guessed: true}
+      - {name: paper_sheet, size_mm: [[200, 297], [150, 210], [0.3, 0.6]], color_min: [0.9, 0.9, 0.9], color_max: [1.0, 1.0, 0.97], guessed: true}
+  cable:                            # the orange patch cable trailing from the plug (Michal's strands are hidden)
+    color_min: [0.85, 0.35, 0.05]
+    color_max: [1.0, 0.55, 0.12]
+    radius_mm: [1.2, 1.6]           # guessed (2 x 3 mm zip-cord is about 3 mm across)
+    length_mm: [160.0, 320.0]
+  plug_in_gripper:                  # the plug pose in the TCP frame is the grasp1 pose (inv(T_board_tcp_grasp1) * parked plug pose)
+    grasp_key_pose: grasp1
+    held_width_key_pose: pull_out   # jaw width while the plug is held (0.012 m); a held plug never sits between open jaws
+  plug_slide_mm: 10.0               # the plug sits +-10 mm deeper or shallower along its own axis (in the holder and in the grip); the world model
+                                    # has the plug 15-25 mm off the real one along its axis at approach1 (see README, overlay check)
+  board_correction:                 # constant correction of the whole board pose against the world model (NOT randomised, taught poses do not follow it).
+    dx_mm: 0.0                      # Default 0 = world model as it is. The overlay check (README) shows the model board 8-16 mm / a few degrees
+    dy_mm: 0.0                      # off in cam1; the +-30 mm / +-10 deg board shift above covers it. Set after a re-fit, not by eye.
+    dyaw_deg: 0.0
+
+robot:
+  cam1_clearance_m: 0.15            # arm links 1..5 closer than this to the cam1 lens are hidden (no-IK upper arm passes through the lens, README light section)
+  show_arm: true                    # arm links and WSG50 follow the sampled TCP; the arm is placed rigidly so that link6 meets the exact flange
+  joints_from: nearest_key_pose     # joints of the look pose (no IK): wrist/gripper are exact, upper arm is approximate
+
+# The pull-out benchmark set (plan pose-pullout-benchmark P.T4): replicator_cell04.py --bench-pullout; the generator then renders cam1 at
+# render.cam1.size = cam1_size (the real size) and takes the plan from synth_core.bench_spec instead of make_spec.
+bench_pullout:
+  look_pose: approach1              # grasp, plug 1 in its holder; the taught pose of programs/pullplace-reference/key_poses.json
+  cam1_size: [1920, 1200]
+  n_zero: 60                        # frames at offset 0 (after the 3^4 = 81 grid frames); the rest of the frames are uniform random draws
+  offset_limits: {xy_mm: 6.0, z_mm: 3.0, yaw_deg: 5.0}   # tool frame of the taught pose, no tilt
+  board_shift: {probability: 0.0, xy_mm: 30.0, yaw_deg: 10.0}   # 0: the board stands where the taught pose expects it (goal-image methods compare to the taught frame)
+  empty_fraction: 0.15              # EMPTY holder frames: exactly round(0.15 * n)
+  empty_on_table_fraction: 0.5      # of the EMPTY frames: the plug lies on the table (else it is absent)
+  empty_table_x_mm: [125.0, 220.0]  # |x| of the plug lying on the table, board frame (beyond the board edge at 106 mm)
+  empty_table_y_mm: [-110.0, 110.0]
+
+output:
+  png_compress: 3
+  save_instance_png: true
+  jpeg_for_c1: true

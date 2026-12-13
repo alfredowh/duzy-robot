@@ -1,0 +1,28 @@
+{
+    "name": "cam2_000000",
+    "model_mode": "video2video",
+    "prompt": "A real photograph from a fisheye camera mounted on an industrial robot gripper, looking down at a matte black aluminium board on a workbench. Two black gripper fingers are in the foreground. On the board a grey 3D-printed plastic holder holds a silver metal SFP fibre transceiver module with an orange fibre-optic cable; strips of semi-transparent packing tape lie on the board. Around the board is an industrial workshop hall with warm indoor light, light grey floor and table. Realistic camera image with natural reflections on metal, slight sensor noise, mild fisheye vignetting, static camera, no motion.",
+    "resolution": "480",
+    "aspect_ratio": "4,3",
+    "num_frames": 1,
+    "max_frames": 1,
+    "fps": 30,
+    "autoregressive": true,
+    "num_steps": 4,
+    "guidance": 1.0,
+    "control_guidance": 1.0,
+    "shift": 5.0,
+    "num_first_chunk_conditional_frames": 0,
+    "share_vision_temporal_positions": true,
+    "emphasize_control_in_prompt": false,
+    "negative_metadata_mode": "none",
+    "negative_prompt_keep_metadata": false,
+    "show_control_condition": false,
+    "show_input": false,
+    "prompt_upsampling": false,
+    "num_video_frames_per_chunk": 1,
+    "num_conditional_frames": 0,
+    "edge": {
+        "control_path": "/home/shadeform/ct/work/smoke8/controls/edge/cam2_000000.mp4"
+    }
+}

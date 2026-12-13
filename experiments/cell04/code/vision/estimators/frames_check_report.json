@@ -1,0 +1,78 @@
+{
+ "ports": [
+  {
+   "entry": "SFP",
+   "ours_frame": "port_a",
+   "ours_base_m": [
+    0.56961,
+    0.04735,
+    0.1394
+   ],
+   "theirs_base_m": [
+    0.56614,
+    0.04237,
+    0.1512
+   ],
+   "delta_theirs_minus_ours_mm": [
+    -3.47,
+    -4.98,
+    11.8
+   ],
+   "socket_z_angle_deg": 0.029,
+   "after_reexport_residual_mm": [
+    0.0,
+    -0.04,
+    -0.01
+   ]
+  },
+  {
+   "entry": "SC",
+   "ours_frame": "port_b",
+   "ours_base_m": [
+    0.57833,
+    -0.03586,
+    -0.0116
+   ],
+   "theirs_base_m": [
+    0.578,
+    -0.04036,
+    0.00022
+   ],
+   "delta_theirs_minus_ours_mm": [
+    -0.33,
+    -4.5,
+    11.82
+   ],
+   "socket_z_angle_deg": 0.0,
+   "after_reexport_residual_mm": [
+    -0.0,
+    0.05,
+    0.01
+   ]
+  }
+ ],
+ "T_fix": {
+  "yaw_deg": -2.173,
+  "translation_mm": [
+   2.27,
+   26.43,
+   -11.81
+  ]
+ },
+ "board_bottom_z_m": {
+  "ours": -0.0418,
+  "theirs": -0.03,
+  "difference_mm": 11.8
+ },
+ "cam1_calibration": {
+  "ours": "configs/calibration/cell04_cam1_20261213-0539.json",
+  "ours_created": "2026-12-13T05:39:57",
+  "ours_session": "sessions/cam1_fixed_20261213-050150",
+  "theirs_created": "2026-12-13T05:39:57",
+  "theirs_session": "sessions/cam1_fixed_20261213-050150",
+  "max_abs_diff_K": 0.0,
+  "max_abs_diff_D": 0.0,
+  "max_abs_diff_base_from_camera": 0.0,
+  "same": true
+ }
+}

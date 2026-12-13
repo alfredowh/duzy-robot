@@ -1,0 +1,327 @@
+{
+ "deciders": [
+  [
+   "base",
+   "http://127.0.0.1:8000/v1",
+   "nvidia/Cosmos-Reason1-7B"
+  ]
+ ],
+ "summary": {
+  "numeric": {
+   "accuracy": 0.929,
+   "correct": 13,
+   "n": 14,
+   "confusion": {
+    "FULL": {
+     "FULL": 8,
+     "EMPTY": 0,
+     "None": 0
+    },
+    "EMPTY": {
+     "FULL": 1,
+     "EMPTY": 5,
+     "None": 0
+    }
+   }
+  },
+  "base": {
+   "accuracy": 0.714,
+   "correct": 10,
+   "n": 14,
+   "confusion": {
+    "FULL": {
+     "FULL": 4,
+     "EMPTY": 4,
+     "None": 0
+    },
+    "EMPTY": {
+     "FULL": 0,
+     "EMPTY": 6,
+     "None": 0
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "2026-12-13-batch-pull-0016__r1_0_home",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    6.6,
+    15.77
+   ],
+   "base": "FULL",
+   "base_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_ms": 2634,
+   "base_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0032__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    8.92,
+    17.4
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 1687,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    8.25,
+    16.79
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 1640,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "numeric": "FULL",
+   "numeric_d": [
+    10.94,
+    19.24
+   ],
+   "base": "FULL",
+   "base_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_ms": 1766,
+   "base_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_2_lift_up",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.14,
+    6.54
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 1899,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r2_0_hover",
+   "label": "EMPTY",
+   "flag": "hand",
+   "numeric": "FULL",
+   "numeric_d": [
+    26.86,
+    26.92
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 1729,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r2_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "numeric": "FULL",
+   "numeric_d": [
+    11.83,
+    17.5
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 1752,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0037__r1_0_hover",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.56,
+    7.54
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 2898,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__clear_approach_r1_1",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    10.59,
+    17.2
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 1771,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__clear_putback_r1_1",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.25,
+    6.73
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 2033,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    10.52,
+    17.1
+   ],
+   "base": "FULL",
+   "base_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_ms": 1696,
+   "base_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "numeric": "FULL",
+   "numeric_d": [
+    15.5,
+    22.19
+   ],
+   "base": "FULL",
+   "base_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_ms": 1883,
+   "base_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_2_lift_up",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.31,
+    6.81
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 2632,
+   "base_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r2_0_hover",
+   "label": "EMPTY",
+   "flag": "lying",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    15.53,
+    13.24
+   ],
+   "base": "EMPTY",
+   "base_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_ms": 2379,
+   "base_raw": "EMPTY"
+  }
+ ]
+}

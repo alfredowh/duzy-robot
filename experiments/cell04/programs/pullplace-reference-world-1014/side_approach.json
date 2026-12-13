@@ -1,0 +1,218 @@
+{
+ "note": "RETARGETED by retarget_program.py 2026-12-13T10:14:24: --to-world: source board [0.67331, 0.06831] -82.68 deg -> world board [0.5229, 0.00739] -89.43 deg; board-relative vias moved with D, the free-space vias ['side_w1_retreat', 'side_w1a_reorient', 'side_w1b_reorient', 'side_w2_reorient'] kept. Source note: side approach to port 2 (Port A), owner BB 2026-12-12 ~22:30: retreat from lift_up, reorient the wrist in free space at x 450 mm, go above lin_pre_insert, then a vertical move_l down to lin_pre_insert; replaces lift_up -> align_j6 -> lin_pre_insert, whose joint path swings the gripper tip to x 790 mm over the NIC bracket (collision, pedal STOP 22:20:41). Joints from a numeric IK on the sim-world FK (code/sim/world, URDF + tcp_offset 0.174 m; FK vs controller 1-11 mm at the key poses). 2026-12-13 (KIT-ADR-004 am.7, cable wind): the old W1 -> W2 reorient was one segment with J6 +218.8 / J4 -152.3 deg (wrist branch flip, tool swept 159 deg); now the whole path stays on lin_pre_insert's J5 < 0 branch, the J4 / J6 counter-turn is spent next to lift_up where J5 ~ 0 (gripper turns ~1 deg per segment), the reorient is 3 slerped steps; every joint turns <= 90 deg per segment, the tool sweeps ~97 deg for a net 93 deg. J4 -146.3 / J6 +213.5 deg totals are fixed by the taught joints of lift_up and lin_pre_insert. Previous file: side_approach.prev.json.",
+ "via": [
+  {
+   "name": "side_w0a_wrist_trade",
+   "joints": [
+    0.09658610441080029,
+    -0.09196092045652193,
+    -0.5027429663414011,
+    -4.06058254343344,
+    -0.043590024788692894,
+    2.6212505832322126
+   ],
+   "tcp_fk_mm": [
+    452.2,
+    53.0,
+    182.7
+   ],
+   "retarget": {
+    "moved": true,
+    "old_joints": [
+     0.1666366043603491,
+     -0.4023135849498891,
+     -0.8832279903885281,
+     -4.308881385141022,
+     -0.020862692998293797,
+     2.82855551972258
+    ],
+    "anchor": "lift_up",
+    "ik_err_mm": 1.173,
+    "ik_err_deg": 3.697,
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_w0b_wrist_trade",
+   "joints": [
+    0.1417794427976049,
+    -0.013406692886300586,
+    -0.4544488243398219,
+    -5.220213295078851,
+    0.06397610816525345,
+    3.823704733915605
+   ],
+   "tcp_fk_mm": [
+    440.3,
+    47.9,
+    198.0
+   ],
+   "retarget": {
+    "moved": true,
+    "old_joints": [
+     0.16545955000640378,
+     -0.3460858064220713,
+     -0.8472007241242241,
+     -5.4311995168793334,
+     -0.0037688539056852655,
+     3.949857583329437
+    ],
+    "anchor": "lift_up",
+    "ik_err_mm": 0.581,
+    "ik_err_deg": 1.624,
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_w0c_wrist_trade",
+   "joints": [
+    0.10359564095665519,
+    0.15060325943636554,
+    -0.3814525996512055,
+    -5.988832758797979,
+    -0.026418891078194395,
+    4.5566902651382275
+   ],
+   "tcp_fk_mm": [
+    412.6,
+    44.9,
+    227.8
+   ],
+   "retarget": {
+    "moved": true,
+    "old_joints": [
+     0.16282715972849493,
+     -0.23104902162009822,
+     -0.7838014080622697,
+     -6.207706479372645,
+     -0.05428722021080912,
+     4.724158940608473
+    ],
+    "anchor": "lift_up",
+    "ik_err_mm": 0.43,
+    "ik_err_deg": 1.877,
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_w1_retreat",
+   "joints": [
+    0.1477819523780446,
+    0.24026698769684796,
+    -0.6276143954819733,
+    -6.251918931794425,
+    -0.3695276912804162,
+    4.757148787196077
+   ],
+   "tcp_fk_mm": [
+    450.0,
+    70.0,
+    350.0
+   ],
+   "retarget": {
+    "moved": false,
+    "why": "free space: taught joints kept",
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_w1a_reorient",
+   "joints": [
+    0.0612361421441876,
+    0.06051728911629528,
+    -0.8427831411134674,
+    -6.097078865142212,
+    -0.7238321345250069,
+    4.984808692611196
+   ],
+   "tcp_fk_mm": [
+    450.0,
+    60.0,
+    350.0
+   ],
+   "retarget": {
+    "moved": false,
+    "why": "free space: taught joints kept",
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_w1b_reorient",
+   "joints": [
+    -0.060518313771591004,
+    -0.12370399703683965,
+    -1.0171847943219294,
+    -5.935850049648666,
+    -1.031865403493339,
+    5.199903487075499
+   ],
+   "tcp_fk_mm": [
+    450.0,
+    50.0,
+    350.0
+   ],
+   "retarget": {
+    "moved": false,
+    "why": "free space: taught joints kept",
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_w2_reorient",
+   "joints": [
+    -0.1901138574960468,
+    -0.28264800448078997,
+    -1.1189261088242066,
+    -5.769117918143581,
+    -1.278709335036928,
+    5.4343479076610315
+   ],
+   "tcp_fk_mm": [
+    450.0,
+    40.0,
+    350.0
+   ],
+   "retarget": {
+    "moved": false,
+    "why": "free space: taught joints kept",
+    "guard_ok": true
+   }
+  },
+  {
+   "name": "side_v_above_pre_insert",
+   "joints": [
+    -0.3072112489541756,
+    -0.35371166346399807,
+    -1.1308256042162714,
+    -5.759089208574452,
+    -1.227064457481255,
+    5.403948315967481
+   ],
+   "tcp_fk_mm": [
+    466.3,
+    -17.4,
+    317.0
+   ],
+   "retarget": {
+    "moved": true,
+    "old_joints": [
+     -0.14803439829658194,
+     -0.7273008363897078,
+     -1.6814317577588893,
+     -5.764831557355705,
+     -1.365029460231268,
+     5.523814032990487
+    ],
+    "anchor": "lin_pre_insert",
+    "ik_err_mm": 0.0,
+    "ik_err_deg": 0.0,
+    "guard_ok": true
+   }
+  }
+ ],
+ "then": {
+  "vertical_move_l_to": "lin_pre_insert",
+  "speed_m_s": 0.01,
+  "continue": "replay.py --from-pose lin_pre_insert"
+ }
+}

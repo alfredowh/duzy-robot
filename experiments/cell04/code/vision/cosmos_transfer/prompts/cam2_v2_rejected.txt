@@ -1,0 +1,6 @@
+A real photograph taken by a wide-angle fisheye camera mounted on an industrial robot gripper, looking down at a
+matte black anodised aluminium board on a workbench in a factory hall. The board stays matte black. Two black plastic
+gripper fingers are in the foreground. On the black board stand two light grey 3D-printed PLA holders; one holds a
+silver metal SFP fibre transceiver module with a bright orange fibre-optic cable. Strips of white paper and clear
+packing tape lie on the black board. Beyond the board: a light grey workbench and an industrial hall with warm
+indoor light. Realistic colours, natural reflections on the metal, slight sensor noise and fisheye vignetting.

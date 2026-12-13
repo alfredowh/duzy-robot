@@ -1,0 +1,51 @@
+{
+ "written": "2026-12-13T05:47:17",
+ "frame": "_tasks/2026-12-12-c03-kitting/07-sim/part-1/runs/2026-12-13-08-station-now/live_cam1.jpg",
+ "board_xy_m": [
+  0.5229,
+  0.0074
+ ],
+ "board_yaw_deg": -89.43,
+ "corner_px": [
+  6.18,
+  5.95,
+  5.95,
+  6.72
+ ],
+ "edge_fits": {
+  "near": [
+   0.81,
+   75
+  ],
+  "far": [
+   0.09,
+   48
+  ],
+  "x_neg": [
+   0.07,
+   46
+  ],
+  "x_pos": [
+   0.06,
+   69
+  ]
+ },
+ "datum_mm": [
+  8.9,
+  17.5
+ ],
+ "previous_board_xy_m": [
+  0.6733,
+  0.0683
+ ],
+ "previous_board_yaw_deg": -82.68,
+ "T_fix_residual_mm": {
+  "mean": 4.04,
+  "max": 8.54
+ },
+ "sim_base_in_board": [
+  0.02536,
+  -0.52114,
+  0.03875
+ ]
+}

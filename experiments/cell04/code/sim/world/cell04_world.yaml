@@ -1,0 +1,372 @@
+# cell 04 world model (Challenge C02). fit_world.py, refit_board_z.py, place_board_now.py; cameras from configs/calibration; see README.md and checks/.
+schema: cell04-world/1
+written: '2026-12-12T19:09:36'
+units: metres, radians; quaternions x,y,z,w; T(parent, child)
+root: base
+notes:
+- Written by fit_world.py; numbers with confidence 'medium' or 'low' are estimates, see checks/fit_report.json.
+- base is assumed level with the table (no tilt fitted).
+- Michal's scene (cable_cell.usda) has the robot base at board (0.0537, -0.665, 0.030) yaw 90 deg; ours is in vs_michal of fit_report.json.
+- '2026-12-12T21:27:23: board z fixed to the measured table plane -0.0418 m by refit_board_z.py (ChArUco plane on the table, configs/calibration/cell04_cameras.yaml
+  board.T_base_board z = -0.04181 (calib session, KIT-ADR-011, solved 2026-12-12T20:44:17); organisers'' file -0.039); was -0.0610 (assumed).'
+- '2026-12-13T05:47:17: board and cam1 placed for the station NOW by place_board_now.py (cam1 re-mounted ~05:00; board moved ~16 cm).'
+frames:
+  base:
+    parent: null
+    xyz:
+    - 0
+    - 0
+    - 0
+    quat_xyzw:
+    - 0
+    - 0
+    - 0
+    - 1
+    source: cell_api tcp_pose frame (UF850 base); root of this file
+    confidence: definition
+  board:
+    parent: base
+    xyz:
+    - 0.5229
+    - 0.00739
+    - -0.0418
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - -0.703596
+    - 0.7106
+    source: 'place_board_now.py 2026-12-13T05:47:17: board flat on the table (z -0.0418), x/y/yaw fitted to the board corners in a live cam1 frame
+      through the eye-to-hand cam1 calibration cell04_cam1_20261213-0539.json + BB''s SFP-holder TCP datum'
+    confidence: 'medium-high (x, y, yaw: cam1 calibration ~4 mm / 1.3 deg); high (z)'
+    note: corner reprojection [6.18, 5.95, 5.95, 6.72] px; SFP grip point - TCP datum [8.9, 17.5] mm; previous board [0.6733, 0.0683] m, yaw -82.68
+      deg (moved ~16 cm towards the robot on 2026-12-13 morning). Origin = centre of the board's bottom face = Michal's /World.
+  table:
+    parent: board
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.0
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: 'board bottom lies on the tabletop; plane measured: ChArUco plane on the table, configs/calibration/cell04_cameras.yaml board.T_base_board
+      z = -0.04181 (calib session, KIT-ADR-011, solved 2026-12-12T20:44:17); organisers'' file -0.039'
+    confidence: high (z)
+  scene_world:
+    parent: board
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.0
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: Michal's cable_cell.usda /World = board frame
+    confidence: definition
+  port_a:
+    parent: board
+    xyz:
+    - -0.0395
+    - 0.0471
+    - 0.1812
+    quat_xyzw:
+    - 0.0
+    - 0.00675
+    - 0.0
+    - 0.999977
+    source: Michal SFPSocketMouth (NIC, CAD cross section); z out of the socket; projects onto the upper NIC cage in cam1
+    confidence: medium
+    note: the program's 'port 2' = this cage (insert_deep TCP fits it)
+  port_b:
+    parent: board
+    xyz:
+    - 0.0438
+    - 0.055
+    - 0.0302
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: Michal SCSocketMouth (blue SC adapter); z out of the socket; projects onto the blue adapter in cam1
+    confidence: medium
+  holder_sfp:
+    parent: board
+    xyz:
+    - -0.0179
+    - -0.09571
+    - 0.012
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: 'cam1 frame 02, pixel pick of the holder disc, ray at the SC-holder height (holders_now: live cam1 frame 2026-12-13, holder discs
+      at board z 30-40 mm -> both holders read about +10 mm in board x against the model; BB freedrive datum)'
+    confidence: medium (+-5 mm)
+    note: REAL position; Michal's model has it at [-0.0443, -0.0525] (shift [0.0164, -0.0432] m)
+  holder_sc:
+    parent: board
+    xyz:
+    - 0.0758
+    - -0.0975
+    - 0.012
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: 'Michal SCPark; matches cam1 within 0.0018 m (holders_now: live cam1 frame 2026-12-13, holder discs at board z 30-40 mm -> both holders
+      read about +10 mm in board x against the model; BB freedrive datum)'
+    confidence: medium (+-5 mm)
+  sfp_grip_parked:
+    parent: board
+    xyz:
+    - -0.01046
+    - -0.1257
+    - 0.0662
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: 'BB freedrive datum 2026-12-13: TCP above the SFP holder at (397.1, 16.6, 24.4) mm in base, taken as the grip point (ground truth
+      for the grasp), expressed in the current board frame'
+    confidence: medium-high (hand placement, +-5 mm)
+  sc_grip_parked:
+    parent: board
+    xyz:
+    - 0.0658
+    - -0.1115
+    - 0.0435
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    source: Michal ParkedSC/Grip (not taught yet)
+    confidence: low
+  cam1:
+    parent: base
+    xyz:
+    - 0.454326
+    - -0.325494
+    - 0.637006
+    quat_xyzw:
+    - -0.9914239
+    - -0.00484912
+    - -0.01279462
+    - 0.12996706
+    source: team calibration cam1_fixed_20261213-050150 (configs/calibration/cam1_fixed_20261213_team.json); OpenCV axes
+    confidence: high
+    note: 'Child of base on purpose: refitting `board` must not move the camera. Camera centre 0.679 m above the table.'
+  flange_mount:
+    parent: null
+    xyz:
+    - 0
+    - 0
+    - 0
+    quat_xyzw:
+    - 0
+    - 0
+    - 0
+    - 1
+    source: placeholder for the moving flange (link6); multiply by fk_flange(q)
+    confidence: definition
+  cam2:
+    parent: flange_mount
+    xyz:
+    - -0.00247
+    - 0.09433
+    - 0.0423
+    quat_xyzw:
+    - 0.002685
+    - 0.32671
+    - -0.945026
+    - 0.013377
+    source: hand-eye (daniilidis) from ChArUco, 14 poses, solve.py 2026-12-12T20:44:17; flange = tcp * inv(tcp_offset)
+    confidence: high
+    note: board spread 1.985 mm rms / 0.4582 deg rms; methods agree 11.078 mm
+  board_2026_12_12:
+    parent: base
+    xyz:
+    - 0.67331
+    - 0.06831
+    - -0.0418
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - -0.660525
+    - 0.750804
+    source: 'the board frame before it was moved on 2026-12-13 morning (refit_board_z.py; Michal scene: board against the foot profile)'
+    confidence: medium
+    note: what stayed fixed to the robot (table, camera post and foot, robot bench) sits where Michal modelled it relative to THIS board pose;
+      sim_server moves those prims by inv(board) @ board_2026_12_12
+  camera_post_foot:
+    parent: base
+    xyz:
+    - 0.5145
+    - -0.3838
+    - -0.0268
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    source: 'live cam1 frame 2026-12-13 ~05:30 UTC (team cam1 calibration), the foot profile end points at the foot top (table + 30 mm): ends
+      (367.9, -384.2) and (661.1, -383.4) mm in base, measured length 293 mm (real 290 mm); column at x 463 mm'
+    confidence: medium (+-10 mm, pixel picks)
+    note: 'centre of the 290 mm foot profile (z = its centre, table + 15 mm); +x points from the foot centre towards the column side (Michal:
+      foot along the board, column at +x)'
+robot:
+  model: UFactory 850 (cell 04, UFactory_850_3)
+  kinematics: UF850 URDF chain in world.py (UF850_CHAIN)
+  tcp_offset:
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.174
+    quat_xyzw:
+    - 0
+    - 0
+    - 0
+    - 1
+    source: mean of inv(FK(q)) * controller tcp over static samples of the reference program
+    confidence: medium
+    fk_err_mm:
+      mean: 6.51
+      p95: 11.93
+      max: 13.19
+  home:
+    joints_rad:
+    - 0.176206
+    - 0.650051
+    - -0.255304
+    - -1.43171
+    - -0.012355
+    - 6.248189
+    tcp_pose:
+    - 0.38996697998046875
+    - 0.05727614212036133
+    - 0.36373922729492186
+    - 0.6197550346010365
+    - 0.6582981665569175
+    - 0.334611677903679
+    - 0.2656731939901983
+    source: programs/pullplace-reference key pose 'home' (= 'start', taught by BB 2026-12-12)
+    confidence: high
+    live_state_not_home:
+      position:
+      - -0.008964200504124165
+      - -0.28709983825683594
+      - -0.20516417920589447
+      - -3.439927101135254
+      - -0.4224541187286377
+      - 1.6144169569015503
+      tcp_pose:
+      - 0.3075050048828125
+      - 0.01325991153717041
+      - 0.05344150161743164
+      - 0.6051971206095272
+      - 0.777953140503474
+      - 0.13178815091639912
+      - 0.10562783565308873
+      mode: ready
+      read_at: '2026-12-12T19:09:40'
+  gripper: Weiss WSG 050-110-P, stroke 0-0.110 m
+  sim_base_in_board:
+    xyz:
+    - 0.02536
+    - -0.52114
+    - 0.03875
+    quat_xyzw:
+    - -0.00083
+    - -0.002422
+    - 0.713505
+    - 0.700645
+    source: 'place_board_now.py 2026-12-13T05:47:17: inv(T_base_board) @ T_fix, T_fix = rigid nominal-FK -> controller fit over 21 taught poses
+      (residual mean 4.0 mm, max 8.5 mm); USD layer only'
+    confidence: medium
+cameras:
+  cam1:
+    mount: fixed
+    frame: cam1
+    model: Basler acA1920-40uc, ~8 mm C-mount
+    size:
+    - 1920
+    - 1200
+    intrinsics:
+      fx: 1345.283352
+      fy: 1346.402536
+      cx: 946.623887
+      cy: 603.752471
+      dist:
+      - -0.09532618
+      - 0.16817026
+      - 0.00045911
+      - 0.00148661
+      - -0.14707596
+      source: team calibration 2026-12-13 05:39, lens rms 0.31 px
+      confidence: high
+  cam2:
+    mount: flange
+    frame: cam2
+    model: likely Lucid PHX032S-CC + ~180 deg fisheye
+    size:
+    - 1024
+    - 768
+    intrinsics:
+      fx: 427.099
+      fy: 426.716
+      cx: 511.83
+      cy: 382.205
+      dist:
+      - 2.661617
+      - 0.529737
+      - -0.000817
+      - 0.000198
+      - -0.002822
+      - 3.008652
+      - 1.312564
+      - 0.038416
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      model: opencv rational (k1..k6, p1, p2)
+      rms_px: 0.8866
+      source: ChArUco, solve.py 2026-12-12T20:44:17
+      confidence: high
+    intrinsics_full:
+      size:
+      - 2048
+      - 1536
+      fx: 854.197
+      fy: 853.433
+      cx: 1024.159
+      cy: 764.911
+      dist:
+      - 2.661617
+      - 0.529737
+      - -0.000817
+      - 0.000198
+      - -0.002822
+      - 3.008652
+      - 1.312564
+      - 0.038416
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+calibration:
+  file: configs/calibration/cell04_cameras.yaml
+  solved: '2026-12-12T20:44:17'
+  adr: KIT-ADR-011

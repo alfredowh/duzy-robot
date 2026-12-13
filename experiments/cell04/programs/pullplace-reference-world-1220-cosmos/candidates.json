@@ -1,0 +1,6312 @@
+{
+ "picks": {
+  "pre_connector1": "pre_connector1:c0",
+  "approach1": "approach1:c0",
+  "pull_out": "pull_out:c0",
+  "lift_up": "lift_up:c0",
+  "side_w0a_wrist_trade": "side_w0a_wrist_trade:c2",
+  "side_w0b_wrist_trade": "side_w0b_wrist_trade:c0",
+  "side_w0c_wrist_trade": "side_w0c_wrist_trade:c0",
+  "side_w1_retreat": "side_w1_retreat:c0",
+  "side_w1a_reorient": "side_w1a_reorient:c0",
+  "side_w1b_reorient": "side_w1b_reorient:c0",
+  "side_w2_reorient": "side_w2_reorient:c0",
+  "side_v_above_pre_insert": "side_v_above_pre_insert:c0",
+  "lin_pre_insert": "lin_pre_insert:c0",
+  "lin_at_port2": "lin_at_port2:c0",
+  "insert": "insert:c0",
+  "lin_insert_final": "lin_insert_final:c0",
+  "lin_insert_deep": "lin_insert_deep:c0"
+ },
+ "why": {
+  "pre_connector1": "cosmos good, margin fine (early stop)",
+  "approach1": "cosmos good, margin fine (early stop)",
+  "pull_out": "cosmos good, margin fine (early stop)",
+  "lift_up": "cosmos good, margin fine (early stop)",
+  "side_w0a_wrist_trade": "cosmos good, margin fine (early stop)",
+  "side_w0b_wrist_trade": "cosmos good, margin fine (early stop)",
+  "side_w0c_wrist_trade": "cosmos good, margin fine (early stop)",
+  "side_w1_retreat": "cosmos good, margin fine (early stop)",
+  "side_w1a_reorient": "cosmos good, margin fine (early stop)",
+  "side_w1b_reorient": "cosmos good, margin fine (early stop)",
+  "side_w2_reorient": "cosmos good, margin fine (early stop)",
+  "side_v_above_pre_insert": "cosmos good, margin fine (early stop)",
+  "lin_pre_insert": "cosmos good, margin fine (early stop)",
+  "lin_at_port2": "cosmos good, margin fine (early stop)",
+  "insert": "cosmos good, margin fine (early stop)",
+  "lin_insert_final": "cosmos good, margin fine (early stop)",
+  "lin_insert_deep": "cosmos good, margin fine (early stop)"
+ },
+ "candidates": [
+  {
+   "kp": "pre_connector1",
+   "cid": "pre_connector1:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 19.66,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     457.9,
+     21.5,
+     475.7
+    ],
+    "j5_deg": -13.83,
+    "clear_mm": 303.1,
+    "clear_obj": "nic/jawLeft",
+    "cable": {
+     "mode": "parked",
+     "clear_m": 427.4,
+     "chord_m": null,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "pre_connector1->approach1": {
+      "clear_mm": 19.7,
+      "obj": "plug_sc_parked",
+      "j5_min": 14.01,
+      "swept_bad": 0,
+      "step_max": 67.1,
+      "ok": true
+     }
+    },
+    "seg_clear_mm": 19.7
+   },
+   "joints_deg": [
+    7.18,
+    34.5,
+    -21.54,
+    -156.76,
+    -13.83,
+    76.05
+   ]
+  },
+  {
+   "kp": "approach1",
+   "cid": "approach1:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 3.64,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     400.1,
+     23.7,
+     4.7
+    ],
+    "j5_deg": -15.77,
+    "clear_mm": 6.4,
+    "clear_obj": "holder_sc/jawLeft",
+    "cable": {
+     "mode": "parked",
+     "clear_m": 20.8,
+     "chord_m": null,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "pre_connector1->approach1": {
+      "clear_mm": 19.7,
+      "obj": "plug_sc_parked",
+      "j5_min": 14.01,
+      "swept_bad": 0,
+      "step_max": 67.1,
+      "ok": true
+     },
+     "approach1->pull_out": {
+      "clear_mm": 17.5,
+      "obj": "board",
+      "j5_min": 14.62,
+      "swept_bad": 0,
+      "step_max": 6.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 17.5
+   },
+   "joints_deg": [
+    5.34,
+    -32.56,
+    -30.2,
+    -178.29,
+    -15.77,
+    96.17
+   ]
+  },
+  {
+   "kp": "pull_out",
+   "cid": "pull_out:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 14.77,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     377.7,
+     23.6,
+     29.6
+    ],
+    "j5_deg": -14.5,
+    "clear_mm": 40.0,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 25.1,
+     "chord_m": 100.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "approach1->pull_out": {
+      "clear_mm": 17.5,
+      "obj": "board",
+      "j5_min": 14.62,
+      "swept_bad": 0,
+      "step_max": 6.1,
+      "ok": true
+     },
+     "pull_out->lift_up": {
+      "clear_mm": 31.7,
+      "obj": "nic",
+      "j5_min": 9.47,
+      "swept_bad": 0,
+      "step_max": 17.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 17.5
+   },
+   "joints_deg": [
+    5.78,
+    -26.44,
+    -25.71,
+    -177.86,
+    -14.5,
+    95.99
+   ]
+  },
+  {
+   "kp": "lift_up",
+   "cid": "lift_up:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 23.66,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     29.1,
+     167.2
+    ],
+    "j5_deg": -8.96,
+    "clear_mm": 26.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 15.9,
+     "chord_m": 213.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "pull_out->lift_up": {
+      "clear_mm": 31.7,
+      "obj": "nic",
+      "j5_min": 9.47,
+      "swept_bad": 0,
+      "step_max": 17.7,
+      "ok": true
+     },
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 29.2,
+      "obj": "nic",
+      "j5_min": 3.43,
+      "swept_bad": 0,
+      "step_max": 59.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 29.2
+   },
+   "joints_deg": [
+    5.44,
+    -8.71,
+    -28.37,
+    -173.91,
+    -8.96,
+    91.49
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 25.1,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.2,
+     32.7,
+     182.7
+    ],
+    "j5_deg": -2.83,
+    "clear_mm": 46.9,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.7,
+     "chord_m": 223.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 27.8,
+      "obj": "nic",
+      "j5_min": 3.38,
+      "swept_bad": 0,
+      "step_max": 62.9,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 50.0,
+      "obj": "nic",
+      "j5_min": 0.12,
+      "swept_bad": 0,
+      "step_max": 68.8,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 27.8
+   },
+   "joints_deg": [
+    4.06,
+    -5.14,
+    -28.65,
+    -236.82,
+    -2.83,
+    153.02
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 23.01,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.2,
+     32.7,
+     182.7
+    ],
+    "j5_deg": -2.75,
+    "clear_mm": 34.1,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 13.5,
+     "chord_m": 228.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 26.5,
+      "obj": "nic",
+      "j5_min": 3.31,
+      "swept_bad": 0,
+      "step_max": 68.3,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 38.0,
+      "obj": "nic",
+      "j5_min": 0.07,
+      "swept_bad": 0,
+      "step_max": 63.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.5,
+    "seg_clear_mm": 26.5
+   },
+   "joints_deg": [
+    3.91,
+    -7.14,
+    -30.9,
+    -242.16,
+    -2.75,
+    158.23
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 25.69,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     435.2,
+     32.7,
+     182.7
+    ],
+    "j5_deg": -2.88,
+    "clear_mm": 60.7,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 7.6,
+     "chord_m": 219.8,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 29.2,
+      "obj": "nic",
+      "j5_min": 3.43,
+      "swept_bad": 0,
+      "step_max": 59.1,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 62.7,
+      "obj": "nic",
+      "j5_min": 0.14,
+      "swept_bad": 0,
+      "step_max": 72.5,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 29.2
+   },
+   "joints_deg": [
+    4.22,
+    -3.09,
+    -26.42,
+    -233.02,
+    -2.88,
+    149.36
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": false,
+   "score": 24.55,
+   "failed": [
+    "j5"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.2,
+     47.7,
+     182.7
+    ],
+    "j5_deg": -1.98,
+    "clear_mm": 47.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 9.9,
+     "chord_m": 231.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 28.0,
+      "obj": "nic",
+      "j5_min": 2.62,
+      "swept_bad": 0,
+      "step_max": 48.2,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 50.2,
+      "obj": "nic",
+      "j5_min": 0.12,
+      "swept_bad": 0,
+      "step_max": 82.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 135.9,
+    "seg_clear_mm": 28.0
+   },
+   "joints_deg": [
+    6.56,
+    -5.22,
+    -28.86,
+    -221.26,
+    -1.98,
+    139.73
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 24.05,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.2,
+     17.7,
+     182.7
+    ],
+    "j5_deg": -3.76,
+    "clear_mm": 47.3,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 11.9,
+     "chord_m": 216.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 27.5,
+      "obj": "nic",
+      "j5_min": 4.23,
+      "swept_bad": 0,
+      "step_max": 71.7,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 50.3,
+      "obj": "nic",
+      "j5_min": 0.0,
+      "swept_bad": 0,
+      "step_max": 62.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.7,
+    "seg_clear_mm": 27.5
+   },
+   "joints_deg": [
+    1.55,
+    -5.16,
+    -28.55,
+    -245.64,
+    -3.76,
+    159.55
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": false,
+   "score": 24.37,
+   "failed": [
+    "swept",
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.2,
+     32.7,
+     197.7
+    ],
+    "j5_deg": -2.61,
+    "clear_mm": 55.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.4,
+     "chord_m": 236.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 27.9,
+      "obj": "nic",
+      "j5_min": 3.19,
+      "swept_bad": 0,
+      "step_max": 118.6,
+      "ok": false
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 56.2,
+      "obj": "nic",
+      "j5_min": 0.0,
+      "swept_bad": 0,
+      "step_max": 13.2,
+      "ok": true
+     }
+    },
+    "wind_deg": 139.0,
+    "seg_clear_mm": 27.9
+   },
+   "joints_deg": [
+    3.95,
+    -3.03,
+    -29.08,
+    -292.47,
+    -2.61,
+    208.63
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 24.33,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.2,
+     32.7,
+     182.7
+    ],
+    "j5_deg": -2.83,
+    "clear_mm": 46.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 7.7,
+     "chord_m": 223.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 27.8,
+      "obj": "nic",
+      "j5_min": 3.38,
+      "swept_bad": 0,
+      "step_max": 69.5,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 49.7,
+      "obj": "nic",
+      "j5_min": 0.12,
+      "swept_bad": 0,
+      "step_max": 66.5,
+      "ok": true
+     }
+    },
+    "wind_deg": 144.7,
+    "seg_clear_mm": 27.8
+   },
+   "joints_deg": [
+    4.06,
+    -5.14,
+    -28.65,
+    -236.82,
+    -2.83,
+    161.02
+   ]
+  },
+  {
+   "kp": "side_w0a_wrist_trade",
+   "cid": "side_w0a_wrist_trade:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 24.34,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.2,
+     32.7,
+     182.7
+    ],
+    "j5_deg": -2.83,
+    "clear_mm": 46.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 14.5,
+     "chord_m": 224.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lift_up->side_w0a_wrist_trade": {
+      "clear_mm": 27.8,
+      "obj": "nic",
+      "j5_min": 3.38,
+      "swept_bad": 0,
+      "step_max": 62.9,
+      "ok": true
+     },
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 49.6,
+      "obj": "nic",
+      "j5_min": 0.12,
+      "swept_bad": 0,
+      "step_max": 76.8,
+      "ok": true
+     }
+    },
+    "wind_deg": 144.8,
+    "seg_clear_mm": 27.8
+   },
+   "joints_deg": [
+    4.06,
+    -5.14,
+    -28.65,
+    -236.82,
+    -2.83,
+    145.02
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     438.2,
+     28.4,
+     198.3
+    ],
+    "j5_deg": 3.13,
+    "clear_mm": 65.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 9.5,
+     "chord_m": 232.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 62.7,
+      "obj": "nic",
+      "j5_min": 0.14,
+      "swept_bad": 0,
+      "step_max": 72.5,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.7,
+      "obj": "nic",
+      "j5_min": 0.04,
+      "swept_bad": 0,
+      "step_max": 44.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 62.7
+   },
+   "joints_deg": [
+    6.49,
+    -0.63,
+    -25.94,
+    -303.31,
+    3.13,
+    221.83
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     453.2,
+     28.4,
+     198.3
+    ],
+    "j5_deg": 3.0,
+    "clear_mm": 53.6,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 12.4,
+     "chord_m": 236.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 54.6,
+      "obj": "nic",
+      "j5_min": 0.2,
+      "swept_bad": 0,
+      "step_max": 72.6,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 58.5,
+      "obj": "nic",
+      "j5_min": 0.09,
+      "swept_bad": 0,
+      "step_max": 43.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 54.6
+   },
+   "joints_deg": [
+    6.23,
+    -2.77,
+    -28.14,
+    -303.67,
+    3.0,
+    221.95
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     423.2,
+     28.4,
+     198.3
+    ],
+    "j5_deg": 3.22,
+    "clear_mm": 78.0,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 6.5,
+     "chord_m": 229.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 64.0,
+      "obj": "nic",
+      "j5_min": 0.1,
+      "swept_bad": 0,
+      "step_max": 70.8,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 79.9,
+      "obj": "nic",
+      "j5_min": 0.01,
+      "swept_bad": 0,
+      "step_max": 46.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 64.0
+   },
+   "joints_deg": [
+    6.78,
+    1.59,
+    -23.75,
+    -301.34,
+    3.22,
+    220.13
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": false,
+   "score": 46.4,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     438.2,
+     43.4,
+     198.3
+    ],
+    "j5_deg": 4.09,
+    "clear_mm": 65.9,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 8.4,
+     "chord_m": 239.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 49.9,
+      "obj": "nic",
+      "j5_min": 0.31,
+      "swept_bad": 0,
+      "step_max": 58.9,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.9,
+      "obj": "nic",
+      "j5_min": 0.24,
+      "swept_bad": 0,
+      "step_max": 56.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.0,
+    "seg_clear_mm": 49.9
+   },
+   "joints_deg": [
+    9.13,
+    -0.81,
+    -26.24,
+    -291.04,
+    4.09,
+    211.93
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": false,
+   "score": 46.52,
+   "failed": [
+    "swept"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     438.2,
+     13.4,
+     198.3
+    ],
+    "j5_deg": 2.38,
+    "clear_mm": 66.3,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.6,
+     "chord_m": 225.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 62.8,
+      "obj": "nic",
+      "j5_min": 0.01,
+      "swept_bad": 0,
+      "step_max": 90.8,
+      "ok": false
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 69.5,
+      "obj": "nic",
+      "j5_min": 0.07,
+      "swept_bad": 0,
+      "step_max": 24.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 62.8
+   },
+   "joints_deg": [
+    3.83,
+    -0.55,
+    -25.74,
+    -323.82,
+    2.38,
+    239.96
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": false,
+   "score": 45.86,
+   "failed": [
+    "swept"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     438.2,
+     28.4,
+     213.3
+    ],
+    "j5_deg": 2.73,
+    "clear_mm": 74.8,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 9.4,
+     "chord_m": 245.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 49.3,
+      "obj": "nic",
+      "j5_min": 0.2,
+      "swept_bad": 0,
+      "step_max": 15.3,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 77.2,
+      "obj": "nic",
+      "j5_min": 0.19,
+      "swept_bad": 0,
+      "step_max": 97.3,
+      "ok": false
+     }
+    },
+    "wind_deg": 136.6,
+    "seg_clear_mm": 49.3
+   },
+   "joints_deg": [
+    6.38,
+    1.51,
+    -26.46,
+    -249.98,
+    2.73,
+    168.35
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.45,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     438.2,
+     28.4,
+     198.3
+    ],
+    "j5_deg": 3.13,
+    "clear_mm": 64.9,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.7,
+     "chord_m": 231.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 50.0,
+      "obj": "nic",
+      "j5_min": 0.12,
+      "swept_bad": 0,
+      "step_max": 76.8,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.3,
+      "obj": "nic",
+      "j5_min": 0.04,
+      "swept_bad": 0,
+      "step_max": 44.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 146.5,
+    "seg_clear_mm": 50.0
+   },
+   "joints_deg": [
+    6.49,
+    -0.63,
+    -25.94,
+    -303.31,
+    3.13,
+    229.83
+   ]
+  },
+  {
+   "kp": "side_w0b_wrist_trade",
+   "cid": "side_w0b_wrist_trade:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.44,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     438.2,
+     28.4,
+     198.3
+    ],
+    "j5_deg": 3.13,
+    "clear_mm": 65.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 12.8,
+     "chord_m": 232.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0a_wrist_trade->side_w0b_wrist_trade": {
+      "clear_mm": 50.0,
+      "obj": "nic",
+      "j5_min": 0.12,
+      "swept_bad": 0,
+      "step_max": 66.5,
+      "ok": true
+     },
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.9,
+      "obj": "nic",
+      "j5_min": 0.04,
+      "swept_bad": 0,
+      "step_max": 50.2,
+      "ok": true
+     }
+    },
+    "wind_deg": 146.2,
+    "seg_clear_mm": 50.0
+   },
+   "joints_deg": [
+    6.49,
+    -0.63,
+    -25.94,
+    -303.31,
+    3.13,
+    213.83
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     410.3,
+     27.1,
+     228.1
+    ],
+    "j5_deg": -1.86,
+    "clear_mm": 90.5,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.0,
+     "chord_m": 252.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.7,
+      "obj": "nic",
+      "j5_min": 0.04,
+      "swept_bad": 0,
+      "step_max": 44.0,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.3,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 68.7
+   },
+   "joints_deg": [
+    4.6,
+    8.71,
+    -21.9,
+    -347.3,
+    -1.86,
+    264.07
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     425.3,
+     27.1,
+     228.1
+    ],
+    "j5_deg": -1.53,
+    "clear_mm": 85.1,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 7.9,
+     "chord_m": 254.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 67.5,
+      "obj": "nic",
+      "j5_min": 0.17,
+      "swept_bad": 0,
+      "step_max": 37.3,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 94.0,
+      "obj": "board",
+      "j5_min": 3.31,
+      "swept_bad": 0,
+      "step_max": 19.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.7,
+    "seg_clear_mm": 67.5
+   },
+   "joints_deg": [
+    4.39,
+    6.21,
+    -24.02,
+    -340.62,
+    -1.53,
+    257.21
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     395.3,
+     27.1,
+     228.1
+    ],
+    "j5_deg": -2.35,
+    "clear_mm": 96.5,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 2.9,
+     "chord_m": 252.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 69.9,
+      "obj": "nic",
+      "j5_min": 0.14,
+      "swept_bad": 0,
+      "step_max": 49.4,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 103.4,
+      "obj": "board",
+      "j5_min": 4.06,
+      "swept_bad": 0,
+      "step_max": 18.8,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 69.9
+   },
+   "joints_deg": [
+    4.82,
+    11.33,
+    -19.8,
+    -352.67,
+    -2.35,
+    269.63
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": false,
+   "score": 46.46,
+   "failed": [
+    "limits",
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     410.3,
+     42.1,
+     228.1
+    ],
+    "j5_deg": -2.17,
+    "clear_mm": 92.5,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 4.2,
+     "chord_m": 259.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.6,
+      "obj": "nic",
+      "j5_min": 0.24,
+      "swept_bad": 0,
+      "step_max": 85.7,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 99.7,
+      "obj": "board",
+      "j5_min": 3.89,
+      "swept_bad": 0,
+      "step_max": 35.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 139.3,
+    "seg_clear_mm": 68.6
+   },
+   "joints_deg": [
+    7.57,
+    8.55,
+    -22.14,
+    -388.17,
+    -2.17,
+    307.52
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": false,
+   "score": 46.46,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     410.3,
+     12.1,
+     228.1
+    ],
+    "j5_deg": -2.55,
+    "clear_mm": 89.3,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 6.0,
+     "chord_m": 247.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.8,
+      "obj": "nic",
+      "j5_min": 0.03,
+      "swept_bad": 0,
+      "step_max": 10.3,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 97.5,
+      "obj": "board",
+      "j5_min": 4.25,
+      "swept_bad": 0,
+      "step_max": 44.8,
+      "ok": true
+     }
+    },
+    "wind_deg": 139.7,
+    "seg_clear_mm": 68.8
+   },
+   "joints_deg": [
+    1.6,
+    8.73,
+    -21.77,
+    -313.6,
+    -2.55,
+    227.77
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": false,
+   "score": 46.51,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     410.3,
+     27.1,
+     243.1
+    ],
+    "j5_deg": -4.66,
+    "clear_mm": 104.3,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.2,
+     "chord_m": 266.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 69.3,
+      "obj": "nic",
+      "j5_min": 0.3,
+      "swept_bad": 0,
+      "step_max": 50.9,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 111.3,
+      "obj": "board",
+      "j5_min": 6.16,
+      "swept_bad": 0,
+      "step_max": 16.5,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.2,
+    "seg_clear_mm": 69.3
+   },
+   "joints_deg": [
+    4.47,
+    10.77,
+    -22.65,
+    -354.18,
+    -4.66,
+    270.85
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.4,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     410.3,
+     27.1,
+     228.1
+    ],
+    "j5_deg": -1.86,
+    "clear_mm": 90.5,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 1.4,
+     "chord_m": 252.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.6,
+      "obj": "nic",
+      "j5_min": 0.04,
+      "swept_bad": 0,
+      "step_max": 50.2,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.3,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 149.8,
+    "seg_clear_mm": 68.6
+   },
+   "joints_deg": [
+    4.6,
+    8.71,
+    -21.9,
+    -347.3,
+    -1.86,
+    272.07
+   ]
+  },
+  {
+   "kp": "side_w0c_wrist_trade",
+   "cid": "side_w0c_wrist_trade:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.62,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     410.3,
+     27.1,
+     228.1
+    ],
+    "j5_deg": -1.86,
+    "clear_mm": 90.5,
+    "clear_obj": "board/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 8.2,
+     "chord_m": 253.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0b_wrist_trade->side_w0c_wrist_trade": {
+      "clear_mm": 68.7,
+      "obj": "nic",
+      "j5_min": 0.04,
+      "swept_bad": 0,
+      "step_max": 44.0,
+      "ok": true
+     },
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.4,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 139.1,
+    "seg_clear_mm": 68.7
+   },
+   "joints_deg": [
+    4.6,
+    8.71,
+    -21.9,
+    -347.3,
+    -1.86,
+    256.07
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.1,
+     69.9,
+     348.4
+    ],
+    "j5_deg": -21.17,
+    "clear_mm": 180.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.8,
+     "chord_m": 383.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.3,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 98.3
+   },
+   "joints_deg": [
+    8.47,
+    13.77,
+    -35.96,
+    -358.21,
+    -21.17,
+    272.56
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     463.1,
+     69.9,
+     348.4
+    ],
+    "j5_deg": -20.67,
+    "clear_mm": 174.1,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 12.6,
+     "chord_m": 385.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 97.8,
+      "obj": "board",
+      "j5_min": 3.57,
+      "swept_bad": 0,
+      "step_max": 18.8,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 173.0,
+      "obj": "nic",
+      "j5_min": 22.56,
+      "swept_bad": 0,
+      "step_max": 20.8,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 97.8
+   },
+   "joints_deg": [
+    8.08,
+    11.32,
+    -37.9,
+    -357.64,
+    -20.67,
+    271.69
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     433.1,
+     69.9,
+     348.4
+    ],
+    "j5_deg": -21.78,
+    "clear_mm": 187.3,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 8.9,
+     "chord_m": 381.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.9,
+      "obj": "board",
+      "j5_min": 3.67,
+      "swept_bad": 0,
+      "step_max": 19.9,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 179.0,
+      "obj": "nic",
+      "j5_min": 23.57,
+      "swept_bad": 0,
+      "step_max": 19.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 98.9
+   },
+   "joints_deg": [
+    8.89,
+    16.28,
+    -34.07,
+    -358.8,
+    -21.78,
+    273.5
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": false,
+   "score": 46.52,
+   "failed": [
+    "limits"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.1,
+     84.9,
+     348.4
+    ],
+    "j5_deg": -21.08,
+    "clear_mm": 181.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.4,
+     "chord_m": 388.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.4,
+      "obj": "board",
+      "j5_min": 3.61,
+      "swept_bad": 0,
+      "step_max": 19.2,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.0,
+      "obj": "nic",
+      "j5_min": 22.93,
+      "swept_bad": 0,
+      "step_max": 20.4,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.6,
+    "seg_clear_mm": 98.4
+   },
+   "joints_deg": [
+    11.03,
+    13.32,
+    -36.31,
+    -361.6,
+    -21.08,
+    277.98
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.53,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.1,
+     54.9,
+     348.4
+    ],
+    "j5_deg": -21.36,
+    "clear_mm": 180.1,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 11.1,
+     "chord_m": 378.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.2,
+      "obj": "board",
+      "j5_min": 3.63,
+      "swept_bad": 0,
+      "step_max": 19.5,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.6,
+      "obj": "nic",
+      "j5_min": 23.19,
+      "swept_bad": 0,
+      "step_max": 20.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.2,
+    "seg_clear_mm": 98.2
+   },
+   "joints_deg": [
+    5.87,
+    14.1,
+    -35.7,
+    -354.81,
+    -21.36,
+    267.12
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.1,
+     69.9,
+     363.4
+    ],
+    "j5_deg": -23.39,
+    "clear_mm": 193.9,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.6,
+     "chord_m": 397.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 99.3,
+      "obj": "board",
+      "j5_min": 3.82,
+      "swept_bad": 0,
+      "step_max": 21.5,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 179.5,
+      "obj": "nic",
+      "j5_min": 25.03,
+      "swept_bad": 0,
+      "step_max": 18.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 99.3
+   },
+   "joints_deg": [
+    8.46,
+    14.64,
+    -37.3,
+    -358.36,
+    -23.39,
+    272.73
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": true,
+   "score": 46.86,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.1,
+     69.9,
+     348.4
+    ],
+    "j5_deg": -21.17,
+    "clear_mm": 180.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 7.5,
+     "chord_m": 382.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.3,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 127.2,
+    "seg_clear_mm": 98.3
+   },
+   "joints_deg": [
+    8.47,
+    13.77,
+    -35.96,
+    -358.21,
+    -21.17,
+    280.56
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "side_w1_retreat:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.38,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.1,
+     69.9,
+     348.4
+    ],
+    "j5_deg": -21.17,
+    "clear_mm": 180.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 13.3,
+     "chord_m": 383.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.3,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 21.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 150.8,
+    "seg_clear_mm": 98.3
+   },
+   "joints_deg": [
+    8.47,
+    13.77,
+    -35.96,
+    -358.21,
+    -21.17,
+    264.56
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     59.9,
+     348.4
+    ],
+    "j5_deg": -41.47,
+    "clear_mm": 178.7,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 4.9,
+     "chord_m": 381.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.6,
+      "obj": "nic",
+      "j5_min": 43.08,
+      "swept_bad": 0,
+      "step_max": 17.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 175.6
+   },
+   "joints_deg": [
+    3.51,
+    3.47,
+    -48.29,
+    -349.34,
+    -41.47,
+    285.61
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     463.2,
+     59.9,
+     348.4
+    ],
+    "j5_deg": -41.39,
+    "clear_mm": 172.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 4.1,
+     "chord_m": 384.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 172.7,
+      "obj": "nic",
+      "j5_min": 23.01,
+      "swept_bad": 0,
+      "step_max": 20.2,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 171.6,
+      "obj": "nic",
+      "j5_min": 43.01,
+      "swept_bad": 0,
+      "step_max": 17.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 171.6
+   },
+   "joints_deg": [
+    3.37,
+    1.23,
+    -50.42,
+    -349.28,
+    -41.39,
+    285.41
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     433.2,
+     59.9,
+     348.4
+    ],
+    "j5_deg": -41.63,
+    "clear_mm": 185.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.7,
+     "chord_m": 378.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 179.5,
+      "obj": "nic",
+      "j5_min": 23.03,
+      "swept_bad": 0,
+      "step_max": 20.5,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 176.8,
+      "obj": "nic",
+      "j5_min": 43.22,
+      "swept_bad": 0,
+      "step_max": 17.5,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 176.8
+   },
+   "joints_deg": [
+    3.66,
+    5.74,
+    -46.2,
+    -349.41,
+    -41.63,
+    285.84
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     74.9,
+     348.4
+    ],
+    "j5_deg": -41.16,
+    "clear_mm": 179.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 4.3,
+     "chord_m": 385.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.8,
+      "obj": "nic",
+      "j5_min": 22.99,
+      "swept_bad": 0,
+      "step_max": 20.0,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.3,
+      "obj": "nic",
+      "j5_min": 42.8,
+      "swept_bad": 0,
+      "step_max": 18.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 175.3
+   },
+   "joints_deg": [
+    5.63,
+    3.27,
+    -48.48,
+    -349.88,
+    -41.16,
+    288.08
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     44.9,
+     348.4
+    ],
+    "j5_deg": -41.79,
+    "clear_mm": 178.9,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.8,
+     "chord_m": 377.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.1,
+      "obj": "nic",
+      "j5_min": 23.05,
+      "swept_bad": 0,
+      "step_max": 20.6,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.9,
+      "obj": "nic",
+      "j5_min": 43.37,
+      "swept_bad": 0,
+      "step_max": 17.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 175.9
+   },
+   "joints_deg": [
+    1.38,
+    3.58,
+    -48.18,
+    -348.81,
+    -41.79,
+    283.14
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     59.9,
+     363.4
+    ],
+    "j5_deg": -43.48,
+    "clear_mm": 192.3,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.3,
+     "chord_m": 395.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 180.6,
+      "obj": "nic",
+      "j5_min": 23.2,
+      "swept_bad": 0,
+      "step_max": 22.3,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 44.9,
+      "swept_bad": 0,
+      "step_max": 15.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 177.3
+   },
+   "joints_deg": [
+    3.5,
+    4.17,
+    -49.62,
+    -349.74,
+    -43.48,
+    286.15
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.66,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     59.9,
+     348.4
+    ],
+    "j5_deg": -41.47,
+    "clear_mm": 178.7,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 5.1,
+     "chord_m": 380.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 21.0,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.6,
+      "obj": "nic",
+      "j5_min": 43.08,
+      "swept_bad": 0,
+      "step_max": 17.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.1,
+    "seg_clear_mm": 175.6
+   },
+   "joints_deg": [
+    3.51,
+    3.47,
+    -48.29,
+    -349.34,
+    -41.47,
+    293.61
+   ]
+  },
+  {
+   "kp": "side_w1a_reorient",
+   "cid": "side_w1a_reorient:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.66,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     59.9,
+     348.4
+    ],
+    "j5_deg": -41.47,
+    "clear_mm": 178.8,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 4.8,
+     "chord_m": 381.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     },
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.6,
+      "obj": "nic",
+      "j5_min": 43.08,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.1,
+    "seg_clear_mm": 175.6
+   },
+   "joints_deg": [
+    3.51,
+    3.47,
+    -48.29,
+    -349.34,
+    -41.47,
+    277.61
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     49.9,
+     348.4
+    ],
+    "j5_deg": -59.12,
+    "clear_mm": 176.3,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.1,
+     "chord_m": 373.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.6,
+      "obj": "nic",
+      "j5_min": 43.08,
+      "swept_bad": 0,
+      "step_max": 17.6,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.6,
+      "obj": "nic",
+      "j5_min": 60.41,
+      "swept_bad": 0,
+      "step_max": 14.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 173.6
+   },
+   "joints_deg": [
+    -3.47,
+    -7.09,
+    -58.28,
+    -340.1,
+    -59.12,
+    297.93
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     463.2,
+     49.9,
+     348.4
+    ],
+    "j5_deg": -59.34,
+    "clear_mm": 170.3,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 8.4,
+     "chord_m": 377.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 170.6,
+      "obj": "nic",
+      "j5_min": 43.1,
+      "swept_bad": 0,
+      "step_max": 17.9,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 169.7,
+      "obj": "nic",
+      "j5_min": 60.61,
+      "swept_bad": 0,
+      "step_max": 13.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 169.7
+   },
+   "joints_deg": [
+    -3.38,
+    -9.21,
+    -60.66,
+    -340.13,
+    -59.34,
+    298.11
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     433.2,
+     49.9,
+     348.4
+    ],
+    "j5_deg": -58.97,
+    "clear_mm": 183.0,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 11.8,
+     "chord_m": 370.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 178.0,
+      "obj": "nic",
+      "j5_min": 43.06,
+      "swept_bad": 0,
+      "step_max": 17.5,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 174.6,
+      "obj": "nic",
+      "j5_min": 60.27,
+      "swept_bad": 0,
+      "step_max": 14.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 174.6
+   },
+   "joints_deg": [
+    -3.57,
+    -4.95,
+    -55.95,
+    -340.08,
+    -58.97,
+    297.77
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     64.9,
+     348.4
+    ],
+    "j5_deg": -58.63,
+    "clear_mm": 176.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.7,
+     "chord_m": 377.5,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.7,
+      "obj": "nic",
+      "j5_min": 43.03,
+      "swept_bad": 0,
+      "step_max": 17.2,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.2,
+      "obj": "nic",
+      "j5_min": 59.96,
+      "swept_bad": 0,
+      "step_max": 14.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 173.2
+   },
+   "joints_deg": [
+    -1.65,
+    -7.01,
+    -58.2,
+    -339.76,
+    -58.63,
+    299.48
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     34.9,
+     348.4
+    ],
+    "j5_deg": -59.61,
+    "clear_mm": 177.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 9.7,
+     "chord_m": 370.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.8,
+      "obj": "nic",
+      "j5_min": 43.12,
+      "swept_bad": 0,
+      "step_max": 18.1,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.9,
+      "obj": "nic",
+      "j5_min": 60.85,
+      "swept_bad": 0,
+      "step_max": 15.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 173.9
+   },
+   "joints_deg": [
+    -5.27,
+    -7.23,
+    -58.44,
+    -340.45,
+    -59.61,
+    296.4
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     49.9,
+     363.4
+    ],
+    "j5_deg": -60.94,
+    "clear_mm": 190.0,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.3,
+     "chord_m": 387.8,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 179.0,
+      "obj": "nic",
+      "j5_min": 43.24,
+      "swept_bad": 0,
+      "step_max": 19.5,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 175.1,
+      "obj": "nic",
+      "j5_min": 62.06,
+      "swept_bad": 0,
+      "step_max": 12.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 175.1
+   },
+   "joints_deg": [
+    -3.47,
+    -6.39,
+    -59.52,
+    -340.48,
+    -60.94,
+    298.68
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.66,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     49.9,
+     348.4
+    ],
+    "j5_deg": -59.12,
+    "clear_mm": 176.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 13.4,
+     "chord_m": 373.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.6,
+      "obj": "nic",
+      "j5_min": 43.08,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.6,
+      "obj": "nic",
+      "j5_min": 60.41,
+      "swept_bad": 0,
+      "step_max": 14.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.1,
+    "seg_clear_mm": 173.6
+   },
+   "joints_deg": [
+    -3.47,
+    -7.09,
+    -58.28,
+    -340.1,
+    -59.12,
+    305.93
+   ]
+  },
+  {
+   "kp": "side_w1b_reorient",
+   "cid": "side_w1b_reorient:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.66,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.2,
+     49.9,
+     348.4
+    ],
+    "j5_deg": -59.12,
+    "clear_mm": 176.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 6.9,
+     "chord_m": 374.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1a_reorient->side_w1b_reorient": {
+      "clear_mm": 175.6,
+      "obj": "nic",
+      "j5_min": 43.08,
+      "swept_bad": 0,
+      "step_max": 17.6,
+      "ok": true
+     },
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.6,
+      "obj": "nic",
+      "j5_min": 60.41,
+      "swept_bad": 0,
+      "step_max": 21.4,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.1,
+    "seg_clear_mm": 173.6
+   },
+   "joints_deg": [
+    -3.47,
+    -7.09,
+    -58.28,
+    -340.1,
+    -59.12,
+    289.93
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.3,
+     39.9,
+     348.4
+    ],
+    "j5_deg": -73.26,
+    "clear_mm": 174.1,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 31.0,
+     "chord_m": 361.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.6,
+      "obj": "nic",
+      "j5_min": 60.41,
+      "swept_bad": 0,
+      "step_max": 14.1,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.9,
+      "obj": "nic",
+      "j5_min": 70.57,
+      "swept_bad": 0,
+      "step_max": 6.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 149.9
+   },
+   "joints_deg": [
+    -10.89,
+    -16.19,
+    -64.11,
+    -330.55,
+    -73.26,
+    311.37
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     463.3,
+     39.9,
+     348.4
+    ],
+    "j5_deg": -73.63,
+    "clear_mm": 168.0,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 29.9,
+     "chord_m": 365.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 168.4,
+      "obj": "nic",
+      "j5_min": 60.44,
+      "swept_bad": 0,
+      "step_max": 14.5,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.3,
+      "obj": "nic",
+      "j5_min": 70.61,
+      "swept_bad": 0,
+      "step_max": 7.0,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 149.3
+   },
+   "joints_deg": [
+    -10.61,
+    -18.21,
+    -66.67,
+    -330.49,
+    -73.63,
+    311.84
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     433.3,
+     39.9,
+     348.4
+    ],
+    "j5_deg": -72.96,
+    "clear_mm": 180.7,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 32.2,
+     "chord_m": 358.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 176.0,
+      "obj": "nic",
+      "j5_min": 60.38,
+      "swept_bad": 0,
+      "step_max": 13.8,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 150.5,
+      "obj": "nic",
+      "j5_min": 70.55,
+      "swept_bad": 0,
+      "step_max": 6.4,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 150.5
+   },
+   "joints_deg": [
+    -11.2,
+    -14.17,
+    -61.61,
+    -330.62,
+    -72.96,
+    310.92
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.3,
+     54.9,
+     348.4
+    ],
+    "j5_deg": -72.59,
+    "clear_mm": 173.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 32.6,
+     "chord_m": 364.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.2,
+      "obj": "nic",
+      "j5_min": 60.35,
+      "swept_bad": 0,
+      "step_max": 14.5,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.4,
+      "obj": "nic",
+      "j5_min": 70.51,
+      "swept_bad": 0,
+      "step_max": 8.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 149.4
+   },
+   "joints_deg": [
+    -9.28,
+    -15.85,
+    -63.68,
+    -329.77,
+    -72.59,
+    312.41
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.3,
+     24.9,
+     348.4
+    ],
+    "j5_deg": -73.93,
+    "clear_mm": 175.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 29.4,
+     "chord_m": 358.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 174.2,
+      "obj": "nic",
+      "j5_min": 60.47,
+      "swept_bad": 0,
+      "step_max": 14.8,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 150.3,
+      "obj": "nic",
+      "j5_min": 70.64,
+      "swept_bad": 0,
+      "step_max": 5.1,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 150.3
+   },
+   "joints_deg": [
+    -12.49,
+    -16.59,
+    -64.61,
+    -331.33,
+    -73.93,
+    310.33
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.3,
+     39.9,
+     363.4
+    ],
+    "j5_deg": -74.87,
+    "clear_mm": 187.7,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 31.0,
+     "chord_m": 375.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 176.8,
+      "obj": "nic",
+      "j5_min": 60.55,
+      "swept_bad": 0,
+      "step_max": 15.8,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 151.0,
+      "obj": "nic",
+      "j5_min": 70.72,
+      "swept_bad": 0,
+      "step_max": 6.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 151.0
+   },
+   "joints_deg": [
+    -10.89,
+    -15.39,
+    -65.15,
+    -330.8,
+    -74.87,
+    312.31
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.58,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.3,
+     39.9,
+     348.4
+    ],
+    "j5_deg": -73.26,
+    "clear_mm": 174.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 32.9,
+     "chord_m": 360.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.7,
+      "obj": "nic",
+      "j5_min": 60.41,
+      "swept_bad": 0,
+      "step_max": 21.4,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.9,
+      "obj": "nic",
+      "j5_min": 70.57,
+      "swept_bad": 0,
+      "step_max": 9.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 141.1,
+    "seg_clear_mm": 149.9
+   },
+   "joints_deg": [
+    -10.89,
+    -16.19,
+    -64.11,
+    -330.55,
+    -73.26,
+    319.37
+   ]
+  },
+  {
+   "kp": "side_w2_reorient",
+   "cid": "side_w2_reorient:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.65,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     448.3,
+     39.9,
+     348.4
+    ],
+    "j5_deg": -73.26,
+    "clear_mm": 174.0,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 28.4,
+     "chord_m": 361.8,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w1b_reorient->side_w2_reorient": {
+      "clear_mm": 173.6,
+      "obj": "nic",
+      "j5_min": 60.41,
+      "swept_bad": 0,
+      "step_max": 14.1,
+      "ok": true
+     },
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.9,
+      "obj": "nic",
+      "j5_min": 70.57,
+      "swept_bad": 0,
+      "step_max": 6.7,
+      "ok": true
+     }
+    },
+    "wind_deg": 137.7,
+    "seg_clear_mm": 149.9
+   },
+   "joints_deg": [
+    -10.89,
+    -16.19,
+    -64.11,
+    -330.55,
+    -73.26,
+    303.37
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.4,
+     -17.4,
+     315.6
+    ],
+    "j5_deg": -70.31,
+    "clear_mm": 148.2,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 24.7,
+     "chord_m": 326.5,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.9,
+      "obj": "nic",
+      "j5_min": 70.57,
+      "swept_bad": 0,
+      "step_max": 6.7,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.0,
+      "obj": "nic",
+      "j5_min": 61.3,
+      "swept_bad": 0,
+      "step_max": 9.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 80.0
+   },
+   "joints_deg": [
+    -17.6,
+    -20.27,
+    -64.79,
+    -329.97,
+    -70.31,
+    309.62
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     480.4,
+     -17.4,
+     315.6
+    ],
+    "j5_deg": -70.7,
+    "clear_mm": 142.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 23.6,
+     "chord_m": 331.2,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 144.6,
+      "obj": "nic",
+      "j5_min": 70.94,
+      "swept_bad": 0,
+      "step_max": 6.3,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 83.8,
+      "obj": "nic",
+      "j5_min": 61.33,
+      "swept_bad": 0,
+      "step_max": 10.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 83.8
+   },
+   "joints_deg": [
+    -17.15,
+    -22.18,
+    -67.35,
+    -329.86,
+    -70.7,
+    310.26
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     450.4,
+     -17.4,
+     315.6
+    ],
+    "j5_deg": -69.96,
+    "clear_mm": 154.6,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 25.7,
+     "chord_m": 322.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 155.7,
+      "obj": "nic",
+      "j5_min": 70.26,
+      "swept_bad": 0,
+      "step_max": 7.2,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.4,
+      "obj": "nic",
+      "j5_min": 61.27,
+      "swept_bad": 0,
+      "step_max": 9.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 80.4
+   },
+   "joints_deg": [
+    -18.08,
+    -18.36,
+    -62.29,
+    -330.1,
+    -69.96,
+    309.0
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.4,
+     -2.4,
+     315.6
+    ],
+    "j5_deg": -69.61,
+    "clear_mm": 144.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 26.5,
+     "chord_m": 327.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 146.7,
+      "obj": "nic",
+      "j5_min": 69.94,
+      "swept_bad": 0,
+      "step_max": 5.2,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 84.4,
+      "obj": "nic",
+      "j5_min": 61.23,
+      "swept_bad": 0,
+      "step_max": 9.2,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 84.4
+   },
+   "joints_deg": [
+    -16.07,
+    -19.7,
+    -64.05,
+    -329.18,
+    -69.61,
+    310.51
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.4,
+     -32.4,
+     315.6
+    ],
+    "j5_deg": -71.01,
+    "clear_mm": 152.7,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 22.9,
+     "chord_m": 326.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 153.6,
+      "obj": "nic",
+      "j5_min": 71.21,
+      "swept_bad": 0,
+      "step_max": 8.2,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.1,
+      "obj": "nic",
+      "j5_min": 61.36,
+      "swept_bad": 0,
+      "step_max": 10.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 80.1
+   },
+   "joints_deg": [
+    -19.11,
+    -20.88,
+    -65.61,
+    -330.76,
+    -71.01,
+    308.76
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.4,
+     -17.4,
+     330.6
+    ],
+    "j5_deg": -71.87,
+    "clear_mm": 161.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 24.9,
+     "chord_m": 340.9,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 161.9,
+      "obj": "nic",
+      "j5_min": 72.0,
+      "swept_bad": 0,
+      "step_max": 6.7,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.6,
+      "obj": "nic",
+      "j5_min": 61.44,
+      "swept_bad": 0,
+      "step_max": 11.5,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.5,
+    "seg_clear_mm": 80.6
+   },
+   "joints_deg": [
+    -17.6,
+    -19.34,
+    -65.67,
+    -330.28,
+    -71.87,
+    310.57
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.37,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.4,
+     -17.4,
+     315.6
+    ],
+    "j5_deg": -70.31,
+    "clear_mm": 148.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 26.6,
+     "chord_m": 326.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 150.0,
+      "obj": "nic",
+      "j5_min": 70.57,
+      "swept_bad": 0,
+      "step_max": 6.7,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.1,
+      "obj": "nic",
+      "j5_min": 61.3,
+      "swept_bad": 0,
+      "step_max": 14.6,
+      "ok": true
+     }
+    },
+    "wind_deg": 151.3,
+    "seg_clear_mm": 80.1
+   },
+   "joints_deg": [
+    -17.6,
+    -20.27,
+    -64.79,
+    -329.97,
+    -70.31,
+    317.62
+   ]
+  },
+  {
+   "kp": "side_v_above_pre_insert",
+   "cid": "side_v_above_pre_insert:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.56,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     465.4,
+     -17.4,
+     315.6
+    ],
+    "j5_deg": -70.31,
+    "clear_mm": 148.1,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 22.1,
+     "chord_m": 327.0,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w2_reorient->side_v_above_pre_insert": {
+      "clear_mm": 149.8,
+      "obj": "nic",
+      "j5_min": 70.57,
+      "swept_bad": 0,
+      "step_max": 9.7,
+      "ok": true
+     },
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 85.0,
+      "obj": "nic",
+      "j5_min": 61.3,
+      "swept_bad": 0,
+      "step_max": 9.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 142.0,
+    "seg_clear_mm": 85.0
+   },
+   "joints_deg": [
+    -17.6,
+    -20.27,
+    -64.79,
+    -329.97,
+    -70.31,
+    301.62
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     -17.2,
+     216.7
+    ],
+    "j5_deg": -60.4,
+    "clear_mm": 86.3,
+    "clear_obj": "board/jawLeft",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 22.0,
+     "chord_m": 234.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.0,
+      "obj": "nic",
+      "j5_min": 61.3,
+      "swept_bad": 0,
+      "step_max": 9.9,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 84.9,
+      "obj": "board",
+      "j5_min": 46.93,
+      "swept_bad": 0,
+      "step_max": 30.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 80.0
+   },
+   "joints_deg": [
+    -17.58,
+    -28.0,
+    -60.94,
+    -327.17,
+    -60.4,
+    303.0
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c1",
+   "offset": [
+    15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     481.2,
+     -17.2,
+     216.7
+    ],
+    "j5_deg": -60.99,
+    "clear_mm": 81.5,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 20.3,
+     "chord_m": 240.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 82.0,
+      "obj": "nic",
+      "j5_min": 61.84,
+      "swept_bad": 0,
+      "step_max": 9.4,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 84.6,
+      "obj": "board",
+      "j5_min": 46.99,
+      "swept_bad": 0,
+      "step_max": 30.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.3,
+    "seg_clear_mm": 82.0
+   },
+   "joints_deg": [
+    -17.12,
+    -29.71,
+    -63.52,
+    -327.18,
+    -60.99,
+    303.78
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c2",
+   "offset": [
+    -15,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     451.2,
+     -17.2,
+     216.7
+    ],
+    "j5_deg": -59.84,
+    "clear_mm": 80.2,
+    "clear_obj": "board/jawRight",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 23.6,
+     "chord_m": 228.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 81.0,
+      "obj": "nic",
+      "j5_min": 60.79,
+      "swept_bad": 0,
+      "step_max": 10.5,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 81.5,
+      "obj": "board",
+      "j5_min": 46.88,
+      "swept_bad": 0,
+      "step_max": 30.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 81.0
+   },
+   "joints_deg": [
+    -18.06,
+    -26.3,
+    -58.41,
+    -327.2,
+    -59.84,
+    302.23
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c3",
+   "offset": [
+    0,
+    15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.52,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     -2.2,
+     216.7
+    ],
+    "j5_deg": -59.73,
+    "clear_mm": 78.2,
+    "clear_obj": "nic/jawRight",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 24.7,
+     "chord_m": 235.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.0,
+      "obj": "nic",
+      "j5_min": 60.69,
+      "swept_bad": 0,
+      "step_max": 10.6,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 83.1,
+      "obj": "board",
+      "j5_min": 46.87,
+      "swept_bad": 0,
+      "step_max": 29.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.5,
+    "seg_clear_mm": 80.0
+   },
+   "joints_deg": [
+    -16.04,
+    -27.5,
+    -60.19,
+    -326.21,
+    -59.73,
+    303.64
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c4",
+   "offset": [
+    0,
+    -15,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 46.53,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     -32.2,
+     216.7
+    ],
+    "j5_deg": -61.07,
+    "clear_mm": 81.2,
+    "clear_obj": "board/jawRight",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 19.4,
+     "chord_m": 233.8,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 81.9,
+      "obj": "board",
+      "j5_min": 61.91,
+      "swept_bad": 0,
+      "step_max": 9.2,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 80.9,
+      "obj": "board",
+      "j5_min": 46.99,
+      "swept_bad": 0,
+      "step_max": 31.8,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.2,
+    "seg_clear_mm": 80.9
+   },
+   "joints_deg": [
+    -19.08,
+    -28.55,
+    -61.76,
+    -328.13,
+    -61.07,
+    302.37
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c5",
+   "offset": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "ok": true,
+   "score": 46.53,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     -17.2,
+     231.7
+    ],
+    "j5_deg": -61.85,
+    "clear_mm": 83.9,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 22.6,
+     "chord_m": 247.8,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 84.1,
+      "obj": "nic",
+      "j5_min": 62.61,
+      "swept_bad": 0,
+      "step_max": 8.5,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 80.9,
+      "obj": "board",
+      "j5_min": 47.06,
+      "swept_bad": 0,
+      "step_max": 31.4,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.2,
+    "seg_clear_mm": 80.9
+   },
+   "joints_deg": [
+    -17.57,
+    -26.68,
+    -61.34,
+    -327.68,
+    -61.85,
+    304.06
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c6",
+   "offset": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "ok": false,
+   "score": 46.52,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     -17.2,
+     216.7
+    ],
+    "j5_deg": -60.4,
+    "clear_mm": 87.3,
+    "clear_obj": "board/jawLeft",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 25.0,
+     "chord_m": 233.6,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.2,
+      "obj": "nic",
+      "j5_min": 61.3,
+      "swept_bad": 0,
+      "step_max": 9.9,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 84.9,
+      "obj": "board",
+      "j5_min": 46.93,
+      "swept_bad": 0,
+      "step_max": 30.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 144.0,
+    "seg_clear_mm": 80.2
+   },
+   "joints_deg": [
+    -17.58,
+    -28.0,
+    -60.94,
+    -327.17,
+    -60.4,
+    311.0
+   ]
+  },
+  {
+   "kp": "lin_pre_insert",
+   "cid": "lin_pre_insert:c7",
+   "offset": [
+    0,
+    0,
+    0,
+    -8
+   ],
+   "ok": false,
+   "score": 46.52,
+   "failed": [
+    "wind"
+   ],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     466.2,
+     -17.2,
+     216.7
+    ],
+    "j5_deg": -60.4,
+    "clear_mm": 85.2,
+    "clear_obj": "board/jawLeft",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 18.4,
+     "chord_m": 234.7,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_v_above_pre_insert->lin_pre_insert": {
+      "clear_mm": 80.3,
+      "obj": "nic",
+      "j5_min": 61.3,
+      "swept_bad": 0,
+      "step_max": 14.6,
+      "ok": true
+     },
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 84.9,
+      "obj": "board",
+      "j5_min": 46.93,
+      "swept_bad": 0,
+      "step_max": 30.9,
+      "ok": true
+     }
+    },
+    "wind_deg": 144.0,
+    "seg_clear_mm": 80.3
+   },
+   "joints_deg": [
+    -17.58,
+    -28.0,
+    -60.94,
+    -327.17,
+    -60.4,
+    295.0
+   ]
+  },
+  {
+   "kp": "lin_at_port2",
+   "cid": "lin_at_port2:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 50.0,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     578.7,
+     48.1,
+     171.1
+    ],
+    "j5_deg": -45.58,
+    "clear_mm": 144.9,
+    "clear_obj": "sc_adapter/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 39.7,
+     "chord_m": 263.4,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lin_pre_insert->lin_at_port2": {
+      "clear_mm": 84.9,
+      "obj": "board",
+      "j5_min": 46.93,
+      "swept_bad": 0,
+      "step_max": 30.9,
+      "ok": true
+     },
+     "lin_at_port2->insert": {
+      "clear_mm": 145.0,
+      "obj": "sc_adapter",
+      "j5_min": 47.59,
+      "swept_bad": 0,
+      "step_max": 22.1,
+      "ok": true
+     }
+    },
+    "seg_clear_mm": 84.9
+   },
+   "joints_deg": [
+    -12.17,
+    -34.21,
+    -61.22,
+    -296.31,
+    -45.58,
+    310.08
+   ]
+  },
+  {
+   "kp": "insert",
+   "cid": "insert:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 50.0,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     576.7,
+     49.5,
+     186.4
+    ],
+    "j5_deg": -67.68,
+    "clear_mm": 154.4,
+    "clear_obj": "sc_adapter/housing",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 38.7,
+     "chord_m": 263.3,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lin_at_port2->insert": {
+      "clear_mm": 145.0,
+      "obj": "sc_adapter",
+      "j5_min": 47.59,
+      "swept_bad": 0,
+      "step_max": 22.1,
+      "ok": true
+     },
+     "insert->lin_insert_final": {
+      "clear_mm": 147.3,
+      "obj": "sc_adapter",
+      "j5_min": 64.99,
+      "swept_bad": 0,
+      "step_max": 3.0,
+      "ok": true
+     }
+    },
+    "seg_clear_mm": 145.0
+   },
+   "joints_deg": [
+    -18.78,
+    -42.84,
+    -64.76,
+    -287.84,
+    -67.68,
+    292.89
+   ]
+  },
+  {
+   "kp": "lin_insert_final",
+   "cid": "lin_insert_final:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 50.0,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     576.5,
+     49.4,
+     175.1
+    ],
+    "j5_deg": -64.72,
+    "clear_mm": 146.3,
+    "clear_obj": "sc_adapter/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 38.4,
+     "chord_m": 256.8,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "insert->lin_insert_final": {
+      "clear_mm": 147.3,
+      "obj": "sc_adapter",
+      "j5_min": 64.99,
+      "swept_bad": 0,
+      "step_max": 3.0,
+      "ok": true
+     },
+     "lin_insert_final->lin_insert_deep": {
+      "clear_mm": 137.0,
+      "obj": "sc_adapter",
+      "j5_min": 63.6,
+      "swept_bad": 0,
+      "step_max": 1.2,
+      "ok": true
+     }
+    },
+    "seg_clear_mm": 137.0
+   },
+   "joints_deg": [
+    -18.28,
+    -42.51,
+    -63.84,
+    -287.31,
+    -64.72,
+    292.7
+   ]
+  },
+  {
+   "kp": "lin_insert_deep",
+   "cid": "lin_insert_deep:c0",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 50.0,
+   "failed": [],
+   "metrics": {
+    "ik_mm": 0.0,
+    "ik_deg": 0.0,
+    "tcp_mm": [
+     575.6,
+     47.5,
+     164.7
+    ],
+    "j5_deg": -63.49,
+    "clear_mm": 136.0,
+    "clear_obj": "sc_adapter/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 38.1,
+     "chord_m": 249.5,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "lin_insert_final->lin_insert_deep": {
+      "clear_mm": 137.0,
+      "obj": "sc_adapter",
+      "j5_min": 63.6,
+      "swept_bad": 0,
+      "step_max": 1.2,
+      "ok": true
+     }
+    },
+    "seg_clear_mm": 137.0
+   },
+   "joints_deg": [
+    -18.29,
+    -43.06,
+    -63.55,
+    -286.92,
+    -63.49,
+    292.46
+   ]
+  },
+  {
+   "kp": "lift_up",
+   "cid": "control:negative",
+   "offset": [
+    33.5,
+    4.6,
+    -29.7,
+    0.0
+   ],
+   "ok": false,
+   "score": -1000000000.0,
+   "failed": [],
+   "metrics": {
+    "clear_mm": -8.0,
+    "clear_obj": "nic"
+   },
+   "joints_deg": [
+    5.89,
+    -17.13,
+    -33.28,
+    -174.61,
+    -12.47,
+    92.64
+   ]
+  },
+  {
+   "kp": "side_w1_retreat",
+   "cid": "control:positive",
+   "offset": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ok": true,
+   "score": 47.27,
+   "failed": [],
+   "metrics": {
+    "tcp_mm": [
+     448.1,
+     69.9,
+     348.4
+    ],
+    "j5_deg": -21.17,
+    "clear_mm": 180.4,
+    "clear_obj": "nic/plug",
+    "cable": {
+     "mode": "carried",
+     "clear_m": 10.8,
+     "chord_m": 383.1,
+     "strained": false,
+     "wrapped": false
+    },
+    "segments": {
+     "side_w0c_wrist_trade->side_w1_retreat": {
+      "clear_mm": 98.3,
+      "obj": "board",
+      "j5_min": 3.62,
+      "swept_bad": 0,
+      "step_max": 19.3,
+      "ok": true
+     },
+     "side_w1_retreat->side_w1a_reorient": {
+      "clear_mm": 177.3,
+      "obj": "nic",
+      "j5_min": 23.02,
+      "swept_bad": 0,
+      "step_max": 20.3,
+      "ok": true
+     }
+    },
+    "wind_deg": 136.4,
+    "seg_clear_mm": 98.3
+   },
+   "joints_deg": [
+    8.47,
+    13.77,
+    -35.96,
+    -358.21,
+    -21.17,
+    272.56
+   ]
+  }
+ ],
+ "verdicts": {
+  "control:negative": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is holding the SFP plug and moving towards Port A on the NIC. The holder is nearby but not directly in contact yet. Since the gripper is in motion, the gap between the plug and the holder is likely small but not yet closed.",
+     "The gripper is holding an SFP plug, which is positioned close to another plug that is not held. The gap between the held plug and the unheld plug appears to be small but not touching, indicating they are near each other without direct conta",
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC port. The gap suggests it's within reach but not properly positioned for insertion."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "holder",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "holder",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug and moving towards Port A on the NIC. The holder is nearby but not directly in contact yet. Since the gripper is in motion, the gap between the plug and the holder is likely small but not yet closed.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is holding an SFP plug, which is positioned close to another plug that is not held. The gap between the held plug and the unheld plug appears to be small but not touching, indicating they are near each other without direct conta",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC port. The gap suggests it's within reach but not properly positioned for insertion.",
+      "good": true
+     }
+    ],
+    "ms": 4456
+   },
+   "s": 4.46,
+   "rendered": true
+  },
+  "control:positive": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is holding the SFP plug, which is positioned near the NIC's SFP port. Since the plug is being carried towards the port, there is a small gap as the plug hasn't been inserted yet. The alignment isn't perfect, indicating that the ",
+     "The SFP plug is being carried by the gripper, indicating proximity. The gap between the plug and the gripper fingers is likely minimal, suggesting a close fit but not necessarily touching.",
+     "The gripper is carrying the SFP plug through free space towards Port A on the NIC. The plug is held securely by the gripper, and there is minimal distance between the plug and the gripper's fingers, indicating a close proximity. Since the g"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug, which is positioned near the NIC's SFP port. Since the plug is being carried towards the port, there is a small gap as the plug hasn't been inserted yet. The alignment isn't perfect, indicating that the ",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug is being carried by the gripper, indicating proximity. The gap between the plug and the gripper fingers is likely minimal, suggesting a close fit but not necessarily touching.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is carrying the SFP plug through free space towards Port A on the NIC. The plug is held securely by the gripper, and there is minimal distance between the plug and the gripper's fingers, indicating a close proximity. Since the g",
+      "good": true
+     }
+    ],
+    "ms": 5077
+   },
+   "s": 5.08,
+   "rendered": true
+  },
+  "pre_connector1:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is positioned directly above the plug, indicating proximity and alignment. The plug appears ready for grasping, suggesting a small gap suitable for the gripper's operation.",
+     "The SFP plug is positioned directly beneath the gripper, indicating proximity and alignment. The gap appears minimal, suggesting readiness for grasping without significant movement required.",
+     "The gripper is positioned directly above the plug, which is in its holder. There is minimal space between the gripper fingers and the plug, indicating a small gap. Since the plug is stationary and the gripper is hovering without any visible"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is positioned directly above the plug, indicating proximity and alignment. The plug appears ready for grasping, suggesting a small gap suitable for the gripper's operation.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug is positioned directly beneath the gripper, indicating proximity and alignment. The gap appears minimal, suggesting readiness for grasping without significant movement required.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is positioned directly above the plug, which is in its holder. There is minimal space between the gripper fingers and the plug, indicating a small gap. Since the plug is stationary and the gripper is hovering without any visible",
+      "good": true
+     }
+    ],
+    "ms": 4296
+   },
+   "s": 4.3,
+   "rendered": true
+  },
+  "approach1:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is positioned directly above the SFP plug, which is standing upright in its holder. There is minimal space between the gripper fingers and the plug, indicating a small gap. Since the plug is not being held but is instead standin",
+     "The gripper is positioned directly over the SFP plug, which is standing upright in its holder. There is minimal space between the gripper fingers and the plug, indicating a small gap. Since the plug is not being held but is in its designate",
+     "The gripper is positioned directly over the SFP plug, which is standing upright in its holder. The fingers are poised to close around the plug, indicating minimal space between them and the plug itself. Since the plug is not being held but "
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is positioned directly above the SFP plug, which is standing upright in its holder. There is minimal space between the gripper fingers and the plug, indicating a small gap. Since the plug is not being held but is instead standin",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is positioned directly over the SFP plug, which is standing upright in its holder. There is minimal space between the gripper fingers and the plug, indicating a small gap. Since the plug is not being held but is in its designate",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is positioned directly over the SFP plug, which is standing upright in its holder. The fingers are poised to close around the plug, indicating minimal space between them and the plug itself. Since the plug is not being held but ",
+      "good": true
+     }
+    ],
+    "ms": 4498
+   },
+   "s": 4.5,
+   "rendered": true
+  },
+  "pull_out:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper has just pulled the SFP plug upward, indicating a small gap as the plug is being extracted. Since the plug is not yet fully removed, the gap between the gripper and the plug is minimal but present.",
+     "The gripper is holding the SFP plug securely, indicating minimal movement or misalignment. The plug appears to be properly grasped without stretching or wrapping cables around it.",
+     "The gripper is holding the SFP plug securely, indicating minimal movement or misalignment. The plug appears to be properly grasped without signs of stretching or wrapping."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper has just pulled the SFP plug upward, indicating a small gap as the plug is being extracted. Since the plug is not yet fully removed, the gap between the gripper and the plug is minimal but present.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug securely, indicating minimal movement or misalignment. The plug appears to be properly grasped without stretching or wrapping cables around it.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug securely, indicating minimal movement or misalignment. The plug appears to be properly grasped without signs of stretching or wrapping.",
+      "good": true
+     }
+    ],
+    "ms": 3784
+   },
+   "s": 3.79,
+   "rendered": true
+  },
+  "lift_up:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is carrying the SFP plug through free space towards Port A on the NIC, indicating proximity but not direct contact. The gap is likely small as the plug is being transported close to the target.",
+     "The SFP plug being carried by the gripper is close but not directly aligned with the NIC port. The gripper appears to be moving the plug towards Port A, suggesting alignment is imminent but not yet achieved at this waypoint.",
+     "The gripper is holding the SFP plug, which is positioned near the NIC's Port A. Since the plug is being carried by the gripper, there is no gap between the plug and the gripper itself. The proximity suggests alignment is necessary for inser"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is carrying the SFP plug through free space towards Port A on the NIC, indicating proximity but not direct contact. The gap is likely small as the plug is being transported close to the target.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not directly aligned with the NIC port. The gripper appears to be moving the plug towards Port A, suggesting alignment is imminent but not yet achieved at this waypoint.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug, which is positioned near the NIC's Port A. Since the plug is being carried by the gripper, there is no gap between the plug and the gripper itself. The proximity suggests alignment is necessary for inser",
+      "good": true
+     }
+    ],
+    "ms": 4564
+   },
+   "s": 4.56,
+   "rendered": true
+  },
+  "side_w0a_wrist_trade:c2": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC port. The gap suggests it's within reach but not properly positioned for insertion.",
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating a small gap. There is no visible cable stretched or wrapped around the gripper.",
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating a small gap. There is no visible cable stretched or wrapped around the gripper."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC port. The gap suggests it's within reach but not properly positioned for insertion.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating a small gap. There is no visible cable stretched or wrapped around the gripper.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating a small gap. There is no visible cable stretched or wrapped around the gripper.",
+      "good": true
+     }
+    ],
+    "ms": 3590
+   },
+   "s": 3.59,
+   "rendered": true
+  },
+  "side_w0b_wrist_trade:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is holding the SFP plug and moving towards Port A on the NIC. The holder is nearby, but since the plug is already grasped, the immediate proximity is between the gripper and the NIC port. The gap between the gripper and the port",
+     "The SFP plug being carried by the gripper is close but not aligned with the NIC port. The gap is small, indicating proximity but not perfect alignment.",
+     "The SFP plug being carried by the gripper is close but not aligned with the NIC port, indicating a need for precise positioning."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "holder",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "holder",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug and moving towards Port A on the NIC. The holder is nearby, but since the plug is already grasped, the immediate proximity is between the gripper and the NIC port. The gap between the gripper and the port",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not aligned with the NIC port. The gap is small, indicating proximity but not perfect alignment.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not aligned with the NIC port, indicating a need for precise positioning.",
+      "good": true
+     }
+    ],
+    "ms": 4106
+   },
+   "s": 4.11,
+   "rendered": true
+  },
+  "side_w0c_wrist_trade:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating the gripper is still moving towards the target.",
+     "The plug being carried by the gripper is close but not yet aligned with the NIC's SFP port. There is minimal space between the plug and the target port, indicating a small gap.",
+     "The SFP plug being carried by the gripper is positioned close to the gripper fingers, indicating minimal distance. Since the gripper is moving the plug towards Port A on the NIC, there is likely sufficient proximity for proper alignment wit"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating the gripper is still moving towards the target.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The plug being carried by the gripper is close but not yet aligned with the NIC's SFP port. There is minimal space between the plug and the target port, indicating a small gap.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is positioned close to the gripper fingers, indicating minimal distance. Since the gripper is moving the plug towards Port A on the NIC, there is likely sufficient proximity for proper alignment wit",
+      "good": true
+     }
+    ],
+    "ms": 4005
+   },
+   "s": 4.01,
+   "rendered": true
+  },
+  "side_w1_retreat:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The SFP plug being carried by the gripper is close but not aligned with the NIC port. The gripper is moving the plug towards Port A, indicating proximity but not yet alignment.",
+     "The SFP plug is being carried by the gripper through free space, indicating it is not yet aligned with any specific port or component.",
+     "The gripper is holding the SFP plug, which is positioned close to the NIC's Port A. Since the plug is being carried by the gripper, there is minimal gap between the plug and the gripper fingers. The alignment is not explicitly shown, but th"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not aligned with the NIC port. The gripper is moving the plug towards Port A, indicating proximity but not yet alignment.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug is being carried by the gripper through free space, indicating it is not yet aligned with any specific port or component.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug, which is positioned close to the NIC's Port A. Since the plug is being carried by the gripper, there is minimal gap between the plug and the gripper fingers. The alignment is not explicitly shown, but th",
+      "good": true
+     }
+    ],
+    "ms": 4674
+   },
+   "s": 4.68,
+   "rendered": true
+  },
+  "side_w1a_reorient:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The SFP plug is being carried by the gripper, which is moving it towards Port A on the NIC. Since the gripper is holding the plug securely, there is minimal gap between the fingers and the plug. The movement suggests alignment is imminent, ",
+     "The SFP plug being carried by the gripper is positioned close to the gripper fingers, indicating minimal distance. Since the gripper is holding the plug securely, there is no risk of misalignment or slipping during transport.",
+     "The SFP plug is being carried by the gripper, so there is no gap between the gripper fingers and the plug itself. However, since the plug is not held but rather in a holder, the proximity is close but not touching."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug is being carried by the gripper, which is moving it towards Port A on the NIC. Since the gripper is holding the plug securely, there is minimal gap between the fingers and the plug. The movement suggests alignment is imminent, ",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is positioned close to the gripper fingers, indicating minimal distance. Since the gripper is holding the plug securely, there is no risk of misalignment or slipping during transport.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug is being carried by the gripper, so there is no gap between the gripper fingers and the plug itself. However, since the plug is not held but rather in a holder, the proximity is close but not touching.",
+      "good": true
+     }
+    ],
+    "ms": 4397
+   },
+   "s": 4.4,
+   "rendered": true
+  },
+  "side_w1b_reorient:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The SFP plug being carried by the gripper is close to the gripper fingers, indicating minimal distance. Since the gripper is holding the plug, there is no need for alignment, but the proximity suggests careful handling to avoid misplacement",
+     "The SFP plug being carried by the gripper is close but not aligned with the NIC port, indicating a need for precise positioning.",
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating a small gap. There is no visible cable stretched or wrapped around the gripper."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close to the gripper fingers, indicating minimal distance. Since the gripper is holding the plug, there is no need for alignment, but the proximity suggests careful handling to avoid misplacement",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not aligned with the NIC port, indicating a need for precise positioning.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's Port A, indicating a small gap. There is no visible cable stretched or wrapped around the gripper.",
+      "good": true
+     }
+    ],
+    "ms": 3778
+   },
+   "s": 3.78,
+   "rendered": true
+  },
+  "side_w2_reorient:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is holding the SFP plug securely, and there is minimal space between the plug and the gripper fingers, indicating a close fit but not touching.",
+     "The SFP plug is held securely by the gripper, indicating minimal movement or adjustment required for proper alignment with the NIC port.",
+     "The SFP plug is being carried by the gripper, indicating it is securely held without any visible stretching or wrapping of cables."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug securely, and there is minimal space between the plug and the gripper fingers, indicating a close fit but not touching.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug is held securely by the gripper, indicating minimal movement or adjustment required for proper alignment with the NIC port.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug is being carried by the gripper, indicating it is securely held without any visible stretching or wrapping of cables.",
+      "good": true
+     }
+    ],
+    "ms": 3085
+   },
+   "s": 3.09,
+   "rendered": true
+  },
+  "side_v_above_pre_insert:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The SFP plug being carried by the gripper is positioned close to the gripper's fingers, indicating minimal distance. Since the gripper is holding the plug securely, there is no risk of stretching or wrapping cables around it.",
+     "The SFP plug is being carried by the gripper, which is positioned near the NIC's Port A. Since the gripper is holding the plug, there is minimal distance between the plug and the gripper's fingers, indicating a small gap. However, the plug ",
+     "The gripper is holding the SFP plug, which is positioned close to the NIC's Port A. Since the plug is already grasped, there's no need for alignment adjustments at this waypoint. The proximity suggests readiness for insertion, but the exact"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": false,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is positioned close to the gripper's fingers, indicating minimal distance. Since the gripper is holding the plug securely, there is no risk of stretching or wrapping cables around it.",
+      "good": true
+     },
+     {
+      "closest": "plug",
+      "gap": "small",
+      "aligned": false,
+      "cable_bad": false,
+      "reason": "The SFP plug is being carried by the gripper, which is positioned near the NIC's Port A. Since the gripper is holding the plug, there is minimal distance between the plug and the gripper's fingers, indicating a small gap. However, the plug ",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug, which is positioned close to the NIC's Port A. Since the plug is already grasped, there's no need for alignment adjustments at this waypoint. The proximity suggests readiness for insertion, but the exact",
+      "good": true
+     }
+    ],
+    "ms": 4378
+   },
+   "s": 4.38,
+   "rendered": true
+  },
+  "lin_pre_insert:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The gripper is holding the SFP plug, which is near the NIC's SFP port. The plug is aligned with the port, indicating readiness for insertion. There is minimal space between the plug and the port, suggesting a small gap. No cables are visibl",
+     "The SFP plug being carried by the gripper is positioned close to the gripper fingers, indicating minimal distance. Since the gripper is holding the plug securely, there is no risk of misalignment or slippage during transport.",
+     "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's SFP port. The gripper is moving the plug through free space towards Port A, indicating a transition phase before alignment occurs."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The gripper is holding the SFP plug, which is near the NIC's SFP port. The plug is aligned with the port, indicating readiness for insertion. There is minimal space between the plug and the port, suggesting a small gap. No cables are visibl",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is positioned close to the gripper fingers, indicating minimal distance. Since the gripper is holding the plug securely, there is no risk of misalignment or slippage during transport.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": null,
+      "cable_bad": false,
+      "reason": "The SFP plug being carried by the gripper is close but not yet aligned with the NIC's SFP port. The gripper is moving the plug through free space towards Port A, indicating a transition phase before alignment occurs.",
+      "good": true
+     }
+    ],
+    "ms": 4214
+   },
+   "s": 4.22,
+   "rendered": true
+  },
+  "lin_at_port2:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The plug being held by the gripper is positioned directly in front of the NIC's upper SFP cage, indicating proper alignment. The gap between the plug and the port appears minimal, suggesting readiness for insertion. No cables are visibly in",
+     "The plug being held by the gripper is positioned directly in front of the NIC's upper SFP cage, indicating proper alignment for insertion. There is minimal gap, suggesting readiness for placement.",
+     "The plug is positioned close to the target port, indicating alignment. There is minimal space between the plug and the port, suggesting a small gap. The long axis of the plug appears to align with the direction of the port opening, ensuring"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null,
+      "reason": "The plug being held by the gripper is positioned directly in front of the NIC's upper SFP cage, indicating proper alignment. The gap between the plug and the port appears minimal, suggesting readiness for insertion. No cables are visibly in",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null,
+      "reason": "The plug being held by the gripper is positioned directly in front of the NIC's upper SFP cage, indicating proper alignment for insertion. There is minimal gap, suggesting readiness for placement.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null,
+      "reason": "The plug is positioned close to the target port, indicating alignment. There is minimal space between the plug and the port, suggesting a small gap. The long axis of the plug appears to align with the direction of the port opening, ensuring",
+      "good": true
+     }
+    ],
+    "ms": 4017
+   },
+   "s": 4.02,
+   "rendered": true
+  },
+  "insert:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The plug is positioned near the target port, indicating alignment. The small gap suggests precise placement, and the lack of visible cables around the gripper implies no interference.",
+     "The gripper is positioned near the holder, which is designed to securely hold the SFP plug. The close proximity suggests minimal movement needed for alignment, indicating a small gap. The plug's orientation matches the NIC's port, ensuring ",
+     "The plug is positioned near the target port, indicating alignment. The small gap suggests precise placement, likely due to careful gripping and positioning by the robot arm."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null
+     },
+     {
+      "closest": "holder",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null,
+      "reason": "The plug is positioned near the target port, indicating alignment. The small gap suggests precise placement, and the lack of visible cables around the gripper implies no interference.",
+      "good": true
+     },
+     {
+      "closest": "holder",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The gripper is positioned near the holder, which is designed to securely hold the SFP plug. The close proximity suggests minimal movement needed for alignment, indicating a small gap. The plug's orientation matches the NIC's port, ensuring ",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": null,
+      "reason": "The plug is positioned near the target port, indicating alignment. The small gap suggests precise placement, likely due to careful gripping and positioning by the robot arm.",
+      "good": true
+     }
+    ],
+    "ms": 3725
+   },
+   "s": 3.73,
+   "rendered": true
+  },
+  "lin_insert_final:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The plug is positioned near the NIC's SFP port, aligning its long axis with the opening. There is minimal space between the plug and the port, indicating a close fit. No cables are visibly interacting with the gripper.",
+     "The plug is positioned near the NIC's SFP port, aligning its long axis with the opening. There is minimal gap, indicating precise alignment. No cables are visibly interacting with the gripper.",
+     "The plug is positioned close to the target port, indicating alignment. There is minimal space between the plug and the port, suggesting a small gap. The long axis of the plug appears to align directly with the opening of the SFP cage, ensur"
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The plug is positioned near the NIC's SFP port, aligning its long axis with the opening. There is minimal space between the plug and the port, indicating a close fit. No cables are visibly interacting with the gripper.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The plug is positioned near the NIC's SFP port, aligning its long axis with the opening. There is minimal gap, indicating precise alignment. No cables are visibly interacting with the gripper.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The plug is positioned close to the target port, indicating alignment. There is minimal space between the plug and the port, suggesting a small gap. The long axis of the plug appears to align directly with the opening of the SFP cage, ensur",
+      "good": true
+     }
+    ],
+    "ms": 3930
+   },
+   "s": 3.93,
+   "rendered": true
+  },
+  "lin_insert_deep:c0": {
+   "verdict": {
+    "good": true,
+    "confidence": 1.0,
+    "reasons": [
+     "The plug is positioned near the NIC's SFP port, aligned with the opening, indicating readiness for insertion without significant misalignment.",
+     "The plug is positioned near the SFP cage of the NIC, aligning its long axis with the opening. There is minimal space between the plug and the target port, indicating a close fit. No cables are visibly stretched or wrapped around the gripper",
+     "The plug is positioned near the SFP cage, indicating alignment for insertion. There is minimal gap, suggesting readiness for connection without significant misalignment."
+    ],
+    "n_good": 3,
+    "n_bad": 0,
+    "facts": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false
+     }
+    ],
+    "votes": [
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The plug is positioned near the NIC's SFP port, aligned with the opening, indicating readiness for insertion without significant misalignment.",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The plug is positioned near the SFP cage of the NIC, aligning its long axis with the opening. There is minimal space between the plug and the target port, indicating a close fit. No cables are visibly stretched or wrapped around the gripper",
+      "good": true
+     },
+     {
+      "closest": "other",
+      "gap": "small",
+      "aligned": true,
+      "cable_bad": false,
+      "reason": "The plug is positioned near the SFP cage, indicating alignment for insertion. There is minimal gap, suggesting readiness for connection without significant misalignment.",
+      "good": true
+     }
+    ],
+    "ms": 3882
+   },
+   "s": 3.88,
+   "rendered": true
+  }
+ },
+ "contacts": {},
+ "chain": [
+  {
+   "from": "pre_connector1",
+   "to": "approach1",
+   "clear_mm": 19.7,
+   "obj": "plug_sc_parked",
+   "j5_min": 14.01,
+   "step_max": 67.1,
+   "swept_bad": 0
+  },
+  {
+   "from": "approach1",
+   "to": "pull_out",
+   "clear_mm": 17.5,
+   "obj": "board",
+   "j5_min": 14.62,
+   "step_max": 6.1,
+   "swept_bad": 0
+  },
+  {
+   "from": "pull_out",
+   "to": "lift_up",
+   "clear_mm": 31.7,
+   "obj": "nic",
+   "j5_min": 9.47,
+   "step_max": 17.7,
+   "swept_bad": 0
+  },
+  {
+   "from": "lift_up",
+   "to": "side_w0a_wrist_trade",
+   "clear_mm": 29.2,
+   "obj": "nic",
+   "j5_min": 3.43,
+   "step_max": 59.1,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w0a_wrist_trade",
+   "to": "side_w0b_wrist_trade",
+   "clear_mm": 62.7,
+   "obj": "nic",
+   "j5_min": 0.14,
+   "step_max": 72.5,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w0b_wrist_trade",
+   "to": "side_w0c_wrist_trade",
+   "clear_mm": 68.7,
+   "obj": "nic",
+   "j5_min": 0.04,
+   "step_max": 44.0,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w0c_wrist_trade",
+   "to": "side_w1_retreat",
+   "clear_mm": 98.3,
+   "obj": "board",
+   "j5_min": 3.62,
+   "step_max": 19.3,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w1_retreat",
+   "to": "side_w1a_reorient",
+   "clear_mm": 177.3,
+   "obj": "nic",
+   "j5_min": 23.02,
+   "step_max": 20.3,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w1a_reorient",
+   "to": "side_w1b_reorient",
+   "clear_mm": 175.6,
+   "obj": "nic",
+   "j5_min": 43.08,
+   "step_max": 17.6,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w1b_reorient",
+   "to": "side_w2_reorient",
+   "clear_mm": 173.6,
+   "obj": "nic",
+   "j5_min": 60.41,
+   "step_max": 14.1,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_w2_reorient",
+   "to": "side_v_above_pre_insert",
+   "clear_mm": 149.9,
+   "obj": "nic",
+   "j5_min": 70.57,
+   "step_max": 6.7,
+   "swept_bad": 0
+  },
+  {
+   "from": "side_v_above_pre_insert",
+   "to": "lin_pre_insert",
+   "clear_mm": 80.0,
+   "obj": "nic",
+   "j5_min": 61.3,
+   "step_max": 9.9,
+   "swept_bad": 0
+  },
+  {
+   "from": "lin_pre_insert",
+   "to": "lin_at_port2",
+   "clear_mm": 84.9,
+   "obj": "board",
+   "j5_min": 46.93,
+   "step_max": 30.9,
+   "swept_bad": 0
+  },
+  {
+   "from": "lin_at_port2",
+   "to": "insert",
+   "clear_mm": 145.0,
+   "obj": "sc_adapter",
+   "j5_min": 47.59,
+   "step_max": 22.1,
+   "swept_bad": 0
+  },
+  {
+   "from": "insert",
+   "to": "lin_insert_final",
+   "clear_mm": 147.3,
+   "obj": "sc_adapter",
+   "j5_min": 64.99,
+   "step_max": 3.0,
+   "swept_bad": 0
+  },
+  {
+   "from": "lin_insert_final",
+   "to": "lin_insert_deep",
+   "clear_mm": 137.0,
+   "obj": "sc_adapter",
+   "j5_min": 63.6,
+   "step_max": 1.2,
+   "swept_bad": 0
+  }
+ ],
+ "timing": {
+  "numeric_coarse_s": 4.1,
+  "render_coarse_s": 112.5,
+  "cosmos_coarse_s": 81.2,
+  "total_s": 200.0,
+  "cosmos_calls": 19,
+  "cosmos_call_s_mean": 4.13
+ },
+ "final_ok": {
+  "pre_connector1": true,
+  "approach1": true,
+  "pull_out": true,
+  "lift_up": true,
+  "side_w0a_wrist_trade": true,
+  "side_w0b_wrist_trade": true,
+  "side_w0c_wrist_trade": true,
+  "side_w1_retreat": true,
+  "side_w1a_reorient": true,
+  "side_w1b_reorient": true,
+  "side_w2_reorient": true,
+  "side_v_above_pre_insert": true,
+  "lin_pre_insert": true,
+  "lin_at_port2": true,
+  "insert": true,
+  "lin_insert_final": true,
+  "lin_insert_deep": true
+ }
+}

@@ -1,0 +1,36 @@
+# ACT on the organisers' episodes of cell 04 (KIT-ADR-010, C3 stretch). Read by train_act.py; every key under `policy` / `train` is passed to
+# lerobot-train as --policy.<key>=<value> / --<key>=<value> (names of LeRobot 0.7.x; check `lerobot-train --help` on the instance).
+dataset:
+  repo_id: local/lerobot-c02
+  root: ~/c02/lerobot-c02          # the folder written by episodes_to_lerobot.py lerobot (copied to the Brev instance)
+policy:
+  type: act
+  chunk_size: 50                   # actions predicted per call
+  n_action_steps: 50               # actions executed per call (set 25 for more frequent re-planning at deploy)
+  vision_backbone: resnet18
+  pretrained_backbone_weights: ResNet18_Weights.IMAGENET1K_V1
+  dim_model: 512
+  n_heads: 8
+  dim_feedforward: 3200
+  n_encoder_layers: 4
+  n_decoder_layers: 1
+  use_vae: true
+  latent_dim: 32
+  kl_weight: 10.0
+  dropout: 0.1
+  optimizer_lr: 1.0e-5
+  optimizer_lr_backbone: 1.0e-5
+  device: cuda
+  push_to_hub: false
+train:
+  steps: 30000                     # 50 episodes * ~600 steps / batch 16 = ~1900 steps per epoch: 30k steps = ~16 epochs; watch the loss, stop early
+  batch_size: 16
+  num_workers: 8
+  save_freq: 5000
+  seed: 1000
+  output_dir: outputs/act-c02-v1
+  job_name: act-c02-v1
+cameras: [cam2]                    # deployment input: cam2 224 + joints + gripper width (convert with --cams cam2); add cam1 for a stronger offline model
+export:
+  opset: 17
+  image_size: 224                  # must equal the --size of the extract step
