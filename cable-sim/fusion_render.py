@@ -516,6 +516,10 @@ class FusionScene:
             self.slip = np.eye(4)
             self.slip[:3, :3] = Rot.from_rotvec(rv).as_matrix()
             self.slip[:3, 3] = np.asarray(shift) / 1000
+        if self.mode == "pick":
+            # an open, empty gripper cannot show a random grasp offset: label picks against the CAD grasp only, so the
+            # network learns where the open jaws must be for them to close at the nominal grasp (run A: picks 2.5 mm p95)
+            self.slip = self.nominal_slip()
         if self.plug == "SFP" and self._tex_key is not None:
             i = 0 if rng.random() < 0.15 else int(rng.integers(1, len(self.labels)))
             self.cam.activate()
