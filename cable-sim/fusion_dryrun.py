@@ -101,7 +101,12 @@ def main():
             c1 = cv2.imread(a.cam1) if a.cam1 else None
             tcp = json.loads(a.tcp)
         else:
-            st = cell.state()
+            try:
+                st = cell.state()
+            except Exception as e:   # noqa: BLE001 - Wi-Fi dropouts: wait and retry (read-only, nothing moves)
+                print("cell not reachable, retrying in 2 s:", type(e).__name__, flush=True)
+                time.sleep(2)
+                continue
             if st.get("moving"):
                 print("robot is moving: the controller looks only while it stands still")
             if a.every and (st.get("moving") or np.abs(st.get("velocity") or [0]).max() > 0.002):
@@ -117,8 +122,14 @@ def main():
             last_tcp = tcp
             if a.every and seated is not None:   # capture mode: the network for the true height (fine below 22 mm)
                 ctl.reset("coarse" if truth(tcp, seated, frames, key)[5] > 22 else "fine")
-            c2 = cell.image_array("cam2")
-            c1 = None if a.no_cam1 else cell.image_array("cam1")
+            try:
+                c2 = cell.image_array("cam2")
+                c1 = None if a.no_cam1 else cell.image_array("cam1")
+            except Exception as e:   # noqa: BLE001
+                print("image grab failed, retrying:", type(e).__name__, flush=True)
+                last_tcp = None
+                time.sleep(2)
+                continue
         look += 1
         t1 = time.perf_counter()
         centre = fc.cam1_centre(tcp, frames, key, cal) if c1 is not None else None

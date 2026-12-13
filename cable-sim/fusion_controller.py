@@ -105,7 +105,9 @@ class Frames:
         f = cls(json.loads(open(path).read()))
         for plug, sp in (seated or {}).items():
             if sp:
-                f.report = f.calibrate(plug, json.loads(open(sp).read()))
+                # a "mouth" record (plug tip just touching the socket mouth, aligned) is the sim's reference point itself
+                f.report = f.calibrate(plug, json.loads(open(sp).read()),
+                                       tcp_differs_mm=1e9 if "mouth" in str(sp) else 10.0)
         return f
 
     def calibrate(self, plug, seated_tcp, tcp_differs_mm=10.0):
