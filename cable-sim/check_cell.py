@@ -20,6 +20,17 @@ try:
     def gap():
         return np.linalg.norm(pos(robot+"LeftJaw")-pos(robot+"RightJaw"))
 
+    def check_midpoint():
+        housing = matrix(robot+"WSG50").GetInverse()
+        left, right = [(matrix(robot+name)*housing).ExtractTranslation()
+                       for name in ("LeftJaw", "RightJaw")]
+        tcp = (matrix(robot+"WSG50/GraspTCP")*housing).ExtractTranslation()
+        centre = (left[0]+right[0])/2
+        # The +X housing edge is on the left in the wrist image.
+        from_left = .073-centre
+        print(f"Jaw gap {1000*gap():.3f} mm, midpoint {1000*from_left:.3f} mm from left.", flush=True)
+        assert abs(from_left-.078) < .0001 and abs(centre-tcp[0]) < .0001
+
     def step(count):
         for i in range(count):
             sim.simulate(1/240, i/240)
@@ -36,6 +47,7 @@ try:
     stage_id = cache.Insert(stage).ToLongInt()
     sim.attach_stage(stage_id)
     step(240)
+    check_midpoint()
     import omni.physics.tensors as tensors
     physics = tensors.create_simulation_view("numpy", stage_id)
     arm = physics.create_articulation_view(robot+"Arm/*")
@@ -63,6 +75,7 @@ try:
     assert abs(angle-30.73) < .25
     travel = np.linalg.norm(pos(tool)-start)
     print(f"Tool travel {travel*1000:.2f} mm. Final gap {gap()*1000:.2f} mm.",flush=True)
+    check_midpoint()
     assert .07 < travel < .13 and abs(gap()-.022)<.002
     assert np.allclose(mount,np.array(matrix(wrist)*matrix(tool).GetInverse()),atol=1e-5)
     movement = [np.linalg.norm(pos(p)-q)*1000 for p,q in zip(plugs,parked)]

@@ -6,6 +6,8 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
 
 from camera_config import MAST_CALIBRATION, load_calibration
+from gripper_frames import GRASP_POINT, JAW_CENTER_X
+from gripper_tips import add_tip_variants
 
 
 HERE = Path(__file__).resolve().parent
@@ -303,9 +305,10 @@ housing_offset = (0,0,adapter_length+.0725)
 housing_point = point+rot.apply(housing_offset)
 housing_rot = rot*tool_frame
 body(housing,housing_point,housing_rot,1.25)
+mount(housing+"/GraspTCP", GRASP_POINT)
 geo = UsdGeom.Xform.Define(stage,housing+"/Geometry")
 geo.GetPrim().GetReferences().AddReference(GRIPPER,"/Geometry/Housing")
-UsdShade.MaterialBindingAPI.Apply(geo.GetPrim()).Bind(looks["Dark"], UsdShade.Tokens.strongerThanDescendants)
+UsdShade.MaterialBindingAPI.Apply(geo.GetPrim()).Bind(looks["Alloy"], UsdShade.Tokens.strongerThanDescendants)
 box(housing+"/CaseCollider",(0,0,.036),(.145,.049,.072),"Dark").CreateVisibilityAttr("invisible")
 cylinder(housing+"/ForceTorqueAdapter",(0,0,.0845),.036,adapter_length,"Alloy")
 ft = UsdPhysics.FixedJoint.Define(stage,ROBOT+"/WristFT")
@@ -313,21 +316,23 @@ joint_frames(ft,parent,housing,housing_offset,tool_frame)
 for label,sign in [("Left",-1),("Right",1)]:
     jaw = ROBOT+"/"+label+"Jaw"
     half_gap = .022
-    body(jaw,housing_point+housing_rot.apply([sign*half_gap,0,0]),housing_rot,.09)
+    body(jaw,housing_point+housing_rot.apply([JAW_CENTER_X + sign*half_gap,0,0]),housing_rot,.09)
     geo = mount(jaw+"/Geometry",(0,0,0),Rotation.from_euler("z",180 if sign==1 else 0,degrees=True))
-    geo.GetPrim().GetReferences().AddReference(GRIPPER,"/Geometry/Jaw")
+    geo.GetPrim().GetReferences().AddReference("./assets/gripper/cell_jaw.usda")
     for prim in Usd.PrimRange(geo.GetPrim()):
         if prim.IsA(UsdGeom.Mesh):
             UsdPhysics.CollisionAPI.Apply(prim)
             UsdPhysics.MeshCollisionAPI.Apply(prim).CreateApproximationAttr("convexHull")
     joint = UsdPhysics.PrismaticJoint.Define(stage,ROBOT+"/"+label+"Slide")
-    joint_frames(joint,housing,jaw,(0,0,0),Rotation.identity())
+    joint_frames(joint,housing,jaw,(JAW_CENTER_X,0,0),Rotation.identity())
     joint.CreateAxisAttr("X")
     joint.CreateLowerLimitAttr(-.055 if sign<0 else 0)
     joint.CreateUpperLimitAttr(0 if sign<0 else .055)
     drive(joint,"linear",sign*half_gap,35000,120,80)
     joint.GetPrim().AddAppliedSchema("PhysicsJointStateAPI:linear")
     joint.GetPrim().CreateAttribute("state:linear:physics:position",Sdf.ValueTypeNames.Float).Set(sign*half_gap)
+
+add_tip_variants(stage, ROBOT, ("LeftJaw", "RightJaw"), "./assets/gripper/tips.usdc", physics=True)
 
 calibration = load_calibration("wrist_camera_calibration.json")
 intrinsics = calibration["intrinsics"]
@@ -381,6 +386,10 @@ for link,points in [
     local = UsdGeom.Xformable(stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0).GetInverse()
     lead(path+"/Harness",[local.Transform(Gf.Vec3d(*(bench_origin+quarter_turn.apply(p)))) for p in points],.0045)
 lead(housing+"/CameraLead",[(.010,-.028,.093),(.024,-.056,.091), bracket_end],.0035)
+# Inspect the contact faces from the side of the open jaws.
+jaw_eye = housing_point + housing_rot.apply([.064,-.18,-.116])
+jaw_target = housing_point + housing_rot.apply([0,0,-.041])
+camera(CELL+"/JawView", jaw_eye, aim(jaw_eye, jaw_target), 29)
 eye = (1.65,.85,1.56)
 target = (-.07,-.18,.16)
 camera(CELL+"/CellView",eye,aim(eye,target),25)
@@ -390,6 +399,9 @@ stage.GetRootLayer().customLayerData = {"cameraSettings":{
 # Set explicit contact distances for the gripper, mounts, and robot as well.
 from cable_physics import physx
 for prim in stage.Traverse():
+    # Each removable tip carries its contact distances inside its variant.
+    if prim.GetName() == "InstalledTip":
+        continue
     if prim.HasAPI(UsdPhysics.CollisionAPI) and str(prim.GetPath()).startswith(CELL+"/"):
         physx(prim, "PhysxCollisionAPI", "physxCollision", [
             ("contactOffset", Sdf.ValueTypeNames.Float, .00005),

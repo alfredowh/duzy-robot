@@ -5,7 +5,12 @@
     upAxis = "Z"
 )
 
-def Xform "WSG50"
+def Xform "WSG50" (
+    variants = {
+        string fingerTips = "FullCover"
+    }
+    prepend variantSets = "fingerTips"
+)
 {
     def Xform "Housing" (
         prepend references = @./wsg50_meshes.usdc@</Geometry/Housing>
@@ -16,10 +21,11 @@ def Xform "WSG50"
     def Xform "LeftFinger"
     {
         double3 xformOp:translate = (-0.015, 0, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate"]
+        double3 xformOp:translate:repair = (-0.0050000000000000044, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:translate:repair"]
 
         def Xform "Geometry" (
-            prepend references = @./wsg50_meshes.usdc@</Geometry/Jaw>
+            prepend references = @./cell_jaw.usda@
         )
         {
         }
@@ -28,14 +34,104 @@ def Xform "WSG50"
     def Xform "RightFinger"
     {
         double3 xformOp:translate = (0.015, 0, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate"]
+        double3 xformOp:translate:repair = (-0.0050000000000000044, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:translate:repair"]
 
         def Xform "Geometry" (
-            prepend references = @./wsg50_meshes.usdc@</Geometry/Jaw>
+            prepend references = @./cell_jaw.usda@
         )
         {
             float xformOp:rotateZ = 180
             uniform token[] xformOpOrder = ["xformOp:rotateZ"]
+        }
+    }
+
+    def Xform "GraspTCP"
+    {
+        double3 xformOp:translate = (-0.0050000000000000044, 0, -0.074)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    variantSet "fingerTips" = {
+        "Bare" {
+
+        }
+        "Catalog" {
+            over "LeftFinger"
+            {
+                over "Geometry"
+                {
+                    def Mesh "InstalledTip" (
+                        prepend references = @./tips.usdc@</Tips/Catalog>
+                    )
+                    {
+                    }
+                }
+            }
+
+            over "RightFinger"
+            {
+                over "Geometry"
+                {
+                    def Mesh "InstalledTip" (
+                        prepend references = @./tips.usdc@</Tips/Catalog>
+                    )
+                    {
+                    }
+                }
+            }
+
+        }
+        "Flush" {
+            over "LeftFinger"
+            {
+                over "Geometry"
+                {
+                    def Mesh "InstalledTip" (
+                        prepend references = @./tips.usdc@</Tips/Flush>
+                    )
+                    {
+                    }
+                }
+            }
+
+            over "RightFinger"
+            {
+                over "Geometry"
+                {
+                    def Mesh "InstalledTip" (
+                        prepend references = @./tips.usdc@</Tips/Flush>
+                    )
+                    {
+                    }
+                }
+            }
+
+        }
+        "FullCover" {
+            over "LeftFinger"
+            {
+                over "Geometry"
+                {
+                    def Mesh "InstalledTip" (
+                        prepend references = @./tips.usdc@</Tips/FullCover>
+                    )
+                    {
+                    }
+                }
+            }
+
+            over "RightFinger"
+            {
+                over "Geometry"
+                {
+                    def Mesh "InstalledTip" (
+                        prepend references = @./tips.usdc@</Tips/FullCover>
+                    )
+                    {
+                    }
+                }
+            }
+
         }
     }
 }
