@@ -127,6 +127,59 @@ The [baseline recording](checks/insertion_clearance/) contains the images, estim
 
 These tests use the same CAD and camera calibration for the templates and simulated images. They do not measure performance on real camera images.
 
+## Fused networks as skills for an orchestrator (Cosmos)
+
+Four networks (SFP and SC, each coarse and fine) read the fixed overhead camera (cam1) and the wrist camera (cam2). They align a held plug to a port or start holder, or the open gripper to a plug sitting in one, to about 0.2–0.3 mm. They were trained in simulation on the repaired gripper. [`fusion_skills.py`](fusion_skills.py) wraps them as skills that return JSON. Any orchestrator can call them; [`cosmos_orchestrator.py`](cosmos_orchestrator.py) is the Cosmos Reason loop. Cosmos decides what happens next and checks the result. The networks do the last few centimetres.
+
+| Skill | Does | Precondition |
+| --- | --- | --- |
+| `ready(plug, target, mode)` | One look, no motion. Returns `in_range`, the predicted offset and the network's uncertainty | — |
+| `align_and_pick(plug, target)` | Opens the gripper, aligns it to the plug, slides down, closes, checks the grip width, pulls out along the socket axis | Open gripper about 25–50 mm in front of the plug, within ±20 mm and ±20° |
+| `align_and_insert(plug, target)` | Aligns the plug, slides in to the seated depth, releases, backs out 40 mm | Plug held about 25–50 mm in front of the target, within ±20 mm and ±20° |
+| `abort()` | Stops the arm | — |
+
+`plug` is `SFP` or `SC`. `target` is `port` (SFP: Port A, the left cage; SC: the SC port) or `holder` (the plug's start holder; the axis is the 45° slot). `fusion_skills.TOOLS` describes the skills in the OpenAI tools format.
+
+Python:
+
+```python
+import sys; sys.path.insert(0, "cable-sim")
+from fusion_skills import Skills
+sk = Skills(weights="cable-sim/fusion_runs/<run>/results")
+print(sk.ready("SFP", "holder", "pick"))
+print(sk.align_and_pick("SFP", "holder"))                 # asks Enter before every motion
+print(sk.align_and_insert("SFP", "port", confirm=False))  # no prompts: someone must be at the e-stop
+```
+
+Cosmos loop. Cosmos Reason is served with an OpenAI-compatible endpoint, as in PR #11:
+
+```bash
+set -a; . ~/.config/forgis/cell.env; set +a                    # CELL_HOST, CELL_TOKEN (never in the repo)
+export COSMOS_ENDPOINT=http://127.0.0.1:8000/v1
+export FUSION_WEIGHTS=cable-sim/fusion_runs/<run>/results
+cp cable-sim/cosmos_moves.example.json cable-sim/cosmos_moves.json   # coarse moves Cosmos may call by name; edit
+PYTHONPATH=Hackathon-NvidiaxForgis-CellsAPI cable-sim/.venv/bin/python cable-sim/cosmos_orchestrator.py \
+    --moves cable-sim/cosmos_moves.json --goal "Take the SFP out of its holder and insert it into Port A." --log runs/cosmos1
+# without a robot: Cosmos decides on saved images and every skill is simulated
+cable-sim/.venv/bin/python cable-sim/cosmos_orchestrator.py --dry-run --cam1 a.jpg --cam2 b.jpg
+```
+
+- **How it works:** each step sends Cosmos the goal, the last results and the two camera images. Cosmos answers `{"skill": ..., "args": ..., "why": ...}`, and the loop runs the skill and feeds the result back.
+- **The code enforces the rules, not Cosmos:**
+  - only known skills and moves are run;
+  - at most `--max-steps` steps;
+  - two failures in a row stop the arm;
+  - every motion waits for Enter unless `--auto` (then someone must be at the e-stop).
+- **Moves** are coarse motions without vision, such as PR #11's `rounds.py --to-port`, listed by name in `cosmos_moves.json`. Names starting with `_` are ignored.
+- **Before the first slide-in on a target:** record the seated pose once. Click the plug fully in, close the gripper in freedrive, then run:
+
+  ```bash
+  fusion_dryrun.py --plug SFP --target port --record-seated cable-sim/seated/seated_SFP_port.json
+  ```
+
+  Skills read `seated/seated_<PLUG>_<target>.json` (or `FUSION_SEATED_DIR`). The final slide then ends at the real seated depth instead of the CAD's.
+- **Step by step without Cosmos:** `fusion_execute.py`. **Measure the real error with no motion:** `fusion_dryrun.py`. **Simulation check per task:** `sim_closed_loop.py --task port-insert|holder-insert|holder-pick|port-pick`. More detail is in [`FUSION_RUNBOOK.md`](FUSION_RUNBOOK.md).
+
 ## Wrist CNN insertion
 
 Run from `cable-sim`. Set `CORRECTION_SITE` to a directory with PyTorch for the Python version in Isaac Sim. The example uses the local training environment. The two trained `jitter256` checkpoints must be in `correction_models_cuda/`. Inference runs on the CPU.

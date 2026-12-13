@@ -1,0 +1,7 @@
+{
+  "_comment": "Coarse moves Cosmos may call by name (no vision); names starting with _ are ignored. Copy to cosmos_moves.json and adapt. pick_and_carry_sfp_to_port_a is PR #11's real command (its own adaptive grasp + pull out of the holder, then the carry along the side to lin_pre_insert in front of Port A). The other entries are TEMPLATES: point them at taught poses of your branch (e.g. a replay of a key pose) before use.",
+  "pick_and_carry_sfp_to_port_a": "python experiments/cell04/code/vision/adaptive/rounds.py --to-port",
+  "_template_to_sfp_holder": "python <your replay script> --pose sfp_holder_approach",
+  "_template_to_sc_holder": "python <your replay script> --pose sc_holder_approach",
+  "_template_to_sc_port": "python <your replay script> --pose sc_port_approach"
+}

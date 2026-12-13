@@ -2,6 +2,8 @@
 
 The team selected **Challenge 2, cable insertion**, at the Forgis × NVIDIA Physical AI Hackathon. The robot picks the SFP module and the SC plug from their holders and inserts each one into its socket. Open [the complete cable cell](cable-sim/cable_cell.usda) in Isaac Sim to inspect the complete cell. See the [simulation guide](cable-sim/README.md) for the ground-truth demo, build commands, and physics checks.
 
+For the vision skills an orchestrator such as Cosmos can call (align and insert, align and pick, for both plugs, ports and start holders), see [Fused networks as skills](cable-sim/README.md#fused-networks-as-skills-for-an-orchestrator-cosmos).
+
 The repository also contains earlier work for [Challenge 3, switchgear kitting](docs/kitting_description.md).
 
 Our cell is a **UFactory 850** (cell 3). We drive it from a laptop through the ForgisX cell API
