@@ -42,7 +42,7 @@ GRIP_OTHER_DEG = 3.0
 GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axes
 CAM1_JITTER = (0.015, 2.0)  # m, deg: calibration error. The board, not the camera, moves (see BOARD_RANGE)
 CAM1_CLIP = (0.10, 10.0)    # m: the near plane keeps the camera's own case and post out of the image
-BOARD_RANGE = dict(x=(-40, 40), y=(-60, 10), yaw=(-12, 12))   # mm, mm, deg from the modelled board pose
+BOARD_RANGE = dict(x=(-40, 40), y=(-40, 40), yaw=(-12, 12))   # mm, mm, deg around board_centre
 MIN_CAM2_VIS = 0.3          # the plug is always in the wrist view on the cell; redraw samples where the arm hides it
 CAM2_MOUNT = (3.0, 2.0)    # mm, deg: the hand-eye methods disagreed by several mm and degrees
 CAM1_CENTRE_NOISE_PX = 15.0
@@ -119,8 +119,20 @@ def _inside(cl, nl, c):
     return box & inward
 
 
+DARK_PARTS = ("/WSG50/WristCamera/Case",)   # white in the CAD, dark on the cell (IMG_5008)
+
+
 def patch_renderer():
-    """compile NIC faces inside the cages dark; must run before the Camera is built"""
+    """compile NIC faces inside the cages dark, recolour parts that differ from the cell; before the Camera is built"""
+    surface = sim_camera.surface
+
+    def recoloured(prim):
+        color, path = surface(prim)
+        if str(prim.GetPath()).endswith(DARK_PARTS):
+            return (0.13, 0.13, 0.14), None
+        return color, path
+
+    sim_camera.surface = recoloured
     mask_of = _cage_mask()
     original = sim_camera.Camera.compile
 
@@ -254,7 +266,8 @@ def bezier(p0, p1, p2, p3, n=48):
 
 # ---------------------------------------------------------------- the scene
 class FusionScene:
-    def __init__(self, seed=0):
+    def __init__(self, seed=0, cam1_calibration=None, board_centre=(0.0, 0.0, 0.0)):
+        self.board_centre = tuple(float(v) for v in board_centre)   # mm, mm, deg: measured board pose vs the model
         if not getattr(sim_camera.Camera.compile, "fusion", False):   # before Samples builds the Camera
             self.cage_mask = patch_renderer()
             sim_camera.Camera.compile.fusion = True
@@ -271,6 +284,20 @@ class FusionScene:
         self.station_op.Set(Gf.Matrix4d(self.station_scale.T.tolist()))   # modelled board pose until randomize()
         self.mast_world0 = frame(st.GetPrimAtPath("/World/Cell/CameraPost/Camera/RGB")) @ np.diag([1, -1, -1, 1])
         self.mast_K = self._mast_K(np.linalg.inv(self.mast_world0)[:3])   # m.mast = K @ inv(mast_world0)[:3]
+        if cam1_calibration:   # a new cam1 pose and lens: calibration JSON in the format of overhead_camera_calibration.json
+            import json
+            cal = json.loads(open(cam1_calibration).read())
+            # robot base in the scene = the arm's parent prim (motion.npz arm poses are relative to it)
+            base = frame(st.GetPrimAtPath("/World/Cell/UF850/Arm"))
+            self.mast_world0 = base @ np.array(cal["base_from_camera"]["matrix"])   # OpenCV camera axes
+            K = np.array(cal["intrinsics"]["K"], float)
+            w, h = cal["intrinsics"]["width"], cal["intrinsics"]["height"]
+            if (w, h) != tuple(fp.REF["cam1"]):
+                K[:2] *= fp.REF["cam1"][0] / w   # same aspect ratio is checked when the robot crops
+            self.mast_K = K
+            print(f"cam1 from {cam1_calibration}: position {self.mast_world0[:3, 3].round(3)} m", flush=True)
+            # the modelled camera post stood where the moved camera now looks; the real post is out of view
+            self.cam.objects[:] = [o for o in self.cam.objects if "/World/Cell/CameraPost" not in str(o[0].GetPath())]
         self.names = list(self.m.bodies)   # same order as m.ops and m.frames
         self.arm = arm_ik.Arm(st)
         self.board_prim = st.GetPrimAtPath(BOARD)
@@ -338,7 +365,8 @@ class FusionScene:
     # ---- per group: board, cameras, grasp, label, tape
     def randomize(self, rng):
         s = self.s
-        yaw, bx, by = (rng.uniform(*BOARD_RANGE[k]) for k in ("yaw", "x", "y"))
+        cx, cy, cyaw = self.board_centre
+        yaw, bx, by = (c + rng.uniform(*BOARD_RANGE[k]) for c, k in ((cyaw, "yaw"), (cx, "x"), (cy, "y")))
         self.board = pose([bx, by, 0], [0, 0, yaw])
         self.station_op.Set(Gf.Matrix4d((self.board @ self.station_scale).T.tolist()))
         s.rim = frame(s.mouth)
