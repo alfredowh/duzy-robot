@@ -13,3 +13,5 @@ Operator at the cell: the fingertips are OFF BY MORE THAN 10 mm against the real
 with its calibration taken). From cam1 / wrist camera the plug looks centred ACROSS the jaws, so the offset is most
 likely in height or along the axis (scene estimates: base yaw, holder pose, table height / ChArUco thickness).
 pregrasp-cam1.jpg: context camera at the pre-grasp.
+
+pregrasp-phone-front-left.jpg: phone (Galaxy S24) at 02:20:06, the arm at the pre-grasp (see run 08/09 for the offset read).

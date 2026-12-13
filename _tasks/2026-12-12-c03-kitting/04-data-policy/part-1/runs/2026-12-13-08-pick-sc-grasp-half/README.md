@@ -15,10 +15,11 @@ Also seen: the wrist camera node restarted itself at 02:31:10 (after the plug wa
 2048x1536 instead of 1024x768; cam1 does not see the area beside the gripper body (a hand there was only on the wrist camera).
 
 ## Third-person phone photos at the 50% stop (alfredo)
-half-phone-front-1.jpg, half-phone-front-2.jpg, half-phone-front-left.jpg (six more, side views with people in the
-background, are kept out of git).
+half-phone-front-1.jpg, half-phone-front-2.jpg (02:33:58 / 02:34:01; the side views show people and stay out of git;
+all originals + the S24 intrinsics: local-only/phone-s24/2026-12-13-real2sim/).
 - Across the jaws: the boots sit centred between the fingertips within ~1-2 mm in the most frontal view.
-- Square to the plug axis: in the three low side views the fingertips sit ~9-12 mm BELOW the plug's axis line extended
+- Square to the plug axis: in the low side views (two at the half stop, 02:33:48/51; one at the pre-grasp, 02:30:10)
+  the fingertips sit ~9-12 mm BELOW the plug's axis line extended
   toward the gripper (estimate from the SC body / boot size, phone perspective, no calibration), consistent with the
   end-state photos of run 09.
 - Along the axis: the fingertips are near the boot ends, about where 35 mm before the grasp should be.
