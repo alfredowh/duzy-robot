@@ -97,7 +97,7 @@ def main():
     p.add_argument("--trials", type=int, default=50)
     p.add_argument("--gains", type=float, nargs="+", default=[0.85])
     p.add_argument("--max-looks", type=int, default=fc.MAX_LOOKS)
-    p.add_argument("--average", type=int, nargs="+", default=[1, 3], help="looks averaged near the target (1 = none)")
+    p.add_argument("--average", type=int, nargs="+", default=[1], help="looks averaged near the target (1 = none)")
     p.add_argument("--cam1-calibration", default="../calibrations/cam1_20261213.json")
     p.add_argument("--board-centre", default="53,-144,2.7")
     p.add_argument("--seed", type=int, default=777)
@@ -119,6 +119,11 @@ def main():
         looks = np.array([r["looks"] for r in res if r["result"] == "aligned"])
         s = dict(gain=gain, average=avg, trials=a.trials, **counts,
                  success=counts["aligned"] / a.trials,
+                 # stopped as aligned AND truly within a looser band (ASSUMED insertable: chamfer capture not measured)
+                 stopped_within_0p4mm_1p5deg=sum(r["result"] in ("aligned", "false_aligned") and r["final"][0] <= 0.4
+                                                 and r["final"][1] <= 1.5 for r in res) / a.trials,
+                 stopped_within_0p5mm_2deg=sum(r["result"] in ("aligned", "false_aligned") and r["final"][0] <= 0.5
+                                               and r["final"][1] <= 2.0 for r in res) / a.trials,
                  looks_median=float(np.median(looks)) if len(looks) else None,
                  final_lateral_mm_p50=float(np.median(fin[:, 0])) if len(fin) else None,
                  final_lateral_mm_p95=float(np.percentile(fin[:, 0], 95)) if len(fin) else None,
