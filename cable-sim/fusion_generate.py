@@ -28,9 +28,11 @@ def worker(job):
     import numpy as np
     import fusion_render as fr
     from OpenGL import GL as gl
-    if gpu and not any(n in gl.glGetString(gl.GL_RENDERER).lower() for n in (b"nvidia", b"geforce", b"quadro", b"tesla")):
-        raise RuntimeError("No NVIDIA OpenGL renderer. Omit --gpu to use Mesa.")
     scene = fr.FusionScene(seed, cam1_calibration=cal1, board_centre=board)
+    scene.cam.activate()   # the renderer name exists only once a GL context is current
+    renderer = (gl.glGetString(gl.GL_RENDERER) or b"").lower()
+    if gpu and not any(n in renderer for n in (b"nvidia", b"geforce", b"quadro", b"tesla")):
+        raise RuntimeError(f"No NVIDIA OpenGL renderer ({renderer!r}). Omit --gpu to use Mesa.")
     scene.prepare(plug)
     rows, skipped = [], 0
     for g in range(start, stop):
