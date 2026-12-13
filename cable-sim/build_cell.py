@@ -95,14 +95,13 @@ for args in [
         ("Lens", (.015,.041,.045), .50,.12), ("Blue", (.04,.15,.25), .2,.38)]:
     material(*args)
 
-# Board +X runs from the NIC rail to the SC rail. Board +Y points to the foot profile.
+# Board +X points to the measured short edge. Board +Y points away from the robot bench.
 profile_size = .030
 foot_length = .290
-board_left = -.10625
-board_top = .125
-far_edge = board_top + profile_size
-foot_end_to_short_edge = .275
-short_edge = board_left + foot_length + foot_end_to_short_edge
+board_half_width = .10625
+board_half_length = .125
+far_edge = board_half_length + .170
+short_edge = board_half_width + .295
 base_position = np.array([short_edge - .405, far_edge - .820, .030])
 table_length, table_width = 1.43, .70
 table_center = np.array([short_edge - table_length/2, far_edge - table_width/2, 0])
@@ -139,22 +138,33 @@ points = [(x,y,.01515) for x in np.arange(.42,1.05,.025) for y in np.arange(-.46
 holes.CreatePositionsAttr(points)
 holes.CreateProtoIndicesAttr([0]*len(points))
 
+# USD cameras look along -Z with +Y up. OpenCV uses +Z and +Y down.
+opencv_from_usd = Rotation.from_euler("x", 180, degrees=True)
+base_from_camera = MAST_CALIBRATION["base_from_camera"]
+mast_eye = base_position + base_rotation.apply(base_from_camera["translation"])
+mast_aim = base_rotation * Rotation.from_quat(base_from_camera["quaternion_xyzw"]) * opencv_from_usd
+
 post = CELL+"/CameraPost"
-foot_center = board_left + foot_length/2
-mast_x = .090
-mast_y = board_top + profile_size/2
-box(post+"/Foot",(foot_center,mast_y,.015),(foot_length,profile_size,profile_size),"Alloy")
-box(post+"/Column",(mast_x,mast_y,.540),(.030,.030,1.020),"Alloy")
+mast_x = short_edge - profile_size/2
+foot_y = far_edge - .160 - foot_length/2
+case_back = mast_eye + mast_aim.apply([0, 0, .068])
+mast_y, mount_height = case_back[1:]
+column_top = 1.05
+column_center = (profile_size + column_top)/2
+column_height = column_top - profile_size
+box(post+"/Foot",(mast_x,foot_y,.015),(profile_size,foot_length,profile_size),"Alloy")
+box(post+"/Column",(mast_x,mast_y,column_center),(.030,.030,column_height),"Alloy")
 for sign in [-1,1]:
-    box(post+f"/ColumnSlotX{int(sign>0)}",(mast_x+sign*.0151,mast_y,.54),(.0004,.006,1.02),"Dark",False)
-    box(post+f"/ColumnSlotY{int(sign>0)}",(mast_x,mast_y+sign*.0151,.54),(.006,.0004,1.02),"Dark",False)
-    box(post+f"/FootSlot{int(sign>0)}",(foot_center,mast_y+sign*.0151,.015),(foot_length,.0004,.006),"Dark",False)
-box(post+"/FootTopSlot",(foot_center,mast_y,.0301),(foot_length,.006,.0004),"Dark",False)
-for i,x in enumerate([mast_x-.031,mast_x+.031]):
-    box(post+f"/Bracket{i}",(x,mast_y,.045),(.032,.026,.030),"Dark")
-    cylinder(post+f"/Bolt{i}",(x,mast_y,.061),.005,.004,"Alloy")
-box(post+"/Clamp",(mast_x,mast_y,.913),(.044,.045,.065),"Dark")
-box(post+"/Arm",(mast_x,mast_y-.056,.913),(.030,.115,.030),"Alloy")
+    box(post+f"/ColumnSlotX{int(sign>0)}",(mast_x+sign*.0151,mast_y,column_center),(.0004,.006,column_height),"Dark",False)
+    box(post+f"/ColumnSlotY{int(sign>0)}",(mast_x,mast_y+sign*.0151,column_center),(.006,.0004,column_height),"Dark",False)
+    box(post+f"/FootSlot{int(sign>0)}",(mast_x+sign*.0151,foot_y,.015),(.0004,foot_length,.006),"Dark",False)
+box(post+"/FootTopSlot",(mast_x,foot_y,.0301),(.006,foot_length,.0004),"Dark",False)
+for i,y in enumerate([mast_y-.031,mast_y+.031]):
+    box(post+f"/Bracket{i}",(mast_x,y,.045),(.026,.032,.030),"Dark")
+    cylinder(post+f"/Bolt{i}",(mast_x,y,.061),.005,.004,"Alloy")
+box(post+"/Clamp",(mast_x,mast_y,mount_height),(.044,.045,.065),"Dark")
+box(post+"/Arm",((case_back[0]+mast_x)/2,mast_y,mount_height),
+    (abs(mast_x-case_back[0]),.030,.030),"Alloy")
 
 
 def lead(path, points, width, color="Rubber"):
@@ -180,9 +190,9 @@ def lead(path, points, width, color="Rubber"):
         UsdPhysics.CollisionAPI.Apply(shape.GetPrim())
 
 
-lead(post+"/SignalCable",[(mast_x,mast_y+.02,-.54),(mast_x+.018,mast_y+.02,-.02),
-     (mast_x+.018,mast_y+.02,.79),(mast_x+.018,mast_y+.02,1.04),(mast_x,mast_y,1.065),
-     (mast_x,mast_y-.035,1.04),(mast_x,mast_y-.075,.95),(mast_x,mast_y-.106,.91)],.006)
+lead(post+"/SignalCable",[(mast_x+.018,mast_y+.020,-.54),(mast_x+.018,mast_y+.020,-.02),
+     (mast_x+.018,mast_y+.020,mount_height+.10),(mast_x,mast_y,mount_height+.12),
+     (case_back[0],mast_y,mount_height+.055),tuple(case_back)],.006)
 box(bench+"/Controller",(.80,.31,-.59),(.29,.32,.20),"Alloy")
 box(bench+"/ControllerFace",(.80,.473,-.59),(.28,.008,.18),"Dark")
 for i in range(8):
@@ -216,16 +226,23 @@ def set_camera_aperture(cam, calibration):
     cam.CreateVerticalApertureOffsetAttr(focal * (cy - (height-1)/2) / fy)
 
 
-# USD cameras look along -Z with +Y up. OpenCV uses +Z and +Y down.
-opencv_from_usd = Rotation.from_euler("x", 180, degrees=True)
-mast_intrinsics = MAST_CALIBRATION["intrinsics"]
-if mast_intrinsics["model"] != "pinhole" or any(mast_intrinsics["D"]):
-    raise ValueError("The overhead RGB estimator requires an undistorted pinhole camera.")
-base_from_camera = MAST_CALIBRATION["base_from_camera"]
-mast_eye = base_position + base_rotation.apply(base_from_camera["translation"])
-mast_aim = base_rotation * Rotation.from_quat(base_from_camera["quaternion_xyzw"]) * opencv_from_usd
 mast_camera = camera_head(post+"/Camera", mast_eye-mast_aim.apply([0,0,-.002]), mast_aim, .056, 26)
 set_camera_aperture(mast_camera, MAST_CALIBRATION)
+mast_intrinsics = MAST_CALIBRATION["intrinsics"]
+distortion = mast_intrinsics["D"]
+if any(distortion):
+    mast_prim = mast_camera.GetPrim()
+    mast_prim.AddAppliedSchema("OmniLensDistortionOpenCvPinholeAPI")
+    mast_prim.CreateAttribute("omni:lensdistortion:model", Sdf.ValueTypeNames.Token,
+                              custom=False).Set("opencvPinhole")
+    lens = "omni:lensdistortion:opencvPinhole:"
+    mast_prim.CreateAttribute(lens+"imageSize", Sdf.ValueTypeNames.Int2,
+                              custom=False).Set(Gf.Vec2i(*MAST_CALIBRATION["image_size"]))
+    (fx, _, cx), (_, fy, cy), _ = mast_intrinsics["K"]
+    coefficients = distortion + [0.0] * (8 - len(distortion))
+    for name, value in zip(("fx", "fy", "cx", "cy", "k1", "k2", "p1", "p2", "k3", "k4", "k5", "k6"),
+                           (fx, fy, cx, cy, *coefficients)):
+        mast_prim.CreateAttribute(lens+name, Sdf.ValueTypeNames.Float, custom=False).Set(value)
 
 
 def body(path, point, rot, mass):
@@ -364,7 +381,7 @@ for link,points in [
     local = UsdGeom.Xformable(stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0).GetInverse()
     lead(path+"/Harness",[local.Transform(Gf.Vec3d(*(bench_origin+quarter_turn.apply(p)))) for p in points],.0045)
 lead(housing+"/CameraLead",[(.010,-.028,.093),(.024,-.056,.091), bracket_end],.0035)
-eye = (1.98,-.19,1.56)
+eye = (1.65,.85,1.56)
 target = (-.07,-.18,.16)
 camera(CELL+"/CellView",eye,aim(eye,target),25)
 stage.GetRootLayer().customLayerData = {"cameraSettings":{

@@ -16,9 +16,9 @@ The scene uses the supplied three-rail board, 212.5 × 250 × 12 mm. It also use
 
 With the holders on the near side and the NIC on the left, the SFP holder centre is 62 mm from the left board edge on the upper holder row. The SC holder centre is 172 mm from that edge on the lower row. The blue socket centre is 70 mm from the far board edge. The NIC uses the original CAD placement.
 
-In the full cell, the far board edge touches the inner face of the 290 × 30 × 30 mm aluminium foot. The left end of the foot aligns with the left board edge. The outer face of the foot is flush with the far long table edge. The other end is 275 mm from the nearest short table edge. The robot base centre is 820 mm from the far long edge and 405 mm from the same short edge. The model puts its mounting face 30 mm above the white tabletop. The fixed camera optical centre comes from the robot-base calibration.
+In the December 13 setup, the 290 × 30 × 30 mm aluminium foot is flush with the short table edge. The nearest end of the foot is 160 mm from the far long edge. The nearest board edges are 170 mm from that long edge and 295 mm from the short edge.
 
-The model uses an estimated 1430 × 700 mm tabletop. Robot base yaw, holder yaw, camera support geometry, and cable shape are estimates. Photos 19635–19646 and the two station photos from December 12 supply the visual references.
+The model uses an estimated 1430 × 700 mm tabletop. It uses the prior robot base measurements of 820 mm from the far long edge, 405 mm from the short edge, and 30 mm above the white tabletop. Robot base yaw, holder yaw, camera mount shape, and cable shape are estimates. The December 13 station photos show the profile and board orientation.
 
 ## Rebuild and render
 
@@ -62,7 +62,11 @@ The cell references NVIDIA’s Isaac Sim 6.2 UF850 model at `assets/nvidia/uf850
 
 The SCHUNK WSG 50 attaches to the native `Arm/link6` flange. Its two slide drives use metres. Set their targets to opposite halves of the desired opening. The initial jaw gap is 44 mm. [Gripper geometry and licence](assets/gripper/README.md)
 
-The wrist F/T adapter has an estimated shape and a fixed joint named `WristFT`. The check reads all six reaction components at this joint from the PhysX articulation. Sensor calibration, noise, and hardware force readings are unverified. [Simulation results](checks/cell_physics_check.txt) The fixed camera uses the [cam1 calibration](../calibrations/overhead_camera_calibration.json). The source uses nominal pinhole intrinsics and zero distortion. To update cam1, edit `intrinsics.K`, `image_size`, or `base_from_camera` in the JSON and run `python build_cell.py` again. The build converts the robot-base pose from OpenCV optical axes to USD camera axes. The wrist camera uses the [cell calibration](../calibrations/wrist_camera_calibration.json). The build converts the calibrated TCP pose to the USD camera frame and sets the wrist near clip to 0.01 m. The calibration estimates the mount pose to within 1–2 cm and 1°. The overview camera is a separate inspection view. The build preserves the three-rail cable board from the earlier scene.
+The wrist F/T adapter has an estimated shape and a fixed joint named `WristFT`. The check reads all six reaction components at this joint from the PhysX articulation. Sensor calibration, noise, and hardware force readings are unverified. [Simulation results](checks/cell_physics_check.txt)
+
+The fixed camera uses the December 13 cam1 calibration. The build converts the robot-base pose from OpenCV optical axes to USD camera axes. It sets the USD camera intrinsics and the OpenCV pinhole distortion for Isaac Sim. Run `python build_cell.py` after a calibration update. [Cam1 calibration](../calibrations/overhead_camera_calibration.json)
+
+The build converts the calibrated wrist TCP pose to the USD camera frame and sets the wrist near clip to 0.01 m. The calibration estimates the mount pose to within 1–2 cm and 1°. The overview camera is a separate inspection view. [Wrist camera calibration](../calibrations/wrist_camera_calibration.json)
 
 To rebuild, render, and check the full cell, run these commands from this directory.
 
@@ -108,7 +112,7 @@ To test a board offset in millimetres and degrees, run the command below. It mov
 ~/isaacsim/python.sh insert_plugs.py --vision /tmp/cable-offset --board 12 -16 7
 ```
 
-- The estimator uses only the 1920 × 1200 overhead image before each pick. The wrist camera supplies a 1024 × 768 view for inspection. The software renderer uses the USD lens settings. It uses a pinhole model for the overhead camera and the calibrated OpenCV fisheye model for the wrist camera.
+- The estimator uses only the 1920 × 1200 overhead image before each pick. The wrist camera supplies a 1024 × 768 view for inspection. The software renderer supplies rectified overhead images with the calibrated intrinsics. It uses the calibrated OpenCV fisheye model for the wrist camera.
 - `parked_pose.py` projects the separate CAD assembly in `cable_station.usdc` to make local edge templates. The renderer uses depth to shade the scene and to build CAD templates. The pose fit uses only RGB, camera calibration and the templates. It searches for the clamps across the image over ±20° of yaw. It assumes a level board with a known top height. It refines each plug pose near the nominal pose in its clamp. If fewer than 85% of the plug samples match edges, it also tries initial positions 1 mm to each side along the local Y axis of the clamp. It selects the fit with the lowest cost and rejects weak edge matches.
 - The first image locates both fixed clamps. The arm can hide part of the SC clamp after the SFP insertion. The second image updates the SC plug pose. The estimator uses the first measurement of the fixed SC clamp.
 - The controller uses the estimated plug frame for the grasp and the clamp frame for the pull direction. It corrects arm drive error from the measured tool pose. The simulator scores the estimates and checks the grasp before it adds the temporary fixed joint. The joint uses the actual relative pose. It does not move the plug into the jaws.
