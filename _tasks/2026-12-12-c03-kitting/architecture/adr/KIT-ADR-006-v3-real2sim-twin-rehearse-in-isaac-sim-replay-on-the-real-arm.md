@@ -1,6 +1,6 @@
 # KIT-ADR-006 - v3: a real2sim twin; rehearse in Isaac Sim, replay on the real arm, a monitor watches
 
-**Status:** PROPOSED (alfredo agreed each point, 2026-12-12 evening; the team confirms)
+**Status:** PROPOSED (alfredo agreed each point, 2026-12-12 evening; the team confirms); amended 2026-12-13 (Amendment 1, PROPOSED)
 **Date:** 2026-12-12
 **Deciders:** alfredo, 2026-12-12 ("we do have a realtime real2sim pipeline and run the policy or rehearsed in the sim ... the cable insertion is done by mirroring the policy ran in sim and mirrored in the real"; "the easier is the one we should try"; "I would actually prefer all the obj in sim bcs it might be shift in real")
 **Supersedes:** -
@@ -49,3 +49,91 @@ a virtual controller running next to the real one. The pitch is 2026-12-13 17:00
 - A null run at the cell (someone at the e-stop) is needed before any threshold means anything.
 - `scene.usda` has never been opened in Isaac Sim: that is the first blocker.
 - v4 (v2 + v3) stays open until v2's design is known.
+
+## Amendment 1 (2026-12-13): two sync levels, the board as the anchor, camera frames from the cell's ROS 2 topics
+
+**Status of this amendment:** PROPOSED (alfredo, 2026-12-13; the team confirms; point A6 also needs the organisers' ok).
+**Deciders:** alfredo, 2026-12-13: "maybe we can define into 2 problems, one is more higher level disagreement, etc. at
+least when the black board where the plugs are located ... making a regular checker (not high frequency like for the
+insertion or picking case bcs for that task we need more precision) ... both dont have to be the same solutions but can
+be one solutions, only by the case of inserstion and pick we need realtime performance"; "about the latency issue of
+the camera, we can solve this by using the ros2 topic camera imgs, make sure it has the spec and config that we already
+had"; later the same morning: "i think kosmas model is not the solution, we can use another model if we want to
+ideally without any training and nvidia works. and we can run the camera first without the change of camera img
+sources. and run the model in our local or maybe in nvidia gpu if that a bigger models".
+
+**Why.** The first real-arm runs (2026-12-13-04..09) showed that the scene values were measured by hand: the SC
+pre-grasp was ~19.5 mm off because of the chain robot base -> table height -> board. The team repositioned the setup at
+04:28, so the hand values are stale again. Points 3 and 4 above assume a twin that starts out right and only keeps it in
+sync; nothing registers the scene first. Camera frames through `cell_api`'s `image()` are slow: cam2 ~1.5 s per frame,
+cam1 60-80 ms, over an event Wi-Fi with >1 s gaps. cam1's extrinsics are ~18-21 mm off in z.
+
+**What changes from points 3-5 (the rest stays):**
+
+- **A1. Two problems, two levels** (refines point 4; L0 stays as it is):
+
+  | | Level 1: scene sync | Level 2: real-time sync |
+  |---|---|---|
+  | Question | Is the board (holders, ports, parked plugs) where the twin has it? | Where is the plug relative to the gripper, now? |
+  | When | The first run is the check (startup), then regularly: before each pick, or every few s | Only during the pick and the insertion |
+  | Precision, rate | A few mm; ~0.1-1 Hz; not real-time | ~1 mm (connector tolerance); 10-100 Hz |
+  | On disagreement (above the measurement uncertainty) | Move the board in the twin and replan: allowed, nothing is in contact | Never teleport (point 3): correct the motion or stop |
+
+  Both use one pipeline: a pose from the `PoseEstimate` interface -> compare with the twin -> act. Only the rate, the
+  precision, the sensors and the reaction differ. One estimator may serve both if it meets Level 2.
+- **A2. The board is the anchor of Level 1.** It is one rigid part with CAD; every holder and port follows from its one
+  pose. It is measured **in the robot base frame through the wrist camera** (BB's hand-eye, 2.0 mm rms) from a fixed
+  viewing pose, so the base -> table height chain drops out. Level 1 replaces measuring again by hand after a setup
+  change. cam1 render-and-compare (point 4's L1) stays as a coarse check until cam1 is calibrated again.
+- **A3. Level 2 watches the plug, not only the arm.** L0 compares the joints, the current and the gripper with the
+  rehearsal; it catches a collision but not a plug 3 mm off in the jaws. Level 2 adds the plug's pose relative to the
+  gripper from the wrist camera. **Scope
+  change to point 5:** the insertion joins v3's real-time level; the v1/v2 closed loop stays the fallback.
+- **A3b. The pose model: training-free, NVIDIA where possible, not M3T** (alfredo, 2026-12-13). It takes the CAD
+  mesh of the board or the plug and needs no training on our parts. Candidate: NVIDIA FoundationPose (6-DoF estimate
+  and tracking from a mesh). It needs depth and the cell has no depth camera: depth from two or more wrist-camera
+  views at known arm poses (kinematics + BB's hand-eye; e.g. NVIDIA FoundationStereo on the pair), or an RGB-only
+  model (e.g. MegaPose, NVIDIA co-authored, slower). Chosen by a test on real frames, not here.
+- **A4. Camera frames from the cell's ROS 2 topics, not from `image()`.** The cell's `camera_system` publishes
+  `/cameras/<name>/image` (JPEG at the dataset size and rate, with `header.stamp`; organisers' guide, section
+  recording). Subscribe to it where it is published, on the Jetson (ROS 2 Jazzy), and match frames to the robot state by
+  `header.stamp`, not by arrival time.
+- **A5. Same spec and config as before** (`configs/calibration/README.md`):
+  - cam2 (wrist, Lucid PHX032S-C): 1024x768 in the dataset mode (2x2 binning of 2048x1536), fisheye intrinsics at
+    1024x768 (Michał's file, the one the twin and M3T already use); extrinsics = BB's `T_tcp_cam` (decision 2026-12-12
+    22:30).
+  - cam1 (Basler acA1920-40uc): BB's `T_base_cam` with nominal intrinsics, taken before cam1 moved: to calibrate again
+    after the repositioning.
+  - Ignore the topic's `/cameras/<name>/camera_info`: it holds zeros until the organisers' wizard calibrates, and cell
+    04 has no calibration node.
+  - The reader checks each frame's size against the calibration's size and refuses a mismatch (`image()` gives the full
+    frame outside the dataset mode, the topic gives the dataset size).
+- **A4b. First without changing the cameras' sources** (alfredo, 2026-12-13): the cameras stay in the full mode; the
+  frames come from what flows now (`/cameras/<name>/video`, H.264, through the cell's running foxglove_bridge on port
+  8765, or `image()` for a still arm). The dataset mode (`/image`) only if these turn out too slow or too lossy.
+- **A6. Where it runs** (alfredo, 2026-12-13): the pose model on the laptop (RTX A5500, 16 GB), or on the Brev GPU
+  (L40S) if the model is too big; not on the Jetson, which is near full. The fast stop check L0 stays on the Jetson. Reading ROS topics is cell access outside
+  `cell_api` (rule 2): read-only, nothing published to the cell's topics, and only with the organisers' ok, as for L0.
+
+**Checked on the Jetson, 2026-12-13 ~05:57 (read-only, nothing changed; ROS 2 Jazzy, domain 0, Fast DDS):**
+
+- Per camera: `/cameras/<name>/image` (`sensor_msgs/CompressedImage`, JPEG, sensor-data QoS = BEST_EFFORT),
+  `/video` (`foxglove_msgs/CompressedVideo`, H.264, the live view, 5 Mbit/s), `/camera_info` (latched), `/stats`; plus
+  `/cameras/settings` and the services `<name>/set_mode` and `<name>/get_snapshot`.
+- **`/image` is silent now: 0 frames in 10 s.** The node publishes it only in the **dataset** mode; both cameras run in
+  the **full** mode. The mode changes through `set_mode` or when a recording starts (`cell_api`; the cameras stay in
+  the dataset mode after an episode).
+- Full mode now: cam2 (Lucid 264002530) 2048x1536 BayerRG8 at 10 fps, auto exposure up to 48 ms (blur when the arm
+  moves), auto gain at 48; cam1 (Basler 25310762) 1920x1200 at 20 fps, 3 ms. Dataset mode (cell.yaml): cam2 1024x768
+  (2x2 binning) at 15 fps, which matches the 1024x768 fisheye calibration of A5; cam1 at 15 fps.
+- `/video` flows now: cam1 21 Hz, cam2 10.5 Hz; capture stamp -> received on the Jetson p50 83/104 ms, p95 ~300 ms
+  (cam2 through `image()` from the laptop: ~1.5 s per frame). Lossy H.264; its frame size not checked.
+- Jetson: 6 cores, load ~6.5 (the camera nodes alone ~1.1 and ~0.7 cores), 5.2 GB memory free. A model on the Jetson does
+  not fit (A6). For Level 2's rate over Wi-Fi, a wired link to the laptop (the gateway already binds the Jetson's
+  wired address 192.168.16.30) may be needed.
+- The cell's foxglove_bridge (WebSocket) answers on 192.168.252.29:8765 from the laptop (TCP check). Not in the teams'
+  guide: read-only use, organisers' ok as in A6's rule-2 point.
+
+**Consequences.** Until Level 1 exists, every setup change needs a one-off wrist-camera check of the board before a
+pick. docs/PLAN.md v3 work package 7 (disagreement monitor) grows by Level 1 and the plug part of Level 2: to update
+there once the team agrees.
