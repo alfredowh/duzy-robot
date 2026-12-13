@@ -8,7 +8,7 @@ Built on generate_corrections.Samples (Michał): the same scene, grasp and socke
 - random lighting: two directional lights, ambient, specular highlights; image-level exposure with clipping, colour
   cast, gamma, vignetting, shadow, blur, noise and JPEG at a random stream resolution;
 - random translucent fibre-tape strips on the board, a random orange cable from the plug's rear end;
-- the plug pose in the gripper varies (pivot about the jaw closing axis up to GRIP_PIVOT_DEG), the board moves and
+- the plug pose in the gripper varies (pivot about the jaw closing axis GRIP_PIVOT_CENTRE_DEG +- GRIP_PIVOT_DEG), the board moves and
   turns, cam1's pose and cam2's mount vary.
 
 Labels are in the socket frame (x, y across the opening, z out of the socket), about the plug tip:
@@ -36,8 +36,13 @@ STAGES = {
     "fine": dict(xy=4.0, rot=(6.0, 6.0, 6.0), height=(3.0, 20.0), cam1_box=384, cam2_box=320),
     "coarse": dict(xy=20.0, rot=(20.0, 20.0, 20.0), height=(25.0, 50.0), cam1_box=576, cam2_box=448),
 }
-GRIP_PIVOT_DEG = 8.0       # plug pivot between the fingers about the closing axis, around the (steep) taught grasp;
-                           # above ~15 deg the arm folds link4 into the wrist camera view
+# the real plug enters its socket turned this much about the socket axis vs the CAD (2026-12-13: on the cell the SFP label
+# faces away from the NIC heatsink; in the CAD it faced the heatsink side). Labels are in the turned socket axes.
+FLIP_ABOUT_AXIS_DEG = {"SFP": 180.0}
+# plug pivot between the fingers about the jaw closing axis (tool x), relative to the recorded sim grasp. Measured on the cell
+# 2026-12-13 (seated SFP, fusion_dryrun --record-seated): +26.0 deg about tool x (other axes < 1 deg). Range +-20 around it.
+GRIP_PIVOT_CENTRE_DEG = {"SFP": 26.0, "SC": 0.0}   # SC: the steep grasp is out of the sim arm's reach (joint limits); real SC grasp not measured yet
+GRIP_PIVOT_DEG = 20.0
 GRIP_OTHER_DEG = 3.0
 GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axes
 CAM1_JITTER = (0.015, 2.0)  # m, deg: calibration error. The board, not the camera, moves (see BOARD_RANGE)
@@ -328,6 +333,7 @@ class FusionScene:
         s = self.s
         s.prepare(plug)
         self.plug = plug
+        s.rim = self.socket_frame()
         self.base_rim = s.rim.copy()
         self.ref_index = next(i for i, e in self.m.events.items() if e == plug + " / Ground truth insertion")
         lo, hi = INSERT_WINDOW[plug]
@@ -369,7 +375,7 @@ class FusionScene:
         yaw, bx, by = (c + rng.uniform(*BOARD_RANGE[k]) for c, k in ((cyaw, "yaw"), (cx, "x"), (cy, "y")))
         self.board = pose([bx, by, 0], [0, 0, yaw])
         self.station_op.Set(Gf.Matrix4d((self.board @ self.station_scale).T.tolist()))
-        s.rim = frame(s.mouth)
+        s.rim = self.socket_frame()
         j = rng.uniform(-1, 1, 6)
         self.cam1_world = self.mast_world0 @ pose(j[:3] * CAM1_JITTER[0] * 1000, j[3:] * CAM1_JITTER[1])
         mt = rng.uniform(-1, 1, 6)
@@ -380,7 +386,8 @@ class FusionScene:
         self.cam2_k, self.cam2_d = k, s.lens_d + rng.uniform(-1, 1, 4) * [.004, .003, .001, .001]
         # grasp: pivot about the closing axis, small other rotations and shifts (tool axes)
         a = rng.uniform(-1, 1, 3) * GRIP_OTHER_DEG
-        rv = self.closing * math.radians(rng.uniform(-GRIP_PIVOT_DEG, GRIP_PIVOT_DEG)) + np.radians(a) * (1 - np.abs(self.closing))
+        pivot = GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0) + rng.uniform(-GRIP_PIVOT_DEG, GRIP_PIVOT_DEG)
+        rv = self.pivot_axis() * math.radians(pivot) + np.radians(a) * (1 - np.abs(self.closing))
         other_axes = np.eye(3)[np.argsort(-np.abs(self.closing))]
         shift = sum(c * rng.uniform(-1, 1) * mm for c, mm in zip(other_axes, GRIP_MM))
         self.slip = np.eye(4)
@@ -478,6 +485,49 @@ class FusionScene:
         return h
 
     # ---- per image
+    def pivot_axis(self):
+        """the jaw closing axis in tool axes, signed so that it points along +tool x (the sign of the measured pivot)"""
+        return self.closing * (1.0 if self.closing[0] >= 0 else -1.0)
+
+    def nominal_slip(self):
+        """the grasp at the centre of the range (the measured real grasp), no shift"""
+        S = np.eye(4)
+        S[:3, :3] = Rot.from_rotvec(self.pivot_axis() * math.radians(GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0))).as_matrix()
+        return S
+
+    def _ik(self, base, target6, j):
+        """IK with restarts: the nearest recorded frame's joints, the last solution, the other wrist configurations
+        (J4 +-180, J5 negated, J6 +-180) and J6 +-180; the first exact one (or the best) is kept"""
+        lo, hi = self.arm.limits[:, 0], self.arm.limits[:, 1]
+        seeds = [np.array(self.window_q[j], float)]
+        if getattr(self, "last_q", None) is not None:
+            seeds.insert(0, self.last_q.copy())
+        for q0 in list(seeds):
+            for d4, s5, d6 in ((math.pi, -1, math.pi), (-math.pi, -1, -math.pi), (math.pi, -1, -math.pi), (-math.pi, -1, math.pi),
+                               (0, 1, math.pi), (0, 1, -math.pi)):
+                q = q0.copy()
+                q[3] += d4
+                q[4] *= s5
+                q[5] += d6
+                if np.all(q >= lo) and np.all(q <= hi):
+                    seeds.append(q)
+        for k in (0, len(self.window_q) // 2, len(self.window_q) - 1):
+            seeds.append(np.array(self.window_q[k], float))
+        best = None
+        for q0 in seeds:
+            r = self.arm.ik(base, target6, q0)
+            if best is None or r[1] + 0.1 * r[2] < best[1] + 0.1 * best[2]:
+                best = r
+            if best[1] < 2e-5 and best[2] < 1e-4:
+                break
+        if best[1] < 5e-5:
+            self.last_q = best[0].copy()
+        return best
+
+    def socket_frame(self):
+        """the socket frame the plug is aligned to: the CAD mouth, turned about its axis by FLIP_ABOUT_AXIS_DEG"""
+        return frame(self.s.mouth) @ pose([0, 0, 0], [0, 0, FLIP_ABOUT_AXIS_DEG.get(self.plug, 0.0)])
+
     def place(self, xyz_mm, rot_deg, rng=None, cable=True):
         """put the plug tip at socket-frame offset xyz (mm) and rotation (deg, xyz Euler), the hand follows with the
         group's grasp; the arm follows from the nearest recorded frame. Returns the label dict."""
@@ -492,7 +542,7 @@ class FusionScene:
         k = self.window[j]
         F = self.frames_np[k]
         ref = s.reference
-        q, pos_err, ang_err = self.arm.ik(F[self.i_world], hand @ self.hand_to_link6, self.window_q[j])
+        q, pos_err, ang_err = self._ik(F[self.i_world], hand @ self.hand_to_link6, j)
         links = self.arm.fk(F[self.i_world], q)
         for name, L in zip(arm_ik.LINKS, links):
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(L.T.tolist()))

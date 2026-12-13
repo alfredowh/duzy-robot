@@ -91,6 +91,7 @@ def main():
     if a.seated_tcp:
         seated = json.loads(pathlib.Path(a.seated_tcp).read_text() if pathlib.Path(a.seated_tcp).is_file() else a.seated_tcp)
     look = -1
+    last_tcp = None
     while look + 1 < a.looks:
         t0 = time.perf_counter()
         if cell is None:
@@ -105,6 +106,13 @@ def main():
                 time.sleep(0.3)
                 continue
             tcp = list(st["tcp_pose"])
+            if a.every and last_tcp is not None:   # capture mode: only new poses (moved >= 1 mm or 1 deg)
+                Xa, Xb = fc.T_from_pose(tcp), fc.T_from_pose(last_tcp)
+                if (np.linalg.norm(Xa[:3, 3] - Xb[:3, 3]) < 0.001
+                        and np.degrees(np.linalg.norm(Rot.from_matrix(Xb[:3, :3].T @ Xa[:3, :3]).as_rotvec())) < 1.0):
+                    time.sleep(0.3)
+                    continue
+            last_tcp = tcp
             if a.every and seated is not None:   # capture mode: the network for the true height (fine below 22 mm)
                 ctl.reset("coarse" if truth(tcp, seated, frames, a.plug)[5] > 22 else "fine")
             c2 = cell.image_array("cam2")

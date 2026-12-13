@@ -17,13 +17,16 @@ org=${BREV_ORG:-alfredowijaya-6e2f59-hq}
 # in order of preference, all stoppable
 TYPES=${TYPES:-a100-80gb.2x,l40s-48gb.2x,gpu-l40s-d.2gpu-64vcpu-384gb}
 MAX_PRICE=${MAX_PRICE:-5.48}          # $/h of the most expensive type above (brev search gpu --stoppable)
+INIT_DIR=${INIT_DIR:-}                # optional: a results folder; every network starts from its {plug}_{stage}.pt there.
+                                      # With 4+ GPUs the four networks then train at the same time (fine does not wait for coarse)
+PATIENCE=${PATIENCE:-5}               # epochs without improvement before a network stops
 CAM1_CAL=${CAM1_CAL:-calibrations/cam1_20261213.json}   # cam1 calibration JSON inside the repo
 BOARD_CENTRE=${BOARD_CENTRE:-53,-144,2.7}   # board pose vs the model (x mm, y mm, yaw deg), fitted from a cam1 frame
 PAIRS=${PAIRS:-5000}                  # image pairs per network (plug x stage); 20 pairs per scene group
 EPOCHS=${EPOCHS:-15}
 TRAIN_MINUTES=${TRAIN_MINUTES:-10}    # per network
 MAX_HOURS=${MAX_HOURS:-1.0}
-for v in PAIRS EPOCHS TRAIN_MINUTES; do [[ ${!v} =~ ^[1-9][0-9]*$ ]] || { echo "bad $v" >&2; exit 2; }; done
+for v in PAIRS EPOCHS TRAIN_MINUTES PATIENCE; do [[ ${!v} =~ ^[1-9][0-9]*$ ]] || { echo "bad $v" >&2; exit 2; }; done
 [[ $MAX_HOURS =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "bad MAX_HOURS" >&2; exit 2; }
 max_minutes=$(python3 -c "print(int(float('$MAX_HOURS')*60))")
 
@@ -80,14 +83,37 @@ if [[ ${1:-} == worker ]]; then
     [[ $device == cuda ]] && gpus=$("$py" -c 'import torch; print(torch.cuda.device_count())')
     load_workers=$(( cpus > 4 ? (cpus - 2) / gpus : 2 ))
     (( load_workers > 24 )) && load_workers=24
+    patience=${PATIENCE:-5}
     train() {   # plug
         "$py" train_fusion.py --data ../data/coarse --plug "$1" --stage coarse --out ../results --epochs "$epochs" \
-            --max-minutes "$minutes" --device "$device" --workers "$load_workers" --batch "$batch" &&
+            --max-minutes "$minutes" --device "$device" --workers "$load_workers" --batch "$batch" --patience "$patience" \
+            ${init_coarse:+--init "../init/$1_coarse.pt"} &&
         "$py" train_fusion.py --data ../data/fine --plug "$1" --stage fine --init "../results/$1_coarse.pt" \
             --out ../results --epochs "$epochs" --max-minutes "$minutes" --device "$device" --workers "$load_workers" \
-            --batch "$batch"
+            --batch "$batch" --patience "$patience"
     }
-    if (( gpus >= 2 )); then
+    train_one() {   # plug stage: started from init/ (no wait for the other stage)
+        "$py" train_fusion.py --data "../data/$2" --plug "$1" --stage "$2" --init "../init/$1_$2.pt" --out ../results \
+            --epochs "$epochs" --max-minutes "$minutes" --device "$device" --workers "$load_workers" --batch "$batch" \
+            --patience "$patience"
+    }
+    init_coarse=
+    [[ -f ../init/SFP_coarse.pt ]] && init_coarse=1
+    if (( gpus >= 4 )) && [[ -f ../init/SFP_fine.pt && -f ../init/SC_fine.pt && -f ../init/SFP_coarse.pt && -f ../init/SC_coarse.pt ]]; then
+        load_workers=$(( cpus > 8 ? (cpus - 4) / 4 : 2 ))
+        (( load_workers > 24 )) && load_workers=24
+        echo "Training the four networks on four GPUs at the same time, each from init/"
+        pids=(); g=0
+        for n in "SFP coarse" "SFP fine" "SC coarse" "SC fine"; do
+            set -- $n
+            CUDA_VISIBLE_DEVICES=$g train_one "$1" "$2" > "../results/$1_$2.log" 2>&1 & pids+=($!)
+            g=$((g + 1))
+        done
+        status=0; for p in "${pids[@]}"; do wait "$p" || status=$?; done
+        cat ../results/*_coarse.log ../results/*_fine.log > ../results/train.log
+        cat ../results/train.log
+        (( status == 0 )) || exit $status
+    elif (( gpus >= 2 )); then
         echo "Training SFP on GPU 0 and SC on GPU 1 at the same time"
         CUDA_VISIBLE_DEVICES=0 train SFP > ../results/SFP.log 2>&1 & sfp=$!
         CUDA_VISIBLE_DEVICES=1 train SC > ../results/SC.log 2>&1 & sc=$!
@@ -139,6 +165,13 @@ if [[ ${1:-run} == run ]]; then
         cable-sim/cable_station.usdc cable-sim/assets cable-sim/textures cable-sim/checks/insertion_clearance calibrations) \
         > "$out/input.tar"
     git rev-parse HEAD > "$out/commit.txt"
+    if [[ -n $INIT_DIR ]]; then   # starting weights (not in git): appended as init/{plug}_{stage}.pt
+        for n in SFP_coarse SFP_fine SC_coarse SC_fine; do
+            [[ -f $INIT_DIR/$n.pt ]] || { echo "missing $INIT_DIR/$n.pt" >&2; exit 1; }
+        done
+        tar -rf "$out/input.tar" -C "$INIT_DIR" --transform 's,^,init/,' SFP_coarse.pt SFP_fine.pt SC_coarse.pt SC_fine.pt
+        echo "$INIT_DIR" > "$out/init_from.txt"
+    fi
 else
     (cd .. && tar -cf "$out/input.tar" cable-sim/*.py cable-sim/brev_fusion.sh cable-sim/cable_cell.usda \
         cable-sim/cable_station.usdc cable-sim/assets cable-sim/textures cable-sim/checks/insertion_clearance calibrations)
@@ -212,7 +245,7 @@ done
 # the local timeout ends the session (and the trap stops the VM) at MAX_HOURS
 timeout "$((max_minutes * 60))" brev --org "$org" exec "$name" "set -eu; cd ~; mkdir $name; cd $name; \
     echo '$digest  /tmp/$name.tar' | sha256sum -c -; tar -xf /tmp/$name.tar; rm /tmp/$name.tar; \
-    PAIRS=$PAIRS EPOCHS=$EPOCHS TRAIN_MINUTES=$TRAIN_MINUTES MAX_HOURS=$MAX_HOURS CAM1_CAL=$CAM1_CAL BOARD_CENTRE=$BOARD_CENTRE bash cable-sim/brev_fusion.sh worker cloud; \
+    PAIRS=$PAIRS EPOCHS=$EPOCHS TRAIN_MINUTES=$TRAIN_MINUTES PATIENCE=$PATIENCE MAX_HOURS=$MAX_HOURS CAM1_CAL=$CAM1_CAL BOARD_CENTRE=$BOARD_CENTRE bash cable-sim/brev_fusion.sh worker cloud; \
     mkdir -p /tmp/$name; cp results.tar results.sha256 /tmp/$name/" 2>&1 | tee "$out/run.log"
 for f in results.sha256 results.tar; do
     for attempt in 1 2 3; do remote copy "$name:/tmp/$name/$f" "$out/$f" && break; sleep 3; done

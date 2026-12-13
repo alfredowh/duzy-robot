@@ -186,11 +186,13 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
             "note": "socket z points out of the socket; network d/phi are in these socket axes about the plug tip"}
     for plug in ("SFP", "SC"):
         sc.prepare(plug)
-        rim = fr.frame(sc.s.mouth)                      # the socket frame the labels use
+        rim = sc.s.rim                                  # the socket frame the labels use (turned, FLIP_ABOUT_AXIS_DEG)
         S = np.linalg.inv(base) @ rim
-        ref = sc.s.reference
-        tool = ref["WSG50"] @ sc.s.housing_tool            # TCP in the recorded seated frame
-        tip = fr.frame(sc.s.tip)                         # tip at the same frame (prepare() set the seated frame)
+        sc.slip = sc.nominal_slip()
+        sc.place([0, 0, 0], [0, 0, 0], None, cable=False)   # seated, nominal (measured) grasp, the turned approach included
+        tool = fr.frame(sc.m.stage.GetPrimAtPath(sc.m.bodies_path["WSG50"])) @ sc.s.housing_tool if hasattr(sc.m, "bodies_path") \
+            else np.array(sc.m.bodies["WSG50"].ComputeLocalToWorldTransform(0)).T @ sc.s.housing_tool
+        tip = fr.frame(sc.s.tip)
         tool_tip = np.linalg.inv(tool) @ tip
         data[plug] = {"base_R_socket": S[:3, :3].round(6).tolist(), "base_p_socket_m": S[:3, 3].round(5).tolist(),
                       "tool_p_tip_m": tool_tip[:3, 3].round(5).tolist(),
