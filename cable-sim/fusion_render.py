@@ -58,7 +58,9 @@ GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axe
 # the same side). The CAD grasp is the centre (None = the sim's recorded grasp on the repaired housing); the ranges cover
 # the estimate's error. The morning +7 mm / 178 mm came from a record that carried the board error and a hand grasp.
 GRIP_TIP_MM = {"SFP": None, "SC": None}
-GRIP_TIP_RANGE_MM = {"SFP": (2.5, 3.0, 5.0), "SC": (2.5, 3.0, 5.0)}
+# where the fingers hold the plug, in the plug's own terms (mm): along the jaw closing axis (off-centre contact), across the
+# finger, and along the plug (the grasp depth: tip to grasp point 47 mm SFP / 22 mm SC in the CAD)
+GRIP_TIP_RANGE_MM = {"SFP": (2.5, 2.0, 4.0), "SC": (2.5, 2.0, 4.0)}
 CAM1_JITTER = (0.015, 2.0)  # m, deg: calibration error. The board, not the camera, moves (see BOARD_RANGE)
 CAM1_CLIP = (0.10, 10.0)    # m: the near plane keeps the camera's own case and post out of the image
 BOARD_RANGE = dict(x=(-40, 40), y=(-40, 40), yaw=(-12, 12))   # mm, mm, deg around board_centre
@@ -402,6 +404,16 @@ class FusionScene:
         self.rear_body = far.mean(0)
         self.tip_body = tip_body[:3, 3]
         self.other = "ParkedSC" if plug == "SFP" else "ParkedSFP"
+        # 180 deg about the other plug's long axis through its centre (body frame), for the SFP seated in Port A
+        oprim = self.m.stage.GetPrimAtPath("/World/Station/Baseplate/" + self.other)
+        ob = UsdGeom.BBoxCache(0, ["default", "render"]).ComputeUntransformedBound(oprim).ComputeAlignedRange()
+        lo, hi = np.array(ob.GetMin()), np.array(ob.GetMax())
+        axis = np.eye(3)[int(np.argmax(hi - lo))]
+        self.other_flip = np.eye(4)
+        self.other_flip[:3, :3] = Rot.from_rotvec(axis * math.radians(FLIP_ABOUT_AXIS_DEG.get("SFP", 0.0))).as_matrix()
+        cen = (lo + hi) / 2
+        self.other_flip[:3, 3] = cen - self.other_flip[:3, :3] @ cen
+        self.other_in_holder = False
         # the start holder as a socket: the plug's recorded rest pose (frame 0, board at the model pose)
         body0 = self.m.frames[0].transpose(0, 2, 1)[self.names.index(s.plug)]
         tip_rest = body0 @ np.linalg.inv(ref[s.plug]) @ np.linalg.inv(s.inv_tip)
@@ -467,6 +479,7 @@ class FusionScene:
         self.board = pose([bx, by, 0], [0, 0, yaw])
         self.station_op.Set(Gf.Matrix4d((self.board @ self.station_scale).T.tolist()))
         parts = self._jitter_parts(rng)
+        self.other_in_holder = bool(rng.random() < 0.5)
         keys = list(TASKS)
         self.set_task(*keys[rng.choice(len(keys), p=np.array([TASKS[k] for k in keys]))])
         j = rng.uniform(-1, 1, 6)
@@ -484,7 +497,7 @@ class FusionScene:
         other_axes = np.eye(3)[np.argsort(-np.abs(self.closing))]
         if self.plug in GRIP_TIP_MM:
             centre = self.pivoted_tip(rv)
-            shift = np.add(centre, rng.uniform(-1, 1, 3) * GRIP_TIP_RANGE_MM[self.plug])
+            shift = centre + self.grasp_axes(centre) @ (rng.uniform(-1, 1, 3) * GRIP_TIP_RANGE_MM[self.plug])
             self.slip = self.grasp_slip(rv, shift)
         else:
             shift = sum(c * rng.uniform(-1, 1) * mm for c, mm in zip(other_axes, GRIP_MM))
@@ -637,6 +650,16 @@ class FusionScene:
         Rf = plug_in_flange(rv) @ plug_in_flange(np.zeros(3)).T
         return G + Rf @ (tip0 - G)
 
+    def grasp_axes(self, tip_flange_mm):
+        """columns (flange frame): the jaw closing axis, across the finger, along the plug (grasp point -> tip)"""
+        flange_tool = np.linalg.inv(self.hand_to_link6) @ self.s.housing_tool
+        G = flange_tool[:3, 3] * 1000
+        c = flange_tool[:3, :3] @ self.pivot_axis()
+        u = np.asarray(tip_flange_mm) - G
+        u = u - (u @ c) * c
+        u /= np.linalg.norm(u)
+        return np.column_stack((c, np.cross(u, c), u))
+
     def grasp_slip(self, rv, tip_flange_mm):
         """slip for a grasp turned by rotvec rv (tool axes, about the recorded grasp) with the plug tip at tip_flange_mm in
         the flange frame. Also sets the finger shift: the fingers move with the plug along flange x (the off-centre contact)."""
@@ -713,6 +736,10 @@ class FusionScene:
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(M_j.T.tolist()))
         s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug]).T.tolist()))
         other = self.board @ s.reference[self.other]
+        if getattr(self, "other_in_holder", False):   # the other plug still in its start holder (recorded frame 0)
+            other = self.board @ self.m.frames[0].transpose(0, 2, 1)[self.names.index(self.other)]
+        elif self.other == "ParkedSFP" and FLIP_ABOUT_AXIS_DEG.get("SFP"):   # seated SFP: turned like the real one
+            other = other @ self.other_flip
         if getattr(self, "part_delta", None):   # the other plug sits in its holder or its port: it moves with that part
             here = [k for k in self.part_delta if k[1] == ("SC" if self.plug == "SFP" else "SFP")]
             if here:
