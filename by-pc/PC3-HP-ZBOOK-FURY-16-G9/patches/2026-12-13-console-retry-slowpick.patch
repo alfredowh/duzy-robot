@@ -1,0 +1,102 @@
+diff -ruN a/code/twin/trajectory.py b/code/twin/trajectory.py
+--- a/code/twin/trajectory.py	2026-12-13 02:10:41.910665227 +0100
++++ b/code/twin/trajectory.py	2026-12-13 02:10:41.941665403 +0100
+@@ -73,15 +73,26 @@
+ Monitor = Callable[[float, dict], str | None]  # (t, state) -> a reason to stop, or None
+ 
+ 
++def _unreachable(e: BaseException) -> bool:
++    """cell_api's Unreachable: the connection could not be opened, so NOTHING was sent (safe to send again). By name:
++    SimCell and the tests do not import cell_api."""
++    return any(c.__name__ == "Unreachable" for c in type(e).__mro__)
++
++
+ def play(cell, traj: Traj, window_s: float = 1.5, send_every_s: float = 0.1, read_every_s: float = 0.02,
+          monitor: Monitor | None = None, on_state: Callable[[float, dict], None] | None = None,
+-         on_start: Callable[[float], None] | None = None) -> tuple[list, str]:
++         on_start: Callable[[float], None] | None = None, link_retry_s: float = 0.8) -> tuple[list, str]:
+     """Stream traj to the cell through the servo, then stop. A sender thread sends, every send_every_s, the next
+     window_s of points timed from now (as the guide's policy loop); the calling thread reads the state and runs the
+     monitor. Separate threads because one state() over the event Wi-Fi takes 75 ms typical, up to ~0.5 s
+     (2026-12-12): reading must never starve the servo (it stops itself 1 s after its last batch). A monitor's reason
+     -> stop() at once (never gated). on_start(began): called with the stream's time 0 (time.monotonic()) as it
+-    begins (the Jetson L0 watchdog's start). Returns (log [(t, joints, mode)], outcome)."""
++    begins (the Jetson L0 watchdog's start). Returns (log [(t, joints, mode)], outcome).
++    link_retry_s: a batch or a state() whose connection could not be opened (cell_api Unreachable: nothing was sent;
++    over the event Wi-Fi one connect sometimes misses, 2026-12-13 run 2 of the wave) is tried again at once, for up to
++    link_retry_s after the last call that got through; the servo still holds window_s of the plan meanwhile. Any other
++    error, or a link down for longer, stops the arm as before. 0 = no retry."""
++    import sys
+     import threading
+ 
+     cell.servo_start()
+@@ -96,6 +107,7 @@
+ 
+     def sender() -> None:
+         due = 0.0
++        last_ok = time.monotonic()
+         while not halt.is_set():
+             now = time.monotonic() - began
+             if now > end + 0.6:
+@@ -105,7 +117,12 @@
+                 pts = [(max(0.05, min(window_s, end - now + 0.2)), traj[-1][1])]
+             try:
+                 cell.servo([t for t, _ in pts], [q for _, q in pts])
++                last_ok = time.monotonic()
+             except BaseException as e:  # noqa: BLE001  # a refused batch: the reader stops the arm
++                gap = time.monotonic() - last_ok
++                if _unreachable(e) and gap < link_retry_s and not halt.is_set():
++                    print(f"[play] servo batch not sent (link), {gap:.2f} s since the last one: again", file=sys.stderr)
++                    continue  # nothing was sent: the same window again, from now
+                 errors.append(e)
+                 halt.set()
+                 return
+@@ -114,10 +131,19 @@
+ 
+     thread = threading.Thread(target=sender, name="servo sender", daemon=True)
+     thread.start()
++    last_read = time.monotonic()
+     try:
+         while True:
+             asked = time.monotonic() - began
+-            state = cell.state()
++            try:
++                state = cell.state()
++                last_read = time.monotonic()
++            except BaseException as e:
++                gap = time.monotonic() - last_read
++                if _unreachable(e) and gap < link_retry_s and not errors:
++                    print(f"[play] state() not sent (link), {gap:.2f} s since the last one: again", file=sys.stderr)
++                    continue
++                raise
+             now = time.monotonic() - began  # the reply's time: a slow call must not look like a tracking error
+             log.append((now, list(state["position"]), state.get("mode"), asked, state.get("stamp")))
+             if on_state:
+diff -ruN a/code/ui/server.py b/code/ui/server.py
+--- a/code/ui/server.py	2026-12-13 02:10:41.920665284 +0100
++++ b/code/ui/server.py	2026-12-13 02:10:42.077666172 +0100
+@@ -662,6 +662,15 @@
+                 segs = segs[:n_keep]
+                 traj = [(t, q) for t, q in traj if t <= segs[-1]["t1"] + 1e-9]
+                 gev = [e for e in gev if e["t"] <= segs[-1]["t0"] + 1e-6]
++            # the console's speed (rad/s, joint peak) caps the pick too: the same path, the time stretched (slow first
++            # real runs, 2026-12-13); pick_plan's own peak is 0.135 rad/s and 18 mm/s in its straight lines
++            k = max(1.0, peak_joint_speed(traj) / speed) if speed > 0 else 1.0
++            if k > 1.0 + 1e-6:
++                traj = [(t * k, q) for t, q in traj]
++                gev = [{**e, "t": e["t"] * k} for e in gev]
++                segs = [{**g, "t0": g["t0"] * k, "t1": g["t1"] * k} for g in segs]
++                self.event("INFO", f"pick slowed x{k:.2f}: joint peak {speed} rad/s, straight lines "
++                                   f"{18.0 / k:.1f} mm/s, {traj[-1][0]:.0f} s")
+             return traj, gev, segs
+         raise ValueError(f"unknown motion {motion!r}")
+ 
+@@ -890,7 +899,7 @@
+                         with self.lock:
+                             self.jetson["state"] = "watching"
+                     return on_start
+-            cell = TimedCell(self.targets.cell(target, timeout_s=5.0), self.latency.append)
++            cell = TimedCell(self.targets.cell(target, timeout_s=5.0, connect_s=0.4), self.latency.append)  # a lost SYN: retried (play)
+             band_check = joint_band_monitor(traj, a.band)
+             contact = self._contact_monitor(traj, segs, gevents, rehearsal, target)
+             with self.lock:
