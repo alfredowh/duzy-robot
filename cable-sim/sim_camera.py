@@ -1,5 +1,6 @@
 """Render USD geometry with Mesa EGL. This also works on a CPU-only host."""
 import os
+from functools import lru_cache
 from pathlib import Path
 
 os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
@@ -18,9 +19,14 @@ ROOT = Path(__file__).resolve().parent
 
 def camera_matrix(stage, path, width, height):
     camera = UsdGeom.Camera.Get(stage, path)
-    f = width * camera.GetFocalLengthAttr().Get() / camera.GetHorizontalApertureAttr().Get()
+    focal = camera.GetFocalLengthAttr().Get()
+    sx = width / camera.GetHorizontalApertureAttr().Get()
+    sy = height / camera.GetVerticalApertureAttr().Get()
+    cx = (width-1)/2 - sx * camera.GetHorizontalApertureOffsetAttr().Get()
+    cy = (height-1)/2 + sy * camera.GetVerticalApertureOffsetAttr().Get()
+    k = np.array([[focal*sx, 0, cx], [0, focal*sy, cy], [0, 0, 1]])
     world = np.array(camera.ComputeLocalToWorldTransform(0).RemoveScaleShear()).T
-    return projection(world, f, width, height)
+    return k @ np.diag([1, -1, -1]) @ np.linalg.inv(world)[:3]
 
 
 def projection(world, f, width, height):
@@ -28,6 +34,35 @@ def projection(world, f, width, height):
     k = np.array([[f, 0, (width-1)/2], [0, f, (height-1)/2], [0, 0, 1]])
     return k @ np.diag([1, -1, -1]) @ np.linalg.inv(world)[:3]
 
+
+@lru_cache(maxsize=2)
+def sensor_maps(width, height, wrist):
+    """Approximate the light falloff and colour balance in media/real_*.png."""
+    x = np.linspace(-1, 1, width, dtype=np.float32)[None, :]
+    y = np.linspace(-1, 1, height, dtype=np.float32)[:, None]
+    r2 = x*x + (height/width*y)**2
+    if wrist:
+        # The white table saturates near the optical axis.
+        exposure = 1.21 - .38*r2 - .28*y
+        vignette = np.clip((1.29-r2)/.57, 0, 1)
+        balance = (1., .99, 1.09)
+    else:
+        exposure = 1.043 - .070*x - .115*y - .088*r2
+        vignette = np.clip((1.39-r2-.055*x)/.16, 0, 1)
+        balance = (1., .965, .575)
+    gain = (exposure*vignette)[:, :, None] * np.array(balance, np.float32)
+    # Use the same fixed pattern for a recorded observation and its replay.
+    rng = np.random.default_rng(16)
+    noise = rng.normal(0, 3 if wrist else 3.5, (height, width, 1))
+    noise = (noise + rng.normal(0, 2, gain.shape)).astype(np.int16)
+    return gain, noise
+
+
+def expose(rgb, *, wrist=False):
+    gain, noise = sensor_maps(rgb.shape[1], rgb.shape[0], wrist)
+    blurred = cv2.GaussianBlur(rgb, (0, 0), .9 if wrist else .75)
+    signal = cv2.multiply(blurred, gain, dtype=cv2.CV_16S)
+    return cv2.add(signal, noise, dtype=cv2.CV_8U)
 
 
 class WristFisheye:
@@ -84,7 +119,8 @@ class WristFisheye:
                                      clipping_range=self.clipping_range)
             samples = cv2.remap(source, remap, None, cv2.INTER_LINEAR)
             rgb[indices] = samples.reshape(-1, 3)[:len(indices)]
-        return rgb.reshape(height, width, 3)
+        return expose(rgb.reshape(height, width, 3), wrist=True)
+
 
 def triangles(prim):
     if prim.IsA(UsdGeom.Mesh):
@@ -109,8 +145,30 @@ def triangles(prim):
     return np.roll(vertices, axis, axis=1), faces
 
 
+def gripper_finish():
+    """Make a brushed metal face with recessed screws in housing coordinates."""
+    y, x = np.indices((580, 1168), dtype=np.float32)
+    x, y = x/8 - 73, y/8  # mm from the centre of the bottom edge
+    brush = np.random.default_rng(42).normal(0, .026, (580, 1))
+    sheen = .73 + .59*np.exp(-((x-22+.4*y)/24)**2) + brush
+    face = (sheen[..., None] * [114, 105, 88]).astype(np.uint8)
+    for centre in range(-60, 61, 20):
+        r = np.hypot(x-centre, y-11)
+        face[r < 2.8] = (28, 27, 24)
+        face[r < 2.2] = (94, 97, 98)
+        face[(r < 2) & (y < 10)] = (161, 162, 162)
+        face[r < 1.15] = (34, 33, 31)
+    # Blue nameplate and the dark window below the screw row.
+    face[np.hypot(np.maximum(abs(x+33)-13, 0), y-11) < 5] = (21, 43, 82)
+    face[np.hypot(np.maximum(abs(x-16)-16, 0), y-31) < 6] = (16, 16, 18)
+    return face
+
+
 def surface(prim):
-    if "/Arm/" in str(prim.GetPath()):
+    name = str(prim.GetPath())
+    if "Jaw/Geometry/" in name:
+        return (.066, .068, .075), None
+    if "/Arm/" in name:
         return (.92, .94, .96), None
     mat = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]
     if not mat:
@@ -118,7 +176,10 @@ def surface(prim):
     shader = mat.GetPrim().GetChild("Surface")
     texture = mat.GetPrim().GetChild("Color")
     path = ROOT / texture.GetAttribute("inputs:file").Get().path if texture else None
-    return np.sqrt(shader.GetAttribute("inputs:diffuseColor").Get()), path
+    color = np.sqrt(shader.GetAttribute("inputs:diffuseColor").Get())
+    if "/SFP_module_connector/" in name:
+        color *= .82  # Reduce glare on the light metal shell.
+    return color, path
 
 
 class Camera:
@@ -151,6 +212,8 @@ class Camera:
         for p in Usd.PrimRange.Stage(stage, Usd.TraverseInstanceProxies()):
             if p.GetTypeName() not in ("Cube", "Cylinder", "Capsule", "Mesh"):
                 continue
+            if p.GetParent().IsA(UsdGeom.PointInstancer):
+                continue  # Do not draw the prototype at the world origin.
             if "/collisions/" in str(p.GetPath()) or UsdGeom.Imageable(p).ComputeVisibility() == "invisible":
                 continue
             self.objects.append((p, self.compile(p)))
@@ -158,26 +221,34 @@ class Camera:
     def activate(self):
         egl.eglMakeCurrent(self.display, self.buffer, self.buffer, self.context)
 
+    def upload_texture(self, path, data):
+        self.textures[path] = gl.glGenTextures(1)
+        gl.glBindTexture(gl.GL_TEXTURE_2D, self.textures[path])
+        gl.glPixelStorei(gl.GL_UNPACK_ALIGNMENT, 1)
+        gl.glTexImage2D(gl.GL_TEXTURE_2D, 0, gl.GL_RGB, data.shape[1], data.shape[0],
+                        0, gl.GL_RGB, gl.GL_UNSIGNED_BYTE, data)
+        gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
+
     def compile(self, prim):
         vertices, faces = triangles(prim)
         v = vertices[faces].astype('f')
         normals = np.cross(v[:,1]-v[:,0], v[:,2]-v[:,0])
         normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-14)
         color, path = surface(prim)
-        if path and path not in self.textures:
-            data = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB)[::-1].copy()
-            self.textures[path] = gl.glGenTextures(1)
-            gl.glBindTexture(gl.GL_TEXTURE_2D, self.textures[path])
-            gl.glPixelStorei(gl.GL_UNPACK_ALIGNMENT, 1)
-            gl.glTexImage2D(gl.GL_TEXTURE_2D, 0, gl.GL_RGB, data.shape[1], data.shape[0],
-                            0, gl.GL_RGB, gl.GL_UNSIGNED_BYTE, data)
-            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
+        if str(prim.GetPath()).endswith("/WSG50/Geometry/Body"):
+            color, path = (1, 1, 1), "housing"
+            self.upload_texture(path, gripper_finish())
+            uv = v.reshape(-1, 3)[:, [0, 2]] / [.146, .0725] + [.5, 0]
+        elif path:
+            if path not in self.textures:
+                data = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB)
+                self.upload_texture(path, data[::-1].copy())
+            uv = np.array(prim.GetAttribute("primvars:st").Get())[faces].reshape(-1,2)
         gl.glEnableClientState(gl.GL_VERTEX_ARRAY)
         gl.glEnableClientState(gl.GL_NORMAL_ARRAY)
         gl.glVertexPointerf(v.reshape(-1,3))
         gl.glNormalPointerf(normals.repeat(3, axis=0))
         if path:
-            uv = np.array(prim.GetAttribute("primvars:st").Get())[faces].reshape(-1,2)
             gl.glEnableClientState(gl.GL_TEXTURE_COORD_ARRAY)
             gl.glTexCoordPointerf(uv)
         handle = gl.glGenLists(1)
@@ -208,7 +279,7 @@ class Camera:
         gl.glLoadMatrixd(clip.T.copy())
         gl.glMatrixMode(gl.GL_MODELVIEW)
         gl.glLoadIdentity()
-        gl.glLightfv(gl.GL_LIGHT0, gl.GL_POSITION, [-.35,-.45,1.,0.])
+        gl.glLightfv(gl.GL_LIGHT0, gl.GL_POSITION, getattr(self, "light_direction", [-.35,-.45,1.,0.]))
         cache = UsdGeom.XformCache()
         for prim, handle in self.objects:
             if include is None or include in str(prim.GetPath()):
@@ -218,9 +289,43 @@ class Camera:
         raw = gl.glReadPixels(0,0,w,h,gl.GL_RGB,gl.GL_UNSIGNED_BYTE)
         return np.frombuffer(raw, np.uint8).reshape(h,w,3)[::-1].copy()
 
-    def cad_depth(self):
-        """Read a reference mesh for template construction only."""
+    def overhead(self, P):
+        """Apply the overhead camera response only to the mounted RGB view."""
+        rgb = self.render(P)
+        # Approximate soft contact shadows on the far side of depth edges.
+        # Only the shaded RGB buffer leaves the renderer.
+        depth = cv2.resize(self.depth(), None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
+        nearby = cv2.GaussianBlur(np.minimum(depth, 1.5), (0, 0), 5)
+        shadow = np.clip((depth-nearby)*10, 0, .16)
+        shadow = cv2.GaussianBlur(shadow, (0, 0), 3.2)
+        gain = cv2.resize(1-shadow, self.size)
+        return expose(cv2.multiply(rgb, cv2.merge([gain]*3), dtype=cv2.CV_8U))
+
+    def depth(self):
+        """Read linear depth for a full-size pinhole render with the default clip planes."""
         w,h = self.size
         raw = gl.glReadPixels(0,0,w,h,gl.GL_DEPTH_COMPONENT,gl.GL_FLOAT,outputType=bytes)
         z = np.frombuffer(raw, np.float32).reshape(h,w)[::-1]
         return .012 / (1 - z*(1-.012/10))
+
+
+class WristCrop:
+    """Sample the calibrated wrist crop at the same density as the training images."""
+    def __init__(self, stage):
+        self.camera = UsdGeom.Camera.Get(stage, WRIST)
+        def lens(key):
+            return self.camera.GetPrim().GetAttribute("omni:lensdistortion:opencvFisheye:"+key).Get()
+        k = np.array([[lens("fx"),0,lens("cx")],[0,lens("fy"),lens("cy")],[0,0,1]])
+        d = np.array([lens(f"k{i}") for i in range(1,5)])
+        pixels = np.mgrid[152:408,384:640][::-1].transpose(1,2,0).astype(float)
+        uv = 500*cv2.fisheye.undistortPoints(pixels.reshape(-1,1,2),k,d).reshape(256,256,2)
+        origin = np.floor(uv.min((0,1))) - 2
+        self.map = (uv-origin).astype(np.float32)
+        self.size = tuple(np.ceil(self.map.max((0,1))+3).astype(int))
+        self.k = np.array([[500,0,-origin[0]],[0,500,-origin[1]],[0,0,1]])
+
+    def render(self, renderer):
+        world = np.array(self.camera.ComputeLocalToWorldTransform(0).RemoveScaleShear()).T
+        p = self.k @ np.diag([1,-1,-1]) @ np.linalg.inv(world)[:3]
+        src = renderer.render(p,self.size,clipping_range=self.camera.GetClippingRangeAttr().Get())
+        return cv2.GaussianBlur(cv2.remap(src,self.map,None,cv2.INTER_LINEAR),(5,5),.8)

@@ -1,10 +1,11 @@
 """Build the full cable cell. The board top view defines the X and Y axes."""
-import json
 from pathlib import Path
 
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
+
+from camera_config import MAST_CALIBRATION, load_calibration
 
 
 HERE = Path(__file__).resolve().parent
@@ -106,6 +107,7 @@ base_position = np.array([short_edge - .405, far_edge - .820, .030])
 table_length, table_width = 1.43, .70
 table_center = np.array([short_edge - table_length/2, far_edge - table_width/2, 0])
 quarter_turn = Rotation.from_euler("z", -90, degrees=True)
+base_rotation = quarter_turn * Rotation.from_euler("z",180,degrees=True)
 top = stage.GetPrimAtPath("/World/Station/Table")
 top.GetAttribute("xformOp:translate").Set((*list(1000*table_center[:2]), -12.5))
 top.GetAttribute("xformOp:scale").Set((1000*table_length,1000*table_width,25))
@@ -204,9 +206,27 @@ def camera_head(path, point, direction, width, focal):
     return camera(path+"/RGB",(0,0,-.002),None,focal)
 
 
-mast_eye = np.array([mast_x,mast_y-.106,.870])
-mast_aim = aim(mast_eye,(0,-.028,.04))
-camera_head(post+"/Camera", mast_eye-mast_aim.apply([0,0,-.002]), mast_aim, .056, 26)
+def set_camera_aperture(cam, calibration):
+    width, height = calibration["image_size"]
+    (fx, _, cx), (_, fy, cy), _ = calibration["intrinsics"]["K"]
+    focal = cam.GetFocalLengthAttr().Get()
+    cam.CreateHorizontalApertureAttr(focal * width / fx)
+    cam.CreateVerticalApertureAttr(focal * height / fy)
+    cam.CreateHorizontalApertureOffsetAttr(focal * ((width-1)/2 - cx) / fx)
+    cam.CreateVerticalApertureOffsetAttr(focal * (cy - (height-1)/2) / fy)
+
+
+# USD cameras look along -Z with +Y up. OpenCV uses +Z and +Y down.
+opencv_from_usd = Rotation.from_euler("x", 180, degrees=True)
+mast_intrinsics = MAST_CALIBRATION["intrinsics"]
+if mast_intrinsics["model"] != "pinhole" or any(mast_intrinsics["D"]):
+    raise ValueError("The overhead RGB estimator requires an undistorted pinhole camera.")
+base_from_camera = MAST_CALIBRATION["base_from_camera"]
+mast_eye = base_position + base_rotation.apply(base_from_camera["translation"])
+mast_aim = base_rotation * Rotation.from_quat(base_from_camera["quaternion_xyzw"]) * opencv_from_usd
+mast_camera = camera_head(post+"/Camera", mast_eye-mast_aim.apply([0,0,-.002]), mast_aim, .056, 26)
+set_camera_aperture(mast_camera, MAST_CALIBRATION)
+
 
 def body(path, point, rot, mass):
     xform = mount(path, point, rot)
@@ -237,7 +257,6 @@ def drive(joint, kind, target, stiffness, damping, force):
 arm_path = ROBOT+"/Arm"
 arm = UsdGeom.Xform.Define(stage,arm_path)
 arm.GetPrim().GetReferences().AddReference(ARM_ASSET)
-base_rotation = quarter_turn * Rotation.from_euler("z",180,degrees=True)
 arm.GetPrim().GetAttribute("xformOp:translate").Set(Gf.Vec3d(*base_position))
 arm.GetPrim().GetAttribute("xformOp:orient").Set(Gf.Quatd(quat(base_rotation)))
 
@@ -293,30 +312,23 @@ for label,sign in [("Left",-1),("Right",1)]:
     joint.GetPrim().AddAppliedSchema("PhysicsJointStateAPI:linear")
     joint.GetPrim().CreateAttribute("state:linear:physics:position",Sdf.ValueTypeNames.Float).Set(sign*half_gap)
 
-calibration_path = HERE.parent / "calibrations/wrist_camera_calibration.json"
-if not calibration_path.is_file():
-    calibration_path = HERE.parent / "duzy-robot/calibrations/wrist_camera_calibration.json"
-calibration = json.loads(calibration_path.read_text())
+calibration = load_calibration("wrist_camera_calibration.json")
 intrinsics = calibration["intrinsics"]
 width, height = calibration["image_size"]
 fx, fy = intrinsics["K"][0][0], intrinsics["K"][1][1]
 cx, cy = intrinsics["K"][0][2], intrinsics["K"][1][2]
 
 # The cell TCP has the flange axes and is 172 mm along flange +Z.
-# USD cameras look along -Z with +Y up. OpenCV uses +Z and +Y down.
 tool_from_camera = calibration["tool_from_camera"]
 wrist_rotation = (tool_frame.inv()
                   * Rotation.from_quat(tool_from_camera["quaternion_xyzw"])
-                  * Rotation.from_euler("x", 180, degrees=True))
+                  * opencv_from_usd)
 wrist_eye = tool_frame.inv().apply(
     np.array(tool_from_camera["translation"]) + [0, 0, .172] - housing_offset)
 wrist_head = wrist_eye - wrist_rotation.apply([0, 0, -.002])
 wrist = camera_head(housing+"/WristCamera", wrist_head, wrist_rotation, .032, 11)
 wrist.GetClippingRangeAttr().Set(Gf.Vec2f(.01, 20))
-wrist.CreateHorizontalApertureAttr(11 * width / fx)
-wrist.CreateVerticalApertureAttr(11 * height / fy)
-wrist.CreateHorizontalApertureOffsetAttr(11 * ((width-1)/2 - cx) / fx)
-wrist.CreateVerticalApertureOffsetAttr(11 * (cy - (height-1)/2) / fy)
+set_camera_aperture(wrist, calibration)
 
 # Author the Isaac Sim lens schema with standard OpenUSD.
 wrist_prim = wrist.GetPrim()

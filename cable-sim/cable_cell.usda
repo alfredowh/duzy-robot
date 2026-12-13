@@ -1262,8 +1262,8 @@ over "World"
 
             def Xform "Camera"
             {
-                quatf xformOp:orient = (0.46413538, 0.030425742, 0.05790648, 0.8833456)
-                double3 xformOp:translate = (0.09021501156746896, 0.03414811907981197, 0.8719828844555471)
+                quatf xformOp:orient = (0.012453566, -0.008545387, 0.13857527, 0.9902367)
+                double3 xformOp:translate = (0.0964630552022321, 0.09586931497984467, 0.4526828954809848)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
                 def Cube "Case" (
@@ -1311,8 +1311,10 @@ over "World"
                 {
                     float2 clippingRange = (0.012, 20)
                     float focalLength = 26
-                    float horizontalAperture = 22
-                    float verticalAperture = 16.5
+                    float horizontalAperture = 36.56639
+                    float horizontalApertureOffset = -0.009522498
+                    float verticalAperture = 22.853994
+                    float verticalApertureOffset = 0.009522498
                     double3 xformOp:translate = (0, 0, -0.002)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
                 }

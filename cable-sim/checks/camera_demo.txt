@@ -1,0 +1,45 @@
+Isaac Sim / CPU PhysX / Mesa EGL / 24 fps / baseline
+Command: ~/isaacsim/python.sh insert_plugs.py --vision DIR
+Result: failed the final pose check. Latch engagement and retention force were not tested.
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board (0, 0, 0)
+SC initial holder edge support: 98.5%
+SFP RGB edge support: holder 99.1%, plug 89.6%
+SFP holder error: 0.067 mm, 0.045 deg
+SFP plug error: 0.279 mm, 0.705 deg
+SFP grasp error: 0.488 mm, 0.705 deg
+SFP grasp check: 0.47 mm, 0.67 deg, jaw gap 14.50 mm
+SFP extraction along holder axis: 65.0 mm
+SFP: stopped at contact or alignment limit.
+SFP before release: depth -14.32 mm, lateral error 5.78 mm
+SFP after release: depth -13.88 mm, lateral error 5.73 mm
+SC RGB edge support: holder 98.5%, plug 77.3%
+SC holder error: 0.051 mm, 0.003 deg
+SC plug error: 0.923 mm, 7.840 deg
+SC grasp error: 1.036 mm, 7.840 deg
+SC grasp check: 0.88 mm, 4.89 deg, jaw gap 10.02 mm
+SC extraction along holder axis: 65.0 mm
+SC: stopped at contact or alignment limit.
+SC before release: depth -2.11 mm, lateral error 5.59 mm
+SC after release: depth 5.72 mm, lateral error 20.72 mm
+SFP final: not seated, depth 178.73 mm, lateral 128.45 mm, angle 127.36 deg
+SC final: not seated, depth 5.72 mm, lateral 20.72 mm, angle 97.84 deg
+
+Offline / python check_parked_pose.py / sensor effects plus independent noise
+Overhead (1920, 1200), wrist (1024, 768), cable off.
+Offline CAD test. Noise sigma is 2 RGB levels. Poses are in mm and degrees.
+(0, 0, 0) SFP holder 0.078 mm, 0.097 deg. Grasp 0.046 mm, 0.158 deg.
+(0, 0, 0) SC holder 0.047 mm, 0.030 deg. Grasp 0.049 mm, 0.117 deg.
+(12, -16, 7) SFP holder 0.065 mm, 0.070 deg. Grasp 0.123 mm, 0.799 deg.
+(12, -16, 7) SC holder 0.049 mm, 0.061 deg. Grasp 0.094 mm, 0.619 deg.
+(-18, -20, -9) SFP holder 0.097 mm, 0.106 deg. Grasp 0.184 mm, 0.696 deg.
+(-18, -20, -9) SC holder 0.062 mm, 0.023 deg. Grasp 0.135 mm, 0.721 deg.
+SFP rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SFP rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.
+
+Replay check / before H.264 encoding
+The RGB overhead replay frames matched the input PNG files byte for byte.
+SFP frame index 11. SC frame index 237. Mean absolute difference 0.0 in both views.
+The photo preview used separate poses. Two renders of each preview had the same SHA-256 hash.

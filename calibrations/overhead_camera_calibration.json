@@ -1,0 +1,159 @@
+{
+  "camera": "cam1",
+  "mount": "fixed",
+  "created": "2026-12-12T23:52:42",
+  "session": "sessions/cam1_fixed_20261212-232244",
+  "image_size": [
+    1920,
+    1200
+  ],
+  "note": "Lens good (standard model; fisheye/rational fit no better and overfit). base_from_camera approximate: robot pose vs camera disagree ~2 mm / ~2 deg at 14 cm (small taped board).",
+  "frames": "base = the robot's base frame (state()['tcp_pose']'s); tool = TCP (0.172 m from the flange); camera = OpenCV optical frame (x right, y down, z forward); m, quaternion x y z w",
+  "board": {
+    "squares_x": 5,
+    "squares_y": 7,
+    "square": 0.0125,
+    "marker": 0.0094,
+    "dictionary": "DICT_4X4_50"
+  },
+  "intrinsics": {
+    "model": "standard",
+    "distortion_model": "plumb_bob",
+    "width": 1920,
+    "height": 1200,
+    "K": [
+      [
+        1374.525849,
+        0.0,
+        937.625373
+      ],
+      [
+        0.0,
+        1377.332646,
+        605.602942
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      -0.0910324,
+      0.13005937,
+      0.00032555,
+      0.0002159,
+      -0.12375452
+    ],
+    "fx": 1374.5258,
+    "fy": 1377.3326,
+    "cx": 937.6254,
+    "cy": 605.6029,
+    "isaac_sim": {
+      "schema": "OmniLensDistortionOpenCvPinholeAPI",
+      "image_size": [
+        1920,
+        1200
+      ],
+      "fx": 1374.5258,
+      "fy": 1377.3326,
+      "cx": 937.6254,
+      "cy": 605.6029,
+      "coefficients": [
+        -0.0910324,
+        0.13005937,
+        0.00032555,
+        0.0002159,
+        -0.12375452,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "python": "camera.set_opencv_pinhole_properties(cx=937.6254, cy=605.6029, fx=1374.5258, fy=1377.3326, pinhole=[-0.0910324, 0.13005937, 0.00032555, 0.0002159, -0.12375452, 0.0, 0.0, 0.0])"
+    }
+  },
+  "base_from_camera": {
+    "translation": [
+      0.745968,
+      -0.038077,
+      0.436563
+    ],
+    "quaternion_xyzw": [
+      -0.69732814,
+      -0.7049363,
+      0.0965498,
+      0.08646623
+    ],
+    "matrix": [
+      [
+        -0.0125141,
+        0.96644725,
+        -0.25656016,
+        0.7459676
+      ],
+      [
+        0.99984044,
+        0.00882319,
+        -0.01553225,
+        -0.03807724
+      ],
+      [
+        -0.01274742,
+        -0.25671359,
+        -0.96640345,
+        0.43656341
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "tool_from_board": {
+    "translation": [
+      -0.038208,
+      -0.025406,
+      -0.088183
+    ],
+    "quaternion_xyzw": [
+      -0.51766321,
+      -0.48866338,
+      -0.49035144,
+      0.50278063
+    ],
+    "matrix": [
+      [
+        0.04152712,
+        0.99900453,
+        0.01629284,
+        -0.03820834
+      ],
+      [
+        0.0128477,
+        -0.01683948,
+        0.99977566,
+        -0.025406
+      ],
+      [
+        0.99905477,
+        -0.04130848,
+        -0.01353421,
+        -0.08818283
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "errors": {
+    "views": 28,
+    "lens_rms_px": 0.842,
+    "chain_median_px": 8.4,
+    "chain_max_px": 30.0
+  }
+}
