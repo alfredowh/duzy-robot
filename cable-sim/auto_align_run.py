@@ -39,13 +39,13 @@ class Auto(fs.Skills):
         t = truth(list(self.cell.state()["tcp_pose"]), self.mouth, *self._framesfor(PLUG, TARGET)[::-1])
         print(f"   now TRUE d ({t[0]:+.2f}, {t[1]:+.2f}) mm phi ({t[2]:+.2f}, {t[3]:+.2f}, {t[4]:+.2f}) deg height {t[5]:.1f} mm",
               flush=True)
-        if np.hypot(t[0], t[1]) > 8 or np.linalg.norm(t[2:5]) > 10:
+        if np.hypot(t[0], t[1]) > float(os.environ.get("GUARD_MM", "8")) or np.linalg.norm(t[2:5]) > 10:
             raise RuntimeError("guard: true offset past 8 mm / 10 deg, stopping")
         return True
 
 
 def main():
-    sk = Auto(weights=sys.argv[1], seated_dir="seated_none", log_dir=sys.argv[2], use_cam1=False)  # cam1 crop is off on the cell
+    sk = Auto(weights=sys.argv[1], seated_dir="seated_none", log_dir=sys.argv[2], use_cam1=os.environ.get("FUSION_CAM1", "0") == "1")  # cam1 crop was off on the cell: opt in
     sk.mouth = json.load(open(MOUTH))
     key, frames = sk._framesfor(PLUG, TARGET)
     sk._frames[key] = fc.Frames.load(sk.frames_path, {key: MOUTH})
