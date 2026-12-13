@@ -1,0 +1,93 @@
+diff -ruN a4/code/twin/isaac_twin.py b4/code/twin/isaac_twin.py
+--- a/code/twin/isaac_twin.py	2026-12-13 03:39:57.085726788 +0100
++++ b/code/twin/isaac_twin.py	2026-12-13 03:39:57.125725352 +0100
+@@ -72,6 +72,8 @@
+ ap.add_argument("--gui", action="store_true", help="show the Isaac Sim window (debug)")
+ ap.add_argument("--no-calib", action="store_true",
+                 help="keep the scene's robot height and camera poses (default: the camera calibration's, see the doc)")
++ap.add_argument("--calib-table-z", action="store_true",
++                help="robot height from the ChArUco calibration (44.8 mm over the table) instead of the ruler (24 mm)")
+ ap.add_argument("--no-wrist-mount", action="store_true",
+                 help="leave out the wrist camera mount (adapter plate, bracket, camera housing; wrist_mount.py)")
+ ap.add_argument("--no-cam1-mount", action="store_true",
+@@ -186,6 +188,9 @@
+     import re
+     text = (pathlib.Path(__file__).parent / "pick_plan.py").read_text()
+     thick = float(re.search(r"^CHARUCO_THICKNESS_M = ([0-9.]+)", text, re.M).group(1))
++    if not args.calib_table_z:  # default: the ruler value (pick_plan.MEASURED_BASE_OVER_TABLE_M, 2026-12-13)
++        measured = float(re.search(r"^MEASURED_BASE_OVER_TABLE_M = ([0-9.]+)", text, re.M).group(1))
++        return -measured, thick
+     return float(cal["board"]["T_base_board"]["xyz"][2]) - thick, thick
+ 
+ 
+diff -ruN a4/code/twin/pick_plan.py b4/code/twin/pick_plan.py
+--- a/code/twin/pick_plan.py	2026-12-13 03:39:57.079727003 +0100
++++ b/code/twin/pick_plan.py	2026-12-13 03:39:57.124725388 +0100
+@@ -90,7 +90,13 @@
+ CALIB_BOARD_FACE_Z_BASE = -0.04181
+ CHARUCO_THICKNESS_M = 0.003  # ESTIMATE: the ChArUco board's thickness (printed card on a plate); measure it
+ CALIB_TABLE_Z_BASE = CALIB_BOARD_FACE_Z_BASE - CHARUCO_THICKNESS_M
+-Z_SOURCE = "calib"  # "calib" or "scene" (set by the CLI or set_z_source)
++# MEASURED 2026-12-13 (alfredo, folding rule from the floor): white tabletop 750 mm, the robot table's breadboard top
++# 764 mm, the silver adapter plate under the robot 10 mm -> the robot's mounting face (URDF base) 24 mm over the white
++# tabletop. The robot stands on its own table; the task board and the ChArUco board lie on the white one. This
++# agrees with the phone + wrist-camera measurement of the SC pre-grasp (~25 +- 3 mm, analysis 2026-12-13-sc-pregrasp-
++# offset.md); the ChArUco value (44.8 mm) is ~20 mm off, the scene (30 mm) 6 mm.
++MEASURED_BASE_OVER_TABLE_M = 0.024
++Z_SOURCE = "measured"  # "measured" (default), "calib" or "scene" (set by the CLI or set_z_source)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -233,10 +239,11 @@
+ 
+ 
+ def set_z_source(source: str) -> None:
+-    """'calib' (default): the base raised over the scene's table so the tabletop is at CALIB_TABLE_Z_BASE in the
++    """'measured' (default): the base MEASURED_BASE_OVER_TABLE_M over the tabletop (ruler); 'calib': the base raised
++    over the scene's table so the tabletop is at CALIB_TABLE_Z_BASE in the
+     base frame; 'scene': the scene's own 30 mm."""
+     global Z_SOURCE, _SCENE
+-    if source not in ("calib", "scene"):
++    if source not in ("measured", "calib", "scene"):
+         raise ValueError(source)
+     Z_SOURCE, _SCENE = source, None
+ 
+@@ -249,6 +256,8 @@
+         s["scene_base_z_world"] = float(base[2, 3])
+         if Z_SOURCE == "calib":  # the base's height over the tabletop (world z 0) from the calibration
+             base[2, 3] = TABLE_Z_WORLD - CALIB_TABLE_Z_BASE
++        elif Z_SOURCE == "measured":  # the ruler: the robot's mounting face over the white tabletop
++            base[2, 3] = TABLE_Z_WORLD + MEASURED_BASE_OVER_TABLE_M
+         s["frames"]["base"] = base
+         s["z_source"] = Z_SOURCE
+         _SCENE = s
+@@ -728,7 +737,7 @@
+     ap.add_argument("--rehearse", action="store_true", help="play every plan in SimCell (takes ~real time)")
+     ap.add_argument("--mirror", action="store_true", help="with --rehearse: mirror SimCell to the Isaac twin (UDP)")
+     ap.add_argument("--start", help="extra start joints, 6 comma-separated rad")
+-    ap.add_argument("--z-source", choices=["calib", "scene"], default="calib",
++    ap.add_argument("--z-source", choices=["measured", "calib", "scene"], default="measured",
+                     help="table height in the base frame: the camera calibration's ChArUco (default) or the scene's")
+     ap.add_argument("--only", choices=list(CONNECTORS), help="one connector")
+     ap.add_argument("--insert", action="store_true",
+@@ -786,7 +795,7 @@
+                                  "gripper": ievents, "segments": isegs, "checks": ichk}
+             if args.rehearse:
+                 rec["sim_rehearsal"] = rehearse(traj, events, segs, mirror=args.mirror)
+-            tag = ("_j5cross" if args.allow_j5_cross else "") + ("_scenez" if args.z_source == "scene" else "")
++            tag = ("_j5cross" if args.allow_j5_cross else "") + ("_scenez" if args.z_source == "scene" else "_calibz" if args.z_source == "calib" else "")
+             path = OUT / f"{name}_from_{sname}{tag}.json"
+             path.write_text(json.dumps(rec, indent=1))
+             line = (f"{name} from {sname}: {'PASS' if chk['pass'] else 'FAIL'}; {chk['duration_s']} s, peak joint "
+diff -ruN a4/code/twin/pick_real.py b4/code/twin/pick_real.py
+--- a/code/twin/pick_real.py	2026-12-13 03:39:57.082726896 +0100
++++ b/code/twin/pick_real.py	2026-12-13 03:39:57.124725388 +0100
+@@ -50,7 +50,7 @@
+     ap.add_argument("connector", choices=list(pick_plan.CONNECTORS))
+     ap.add_argument("--until", choices=list(UNTIL), default="pregrasp")
+     ap.add_argument("--band", type=float, default=0.05, help="rad, the L0 stop band (null run: 0.026 rad at best fit)")
+-    ap.add_argument("--z-source", choices=["calib", "scene"], default="calib")
++    ap.add_argument("--z-source", choices=["measured", "calib", "scene"], default="measured")
+     ap.add_argument("--sim-gateway", type=int, nargs="?", const=5560, metavar="PORT",
+                     help="a LOCAL test: the cell is sim_gateway.py on 127.0.0.1 (runs go to local-only/)")
+     args = ap.parse_args()

@@ -52,3 +52,14 @@ with these measurements (they imply the tabletop at ~-25 mm, i.e. the base mount
 2. Until then plan with `--z-source scene` and expect ~5 mm still too low; go to the pre-grasp slowly and re-photograph.
 3. Re-check the cam1 extrinsics (PR #6) in z: anything using cam1 for heights inherits ~20 mm.
 4. Optional: cam1 top view for base x/y of the holders (dx ~ +3 mm here, weakly constrained).
+
+## Ruler check at the cell (2026-12-13 ~03:35, alfredo) - CONFIRMED
+The robot stands on its own table (black optical breadboard + a 10 mm silver adapter plate), the task board and the
+ChArUco board on the white table next to it. From the floor: white tabletop 750 mm, breadboard top 764 mm, adapter
+plate 10 mm -> **robot mounting face 24 mm over the white tabletop** (scene 30, ChArUco 44.8, this analysis ~25 +- 3).
+- Consequence for cam1 (PR #6): its T_base_board puts the ChArUco face 41.8 mm under the base = 17.8 mm under the
+  tabletop it lay on -> cam1's extrinsics are ~18-21 mm off in z.
+- Fix: patch `by-pc/PC3-HP-ZBOOK-FURY-16-G9/patches/2026-12-13-measured-base-height.patch` (pick_plan
+  MEASURED_BASE_OVER_TABLE_M = 0.024, z source "measured" = default; isaac_twin uses it; pick_real accepts it).
+  SC pre-grasp TCP z 0.0421 -> 0.0629 m; plan from the run-07 start PASS (0 mesh hits, TCP >= 25 mm over the board).
+  Expected residual vs this analysis: ~1 mm square to the axis, ~3 mm along it (base x), within +-3 mm.
