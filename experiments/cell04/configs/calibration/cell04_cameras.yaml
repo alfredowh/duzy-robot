@@ -1,6 +1,7 @@
 # Cell 04 (UFactory_850_3) camera calibration, our own (KIT-ADR-011, task 01.1.T7). Solved by
 # code/vision/calibration/solve.py from a capture.py run; nothing was written to the cell or the Jetson
 # (the organisers' calibration is untouched). Units: m, px; quaternions x,y,z,w; OpenCV camera axes.
+# cam1 (2026-12-13): replaced by the team's calibration after the re-mount; the cam1 entry of 2026-12-12 is stale.
 run: local-only/calibration/20261212-run2
 solved: '2026-12-12T20:44:17'
 board:
@@ -123,43 +124,45 @@ cam1:
   - 1920
   - 1200
   model: pinhole
-  rms_px: 0.276
+  rms_px: 0.309
   K:
-  - - 1365.188
-    - 0.0
-    - 960.0
-  - - 0.0
-    - 1365.188
-    - 600.0
-  - - 0.0
-    - 0.0
-    - 1.0
+  - - 1345.283352
+    - 0
+    - 946.623887
+  - - 0
+    - 1346.402536
+    - 603.752471
+  - - 0
+    - 0
+    - 1
   D:
-  - 0.0
-  - 0.0
-  - 0.0
-  - 0.0
-  - 0.0
-  intrinsics_source: nominal 8 mm / 5.86 um, centre, no distortion (one static board view cannot calibrate it)
+  - -0.09532618
+  - 0.16817026
+  - 0.00045911
+  - 0.00148661
+  - -0.14707596
+  intrinsics_source: team calibration cam1_fixed_20261213-050150 (49 views, small board 12.5 mm squares on the gripper)
   T_base_cam:
     xyz:
-    - 0.76032
-    - -0.04274
-    - 0.42076
+    - 0.454326
+    - -0.325494
+    - 0.637006
     quat_xyzw:
-    - -0.709009
-    - -0.691397
-    - 0.10403
-    - 0.091945
-  static_board_jitter_mm: 0.524
-  n_views: 14
-  mount_note: 'cam1 was MOVED (lowered) during 2026-12-12 ~20:40, when its camera node was restarted: run 1 (old mount) PnP puts it 0.818 m above
-    the board (= sim-world 0.847 m / Michal 0.870 m, the old mount); run 2 (current mount, same 1920x1200 frames) 0.463 m with the nominal fx
-    1365 or 0.508 m with fx 1499 fitted from the single static board view. This entry is the CURRENT mount; its height is uncertain by ~+-0.05
-    m through fx (one static board view cannot fix the intrinsics).'
-  height_above_table_m:
-  - 0.463
-  - 0.508
+    - -0.9914239
+    - -0.00484912
+    - -0.01279462
+    - 0.12996706
+  source_file: configs/calibration/cam1_fixed_20261213_team.json
+  created: '2026-12-13T05:39:57'
+  errors:
+    views: 49
+    lens_rms_px: 0.309
+    chain_median_px: 5.1
+    chain_max_px: 27.3
+    validation_chain_median_px: 7.3
+    validation_chain_max_px: 10.6
+  accuracy: 'base_from_camera ~4 mm / ~1.3 deg (their validation); our check on one held-board frame: 7.1 px median chain, 0.17 px board PnP'
+  valid_from: the cam1 mount of 2026-12-13 ~05:00; all earlier cam1 entries (fit_cam1.py, 2026-12-12) are for older mounts
 checks:
   leave_one_out_hand_eye:
     px_rms: 4.922243089495893
@@ -167,7 +170,7 @@ checks:
     mm_rms: 2.326132441404824
     mm_max: 4.262925780177632
   other_calibration:
-    file: downloads/cam2_tool_final_1024x768.json
+    file: cam2_tool_final_1024x768.json
     fx_full: 853.97
     fx_ours: 854.2
     t_other_mm:

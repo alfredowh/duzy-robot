@@ -1,6 +1,6 @@
 # refs_seated_sim: SimCell references for the adaptive loop (KIT-ADR-015 am.1)
 
-Rendered by the Isaac Sim SimCell (sim commit e0b7efa, vision-servo-l40s, port 5561 / frames 8092) on 2026-12-13 ~02:25, program
+Rendered by the Isaac Sim SimCell (after the 01:54 UTC restart: anchored tcp, cam2 960x720 with the full field of view, softer lights; first version 02:25 on sim e0b7efa) on 2026-12-13 ~03:05, program
 pullplace-reference-j6short, after `GET /api/reset_plug` (SFP standing in its holder), gripper open (0.1 m), arm at rest.
 
 | File | Pose | Use |

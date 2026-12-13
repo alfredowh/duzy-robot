@@ -11,6 +11,7 @@ RUNS=_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs
 SET=$RUNS/$(date +%F)-batch-pull-$(date +%H%M)
 PROGRAM=${PROGRAM:-programs/pullplace-reference-j6short}   # J6-short: start/home J6 -2 deg (KIT-ADR-004 am.7)
 REP="$PY -u code/cell/tools/replay.py $PROGRAM --force-limit 1000000 --force-jump 0"
+$PY code/vision/board_ref.py "$PROGRAM" || { echo "STOP: board check refused $PROGRAM (KIT-ADR-012 am., team 2026-12-13): nothing was moved"; exit 3; }
 mkdir -p "$SET"; echo "batch_pull: $N rounds -> $SET"
 ok=0
 for k in $(seq 1 "$N"); do

@@ -12,6 +12,9 @@ the goal-image servo. The model never moves the arm: the laptop applies the (cla
 | `jetson/infer_server.py`, `deploy.sh`, `build_engine.sh` | Jetson | HTTP JSON server `~/team04/vision/`, port 5591 |
 | `c1_client.py` | laptop | `infer(...)` with a 500 ms timeout, None on any failure |
 | `preprocess.py`, `geometry.py` | everywhere | one crop / pose algebra for train, server and laptop |
+| `build_real_c1.py` | laptop | real approach1 cam2 stills -> C1 folders (label from tcp_pose vs taught pose), split by run |
+| `eval_c1.py` | anywhere (onnxruntime) | several ONNX models on the same frames: MAE, bias, sd, slope, next to the null row |
+| `setup_a100.sh`, `run_c1_v2_a100.sh` | Brev A100 | v2 retrain: synth / +Cosmos / +real, 3 seeds, one eval (`reports/2026-12-13-c1-v2/report.md`) |
 
 ## 1. Collect (laptop, someone at the E-stop)
 ```

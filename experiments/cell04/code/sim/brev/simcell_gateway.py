@@ -33,7 +33,7 @@ from scipy.spatial.transform import Rotation as R, Slerp
 HERE = Path(__file__).resolve().parent
 TASK = HERE.parents[2]
 sys.path.insert(0, str(TASK / "code/sim/world"))
-from world import World, fk_flange  # noqa: E402
+from world import World, fk_flange, make_T  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--bind", default="127.0.0.1")
@@ -41,6 +41,9 @@ ap.add_argument("--port", type=int, default=5561)
 ap.add_argument("--sim-udp", default="127.0.0.1:5570")
 ap.add_argument("--frames", default="http://127.0.0.1:8092")
 ap.add_argument("--rate", type=float, default=50.0, help="state updates to the sim per second during a move")
+ap.add_argument("--anchor", choices=("rigid", "nearest"), default="rigid",
+                help="reported TCP = T_fix @ FK (rigid, the sim's own physical TCP in the real base frame; default) or the old "
+                     "nearest-taught-pose correction (discontinuous between poses)")
 ap.add_argument("--time-scale", type=float, default=1.0, help=">1 runs moves faster than real time")
 args = ap.parse_args()
 
@@ -59,6 +62,41 @@ def log(*a):
 
 def tcp_of(q):
     return fk_flange(q) @ TCP
+
+
+# Anchoring (--anchor nearest, the old default; now --anchor rigid by default, see corr()): the controller's TCP differs from the nominal URDF FK by
+# 1-13 mm (factory kinematic calibration). The TCP SimCell reports = C_k @ FK(q), C_k = T_ctrl_k @ inv(FK(q_k)) of the taught key
+# pose k nearest in joint space; move_l targets are mapped back with the C_k of the start of the move (constant during a move).
+_KP = json.load(open(TASK / "programs/pullplace-reference/key_poses.json"))["items"]
+REFS = []
+for _it in _KP:
+    if _it["kind"] == "pose":
+        _q = np.array(_it["joints"], float)
+        _Tc = np.eye(4)
+        _Tc[:3, :3] = R.from_quat(_it["tcp_pose"][3:7]).as_matrix()
+        _Tc[:3, 3] = _it["tcp_pose"][:3]
+        REFS.append((_q, _Tc @ np.linalg.inv(fk_flange(_q) @ TCP)))
+
+
+def _rigid_fix():
+    """T_fix = T_base_board @ T_board_simbase: the rigid nominal-FK -> controller fit over the taught poses that also places the
+    sim arm (place_board_now.py). With it the reported TCP is exactly the TCP the sim renders, expressed in the real base frame."""
+    sb = w.data["robot"]["sim_base_in_board"]
+    return w.T("base", "board") @ make_T(sb["xyz"], sb["quat_xyzw"])
+
+
+T_FIX = _rigid_fix()
+
+
+def corr(q):
+    if args.anchor == "rigid":
+        return T_FIX
+    return min(REFS, key=lambda r: float(np.abs(r[0] - np.asarray(q)).max()))[1]
+
+
+def tcp_rep(q):
+    """The TCP as the real controller would report it (anchored to the nearest taught pose)."""
+    return corr(q) @ tcp_of(q)
 
 
 def pose7(T):
@@ -92,6 +130,66 @@ def ik(T_goal, q0, iters=400):
         q = q + J.T @ np.linalg.solve(J @ J.T + lam * np.eye(6), e)
     T = tcp_of(q)
     return q, float(np.linalg.norm(T_goal[:3, 3] - T[:3, 3])), float((R.from_matrix(T_goal[:3, :3]).inv() * R.from_matrix(T[:3, :3])).magnitude())
+
+
+# ---------------------------------------------------------------- joint current model (the cell reports current in A, effort NaN)
+# current_i = (|tau_gravity_i(q)| + |tau_contact_i|) / KT_i + I0 (magnitudes add, so a contact always RAISES the current; a
+# signed sum would let a contact that unloads gravity lower it, which a jam guard must not see). Gravity: point masses on the links (UF850 ~ link2 5 kg, link3+4
+# 3 kg, wrist + WSG 50 2.5 kg at the TCP), statics tau = J_p^T (m g). Contact: the sim's contact force on the plug (world, from
+# /api/state), mapped to base with the sim base, tau = J_tcp^T F. Not calibrated against the arm: only monotonic in load.
+KT = np.array([20.0, 20.0, 15.0, 6.0, 6.0, 4.0])  # Nm per A (illustrative)
+I0 = np.array([0.3, 0.3, 0.25, 0.15, 0.15, 0.1])  # A at rest without load
+G = np.array([0.0, 0.0, -9.81])
+from world import fk_points  # noqa: E402
+
+_sb = w.data["robot"]["sim_base_in_board"]
+R_WORLD_BASE = R.from_quat(_sb["quat_xyzw"]).as_matrix()  # sim base orientation in the board (= sim world) frame
+
+
+def _mass_points(q):
+    P = fk_points(q)  # base, J1..J6 origins
+    tcp = tcp_of(q)[:3, 3]
+    return [((P[2] + P[3]) / 2, 5.0), ((P[3] + P[5]) / 2, 3.0), (tcp, 2.5)]
+
+
+def current_of(q, f_world=None):
+    q = np.asarray(q, float)
+    tau = np.zeros(6)
+    tau_c = np.zeros(6)
+    base = _mass_points(q)
+    for j in range(6):
+        dq = np.zeros(6)
+        dq[j] = 1e-5
+        moved = _mass_points(q + dq)
+        for (p0, m), (p1, _) in zip(base, moved):
+            tau[j] += -(m * G) @ ((p1 - p0) / 1e-5)  # torque the motor holds against gravity
+    if f_world is not None and np.any(f_world):
+        f_base = R_WORLD_BASE.T @ np.asarray(f_world, float)
+        t0 = tcp_of(q)[:3, 3]
+        for j in range(6):
+            dq = np.zeros(6)
+            dq[j] = 1e-5
+            tau_c[j] = -f_base @ ((tcp_of(q + dq)[:3, 3] - t0) / 1e-5)  # the motor pushes against the contact
+    return (np.abs(tau) + np.abs(tau_c)) / KT + I0
+
+
+# The contact force comes from sim_server's /api/state. That call takes ~0.3 s idle and more while the sim renders, so a
+# synchronous fetch inside state() timed out (0.5 s) during the insert and silently dropped the contact term (run
+# insert-sim-0427-nicshift). A background poller keeps the newest value; state() uses it and logs when it is stale.
+CONTACT_CACHE = {"force_n": None, "depth_mm": 0.0, "t": 0.0}
+
+
+def _poll_contact():
+    while True:
+        try:
+            c = json.loads(urllib.request.urlopen(args.frames + "/api/state", timeout=3).read()).get("contact", {})
+            CONTACT_CACHE.update(force_n=c.get("force_n"), depth_mm=c.get("depth_mm", 0.0), t=time.time())
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(0.05)
+
+
+threading.Thread(target=_poll_contact, name="contact poller", daemon=True).start()
 
 
 class Refused(Exception):
@@ -160,7 +258,7 @@ class SimCell:
         self.need_ready("move_j")
         q1 = np.array(joints[:6], float)
         self.guard_joints(q1, "move_j")
-        self.guard_pose(tcp_of(q1), "move_j")
+        self.guard_pose(tcp_rep(q1), "move_j")
         v = speed or DEFAULT_J_SPEED
         if v > GUARD["max_joint_speed"]:
             raise Refused(f"move_j: speed {v} rad/s above the cell cap 1.0")
@@ -171,8 +269,10 @@ class SimCell:
 
     def move_l(self, pose, speed=0.0, acceleration=0.0):
         self.need_ready("move_l")
-        T1 = T7(pose)
-        self.guard_pose(T1, "move_l")
+        T1r = T7(pose)
+        self.guard_pose(T1r, "move_l")
+        C = corr(self.q)
+        T1 = np.linalg.inv(C) @ T1r  # the same target in the nominal FK the sim arm follows
         T0 = tcp_of(self.q)
         dist = float(np.linalg.norm(T1[:3, 3] - T0[:3, 3]))
         if dist > GUARD["max_l_jump"]:
@@ -200,9 +300,16 @@ class SimCell:
         return r if r != "done" else self.move_l(pose, speed)  # arc approximated by two lines (logged)
 
     def state(self):
-        T = tcp_of(self.q)
+        T = tcp_rep(self.q)
+        f, age = CONTACT_CACHE["force_n"], time.time() - CONTACT_CACHE["t"]
+        if age > 1.0:
+            log(f"contact cache stale ({age:.1f} s): current without the contact term")
+            f = None
+        cur = current_of(self.q, f)
+        cur_contact = cur - current_of(self.q, None)
         return {"mode": self.mode, "position": [float(v) for v in self.q], "velocity": [0.0] * 6, "tcp_pose": pose7(T),
-                "moving": bool(self.moving), "effort": [math.nan] * 6, "controller_time": time.time(), "backend": "sim"}
+                "moving": bool(self.moving), "effort": [math.nan] * 6, "current": [round(float(v), 3) for v in cur],
+                "contact_force_n_sim": f, "current_contact_part_sim": [round(float(v), 3) for v in cur_contact], "controller_time": time.time(), "backend": "sim"}
 
     def gripper_move(self, width, force):
         """Close/open at 0.1 m/s. The sim decides whether a plug is between the jaws (TCP within 25 mm of a plug's grip
@@ -227,7 +334,7 @@ class SimCell:
         if stop_at is not None:
             self.width = stop_at
             self.push()
-        self.grip_detected = bool(stop_at is not None or (self._carry() and target < plug_w + 0.002))
+        self.grip_detected = bool(stop_at is not None)
         return {"width": self.width, "holding": self.grip_detected, "reached_goal": stop_at is None}
 
     def _carry(self):
@@ -237,13 +344,15 @@ class SimCell:
             return None
 
     def gripper_state(self):
+        carried = self._carry() is not None
+        self.grip_detected = bool(carried and self.width <= 0.0119 + 0.002)
         return {"width": self.width, "grip_detected": self.grip_detected, "busy": False, "force": 0.0}
 
     def image(self, camera):
         if camera not in ("cam1", "cam2"):
             raise Refused(f"image: {camera!r} isn't a camera of this cell (cam1, cam2)")
         jpg = urllib.request.urlopen(f"{args.frames}/{camera}.jpg", timeout=5).read()
-        size = (960, 600) if camera == "cam1" else (1024, 768)
+        size = (960, 600) if camera == "cam1" else (960, 720)  # the Jetson stream's sizes
         return {"camera": camera, "width": size[0], "height": size[1], "stamp": time.time(), "source": "isaac-sim"}, jpg
 
 
@@ -253,6 +362,10 @@ cell = SimCell()
 def handle(command, a):
     if command == "capabilities":
         return {"backend": "sim", "robot": "uf850", "cameras": ["cam1", "cam2"], "gripper": "wsg50", "guard": "KIT-ADR-012",
+                "joint_names": ["J1", "J2", "J3", "J4", "J5", "J6"],
+                "joint_min": [float(v) for v in LIM[:, 0]], "joint_max": [float(v) for v in LIM[:, 1]],
+                "joint_velocity_max": [GUARD["max_joint_speed"]] * 6, "tool_velocity_max": GUARD["max_tool_speed"],
+                "measured": ["position", "tcp_pose", "mode", "moving", "current"], "state_rate_hz": args.rate,
                 "commands": sorted(COMMANDS)}
     if command == "state":
         return cell.state()
@@ -285,8 +398,12 @@ def handle(command, a):
         return "closed"
     if command == "gripper_stop":
         return "stopped"
-    if command == "reset_scene":  # sim only: both plugs back into their holders (the SFP at the real holder = grasp1)
-        return json.loads(urllib.request.urlopen(args.frames + "/api/reset_plug", timeout=5).read())
+    if command == "reset_scene":  # sim only: open the jaws, then both plugs back into their holders (the SFP at the real holder)
+        cell.gripper_move(0.11, 20.0)
+        r = json.loads(urllib.request.urlopen(args.frames + "/api/reset_plug", timeout=5).read())
+        time.sleep(0.5)
+        cell.grip_detected = False
+        return r
     if command == "freedrive":
         return "freedrive is not simulated"
     if command in ("record_start", "record_stop"):

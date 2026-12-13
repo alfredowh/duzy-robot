@@ -363,7 +363,7 @@ class Runner:
             sdir = rdir / f"program-{label}-offset"
             sdir.mkdir(exist_ok=True)
             (sdir / "key_poses.json").write_text(json.dumps(kp2, indent=1))
-            for f in ("trajectory.json",):
+            for f in ("trajectory.json", "board_ref.json"):  # board_ref.json: the copy keeps the program's board (replay.py checks it)
                 if (pdir / f).is_file() and not (sdir / f).exists():
                     shutil.copy(pdir / f, sdir / f)
             source = sdir
@@ -486,6 +486,12 @@ def main(argv=None, ask=input, runner=run_replay):
         if outside:
             print(f"GUARD REJECT: taught pose(s) outside the workspace box, nothing was moved: {[(p, n, [round(v * 1000) for v in xyz]) for p, n, xyz in outside]}")
             return 4
+        import board_ref  # KIT-ADR-012 am. (team, 2026-12-13): every program's board must be the world's, before any motion
+        for p in programs:
+            ok_board, board_info = board_ref.check_program_board(p)
+            if not ok_board:
+                print(f"REFUSED before any motion: {board_info['reason']}")
+                return 4
     seed = a.seed if a.seed is not None else random.SystemRandom().randrange(1 << 30)
     rng = random.Random(seed)
     cell = None

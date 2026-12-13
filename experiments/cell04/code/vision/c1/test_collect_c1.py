@@ -181,9 +181,14 @@ class Main(unittest.TestCase):
         self.lock = self.tmp / "motion.lock"
         self._lp = cc.lock_path
         cc.lock_path = lambda: self.lock
+        import board_ref  # the default program is taught for the OLD board: the board gate (tested in code/vision/test_board_ref.py) is opened here
+        self._cb = board_ref.check_program_board
+        board_ref.check_program_board = lambda p, world=None: (True, {"reason": "test", "d_mm": 0.0, "dyaw_deg": 0.0})
 
     def tearDown(self):
         cc.lock_path = self._lp
+        import board_ref
+        board_ref.check_program_board = self._cb
 
     def test_dry_run_calls_nothing(self):
         def boom(a):

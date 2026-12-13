@@ -31,7 +31,14 @@ python3 code/vision/supervisor/finetune/eval.py --data local-only/datasets/k0-ho
 ```
 (build_dataset.py and eval.py need cv2 + numpy: `~/venvs/cell/bin/python` on PC1.)
 
-## Serving the tuned model on the L40S (for the main session; not done by this task)
+## Serving the tuned model on the L40S
+
+Done 2026-12-13 01:50 UTC: `cosmos-reason-vllm` on the L40S runs with the LoRA flags below; `/v1/models` lists `nvidia/Cosmos-Reason1-7B`
+and `k0-holder-v1`. `cosmos_check.HOLDER_MODEL` reads `COSMOS_HOLDER_MODEL` (default: the base model). K0 asks the adapter only when the
+runtime sets `COSMOS_HOLDER_MODEL=k0-holder-v1`; KIT-ADR-008 amendment 7 stays in force until the owner decides. L40S measurement:
+`reports/2026-12-13-k0-lora-l40s/report.md`. Eval-only labels of the frames after the freeze: `labels_real_eval_ext.csv` (never merge them
+into `labels_real.csv`: build_dataset.py would train on them).
+
 
 The adapter is on the L40S at `~/k0-lora/v1-synth/adapter` (also on PC1 in `local-only/models/k0-lora-v1-synth/adapter`). The live
 container `cosmos-reason-vllm` runs without LoRA support, so it has to be restarted once with the LoRA flags (same image, port, mounts

@@ -1,0 +1,37 @@
+# K0 holder state of NEW real cam1 frames (after the labels_real.csv freeze), EVALUATION ONLY - never add these rows to labels_real.csv
+# (build_dataset.py would turn every row whose run is not in HOLDOUT_RUNS into training data).
+# Labelled 2026-12-13 by LOOKING at the right-holder crop (cc.crop_jpeg, zoomed on the right holder), same policy as labels_real.csv:
+# FULL = plug seated upright in the right holder (gripper may be in view); EMPTY = no plug in the holder; DROP = neither / not visible.
+# New flag "above": the plug is held upright by the gripper a few mm ABOVE the empty holder (just pulled out, or aligned for the put-back).
+# Under the strict labels_real.csv policy the put-back variant of this picture is DROP; here all such frames are EMPTY/above and the result
+# is reported with and without them.
+# Runs: adaptive-0051 (grasp + Jacobian probe at approach1), adaptive-0056 (pull-out Jacobian probe + put-back), adaptive-0104 (grasp + put-back).
+# adaptive-sim-* runs are simulation and are excluded.
+source,run,file,label,flag,note
+run,2026-12-13-adaptive-0051,r1_0_hover.jpg,FULL,,
+run,2026-12-13-adaptive-0051,r1_1_approach1_i0.jpg,FULL,gripper,
+run,2026-12-13-adaptive-0051,r1_1_approach1_i1.jpg,FULL,gripper,
+run,2026-12-13-adaptive-0051,r1_1_approach1_jacref.jpg,FULL,gripper hand,a hand is in the crop (lower left), not over the right holder
+run,2026-12-13-adaptive-0051,r1_2_lift_up.jpg,EMPTY,,open holder top; cable crosses it
+run,2026-12-13-adaptive-0051,r1_jac_approach1_mx.jpg,FULL,gripper,
+run,2026-12-13-adaptive-0051,r1_jac_approach1_my.jpg,FULL,gripper,
+run,2026-12-13-adaptive-0051,r1_jac_approach1_px.jpg,FULL,gripper,
+run,2026-12-13-adaptive-0051,r1_jac_approach1_py.jpg,FULL,gripper,
+run,2026-12-13-adaptive-0056,r1_jac_pull_out_mx.jpg,EMPTY,above,plug held above the holder after the pull-out
+run,2026-12-13-adaptive-0056,r1_jac_pull_out_my.jpg,EMPTY,above,
+run,2026-12-13-adaptive-0056,r1_jac_pull_out_px.jpg,EMPTY,above,
+run,2026-12-13-adaptive-0056,r1_jac_pull_out_py.jpg,EMPTY,above,
+run,2026-12-13-adaptive-0056,r1_pb_align_i0.jpg,EMPTY,above,put-back alignment
+run,2026-12-13-adaptive-0056,r1_pb_jacref.jpg,EMPTY,above,put-back alignment
+run,2026-12-13-adaptive-0056,r1_pb_release_0.jpg,EMPTY,lying,plug released next to the holder, lying tilted (put-back missed)
+run,2026-12-13-adaptive-0056,r1_pb_seat_t1.jpg,DROP,,gripper pressing the tilted plug into the holder
+run,2026-12-13-adaptive-0104,r1_0_hover.jpg,FULL,,
+run,2026-12-13-adaptive-0104,r1_1_approach1_i0.jpg,FULL,gripper,a hand at the bottom left of the crop
+run,2026-12-13-adaptive-0104,r1_2_lift_up.jpg,EMPTY,,
+run,2026-12-13-adaptive-0104,r1_3_put_back.jpg,FULL,cable,plug seated after the put-back; its cable is draped across the holder
+run,2026-12-13-adaptive-0104,r1_pb_align_i0.jpg,DROP,,a hand covers the holder (motion blur)
+run,2026-12-13-adaptive-0104,r1_pb_align_i1.jpg,EMPTY,above,put-back alignment
+run,2026-12-13-adaptive-0104,r1_pb_align_i2.jpg,EMPTY,above,
+run,2026-12-13-adaptive-0104,r1_pb_align_i3.jpg,EMPTY,above,
+run,2026-12-13-adaptive-0104,r1_pb_align_i4.jpg,EMPTY,above,
+run,2026-12-13-adaptive-0104,r1_pb_seat_t1.jpg,DROP,,gripper pressing the tilted plug into the holder

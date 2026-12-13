@@ -51,6 +51,9 @@ import teach_record as tr
 from joint_jog_log import DEFAULT_RUNS_MD, REPO, clean, deg, git_sha, write_json
 from run_record import iso_ms
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "vision"))  # code/vision, appended (no shadowing)
+import board_ref  # noqa: E402  (KIT-ADR-012 am.: the board-reference gate before any motion)
+
 # ----- constants
 DEFAULT_SPEED, MAX_SPEED = 0.2, 0.5  # rad/s (the cell's servo cap is 0.5, its move cap 1.0)
 SLOW_SPEED = 0.1  # rad/s: first move when the arm is far from the recorded start
@@ -236,6 +239,8 @@ def split_move_l(st, part_m=MOVE_L_PART_M):
         f1 = st["f1"] if k == n or f0 is None else st["f0"] + f * (st["f1"] - st["f0"])
         part = _move_step("move_l", st["name"] if k == n else f"{st['name']} (part {k}/{n})", {"joints": q, "tcp_pose": pose}, prev_j, prev_p,
                           st["speed"], f0 if k > 1 else st["f0"], f1)
+        if k < n:
+            part["part"] = True  # inner part: its joints are interpolated, only the TCP error is meaningful (run_move, summary kind move_l_part)
         out.append(part)
         prev_j, prev_p = q, pose
     return out
@@ -512,12 +517,14 @@ class Executor:
             raise Anomaly(f"{st['name']}: {st['kind']} failed: {box['error']}")
         dur = time.monotonic() - t_start
         final, _ = self.poll(st["name"])
-        if st["kind"] == "move_l" and len(final.get("tcp_pose") or []) >= 3 and len(st["pose"]) >= 3:
+        if st.get("part") and len(final.get("tcp_pose") or []) >= 3:
+            err = {"tcp_mm": tcp_dist(final["tcp_pose"], st["pose"]) * 1000}  # interpolated joints: no joint error (split_move_l)
+        elif st["kind"] == "move_l" and len(final.get("tcp_pose") or []) >= 3 and len(st["pose"]) >= 3:
             err = {"tcp_mm": tcp_dist(final["tcp_pose"], st["pose"]) * 1000, "max_joint_deg": max_diff_deg(final["position"], st["joints"])}
         else:
             err = {"max_joint_deg": max_diff_deg(final["position"], st["joints"])}
         self.log(f"  {box.get('reply')} in {dur:.2f} s, final error {err}, max force {fmax:.1f} N")
-        self.step_summaries.append({"step": st["name"], "kind": st["kind"], "duration_s": dur, "max_force_n": fmax, "final_error": err, "status": "ok"})
+        self.step_summaries.append({"step": st["name"], "kind": "move_l_part" if st.get("part") else st["kind"], "duration_s": dur, "max_force_n": fmax, "final_error": err, "status": "ok"})
 
     def run_servo(self, st):
         s0 = self._fail_on_not_ready("servo")
@@ -607,6 +614,23 @@ class Executor:
 
 
 # ----- the run
+def board_gate(source, items, steps):
+    """KIT-ADR-012 am. (team, 2026-12-13): None when the program's board matches the world board (board_ref.py) or every move of the plan
+    goes to a robot-relative key pose (start, home); otherwise the refusal text. Fail closed."""
+    pose_names = {i.get("name") for i in items if i.get("kind") == "pose"}
+    moves = [s for s in steps if s.get("kind") != "gripper"]
+    if moves and all(s.get("kind") == "move_j" and s.get("name") in pose_names for s in moves) and \
+            board_ref.robot_relative_only([s["name"] for s in moves]):
+        return None
+    ok, info = board_ref.check_program_board(source)
+    if not ok:
+        return info["reason"]
+    if not board_ref.trajectory_for_replay(source) and not (moves and all(s.get("kind") == "move_j" and s.get("name") in pose_names for s in moves)):
+        return (f"program {source}: board_ref.json marks trajectory.json NOT for replay (spans that the retarget could not solve continuously); "
+                f"only move_j to key poses is allowed (rounds.py / the adaptive carry use the key poses and side_approach.json)")
+    return None
+
+
 def plan_for(args, items, samples, caps, current):
     if args.servo:
         if args.from_pose or getattr(args, "to_pose", None):
@@ -693,6 +717,12 @@ def run(cell, args, run_dir, runs_md, ask=input, log=print):
     problems = check_limits(steps, caps) if caps is not None else []
     for line in describe(steps, notes, args, caps):
         log(line)
+    board_bad = board_gate(args.source, items, steps)
+    if board_bad:
+        if not args.dry_run:
+            log(f"REFUSED before any motion: {board_bad}")
+            return 4
+        log(f"WARNING (dry run; a live replay is refused): {board_bad}")
     if problems:
         log("REFUSED, the plan leaves the joint limits (nothing was moved):")
         for p in problems:

@@ -1,6 +1,7 @@
 """Offset estimators for the adaptive round: the pull-out benchmark adapters (code/vision/bench/pullout/adapters/) behind one interface.
 
     est = load("goal_image")           # or "c1" / "c2" (c2_yolox); unknown or not yet present -> EstimatorUnavailable (refused before motion)
+    net = load_fusion(cfg)             # --fusion: Kosma's + Michal's networks, estimate(cam2_bgr, cam1_bgr, tcp_pose) (fusion_estimator.py)
     a = est.estimate(cam2_bgr)         # {"dx_mm","dy_mm","dz_mm","dyaw_deg","conf","info"} or None (no answer)
     r = residual(a, desired, est.ref)  # tool-frame move from where the image was taken to the pose the round wants
 
@@ -71,7 +72,7 @@ class Estimator:
         src = getattr(self.method, "source", None)
         return src is None or not str(src).startswith("NOMINAL")
 
-    def estimate(self, cam2_bgr, cam1_bgr=None):
+    def estimate(self, cam2_bgr, cam1_bgr=None, tcp_pose=None):   # tcp_pose: for the 6-DoF networks (load_fusion); ignored here
         view = types.SimpleNamespace(id="live", pose="approach1", source="adaptive", state_hint=None, cam2=cam2_bgr, cam1=cam1_bgr,
                                      goal_cam2=self.goal, goal_cam1=None, intrinsics=None)
         try:
@@ -119,6 +120,14 @@ def load(name="goal_image", ref=None, goal=None, program=PROGRAM, options=None, 
     m = cls()
     m.setup(ctx)
     return Estimator(name, m, goal_bgr, goal_path, ref or side_ref or DEFAULT_REF.get(adapter, "taught"), notes)
+
+
+def load_fusion(cfg=None):
+    """the team's insertion networks (Kosma's fused cam1 + cam2 net, Michal's wrist net) behind the same estimate() call, with
+    estimate(cam2_bgr, cam1_bgr, tcp_pose): see fusion_estimator.py (KIT-ADR-008 am.21 add.1). ref "success": residual = answer. Missing
+    weights do not raise: that network answers with its error and insert_stage's agreement gate falls back to our estimate."""
+    import fusion_estimator
+    return fusion_estimator.load(cfg)
 
 
 def residual(answer, desired, ref):

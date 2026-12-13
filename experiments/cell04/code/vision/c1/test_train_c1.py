@@ -116,5 +116,27 @@ class Smoke(unittest.TestCase):
             self.assertEqual(int(col.argmax()), 3)
 
 
+
+class Auto(unittest.TestCase):
+    """--format auto: synthetic bench folder + collect_c1 (real) folder pooled, real rows oversampled (no torch needed)"""
+
+    @unittest.skipUnless(HAVE, "needs cv2")
+    def test_mixed_and_oversample(self):
+        import train_c1 as t
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        real = make_dataset(tmp, n=5)
+        b = tmp / "bench"
+        (b / "cam2").mkdir(parents=True)
+        with open(b / "bench_labels.jsonl", "w") as fh:
+            for i in range(3):
+                fh.write(json.dumps({"id": f"b-{i}", "frame": i, "dx_mm": 1.0, "dy_mm": 0.0, "dz_mm": 0.0, "dyaw_deg": 0.0, "state": "FULL",
+                                     "cam2": f"cam2/{i:06d}.jpg"}) + "\n")
+        rows = t.load_auto_rows([b, real], oversample_c1=4)
+        self.assertEqual(sum(r["_src"] == "bench" for r in rows), 3)
+        self.assertEqual(sum(r["_src"] == "c1" for r in rows), 20)
+        self.assertTrue(all(r["stage"] == "grasp" for r in rows))
+        self.assertEqual(len(t.load_auto_rows([real])), 5)
+
+
 if __name__ == "__main__":
     unittest.main()

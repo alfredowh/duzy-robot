@@ -143,11 +143,12 @@ def _seated(monkeypatch):
 def make_round(tmp_path, true, prior=None, **kw):
     cell = FakeCell(TAUGHT, fk(), start=C.HOVER, **{k: v for k, v in kw.items() if k in ("close_width", "close_detect")})
     est = FakeEstimator(cell, true, none_first=kw.get("none_first", 0))
-    cfg = {"dry_run": False, "set": tmp_path / "set", "ops_path": tmp_path / "ops.jsonl", "aligner": kw.get("aligner")}
+    cfg = {"dry_run": False, "set": tmp_path / "set", "ops_path": tmp_path / "ops.jsonl", "aligner": kw.get("aligner"),
+           "jacobian_root": tmp_path / "jacobians", "holder_local": False}   # the scene-loop tests; holder-local has its own tests
     (tmp_path / "set").mkdir(exist_ok=True)
     r = R.Round(cell, FakeFrames(cell), est, NoVLM(), None, prior or Prior.load(tmp_path / "prior.json"), cfg, log=lambda *a: None,
                 fk=fk(), taught=TAUGHT, sleep=lambda s: None)
-    r.clear = lambda seg: None
+    r.clear = lambda seg, pose=None: None
     return r, cell, est
 
 
@@ -158,11 +159,12 @@ def test_full_round_converges_and_logs(tmp_path):
     assert rec["outcome"] == "success", rec["reason"]
     assert 1 <= len(rec["corrections"]) <= 3
     assert R.tnorm(rec["looks"][-1]["residual"]) <= R.CONVERGE_MM
-    for k in ("dx_mm", "dy_mm", "dyaw_deg"):
+    assert rec["yaw_correction"]["on"] is False   # no measured 3x3 for the fake estimator: translation only
+    for k in ("dx_mm", "dy_mm"):
         assert rec["total"][k] == pytest.approx(true[k], abs=0.3)
     checks = [o for o in rec["ops"] if not o["op"].startswith("still_") and o["op"] != "putback_jam"]   # diagnostics are logged apart
     assert [o["op"] for o in checks] == ["before_round", "after_approach", "after_grasp", "after_grasp_pull", "putback_align",
-                                         "putback_seat", "putback_release", "after_put_back"]
+                                         "putback_contact", "putback_seat", "putback_release", "after_put_back"]
     assert all(o["decision"] == "proceed" for o in checks)
     assert rec["c1_samples"] and rec["c1_samples"][0]["label"]["dx_mm"] == pytest.approx(true["dx_mm"], abs=0.3)
     assert all(e[0] != "stop" for e in cell.events)
@@ -337,7 +339,7 @@ def test_dry_run_writes_nothing_and_prints_plans(tmp_path, capsys, monkeypatch):
                                                     "Jinv": [[1 / 3, 0.0], [0.0, 1 / 3]], "cond": 1.0}))
     monkeypatch.setenv("VISION_LOCAL_ONLY", str(lo))
     monkeypatch.delenv("VISION_BACKEND", raising=False)
-    rc = R.main(["1", "--dry-run", "--no-vlm", "--no-op-check", "--set", str(tmp_path / "set")])
+    rc = R.main(["1", "--dry-run", "--no-vlm", "--no-op-check", "--align", "--set", str(tmp_path / "set")])
     out = capsys.readouterr().out
     assert rc == 0, out
     assert "plan approach1 + prior" in out and "guard OK" in out and "FK pred err" in out
@@ -349,7 +351,7 @@ def test_dry_run_writes_nothing_and_prints_plans(tmp_path, capsys, monkeypatch):
 def test_check_abort_sends_no_stop(tmp_path):
     r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
     states = iter([{"state": "FULL"}, {"state": "EMPTY"}])  # start OK, after_put_back aborts at the hover
-    r.numeric_holder = lambda f: next(states)
+    r.numeric_holder = lambda f, regrab_tag=None: next(states)
     rec = r.run(1)
     assert rec["outcome"] == "hard_fail" and "after_put_back" in rec["reason"]
     assert ("stop",) not in cell.events and cell.mode == "ready"
@@ -711,26 +713,139 @@ def _texture(seed=1):
 JAC_A1 = {"J": [[0.967, -0.009], [0.028, 1.611]], "Jinv": [[1.0334, 0.0059], [-0.0177, 0.6205]], "pixel_frame": [960, 720]}
 
 
-def test_held_plug_shift_subpixel_and_mm():
+def test_held_plug_lateral_and_axial_slip_in_plug_scale():
+    """KIT-ADR-008 am.15: lateral (template of the plug core, NCC >= 0.85) and axial slip (1-D profile) in the plug's own mm scale (cam2
+    calibration at the TCP), not the scene Jacobian"""
     import align
+    lat, ax, _ = align.plug_scales()
     ref = _texture()
-    cur = np.roll(ref, 4, axis=1)                             # the plug image moved 4 px to the right (1024x768)
-    r = align.held_plug_shift(cur, ref, JAC_A1)
-    assert r["dx_px"] == pytest.approx(4.0, abs=0.2) and abs(r["dy_px"]) < 0.2
-    want = -np.asarray(JAC_A1["Jinv"]) @ np.array([4.0 * 960 / 1024, 0.0])
-    assert r["dx_mm"] == pytest.approx(want[0], abs=0.25) and r["dy_mm"] == pytest.approx(want[1], abs=0.25)
-    assert "mm_note" in align.held_plug_shift(cur, ref, None) and "dx_mm" not in align.held_plug_shift(cur, ref, None)
+    r = align.held_plug_shift(np.roll(ref, 4, axis=1), ref, JAC_A1)          # 4 px right = tool -x
+    assert r["lateral"]["status"] == "measured" and r["dx_px"] == pytest.approx(4.0, abs=0.2)
+    assert r["dx_mm"] == pytest.approx(-4.0 / lat, abs=0.1) and abs(r["slip_mm"]) < 0.2 and r["entered"] is True
+    r = align.held_plug_shift(np.roll(ref, 6, axis=0), ref)                  # 6 px down = the plug slid toward the flange
+    assert r["axial"]["status"] == "measured" and r["slip_mm"] == pytest.approx(6.0 / ax, abs=0.15) and r["entered"] is (6.0 / ax <= 1.5)
+    r = align.held_plug_shift(np.roll(ref, 30, axis=0), ref)                 # a large slip is a measurement, not "implausible"
+    assert r["slip_mm"] == pytest.approx(30.0 / ax, abs=0.3) and r["entered"] is False
+    r = align.held_plug_shift(np.roll(ref, 20, axis=1), ref)                 # 20 px across the clamped fingers: implausible
+    assert r["lateral"]["status"] == "implausible" and "dx_mm" not in r
+    r = align.held_plug_shift(_texture(9), ref)                              # another view: unmeasured, never a number
+    assert r["lateral"]["status"] == "unmeasured" and r["axial"]["status"] == "unmeasured" and r["slip_mm"] is None
+    assert r["entered"] is None and r["axial"]["measurable"] is True
+    flat = np.full_like(ref, 128)
+    r = align.held_plug_shift(flat, flat)
+    assert r["entered"] is None and r["axial"]["measurable"] is False
+
+
+RUN0303 = C.TASK / "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0303/cam2"
+
+
+@pytest.mark.skipif(not (RUN0303 / "r1_S3_seat_closed_t1.jpg").is_file(), reason="run 0303 frames not in this checkout")
+def test_held_plug_on_the_real_0303_frames():
+    """S1 -> S2 pull_out: the plug did not move in the fingers (slip about 0, measured); S1 -> S3 at the seat (same pose as S1): the view
+    does not match S1 at any shift -> unmeasured but measurable (the not-entered evidence of run 0303)"""
+    import align
+    import cv2
+    s1 = cv2.imread(str(RUN0303 / "r1_S1_approach1_closed.jpg"))
+    r2 = align.held_plug_shift(cv2.imread(str(RUN0303 / "r1_S2_pull_out.jpg")), s1)
+    assert r2["axial"]["status"] == "measured" and abs(r2["slip_mm"]) < 0.5 and r2["entered"] is True
+    r3 = align.held_plug_shift(cv2.imread(str(RUN0303 / "r1_S3_seat_closed_t1.jpg")), s1)
+    assert r3["slip_mm"] is None and r3["axial"]["measurable"] and r3["axial"]["ncc"] < align.HELD_NCC_MIN
 
 
 def test_s1_is_the_held_plug_reference_at_the_seat(tmp_path):
     ref = _texture(3)
     r, cell, _ = make_pb_round(tmp_path)
-    r.frames.cam2 = {"r1_S1_": ref, "r1_S3_": np.roll(ref, 3, axis=1)}
-    r.cfg["jac_approach1"] = JAC_A1
+    r.frames.cam2 = {"r1_S1_": ref, "r1_S2_": ref, "r1_S3_": np.roll(ref, 2, axis=1)}
     rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
     hp = rec["putback"]["seat"][0]["held_plug_vs_S1"]
-    assert hp["measured"] and hp["ref"] == "S1" and hp["dx_px"] == pytest.approx(3.0, abs=0.2) and "dx_mm" in hp
+    assert hp["measured"] and hp["ref"] == "S1" and hp["dx_px"] == pytest.approx(2.0, abs=0.2) and "dx_mm" in hp and hp["entered"] is True
     assert rec["held_plug"]["S2_lift_up"]["measured"]           # S2 compared against the same S1 frame
+
+
+@pytest.mark.parametrize("result", [None, {}, {"lateral": None}, {"axial": {"status": "measured"}}, {"lateral": {"status": "measured"}},
+                                    {"dx_px": 1.0}, "garbage", RuntimeError("boom")])
+def test_held_shift_never_raises_on_missing_or_partial_results(tmp_path, monkeypatch, result):
+    """live crash adaptive15 (KeyError 'dy_mm' in held_shift after S2, the arm left holding the plug): any missing or partial result is
+    'unmeasured' and the report lines print"""
+    import align
+    r, cell, _ = make_pb_round(tmp_path)
+    r.new_rec(1)
+    r.s1_cam2 = np.zeros((4, 4, 3), np.uint8)
+
+    def fake(cur, ref, jac=None):
+        if isinstance(result, Exception):
+            raise result
+        return result
+    monkeypatch.setattr(align, "held_plug_shift", fake)
+    for tag, f in (("S2 pull_out", {"cam2_bgr": np.zeros((4, 4, 3), np.uint8)}), ("S2 lift_up", {}), ("S3", {"cam2_bgr": None}),
+                   ("S3", None)):
+        h = r.held_shift(f, tag)
+        assert isinstance(h, dict) and "measured" in h
+        assert isinstance(R.held_text(h), str)
+        ent, why = r.entered(h)
+        assert ent in (True, False, None) and isinstance(why, str)
+    r.s1_cam2 = None
+    assert r.held_shift({"cam2_bgr": np.zeros((4, 4, 3), np.uint8)}, "S2")["measured"] is False
+    rec = {"held_plug": {"S2_pull_out": {"measured": True}, "S2_lift_up": {"measured": True, "lateral": {"status": "measured"}}},
+           "putback": {"seat": [{"attempt": 1, "held_plug_vs_S1": {"measured": True, "axial": {}}}]}}
+    for hp in list(rec["held_plug"].values()) + [rec["putback"]["seat"][0]["held_plug_vs_S1"]]:
+        assert isinstance(R.held_text(hp), str)
+
+
+def _seat_round(tmp_path, s3_frames, **cfg):
+    """put-back round whose S3 cam2 frames come from s3_frames (one per seat attempt), S1 = a texture"""
+    ref = _texture(5)
+    r, cell, _ = make_pb_round(tmp_path)
+    seq = iter(s3_frames(ref))
+
+    class SeatFrames(StillFrames):
+        def grab(self, tag):
+            f = super().grab(tag)
+            if tag.startswith("r1_S1_"):
+                f["cam2_bgr"] = ref
+            elif tag.startswith("r1_S3_"):
+                f["cam2_bgr"] = next(seq)
+            return f
+    r.frames = SeatFrames(cell)
+    r.cfg.update(cfg)
+    return r, cell
+
+
+def test_seat_slip_over_1_5_mm_backs_out_and_pushes_again_without_release(tmp_path):
+    """run 0303: the plug slid up in the fingers at the seat; > 1.5 mm = not entered: back out 5 mm, above, push again; no release before"""
+    r, cell = _seat_round(tmp_path, lambda ref: [np.roll(ref, 8, axis=0), ref])
+    rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
+    seats = rec["putback"]["seat"]
+    assert [s_["entered"] for s_ in seats] == [False, True] and seats[0]["held_plug_vs_S1"]["slip_mm"] > 1.5
+    labels = [m["label"] for m in rec["moves"]]
+    i_bo = next(i for i, lb in enumerate(labels) if lb.startswith("put back: back out 5 mm"))
+    assert labels[i_bo + 1].startswith("put back: lift back above the holder") and "(try 2)" in labels[i_bo + 2]
+    bo = next(p for p in rec["plans"] if p["label"].startswith("put back: back out"))
+    seat_tcp = np.array(rec["putback"]["seat_target_tcp"][:3])
+    assert np.linalg.norm(np.array(bo["target_tcp"][:3]) - seat_tcp) * 1000 == pytest.approx(5.0, abs=0.05)
+    opens = [i for i, e in enumerate(cell.events) if e[0] == "gripper_move" and e[1] >= 0.05]
+    assert len(opens) == 2   # the open before the grasp and the release after the second (entered) push only
+    assert [o["decision"] for o in rec["ops"] if o["op"] == "putback_seat"] == ["retry", "proceed"]
+
+
+def test_seat_slip_twice_is_a_hard_fail_holding(tmp_path):
+    r, cell = _seat_round(tmp_path, lambda ref: [np.roll(ref, 8, axis=0)] * 2)
+    rec = r.run(1)
+    assert rec["outcome"] == "hard_fail" and "seat check failed" in rec["reason"]
+    assert cell.width < 0.05   # never opened on a plug that did not enter
+
+
+def test_seat_view_changed_is_not_entered_by_default_and_proceed_on_request(tmp_path):
+    r, cell = _seat_round(tmp_path, lambda ref: [_texture(11), ref])
+    rec = r.run(1)
+    assert rec["outcome"] == "success" and [s_["entered"] for s_ in rec["putback"]["seat"]] == [False, True]
+    assert "view changed" in rec["putback"]["seat"][0]["entered_why"]
+    (tmp_path / "p").mkdir()
+    r, cell = _seat_round(tmp_path / "p", lambda ref: [_texture(11)], seat_slip_unmeasured="proceed")
+    rec = r.run(1)
+    assert rec["outcome"] == "success" and len(rec["putback"]["seat"]) == 1 and rec["putback"]["seat"][0]["entered"] is None
 
 
 class CurrentCell(FakeCell):
@@ -871,3 +986,586 @@ def test_seat_jam_indication_from_cell_api_effort_and_wrench(tmp_path):
     assert jam["jam"] is True and any("TCP force differs by 10.0 N" in x for x in jam["reasons"])
     assert jam["baseline"]["load"] == "effort" and "tracking: not available (no target_position)" in jam["notes"]
     assert rec["stills"][0]["sensors"]["wrench"][2] == 2.0
+
+
+# ---------------------------------------------------------------- insert-stage wiring (coordinator, 2026-12-13)
+def test_cli_wires_the_insert_stage_flags_into_cfg(tmp_path, monkeypatch):
+    a = R.parse(["1", "--insert", "--insert-aim-only", "--insert-no-load-watch"])
+    assert a.insert_aim_only and a.insert_no_load_watch
+    assert not R.parse(["1"]).insert_aim_only
+    monkeypatch.setenv("VISION_LOCAL_ONLY", str(tmp_path / "local-only"))
+    monkeypatch.delenv("VISION_BACKEND", raising=False)
+    seen = {}
+
+    class Stop(Exception):
+        pass
+
+    def fake_round(cell, frames, est, vlm, oc, prior, cfg, **kw):
+        seen.update(cfg)
+        raise Stop()
+    monkeypatch.setattr(R, "Round", fake_round)
+    with pytest.raises(Stop):
+        R.main(["1", "--dry-run", "--no-vlm", "--no-op-check", "--insert", "--insert-aim-only", "--set", str(tmp_path / "set")])
+    assert seen["insert"] and seen["insert_aim_only"] is True and seen["insert_no_load_watch"] is False
+
+
+def test_insert_stage_moves_poll_the_watch_every_100_ms(tmp_path, monkeypatch):
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    r.new_rec(1)
+    calls = []
+
+    def fake_mmj(cell_, q, speed, **kw):
+        calls.append(kw.get("watch_s"))
+        return {"ok": True, "joint_err_deg": 0.0}
+    monkeypatch.setattr(R, "monitored_move_j", fake_mmj)
+    q = TAUGHT[C.HOVER]["joints"]
+    r.move("free move", q, 0.1)
+    r.move("watched, outside the insert stage", q, 0.1, watch=lambda: None)
+    r.stage = "insert"
+    r.move("insert 1/5", q, 0.01, watch=lambda: None)
+    r.move("explicit", q, 0.01, watch=lambda: None, watch_s=0.3)
+    assert calls == [None, None, R.INSERT_WATCH_S, 0.3] and R.INSERT_WATCH_S == 0.1
+
+
+def test_numeric_holder_unsure_regrabs_and_votes(tmp_path, monkeypatch):
+    """F6: an UNSURE numeric holder verdict re-grabs 2 more cam1 frames and takes the majority; no majority stays not FULL"""
+    import align
+    r, _, _ = make_round(tmp_path, {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0, "dyaw_deg": 0.0})
+    seq = iter([{"state": "EMPTY", "state3": "UNSURE"}, {"state": "FULL", "state3": "FULL"}, {"state": "FULL", "state3": "FULL"}])
+    monkeypatch.setattr(align, "holder_numeric", lambda img: next(seq))
+    grabs = []
+    r.grab = lambda tag: grabs.append(tag) or {"cam1": "x.jpg"}
+    import cv2
+    monkeypatch.setattr(cv2, "imread", lambda p: object())
+    v = r.numeric_holder({"cam1": "x.jpg"}, regrab_tag="r1_0_hover")
+    assert (v["state"], v["state3"], grabs) == ("FULL", "FULL", ["r1_0_hover_hn1", "r1_0_hover_hn2"])
+    seq = iter([{"state": "EMPTY", "state3": "UNSURE"}, {"state": "FULL", "state3": "FULL"}, {"state": "EMPTY", "state3": "EMPTY"}])
+    v = r.numeric_holder({"cam1": "x.jpg"}, regrab_tag="r1_3_put_back")
+    assert (v["state"], v["state3"]) == ("EMPTY", "UNSURE")
+
+
+@pytest.mark.parametrize("numeric", [{"state": "EMPTY", "state3": "UNSURE"}, {"state": "EMPTY", "state3": "EMPTY"}])
+def test_release_numeric_unsure_or_empty_with_cam2_seated_still_proceeds(tmp_path, monkeypatch, numeric):
+    """F6 made UNSURE read as EMPTY; at the release the cam1 numeric holder is informational (runs 0310, 0314: all release frames with the
+    arm over the holder read UNSURE): cam2 seated proceeds, no abort, no re-grasp"""
+    import align
+    import cv2
+    monkeypatch.setattr(align, "seated_strip", lambda cur, ref=None: {"seated": True, "strip_diff": 0.0})
+    monkeypatch.setattr(align, "holder_numeric", lambda img: dict(numeric))
+    monkeypatch.setattr(cv2, "imread", lambda p, *a: np.zeros((4, 4, 3), np.uint8))
+    r, cell, _ = make_pb_round(tmp_path)
+    r.numeric_holder = lambda f, regrab_tag=None: {"state": "FULL"}   # the before-round and after-put-back checks are not under test
+    rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
+    rel = [o for o in rec["ops"] if o["op"] == "putback_release"]
+    assert [o["decision"] for o in rel] == ["proceed"] and rel[0]["evidence"]["holder_numeric_cam1"] == "EMPTY"
+    closes = [e for e in cell.events if e[0] == "gripper_move" and e[1] < 0.05]
+    assert len(closes) == 1   # the grasp only, no re-grasp
+
+
+# ---------------------------------------------------------------- KIT-ADR-008 am.15: measured yaw response (3x3) at the look pose
+# The fake cell's image model: image [dx px, dy px, rot deg] = J3_TRUE @ (current pose - goal pose, tool frame [x mm, y mm, yaw deg]).
+# rot = -1 * yaw (sign INVERTED against the adapter's assumed +1) and a yaw -> image x coupling of 6 px/deg (the far board features).
+# The goal_image adapter's assumed conversion (2x2 J = 3 px/mm, yaw = -rot) then makes each yaw step double the yaw, as on the arm.
+J3_TRUE = np.array([[3.0, 0.0, 6.0], [0.0, 3.0, 0.0], [0.0, 0.0, -1.0]])
+
+
+class PoseImg(np.ndarray):
+    """a blank cam2 frame that remembers the TCP pose it was taken at"""
+
+
+def pose_img(tcp):
+    a = np.zeros((4, 4, 3), np.uint8).view(PoseImg)
+    a.tcp = list(tcp)
+    return a
+
+
+def image_vec(tcp_cur, tcp_ref):
+    d = C.correction_between(tcp_ref, tcp_cur)
+    return J3_TRUE @ np.array([d["dx_mm"], d["dy_mm"], d["dyaw_deg"]])
+
+
+class PoseFrames(FakeFrames):
+    def grab(self, tag):
+        f = super().grab(tag)
+        f["cam2_bgr"] = pose_img(self.cell.state()["tcp_pose"])
+        return f
+
+
+class GoalImageFake:
+    """answers like the goal_image adapter (assumed 2x2 J = 3 px/mm, yaw = -rot), with the raw image vector in info"""
+    name, ref, goal_path, notes, calibrated = "goal_image", "taught", "goal.jpg", [], True
+    goal = np.zeros((768, 1024, 3), np.uint8)
+
+    def __init__(self, true):
+        self.goal_tcp = C.pose_from_T(C.T_from_pose(A["tcp_pose"]) @ C.tool_delta_T(**true))
+
+    def estimate(self, img):
+        v = image_vec(img.tcp, self.goal_tcp)
+        return {"dx_mm": -v[0] / 3.0, "dy_mm": -v[1] / 3.0, "dz_mm": 0.0, "dyaw_deg": -v[2], "conf": 0.9,
+                "info": {"method": "fake", "dx_px": float(v[0]), "dy_px": float(v[1]), "rot_deg": float(v[2])}}
+
+
+def yaw_round(tmp_path, true, **cfg):
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    r.est = GoalImageFake(true)
+    r.frames = PoseFrames(cell)
+    r.image_shift = lambda cur, ref, size: dict(zip(("dx_px", "dy_px", "rot_deg"), image_vec(cur.tcp, ref.tcp)), conf=0.9)
+    r.cfg.update(cfg)
+    logs = []
+    r.log = logs.append
+    return r, cell, logs
+
+
+def true_residual(r, rec):
+    """the true remaining error at the pose the grasp was made from (tool frame of the goal)"""
+    d = C.correction_between(r.est.goal_tcp, rec["_grasp_plan"]["target_tcp"])
+    return math.hypot(d["dx_mm"], d["dy_mm"]), abs(d["dyaw_deg"])
+
+
+INJECT = {"dx_mm": 1.0, "dy_mm": 0.0, "dz_mm": 0.0, "dyaw_deg": 1.5}
+
+
+def test_fit_response3_recovers_sign_and_coupling():
+    from servo import jacobian as jac
+    M = [[2, 0, 0], [-2, 0, 0], [0, 2, 0], [0, -2, 0], [0, 0, 1], [0, 0, -1]]
+    f = jac.fit_response3(M, [J3_TRUE @ np.array(m, float) for m in M])
+    assert np.allclose(f["J3"], J3_TRUE) and f["yaw_ok"] and f["cond3"] < jac.COND3_MAX
+    dx, dy, dyaw = jac.correction3(J3_TRUE @ np.array([1.0, 0.0, 1.5]), f["J3inv"])
+    assert (dx, dy, dyaw) == pytest.approx((-1.0, 0.0, -1.5), abs=1e-9)
+    bad = jac.fit_response3(M, [np.diag([3.0, 3.0, 0.05]) @ np.array(m, float) for m in M])
+    assert not bad["yaw_ok"] and "not observable" in bad["yaw_why"]
+    assert jac.yaw_response_ok({"J": [[1, 0], [0, 1]], "Jinv": [[1, 0], [0, 1]]})[0] is False   # an old 2x2-only file
+
+
+def test_probe_measures_the_3x3_and_the_loop_converges_on_centre_and_angle_in_3_steps(tmp_path):
+    r, cell, logs = yaw_round(tmp_path, INJECT)
+    rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
+    saved = json.loads((tmp_path / "jacobians" / "approach1.json").read_text())
+    assert np.allclose(saved["J3"], J3_TRUE, atol=0.05) and saved["J3"][2][2] < 0 and saved["yaw_ok"]   # the inverted sign is measured
+    assert len(saved["moves3"]) == 6 and saved["J"] and saved["Jinv"]                                      # the 2x2 kept for old readers
+    probe = [m["label"] for m in rec["moves"] if m["label"].startswith("jacobian approach1")]
+    assert len(probe) == 12 and "jacobian approach1 +yaw" in probe and "jacobian approach1 -yaw" in probe
+    assert rec["yaw_correction"]["on"] and 1 <= len(rec["corrections"]) <= 3
+    assert all(c["yaw_corrected"] for c in rec["corrections"])
+    n, y = true_residual(r, rec)
+    assert n <= R.CONVERGE_MM and y <= R.CONVERGE_DEG
+    assert any("image rot per tool deg -1.000" in line for line in logs)
+
+
+def test_assumed_yaw_response_doubles_the_yaw_and_the_loop_stops_at_the_best_pose(tmp_path):
+    """the fidelity check of the fake: the adapter's assumed response (yaw = -rot) makes the measured yaw double (runs 0251, 0301), the
+    no-improvement stop returns to the best look instead of chasing it"""
+    from servo import jacobian as jac
+    r, cell, logs = yaw_round(tmp_path, INJECT, measure_jacobian=False)
+    assumed = np.diag([3.0, 3.0, 1.0])
+    r.response = lambda pose: ({"J3": assumed.tolist(), "J3inv": np.linalg.inv(assumed).tolist()}, True, None)
+    rec = r.run(1)
+    y0, y1 = (abs(lk["residual"]["dyaw_deg"]) for lk in rec["looks"][:2])
+    assert y1 == pytest.approx(2 * y0, rel=0.05)
+    assert "did not improve" in rec["looks"][1].get("note", "") or any("did not improve" in x for x in logs)
+    assert any(m["label"].startswith("back to the best look") for m in rec["moves"])
+    # the assumed model also misreads x (the yaw coupling: 1 mm + 1.5 deg reads as 4 mm), so even the best look is over ACCEPT_MM: the
+    # round soft-fails (open, leave) instead of grasping at a diverged pose
+    assert rec["outcome"] == "soft_fail" and "did not improve" in rec["reason"]
+    back = next(p for p in rec["plans"] if p["label"].startswith("back to the best look"))
+    assert back["used"]["dyaw_deg"] == pytest.approx(0.0, abs=1e-6)   # back at the start pose, not at the doubled yaw
+    _ = jac
+
+
+def test_without_a_measured_3x3_the_loop_stays_translation_only_and_logs_why(tmp_path):
+    from servo import jacobian as jac
+    r, cell, logs = yaw_round(tmp_path, INJECT, measure_jacobian=False)
+    jac.save_jacobian(C.LOOK, {"J": [[3.0, 0.0], [0.0, 3.0]], "Jinv": [[1 / 3, 0.0], [0.0, 1 / 3]], "cond": 1.0}, root=tmp_path / "jacobians")
+    rec = r.run(1)
+    assert rec["yaw_correction"]["on"] is False and "no measured yaw response" in rec["yaw_correction"]["why"]
+    assert any("translation only" in x for x in logs)
+    assert rec["corrections"] and all(c["step"]["dyaw_deg"] == 0.0 for c in rec["corrections"])
+    assert not any(m["label"].startswith("jacobian") for m in rec["moves"])
+
+
+def test_ill_conditioned_3x3_is_not_used(tmp_path):
+    from servo import jacobian as jac
+    r, cell, logs = yaw_round(tmp_path, INJECT, measure_jacobian=False)
+    M = [[2, 0, 0], [-2, 0, 0], [0, 2, 0], [0, -2, 0], [0, 0, 1], [0, 0, -1]]
+    weak = np.array([[3.0, 0.0, 6.0], [0.0, 3.0, 0.0], [0.0, 0.0, 0.05]])
+    f3 = jac.fit_response3(M, [weak @ np.array(m, float) for m in M])
+    jac.save_jacobian(C.LOOK, {"J": [[3.0, 0.0], [0.0, 3.0]], "Jinv": [[1 / 3, 0.0], [0.0, 1 / 3]], "cond": 1.0, **f3}, root=tmp_path / "jacobians")
+    rec = r.run(1)
+    assert rec["yaw_correction"]["on"] is False and "not observable" in rec["yaw_correction"]["why"]
+
+
+def test_putback_aligner_uses_the_3x3_and_falls_back_to_translation_only(monkeypatch):
+    import align
+    from servo import jacobian as jac
+    from servo import offset as off
+    v = J3_TRUE @ np.array([0.8, -0.4, 1.2])     # the tool is off by (0.8, -0.4) mm and 1.2 deg
+    monkeypatch.setattr(off, "estimate_offset", lambda cur, ref: {"dx_px": v[0], "dy_px": v[1], "rot_deg": v[2], "conf": 0.9, "method": "ecc"})
+    al = align.PutBackAligner.__new__(align.PutBackAligner)
+    al.held, al.ref2, al.ref1, al.ref2_path, al.dir = None, np.zeros((768, 1024, 3), np.uint8), None, "ref", None
+    M = [[2, 0, 0], [-2, 0, 0], [0, 2, 0], [0, -2, 0], [0, 0, 1], [0, 0, -1]]
+    f3 = jac.fit_response3(M, [J3_TRUE @ np.array(m, float) for m in M])
+    al.set_jacobian({"J": [[3.0, 0.0], [0.0, 3.0]], "Jinv": [[1 / 3, 0.0], [0.0, 1 / 3]], **f3})
+    m = al.measure(np.zeros((768, 1024, 3), np.uint8))
+    assert m["yaw_correction"] == "J3"
+    assert [m["move"][k] for k in ("dx_mm", "dy_mm", "dyaw_deg")] == pytest.approx([-0.8, 0.4, -1.2], abs=1e-6)
+    al.set_jacobian({"J": [[3.0, 0.0], [0.0, 3.0]], "Jinv": [[1 / 3, 0.0], [0.0, 1 / 3]]})
+    m = al.measure(np.zeros((768, 1024, 3), np.uint8))
+    assert m["yaw_correction"].startswith("off:") and m["move"]["dyaw_deg"] == 0.0 and align.ALIGN_DEG == 1.0
+
+
+def test_cli_dry_run_measure_response_parses_and_plans_the_probe(tmp_path, capsys, monkeypatch):
+    """the live command of am.15 (--measure-response) parses and runs in dry-run: the probe moves at approach1 are planned, nothing saved"""
+    monkeypatch.setenv("VISION_LOCAL_ONLY", str(tmp_path / "local-only"))
+    monkeypatch.delenv("VISION_BACKEND", raising=False)
+    rc = R.main(["1", "--dry-run", "--no-vlm", "--no-op-check", "--measure-response", "--set", str(tmp_path / "set")])
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    assert "jacobian approach1 +yaw" in out and "jacobian approach1 -yaw" in out and "dry-run, nothing measured or saved" in out
+    a = R.parse(["1", "--measure-response", "--seat-slip-unmeasured", "proceed"])
+    assert a.measure_response and a.seat_slip_unmeasured == "proceed" and a.no_align   # am.16 default kept
+
+
+def test_yaw_correct_off_measures_but_never_steps_the_yaw(tmp_path):
+    r, cell, logs = yaw_round(tmp_path, INJECT, yaw_correct="off")
+    rec = r.run(1)
+    saved = json.loads((tmp_path / "jacobians" / "approach1.json").read_text())
+    assert saved["yaw_ok"] and saved["J3"][2][2] < 0                       # measured and stored
+    assert rec["yaw_correction"]["on"] is False and "measure only" in rec["yaw_correction"]["why"]
+    assert all(c["step"]["dyaw_deg"] == 0.0 for c in rec["corrections"])
+
+
+def test_seat_slip_gate_advisory_logs_but_releases(tmp_path):
+    r, cell = _seat_round(tmp_path, lambda ref: [np.roll(ref, 8, axis=0)], seat_slip_gate="advisory")
+    rec = r.run(1)
+    assert rec["outcome"] == "success" and len(rec["putback"]["seat"]) == 1
+    assert "advisory" in rec["putback"]["seat"][0]["entered_why"] and rec["putback"]["seat"][0]["held_plug_vs_S1"]["slip_mm"] > 1.5
+
+
+def test_cli_live_measure_command_parses(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("VISION_LOCAL_ONLY", str(tmp_path / "local-only"))
+    monkeypatch.delenv("VISION_BACKEND", raising=False)
+    rc = R.main(["1", "--dry-run", "--no-vlm", "--no-op-check", "--measure-response", "--yaw-correct", "off", "--set", str(tmp_path / "set")])
+    assert rc == 0, capsys.readouterr().out
+    a = R.parse(["1", "--measure-response", "--yaw-correct", "off", "--seat-slip-gate", "advisory"])
+    assert a.yaw_correct == "off" and a.seat_slip_gate == "advisory" and R.parse(["1"]).seat_slip_gate == "on"
+
+
+# ---------------------------------------------------------------- KIT-ADR-008 am.18: stepped seat push, stop on contact
+class ContactCell(FakeCell):
+    """a seat with a contact plane along the push axis: a commanded pose below the plane is not reached (the arm stalls where it
+    stood), target_position = the commanded joints, and J2 / J3 currents rise while stalled. planes: one per contact (the next plane
+    applies after the stall is released). depth_fn: mm above the seat target of a tcp (Round.seat_depth_mm)."""
+
+    def __init__(self, *a, planes=(0.0,), rise=(1.0, 0.6), **k):
+        super().__init__(*a, **k)
+        self.planes, self.rise, self.i = list(planes), rise, 0
+        self.stalled, self.cmd, self.depth_fn = False, None, None
+
+    def plane(self):
+        return self.planes[min(self.i, len(self.planes) - 1)]
+
+    def move_j(self, joints, speed=0.0, acceleration=0.0):
+        self.cmd = [float(v) for v in joints]
+        d = self.depth_fn(self.tcp(np.array(joints, float))) if self.depth_fn else None
+        if d is not None and d < self.plane() - 1e-6:
+            self.events.append(("move_j", self.cmd, speed))
+            self.stalled = True
+            return "ok"
+        if self.stalled:
+            self.stalled, self.i = False, self.i + 1
+        return super().move_j(joints, speed, acceleration)
+
+    def state(self):
+        s = super().state()
+        s["current"] = [0.1, 2.4 + (self.rise[0] if self.stalled else 0.0), -1.6 - (self.rise[1] if self.stalled else 0.0), 0.1, 0.1, 0.1]
+        s["target_position"] = list(self.cmd) if self.cmd is not None else list(s["position"])
+        return s
+
+
+def contact_round(tmp_path, **ck):
+    cell = ContactCell(TAUGHT, fk(), start=C.HOVER, **ck)
+    r, _, recovered = make_pb_round(tmp_path)
+    r.cell, r.est.cell, r.frames.cell = cell, cell, cell
+    r.aligner = FakeAligner(cell, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    cell.depth_fn = r.seat_depth_mm
+    return r, cell
+
+
+def _opens(cell):
+    return [i for i, e in enumerate(cell.events) if e[0] == "gripper_move" and e[1] >= 0.05]
+
+
+def test_stepped_seat_contact_at_the_target_releases(tmp_path):
+    r, cell = contact_round(tmp_path, planes=(0.0,))
+    rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
+    c = rec["putback"]["contact"]
+    assert len(c) == 1 and c[0]["contact"] and c[0]["sensing"]
+    assert c[0]["contact_depth_mm"] == pytest.approx(0.0, abs=0.1)        # stalled at the plane: the 0.0 step, measured at the plane
+    assert any("J2 |I|" in x for x in c[0]["contact_reasons"])
+    assert [s["cmd_mm"] for s in c[0]["steps"]] == [2.5, 2.0, 1.5, 1.0, 0.5, 0.0, -0.5]   # the first step below the plane stalls
+    labels = [m["label"] for m in rec["moves"]]
+    assert labels.count("put back: relax at the contact (command the measured joints)") == 1
+    assert rec["putback"]["seat"][0]["ok"] and "seated" in rec["putback"]["seat"][0]["tcp_band"]
+    steps = [m for m in rec["moves"] if m["label"].startswith("put back: seat step")]
+    assert all(m["speed"] <= R.SPEED["seat"] for m in steps)
+    for m, p in zip(steps, [p for p in rec["plans"] if p["label"].startswith("put back: seat step")]):
+        assert 0 < m["speed"] <= R.SPEED["seat"]
+    assert len(_opens(cell)) == 2   # released after the seat (the other open is before the grasp)
+    assert [o["decision"] for o in rec["ops"] if o["op"] == "putback_contact"] == ["proceed"]
+
+
+def test_stepped_seat_early_contact_backs_out_and_retries_without_release(tmp_path):
+    r, cell = contact_round(tmp_path, planes=(2.2, 0.0))
+    n_open_before = []
+    orig = r.seat_push_stepped
+
+    def spy(*a, **k):
+        n_open_before.append(len(_opens(cell)))
+        return orig(*a, **k)
+    r.seat_push_stepped = spy
+    rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
+    c = rec["putback"]["contact"]
+    assert [x["retry"] for x in c] == [0, 1] and c[0]["contact_depth_mm"] == pytest.approx(2.5, abs=0.05)   # stalled at the last reached step
+    assert "early contact" in c[0]["decision"] and c[0]["recentre"].startswith("re-centred")
+    assert c[1]["free_mm"] == pytest.approx(3.5) and c[1]["contact_depth_mm"] == pytest.approx(0.0, abs=0.1)
+    labels = [m["label"] for m in rec["moves"]]
+    i = labels.index("put back: back out 3 mm from the early contact (still holding)")
+    assert labels[i + 1] == "put back: lift back above the holder to re-centre (still holding)"
+    assert any("retry after an early contact" in lb for lb in labels[i + 2:])
+    assert r.aligner.yaw_enabled is not False                           # yaw switched off only for the re-centre
+    bo = next(p for p in rec["plans"] if p["label"].startswith("put back: back out 3 mm"))
+    assert r.seat_depth_mm(bo["target_tcp"]) == pytest.approx(5.5, abs=0.05)
+    # no open between the first push and the release of the retry
+    assert n_open_before == [1] and len(_opens(cell)) == 2
+    assert [o["decision"] for o in rec["ops"] if o["op"] == "putback_contact"] == ["retry", "proceed"]
+
+
+def test_stepped_seat_early_contact_twice_is_a_hard_fail_holding_at_the_hover(tmp_path):
+    r, cell = contact_round(tmp_path, planes=(2.4,))
+    rec = r.run(1)
+    assert rec["outcome"] == "hard_fail" and "early contact twice" in rec["reason"]
+    assert cell.width < 0.05 and len(_opens(cell)) == 1               # never opened on the plug
+    assert np.allclose(cell.q, TAUGHT[C.HOVER]["joints"])
+    assert [o["decision"] for o in rec["ops"] if o["op"] == "putback_contact"] == ["retry", "abort"]
+
+
+def test_stepped_seat_no_contact_stops_at_the_budget(tmp_path):
+    r, cell = contact_round(tmp_path, planes=(-5.0,))
+    rec = r.run(1)
+    c = rec["putback"]["contact"][0]
+    assert not c["contact"] and "no contact within the budget" in c["decision"]
+    assert c["steps"][-1]["cmd_mm"] == -R.SEAT_BUDGET_MM and c["stop_depth_mm"] == pytest.approx(-1.0, abs=0.05)
+    deepest = min(r.seat_depth_mm(p["target_tcp"]) for p in rec["plans"] if p["label"].startswith("put back: seat step"))
+    assert deepest == pytest.approx(-R.SEAT_BUDGET_MM, abs=0.01)       # never deeper than the budget
+    assert rec["outcome"] == "success", rec["reason"]
+
+
+def test_stepped_seat_without_contact_signals_stops_at_the_target(tmp_path):
+    r, cell, _ = make_pb_round(tmp_path)                                # FakeCell: no current, no target_position
+    rec = r.run(1)
+    c = rec["putback"]["contact"][0]
+    assert not c["sensing"] and "not measurable" in c["decision"] and c["stop_depth_mm"] == pytest.approx(0.0, abs=0.05)
+    assert rec["outcome"] == "success", rec["reason"]
+
+
+def test_stepped_seat_gripper_width_drop_is_a_contact(tmp_path):
+    r, cell = contact_round(tmp_path, planes=(-5.0,))
+    orig = cell.gripper_state
+
+    def gs():
+        g = orig()
+        d = r.seat_depth_mm(cell.tcp()) if getattr(r, "_seat_axis", None) is not None else None
+        if g["grip_detected"] and d is not None and d < 1.2:
+            g = {**g, "width": g["width"] - 0.0004}                    # the 0.4 mm drop of runs 0303 / 0310 / 0325 r2
+        return g
+    cell.gripper_state = gs
+    rec = r.run(1)
+    c = rec["putback"]["contact"][0]
+    assert c["contact"] and any("gripper width" in x for x in c["contact_reasons"]) and c["contact_depth_mm"] == pytest.approx(1.0, abs=0.05)
+
+
+def test_single_seat_push_is_still_available(tmp_path):
+    r, cell = contact_round(tmp_path, planes=(-5.0,))
+    r.cfg["seat_push"] = "single"
+    rec = r.run(1)
+    assert rec["outcome"] == "success", rec["reason"]
+    labels = [m["label"] for m in rec["moves"]]
+    assert "put back: push along the axis to the seat (try 1)" in labels
+    assert not any(lb.startswith("put back: seat step") for lb in labels) and "contact" not in rec["putback"]
+
+
+def test_cli_seat_push_flags(tmp_path):
+    a = R.parse(["1", "--dry-run"])
+    assert a.seat_push == "stepped" and a.seat_contact_a is None
+    a = R.parse(["1", "--dry-run", "--seat-push", "single", "--seat-contact-a", "0.7", "0.4"])
+    assert a.seat_push == "single" and a.seat_contact_a == [0.7, 0.4]
+
+
+def test_stepped_seat_step_that_never_returns_is_stopped_by_the_ceiling(tmp_path, monkeypatch):
+    """cell_api move_j blocks; a step stalled on the seat must not press for the 600 s move timeout"""
+    import threading
+    monkeypatch.setattr(R, "SEAT_STEP_CEIL_S", 0.3)
+    r, cell = contact_round(tmp_path, planes=(-5.0,))
+    gate = threading.Event()
+    orig = cell.move_j
+
+    def move_j(joints, speed=0.0, acceleration=0.0):
+        d = cell.depth_fn(cell.tcp(np.array(joints, float))) if cell.depth_fn else None
+        if d is not None and d < 1.75 and not gate.is_set():
+            gate.wait(5.0)                                             # the controller never reports the step done
+            return "ok"
+        return orig(joints, speed, acceleration)
+    cell.move_j = move_j
+    cell.stop = lambda: (gate.set(), cell.events.append(("stop",)))
+    rec = r.run(1)
+    assert rec["outcome"] == "hard_fail" and "not finished after" in rec["reason"] and ("stop",) in cell.events
+    assert cell.width < 0.05                                           # still holding: never released
+
+
+def test_no_op_check_live_sim_logs_the_cam1_holder_verdict_without_deciding(tmp_path, monkeypatch):
+    """station-now sim (2026-12-13): the cam1 holder ROIs are for the old mount; with cam1_holder_logged_only an EMPTY numeric verdict does
+    not abort before_round; without it, it does"""
+    import align
+    import cv2
+    monkeypatch.setattr(align, "holder_numeric", lambda img: {"state": "EMPTY", "state3": "EMPTY"})
+    monkeypatch.setattr(cv2, "imread", lambda p, *a: np.zeros((4, 4, 3), np.uint8))
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    r.cfg["cam1_holder_logged_only"] = True
+    r.numeric_holder = lambda frame, regrab_tag=None: {"state": "EMPTY", "state3": "EMPTY"}
+    rec = r.run(1)
+    br = [o for o in rec["ops"] if o["op"] == "before_round"]
+    assert br and br[0]["decision"] == "proceed" and br[0]["evidence"]["holder_numeric"]["state"] == "EMPTY"
+    assert "logged, not deciding" in br[0]["evidence"]["note"]
+    (tmp_path / "b").mkdir()
+    r2, _, _ = make_round(tmp_path / "b", {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    r2.numeric_holder = lambda frame, regrab_tag=None: {"state": "EMPTY", "state3": "EMPTY"}
+    rec2 = r2.run(1)
+    assert [o["decision"] for o in rec2["ops"] if o["op"] == "before_round"][0] == "abort"
+
+
+def test_holder_local_xy_decides_x_y_and_needs_a_repeat_when_it_disagrees(tmp_path):
+    """coordinator 2026-12-13 (station-now sim: the whole scene read (+6.4, -2.4) mm against a truth of 0): holder-local x / y, yaw from the
+    scene; > 1 mm from the scene: one re-look, decides only when it repeats within 0.3 mm, else UNSURE"""
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    r.new_rec(1)
+    seq = []
+
+    class HL:
+        def estimate(self, img):
+            return seq.pop(0)
+    r._holder_local = HL()
+    r.grab = lambda tag: {"cam2_bgr": np.zeros((4, 4, 3), np.uint8)}
+    f = {"cam2_bgr": np.zeros((4, 4, 3), np.uint8)}
+    scene = {"dx_mm": 6.4, "dy_mm": -2.4, "dz_mm": 0.0, "dyaw_deg": -5.3}
+    seq[:] = [{"dx_mm": 0.1, "dy_mm": 0.0, "conf": 0.9}, {"dx_mm": 0.15, "dy_mm": 0.05, "conf": 0.9}]
+    lk = {}
+    out = r.holder_local_xy(f, scene, lk, "t")
+    assert (out["dx_mm"], out["dy_mm"], out["dyaw_deg"]) == (0.15, 0.05, -5.3) and "repeated" in lk["holder_decision"]
+    seq[:] = [{"dx_mm": 0.1, "dy_mm": 0.0, "conf": 0.9}, {"dx_mm": 1.0, "dy_mm": 0.0, "conf": 0.9}]
+    assert "UNSURE" in r.holder_local_xy(f, scene, {}, "t")["error"]
+    seq[:] = [{"dx_mm": 6.0, "dy_mm": -2.0, "conf": 0.9}]
+    lk = {}
+    assert r.holder_local_xy(f, scene, lk, "t")["dx_mm"] == 6.0 and "agrees" in lk["holder_decision"]
+
+
+def test_holder_roi_and_analytic_jacobian_at_the_world_program_approach1():
+    import feature_local as FL
+    T = C.taught_poses("programs/pullplace-reference-world-1020")
+    roi = FL.project_roi(T["approach1"]["joints"], (960, 720))
+    assert roi[0] < 480 < roi[2] and roi[1] < 330 < roi[3], roi   # the holder and the standing plug (sim render 10:40, 960x720)
+    fit = FL.analytic_jacobian(T["approach1"]["joints"], T["approach1"]["tcp_pose"], (960, 720))
+    assert fit["cond"] < 2 and 1.5 < abs(fit["J"][0][0]) < 3.5 and 1.5 < abs(fit["J"][1][1]) < 3.5, fit
+
+
+def test_seat_depth_is_relative_to_the_measured_push_start(tmp_path):
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    seat = {"target_tcp": [0.40, 0.03, 0.005, 0, 0, 0, 1]}
+    above = {"target_tcp": [0.40, 0.03, 0.030, 0, 0, 0, 1]}
+    r.seat_axis(seat, above)
+    bias = np.array([0.0, 0.0, -0.0035])
+    pre_cmd = [0.40, 0.03, 0.008]
+    r.cell.state = lambda: {"tcp_pose": list(np.array(pre_cmd) + bias) + [0, 0, 0, 1]}
+    off = r.set_seat_offset(pre_cmd)
+    assert np.allclose(off, [0.0, 0.0, -3.5])
+    assert abs(r.seat_depth_mm(list(np.array(pre_cmd) + bias) + [0, 0, 0, 1]) - 3.0) < 1e-6   # 3 mm above the seat, not -0.5
+
+
+# ---- --approach-standoff (coordinator 2026-12-13: the first real run on a retargeted program)
+def _standoff_round(tmp_path, monkeypatch, contact_at=None):
+    import insert_stage as IS
+    import feature_local as FL
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    r.cfg.update(approach_standoff_mm=5.0, capture_goal=True, state_dir=str(tmp_path))
+    monkeypatch.setattr(FL, "project_roi", lambda q, size, **k: (0, 0, 4, 4))
+    monkeypatch.setattr(FL, "analytic_jacobian", lambda q, tcp, size, **k: {"J": [[2, 0], [0, 2]], "Jinv": [[0.5, 0], [0, 0.5]], "cond": 1.0})
+
+    class HL:
+        def __init__(self, goal, roi, fit, src=""):
+            self.roi = roi
+
+        def estimate(self, img):
+            return {"dx_mm": 0.0, "dy_mm": 0.0, "conf": 1.0}
+    monkeypatch.setattr(IS, "PortLocal", HL)
+    reads = {"n": 0}
+
+    def read(n=None):
+        reads["n"] += 1
+        h = reads["n"]
+        hit = contact_at is not None and h >= contact_at
+        return {"J2": 1.0, "J3": 0.5, "I15": [0.3, 1.0 + (0.6 if hit else 0.0), 0.5, 0.4, 0.4], "trk_min": 0.0, "trk_max": 0.0, "width_mm": 100.0,
+                "depth_mm": None, "q": []}
+    monkeypatch.setattr(r, "contact_read", read)
+    return r, cell
+
+
+def test_standoff_plan_moves_up_along_the_tool_axis(tmp_path):
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+    p0 = r.plan_total({"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0}, from_here=False)
+    ps = r.standoff_plan(p0, 20.0)
+    d = np.array(ps["target_tcp"][:3]) - np.array(p0["target_tcp"][:3])
+    assert abs(np.linalg.norm(d) - 0.020) < 2e-4 and d[2] > 0.0, d
+
+
+def test_standoff_descends_to_approach1_without_contact_and_grasps(tmp_path, monkeypatch):
+    r, cell = _standoff_round(tmp_path, monkeypatch)
+    rec = r.run(1)
+    sd = rec["standoff"]
+    assert sd["contact"] is None and "no contact" in sd["result"] and [s["cmd_height_mm"] for s in sd["steps"]] == [4.0, 3.0, 2.0, 1.0, 0.0]
+    assert ("approach_descent", "reached") in [(o["op"], o["decision"]) for o in rec["ops"]]
+    assert (tmp_path / "goal_standoff_5mm_cam2.jpg").exists() and rec["outcome"] == "success", rec.get("reason")
+
+
+def test_standoff_contact_stops_above_approach1_and_backs_to_the_standoff(tmp_path, monkeypatch):
+    r, cell = _standoff_round(tmp_path, monkeypatch, contact_at=4)   # base read, then the 3rd step reads a J2 rise of 0.6 A
+    rec = r.run(1)
+    sd = rec["standoff"]
+    assert sd["contact"] and sd["contact"]["cmd_height_mm"] == 2.0, sd
+    assert rec["outcome"] == "hard_fail" and "approach contact" in rec["reason"]
+    assert not [o for o in rec["ops"] if o["op"] == "after_grasp"]
+
+
+def test_a_lost_link_mid_round_is_a_recorded_hard_fail(tmp_path):
+    """station-now sim J2: the ssh tunnel dropped mid-transfer and the round died with a bare cell_api Unreachable traceback (no record)"""
+    r, cell, _ = make_round(tmp_path, {"dx_mm": 0, "dy_mm": 0, "dz_mm": 0, "dyaw_deg": 0})
+
+    class Unreachable(Exception):
+        pass
+
+    def boom():
+        raise Unreachable("the cell at 127.0.0.1:5561 isn't reachable")
+    r.new_rec(1)
+    rec = r._guarded(1, boom)
+    assert rec["outcome"] == "hard_fail" and rec["reason"].startswith("link lost: Unreachable") and "link_lost" in rec
+
+    def other():
+        raise ValueError("a bug")
+    r.new_rec(1)
+    try:
+        r._guarded(1, other)
+        assert False, "a non-link error must still raise"
+    except ValueError:
+        pass

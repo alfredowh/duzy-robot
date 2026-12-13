@@ -10,6 +10,7 @@ export PYTHONPATH=$PWD/code/cell/forgisx-cell-api:$PWD/code/cell/tools
 RUNS=_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs
 SET=$RUNS/$(date +%F)-full-side-$(date +%H%M)
 REP="$PY -u code/cell/tools/replay.py programs/pullplace-reference --force-limit 1000000 --force-jump 0"
+$PY code/vision/board_ref.py programs/pullplace-reference || { echo "STOP: board check refused programs/pullplace-reference (KIT-ADR-012 am., team 2026-12-13): nothing was moved"; exit 3; }
 step() { echo "== $*"; }
 fail() { echo "FAIL: $*"; exit 1; }
 if [ "$DRY" = "--dry-run" ]; then

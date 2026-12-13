@@ -12,6 +12,7 @@ PROGRAM=${PROGRAM:-programs/pullplace-reference-j6short}
 RUNS=_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs
 SET=$RUNS/$(date +%F)-cycle-pull-$(date +%H%M)
 REP="$PY -u code/cell/tools/replay.py $PROGRAM --force-limit 1000000 --force-jump 0"
+$PY code/vision/board_ref.py "$PROGRAM" || { echo "STOP: board check refused $PROGRAM (KIT-ADR-012 am., team 2026-12-13): nothing was moved"; exit 3; }
 RH="$PY -u code/vision/servo/retreat_home.py --program $PROGRAM"
 LIFT="env PYTHONPATH=$PYTHONPATH:$PWD/code/vision/servo:$PWD/code/vision $PY -u code/vision/servo/lift_rel.py"
 OPEN="$PY -c \"import os;from cell_api import Cell;c=Cell(os.environ.get('CELL_HOST','192.168.252.29'),os.environ['CELL_TOKEN']);print('open',c.gripper_move(0.1,20))\""
@@ -29,7 +30,7 @@ for k in $(seq 1 "$N"); do
   echo "numeric holder: $NUM"
   # KIT-ADR-008 am.7: the numeric nearest-reference check decides the holder state; Cosmos is logged as a second opinion
   # (it said EMPTY 5/5 on a frame with the plug clearly in, 2026-12-13 00:45). An empty grasp is still caught by the grip check.
-  [ "$NUM" = "EMPTY" ] && { echo "STOP round $k: numeric says the holder is EMPTY (Cosmos: $K0): put the plug back"; break; }
+  [ "$NUM" != "FULL" ] && { echo "STOP round $k: numeric says the holder is $NUM (not FULL): put the plug back"; break; }
   case "$K0" in EMPTY*) echo "NOTE round $k: Cosmos says EMPTY, numeric says $NUM: proceeding, grip check guards" ;; esac
   clear approach_r$k || break
   eval "$OPEN" || { echo "FAIL round $k: open"; break; }

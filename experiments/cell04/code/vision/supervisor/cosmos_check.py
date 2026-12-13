@@ -32,6 +32,9 @@ import urllib.request
 
 DEFAULT_ENDPOINT = os.environ.get("COSMOS_ENDPOINT", "http://127.0.0.1:8000/v1")
 DEFAULT_MODEL = os.environ.get("COSMOS_MODEL", "nvidia/Cosmos-Reason1-7B")  # not gated on HF; Reason2-8B needs HF_TOKEN
+# K0 only (holder_state): the LoRA adapter served next to the base model, e.g. COSMOS_HOLDER_MODEL=k0-holder-v1 (KIT-ADR-008 am.8).
+# Default = the base model, so a box without the adapter keeps working; K1-K4 keep DEFAULT_MODEL.
+HOLDER_MODEL = os.environ.get("COSMOS_HOLDER_MODEL", DEFAULT_MODEL)
 MAX_SIDE_PX = 768
 TIMEOUT_S = 10.0
 MAX_TOKENS = 700          # the reasoning is asked to be short: the call has to finish inside TIMEOUT_S
@@ -287,7 +290,7 @@ def last_word_full_empty(text: str):
 def holder_state(cam1_jpeg: bytes, endpoint=None, model=None, timeout=TIMEOUT_S, log_path=None, post=None):
     """-> {"state": "FULL"|"EMPTY"|None, "decision": "ok"|"abort"|"unsure", "reason", "confidence", "raw", "ms"} or None (unreachable)"""
     endpoint = endpoint or DEFAULT_ENDPOINT
-    model = model or DEFAULT_MODEL
+    model = model or HOLDER_MODEL
     t0 = time.monotonic()
     rec = {"t": datetime.datetime.now().isoformat(timespec="milliseconds"), "checkpoint": "K0-holder", "endpoint": endpoint, "model": model,
            "images": ["cam1 (holder crop)"]}

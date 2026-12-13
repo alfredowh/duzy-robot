@@ -14,7 +14,8 @@ becomes kinematic and follows the WSG50 housing until the jaws open again (the c
 
 Cameras (OpenCV pose and intrinsics from configs/calibration/cell04_cameras.yaml via code/sim/world/cell04_world.yaml):
   cam1     fixed, pinhole, served 960x600 (calibrated at 1920x1200)
-  cam2     on link6 (hand-eye T_flange_cam), rational lens model, served 1024x768: rendered pinhole wide, remapped with cv2
+  cam2     on link6 (hand-eye T_flange_cam), rational lens model, served 960x720 like the Jetson stream (2048x1536 x 0.46875):
+           rendered pinhole wide, remapped with cv2
   overview Michal's /World/Cell/CellView, 960x600
 HTTP (default 127.0.0.1:8092; reach it through an ssh tunnel):
   /                 page: three views, fps, joint state, program buttons
@@ -49,13 +50,17 @@ ap.add_argument("--udp", default="127.0.0.1:5570")
 ap.add_argument("--play", default="", help="program json to play at start")
 ap.add_argument("--record", default="", help="directory for frames, mp4 and the collision report of --play")
 ap.add_argument("--every", type=int, default=1, help="render every Nth program sample")
+ap.add_argument("--still-label-prefix", default="", help="--record: also write the stills of every sample whose label starts with this "
+                "prefix (trajplan candidate renders, KIT-ADR-008 am.20); default empty = only every 20th sample and the key labels")
 ap.add_argument("--quit", action="store_true", help="quit after --play")
 ap.add_argument("--fps", type=float, default=5.0, help="idle render rate")
 ap.add_argument("--subframes", type=int, default=2)
 ap.add_argument("--no-cam2", action="store_true")
 ap.add_argument("--no-carry", action="store_true")
+ap.add_argument("--nic-shift-mm", type=float, nargs=3, default=(0.0, 0.0, 0.0), metavar=("X", "Y", "Z"),
+                help="move the NIC card (Port A) by this much in the board/world frame (mm), for port-offset tests")
 ap.add_argument("--cam1-pose", default="",
-                help="cam1 pose file in the board frame (OpenCV axes); default '' = cam1 from the world yaml (calibration, current mount)")
+                help="cam1 pose file in the board frame (OpenCV axes); default empty = calib cam1 from the world yaml (trusted, KIT-ADR-011); cam1_current_pnp.yaml = PnP on the current frame (provisional, run 2026-12-13-06)")
 args = ap.parse_args()
 
 # ---------------------------------------------------------------- early status page (before Isaac starts: BB sees progress)
@@ -190,7 +195,19 @@ if args.cam1_pose:
 else:
     T_board_cam1 = w.T("board", "cam1")
     log("cam1 pose: calibration (world yaml)")
-add_camera("/World/SimWorld/Cam1", T_board_cam1, K1[0, 0] * s1, 960, 600)
+# cam1 with its calibrated lens: an undistorted pinhole render (same fx, 25 % wider field) remapped to the calibrated plumb_bob
+# image at 960x600 (the calibration of the re-mounted cam1 has k1 -0.095, k3 -0.147: a pinhole render was off by several px
+# towards the edges)
+K1s = K1.copy()
+K1s[:2] *= s1
+D1 = np.array(calib["cam1"].get("D") or [0, 0, 0, 0, 0], float)
+R1W, R1H, R1F = 1200, 750, float(K1s[0, 0])
+add_camera("/World/SimWorld/Cam1", T_board_cam1, R1F, R1W, R1H)
+_u1, _v1 = np.meshgrid(np.arange(960, dtype=np.float32), np.arange(600, dtype=np.float32))
+_und1 = cv2.undistortPoints(np.stack([_u1.ravel(), _v1.ravel()], 1).reshape(-1, 1, 2), K1s, D1).reshape(-1, 2)
+MAP1X = (_und1[:, 0] * R1F + R1W / 2).reshape(600, 960).astype(np.float32)
+MAP1Y = (_und1[:, 1] * R1F + R1H / 2).reshape(600, 960).astype(np.float32)
+log(f"cam1: plumb_bob D {np.round(D1, 4).tolist()}, K {np.round(K1s[0], 1).tolist()} at 960x600, render {R1W}x{R1H} remapped")
 # move the post camera head of Michal's scene to the same pose (cam1 was lowered on 2026-12-12 ~20:40), so it does not block the view
 _rgb = "/World/Cell/CameraPost/Camera/RGB"
 if stage.GetPrimAtPath(_rgb):
@@ -210,15 +227,17 @@ log("markers and the post camera head hidden in the renders")
 # cam2: on link6; T_flange_cam from the hand-eye calibration; rendered pinhole wide, remapped to the rational model
 he = calib["cam2"]["hand_eye"]["T_flange_cam"]
 T_l6_cam2 = mat_of(he["xyz"], he["quat_xyzw"])
-K2 = np.array(calib["cam2"]["K"], float) * np.array([[0.5], [0.5], [1.0]])  # 2048x1536 -> 1024x768
+C2W, C2H = 960, 720  # the Jetson stream's cam2 size (code/cell/jetson_stream, max_width 960)
+_s2 = C2W / float(calib["cam2"]["size"][0])
+K2 = np.array(calib["cam2"]["K"], float) * np.array([[_s2], [_s2], [1.0]])  # 2048x1536 -> 960x720
 D2 = np.array(calib["cam2"]["D"], float)
-RW, RH, RF = 1600, 1200, 420.0  # wide pinhole render: +-62 deg horizontal
+RW, RH, RF = 2560, 1920, 280.0  # wide pinhole render, normalized +-4.57 x +-3.43 (+-77 deg): covers the rational image to its corners
 add_camera(ARM + "/link6/SimCam2", T_l6_cam2, RF, RW, RH)
-# remap: for each pixel of the 1024x768 rational image, its ray -> pixel of the pinhole render
-uu, vv = np.meshgrid(np.arange(1024, dtype=np.float32), np.arange(768, dtype=np.float32))
+# remap: for each pixel of the 960x720 rational image, its ray -> pixel of the pinhole render
+uu, vv = np.meshgrid(np.arange(C2W, dtype=np.float32), np.arange(C2H, dtype=np.float32))
 und = cv2.undistortPoints(np.stack([uu.ravel(), vv.ravel()], 1).reshape(-1, 1, 2), K2, D2).reshape(-1, 2)
-MAPX = (und[:, 0] * RF + RW / 2).reshape(768, 1024).astype(np.float32)
-MAPY = (und[:, 1] * RF + RH / 2).reshape(768, 1024).astype(np.float32)
+MAPX = (und[:, 0] * RF + RW / 2).reshape(C2H, C2W).astype(np.float32)
+MAPY = (und[:, 1] * RF + RH / 2).reshape(C2H, C2W).astype(np.float32)
 log(f"cam1 fx {K1[0, 0] * s1:.1f} px at 960x600; cam2 rational -> remap from {RW}x{RH} f={RF}")
 
 # ---------------------------------------------------------------- real SFP holder position (fit_world: 46 mm from Michal's)
@@ -242,6 +261,50 @@ def shift_prim(path, d_world):
 
 for _p in ("/World/Station/Baseplate/SFPPark", "/World/Station/Baseplate/ParkedSFP"):
     log(f"moved {_p} by {np.round(SFP_SHIFT * 1000, 1).tolist()} mm to the real holder:", shift_prim(_p, SFP_SHIFT))
+SC_SHIFT = np.r_[np.array(w.T("board", "holder_sc")[:2, 3]) - np.array([0.0658, -0.0975]), 0.0]
+if np.linalg.norm(SC_SHIFT) > 1e-4:
+    for _p in ("/World/Station/Baseplate/SCPark", "/World/Station/Baseplate/ParkedSC"):
+        log(f"moved {_p} by {np.round(SC_SHIFT * 1000, 1).tolist()} mm to the real holder:", shift_prim(_p, SC_SHIFT))
+if any(args.nic_shift_mm):
+    log(f"PORT-OFFSET TEST: NIC / Port A moved by {list(args.nic_shift_mm)} mm (world):",
+        shift_prim("/World/Station/Baseplate/PortA_NIC", np.array(args.nic_shift_mm) / 1000.0))
+# The board was moved on 2026-12-13 morning (about 16 cm towards the robot); the sim world IS the board frame, so the things that
+# stayed fixed to the robot (worktable top, table frames, camera post and foot, robot bench, floor) must move by
+# inv(T_base_board) @ T_base_board_2026_12_12 in the board frame. The arm is already placed by its own sim base pose.
+FIXED_TO_ROBOT = ("/World/Station/Table", "/World/Cell/Worktable", "/World/Cell/RobotBench", "/World/Cell/Floor")
+if "board_2026_12_12" in w.frames:
+    _M = np.linalg.inv(w.T("base", "board")) @ w.T("base", "board_2026_12_12")
+    if np.linalg.norm(_M[:3, 3]) > 1e-4:
+        _xc = UsdGeom.XformCache()
+        for _p in FIXED_TO_ROBOT:
+            _prim = stage.GetPrimAtPath(_p)
+            if not _prim:
+                continue
+            if not _prim.IsA(UsdGeom.Xformable):
+                _prim.SetTypeName("Xform")
+            _W = np.array(_xc.GetLocalToWorldTransform(_prim)).T
+            _par = np.array(_xc.GetLocalToWorldTransform(_prim.GetParent())).T
+            _xf = UsdGeom.Xformable(_prim)
+            _xf.ClearXformOpOrder()
+            _xf.AddTransformOp().Set(gfm(np.linalg.inv(_par) @ _M @ _W))
+        log(f"fixed-to-robot prims moved with the board's inverse move: {np.round(_M[:3, 3] * 1000, 1).tolist()} mm, "
+            f"{np.degrees(np.arctan2(_M[1, 0], _M[0, 0])):.1f} deg")
+
+# The camera post (foot + column) was moved with the cam1 re-mount: place it from the measured foot (world yaml camera_post_foot).
+if "camera_post_foot" in w.frames and stage.GetPrimAtPath("/World/Cell/CameraPost"):
+    _T_old = mat_of((0.03875, 0.14, 0.015), (0, 0, 0, 1))  # Michal: foot centre, +x towards the column
+    _Mp = w.T("board", "camera_post_foot") @ np.linalg.inv(_T_old)
+    _prim = stage.GetPrimAtPath("/World/Cell/CameraPost")
+    if not _prim.IsA(UsdGeom.Xformable):  # Michal's CameraPost is a typeless parent: make it an Xform so it can be moved
+        _prim.SetTypeName("Xform")
+    _xc = UsdGeom.XformCache()
+    _W = np.array(_xc.GetLocalToWorldTransform(_prim)).T
+    _par = np.array(_xc.GetLocalToWorldTransform(_prim.GetParent())).T
+    _xf = UsdGeom.Xformable(_prim)
+    _xf.ClearXformOpOrder()
+    _xf.AddTransformOp().Set(gfm(np.linalg.inv(_par) @ _Mp @ _W))
+    log("camera post placed at the measured foot:", np.round(w.T("board", "camera_post_foot")[:3, 3] * 1000, 1).tolist(), "mm (board)")
+
 # The cable (30 rigid links on ball joints) cannot follow a 46 mm holder move or a kinematic carry without exploding and throwing
 # the plugs out of the scene (seen 2026-12-13 01:10). This sim runs without it (camera_config.disable_cable does the same) and keeps
 # the plugs kinematic: they stay in the holders until gripped and where they were released.
@@ -255,6 +318,18 @@ for _p in ("/World/Station/Baseplate/ParkedSFP", "/World/Station/Baseplate/Parke
 _xc0 = UsdGeom.XformCache()
 PLUG0 = {_p: np.array(_xc0.GetLocalToWorldTransform(stage.GetPrimAtPath(_p))).T
          for _p in ("/World/Station/Baseplate/ParkedSFP", "/World/Station/Baseplate/ParkedSC") if stage.GetPrimAtPath(_p)}
+
+# softer light: more dome fill, weaker key light (the arm's hard shadow covered half the board in cam1)
+from pxr import UsdLux  # noqa: E402
+for _l in stage.Traverse():
+    if _l.IsA(UsdLux.DomeLight):
+        _a = UsdLux.DomeLight(_l).GetIntensityAttr()
+        _a.Set(float(_a.Get() or 300) * 2.5)
+    elif _l.IsA(UsdLux.DistantLight):
+        _a = UsdLux.DistantLight(_l).GetIntensityAttr()
+        _a.Set(float(_a.Get() or 1800) * 0.5)
+        UsdLux.DistantLight(_l).GetAngleAttr().Set(25.0)
+log("lights softened (dome x2.5, key x0.5, key angle 25 deg)")
 
 # ---------------------------------------------------------------- physics (manual stepping, CPU dynamics)
 for p in stage.Traverse():
@@ -349,7 +424,7 @@ def set_world(path, m):
 
 def reset_plugs():
     """Put both plugs back in their holders (pose at server start), release any carry, settle the physics."""
-    carry.plug, carry.width_at_grip = None, None
+    carry.plug, carry.width_at_grip, carry.armed = None, None, False
     for p, m in PLUG0.items():
         set_world(p, m)
     step(2)
@@ -370,11 +445,14 @@ GRIP_RADIUS = 0.025  # the jaws close on a plug only when the TCP is this close 
 
 class Carry:
     """A plug is taken when the jaws close (< 30 mm) with the TCP within GRIP_RADIUS of its grip point; it then follows the
-    housing rigidly until the jaws open 8 mm wider than at the grip. Released plugs stay where they are (kinematic): the cable
+    housing rigidly until the jaws open 5 mm wider than the narrowest width while held. Released plugs stay where they are (kinematic): the cable
     is off in this sim, reset_plugs() puts them back into the holders."""
 
     def __init__(self):
         self.plug, self.rel, self.width_at_grip, self.last_miss = None, None, None, None
+        # a grip needs a CLOSING of the jaws from >= 30 mm: after a release at 25 mm (< 30 mm) the jaws are still near the plug,
+        # and the plug was re-gripped at once (run insert-sim-0451: "released" + "gripped" in the same tick)
+        self.armed = True
 
     def tcp(self):
         return (world_of(HOUSING) @ TCP_IN_HOUSING)[:3]
@@ -383,24 +461,95 @@ class Carry:
         if args.no_carry:
             return
         H = world_of(HOUSING)
-        if self.plug is None and width < 0.03:
+        if width >= 0.03:
+            self.armed = True
+        if self.plug is None and width < 0.03 and self.armed:
             t = (H @ TCP_IN_HOUSING)[:3]
             dist = {p: float(np.linalg.norm(world_of(g)[:3, 3] - t)) for p, g in GRIP.items() if stage.GetPrimAtPath(g)}
             best = min(dist, key=dist.get) if dist else None
             if best and dist[best] < GRIP_RADIUS:
                 self.plug, self.rel, self.width_at_grip = best, np.linalg.inv(H) @ world_of(best), width
+                self.armed = False
                 log(f"carry: {best} gripped (TCP {dist[best] * 1000:.1f} mm from its grip point)")
             elif best and self.last_miss != round(dist[best], 3):
                 self.last_miss = round(dist[best], 3)
                 log(f"carry: jaws closed on nothing (nearest grip point {dist[best] * 1000:.0f} mm away)")
-        elif self.plug is not None and width > self.width_at_grip + 0.008:
+        elif self.plug is not None and width > self.width_at_grip + 0.005:
             log(f"carry: {self.plug} released")
-            self.plug, self.width_at_grip = None, None
+            self.plug, self.width_at_grip, self.armed = None, None, False
         if self.plug is not None:
+            # the jaws keep closing after the grip is taken (0.03 -> 0.0119 m): release relative to the narrowest width seen
+            self.width_at_grip = min(self.width_at_grip, width)
             set_world(self.plug, H @ self.rel)
 
 
 carry = Carry()
+
+# ---------------------------------------------------------------- contact model (kinematic arm: no PhysX contact forces)
+# Static fixture vertices (world) against the carried plug's box (build_scene.py proxies: shell + latch + boots, mm, plug Geometry
+# frame). A vertex inside the box is a penetration; the deepest one gives F = K_CONTACT * depth, pushing the plug out along the
+# box axis of least penetration. Monotonic in contact, which is what the load guards need (ratio to a free-space baseline).
+K_CONTACT = 20000.0  # N/m: 1 mm of penetration = 20 N
+FIXTURES = {"NIC": "/World/Station/Baseplate/PortA_NIC", "SC adapter": "/World/Station/Baseplate/PortB_SC",
+            "SFP holder": "/World/Station/Baseplate/SFPPark", "SC holder": "/World/Station/Baseplate/SCPark",
+            "board": "/World/Station/Baseplate/taskboard_3_rail_version"}
+PLUG_BOX = {"/World/Station/Baseplate/ParkedSFP": (np.array([0, 13.75, 0]) / 1000, np.array([7.4, 37.25, 5.9]) / 1000),
+            "/World/Station/Baseplate/ParkedSC": (np.array([0.0, 0.0, 0.0]), np.array([25.0, 9.0, 7.0]) / 1000)}
+
+
+def _fixture_points():
+    xc = UsdGeom.XformCache()
+    out = {}
+    for name, root in FIXTURES.items():
+        pts = []
+        for p in Usd.PrimRange(stage.GetPrimAtPath(root)):
+            if p.IsA(UsdGeom.Mesh):
+                v = np.array(UsdGeom.Mesh(p).GetPointsAttr().Get() or [], float)
+                if len(v):
+                    M = np.array(xc.GetLocalToWorldTransform(p)).T
+                    pts.append((M @ np.c_[v, np.ones(len(v))].T)[:3].T)
+        if pts:
+            P = np.vstack(pts)
+            out[name] = P[:: max(1, len(P) // 40000)]
+    return out
+
+
+FIX_PTS = _fixture_points()
+log("contact model: fixture vertices", {k: len(v) for k, v in FIX_PTS.items()})
+CONTACT = {"force_n": [0.0, 0.0, 0.0], "depth_mm": 0.0, "with": None}
+
+
+def update_contact():
+    if carry.plug is None or carry.plug not in PLUG_BOX:
+        CONTACT.update(force_n=[0.0, 0.0, 0.0], depth_mm=0.0)
+        CONTACT["with"] = None
+        return
+    geom = carry.plug + ("/Geometry" if stage.GetPrimAtPath(carry.plug + "/Geometry") else "")
+    M = world_of(geom)
+    Rm = M[:3, :3] / np.linalg.norm(M[:3, :3], axis=0)
+    c, h = PLUG_BOX[carry.plug]
+    best = (0.0, None, None)
+    for name, P in FIX_PTS.items():
+        L = (P - M[:3, 3]) @ Rm - c
+        inside = np.all(np.abs(L) < h, axis=1)
+        if not inside.any():
+            continue
+        Li = L[inside]
+        pen = h - np.abs(Li)  # per axis, > 0 inside
+        depth = pen.min(axis=1)
+        i = int(np.argmax(depth))
+        if depth[i] > best[0]:
+            ax = int(np.argmin(pen[i]))
+            n_local = np.zeros(3)
+            n_local[ax] = -np.sign(Li[i, ax]) or 1.0  # push the plug away from the vertex
+            best = (float(depth[i]), name, Rm @ n_local)
+    if best[1] is None:
+        CONTACT.update(force_n=[0.0, 0.0, 0.0], depth_mm=0.0)
+        CONTACT["with"] = None
+    else:
+        F = K_CONTACT * best[0] * best[2]
+        CONTACT.update(force_n=[round(float(v), 3) for v in F], depth_mm=round(best[0] * 1000, 2))
+        CONTACT["with"] = best[1]
 
 # ---------------------------------------------------------------- collision report (scene queries on the gripper and wrist)
 sq = get_physx_scene_query_interface()
@@ -452,7 +601,7 @@ def carb_float4(q):
 
 
 # ---------------------------------------------------------------- rendering
-CAMS = {"cam1": ("/World/SimWorld/Cam1", (960, 600)), "overview": ("/World/Cell/CellView", (960, 600))}
+CAMS = {"cam1": ("/World/SimWorld/Cam1", (R1W, R1H)), "overview": ("/World/Cell/CellView", (960, 600))}
 if not args.no_cam2:
     CAMS["cam2"] = (ARM + "/link6/SimCam2", (RW, RH))
 annot = {}
@@ -492,6 +641,8 @@ def render():
         if img.ndim != 3:
             continue
         img = np.ascontiguousarray(img[:, :, :3][:, :, ::-1])  # RGB -> BGR
+        if name == "cam1":
+            img = cv2.remap(img, MAP1X, MAP1Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if name == "cam2":
             img = cv2.remap(img, MAPX, MAPY, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
         out[name] = img
@@ -544,7 +695,8 @@ def play(path, record=""):
                 lab = img.copy()
                 cv2.putText(lab, f"{prog['name']} k={x['k']} {x.get('label', '')}", (12, 28), 0, 0.7, (0, 255, 255), 2)
                 writers[name].append_data(lab[:, :, ::-1])
-            if i % 20 == 0 or x.get("label", "").split(" ")[0] in ("grasp1", "lin_insert_deep", "lin_pre_insert"):
+            if i % 20 == 0 or x.get("label", "").split(" ")[0] in ("grasp1", "lin_insert_deep", "lin_pre_insert") or \
+                    (args.still_label_prefix and x.get("label", "").startswith(args.still_label_prefix)):
                 for name, img in imgs.items():
                     cv2.imwrite(str(rec / "frames" / f"{x['k']:05d}_{name}.jpg"), img)
         if i % 100 == 0:
@@ -613,9 +765,9 @@ def serve_http(addr):
                         "gripper_width_m": round(state["width"], 4), "program": state["program"], "k": state["k"], "n": state["n"],
                         "label": state["label"], "source": state["source"], "carry": carry.plug, "resets": state.get("resets", 0),
                         "plugs": {p.rsplit("/", 1)[1]: [round(float(v), 4) for v in world_of(p)[:3, 3]] for p in PLUG0},
-                        "tcp_sim": [round(float(v), 4) for v in carry.tcp()],
+                        "tcp_sim": [round(float(v), 4) for v in carry.tcp()], "contact": CONTACT,
                         "tcp_to_grip_mm": {pp.rsplit("/", 1)[1]: round(float(np.linalg.norm(world_of(g)[:3, 3] - carry.tcp())) * 1000, 1)
-                                           for pp, g in GRIP.items() if stage.GetPrimAtPath(g)}, "collisions": state["collisions"],
+                                           for pp, g in GRIP.items() if stage.GetPrimAtPath(g)}, "collisions": state["collisions"], "nic_shift_mm_world": list(args.nic_shift_mm),
                         "controller": "simcell (5561)" if time.time() - state["udp_t"] < 120 else ("program" if state["program"] else "idle"),
                         "tcp_base": [round(float(v), 4) for v in (fk_flange(state["q"]) @ w.tcp_offset)[:3, 3]]}
                 return self.send(200, "application/json", json.dumps(body).encode())
@@ -726,6 +878,7 @@ try:
             apply_arm(state["q"], state["width"])
             step(2)
             carry.update(state["width"])
+            update_contact()
             render()
             inbox.new = False
             next_render = now + 1.0 / args.fps

@@ -121,6 +121,8 @@ def main(argv=None):
     for t, it in ev:
         e = dict(it); e["t_s"] = t; e.pop("frame_seq", None); items.append(e)
     (out / "key_poses.json").write_text(json.dumps({"run_id": out.name, "source": str(src), "items": items}, indent=1))
+    if (src / "board_ref.json").exists():  # same poses, same board (KIT-ADR-012 am.: replay.py checks it); none -> the OLD board, as the source
+        shutil.copy(src / "board_ref.json", out / "board_ref.json")
     print(f"smooth program: {out}")
     print(f"duration {ts[-1]:.1f} s, peak joint speed {vmax:.3f} rad/s, {len(nodes)} poses, {len(ev)} gripper events")
     for s in meta["segments"]:

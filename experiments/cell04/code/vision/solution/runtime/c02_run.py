@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """C02 runtime: ONE state machine for the full end-A pass on cell 04, with a vision check at every stop (KIT-ADR-013 amendment 1).
 
-    ~/venvs/cell/bin/python code/vision/solution/runtime/c02_run.py [--dry-run] [--runs N] [--correct off|goal|c1] [--yes]
+    ~/venvs/cell/bin/python code/vision/solution/runtime/c02_run.py [--dry-run] [--runs N] [--correct off|goal|c1] [--yes] [--program DIR] [--until S3|S5]
+
+--program DIR (default: programs/pullplace-reference, behaviour unchanged): the program folder for the goals, the key poses, the replay source, the board check,
+retreat_home.py / move_l_to.py (both get --program) and the first_plug methods. A program whose board_ref.json says trajectory_for_replay false (a retargeted one,
+e.g. programs/pullplace-reference-world-1020) is run with KEY POSES ONLY: replay.py is called only for move_j plans (S1: start -> approach1; every replay command is
+checked with replay.py's own board_gate first and refused when it is not move_j-only), S3 is first_plug's step_grasp + step_pull (guarded move_l to pull_out, lift_up),
+S4 / S5 are retreat_home.py / move_l_to.py. S6 (move_l into the lin_* poses by replay.py) is refused by replay.py for such a program, so the run is refused
+before any motion unless --until S3 or --until S5 ends it earlier; the arm then stays where the last state left it (the plug held at lift_up / lin_pre_insert).
 
 States (each logged with time and result to states.jsonl and report.md):
   S0 PRECHECK   at home: mode ready (recover once), cam1 + cam2 stills, cam1 segmentation: plug in the holder, board region free.
@@ -80,6 +87,41 @@ def insert_args(a):
     out = list(INSERT_ARGS)
     out[out.index("--lin-speed") + 1] = f"{v:g}"
     return out
+
+def resolve_program(arg):
+    """--program value -> (program id for servo.goals, absolute program dir). None = the default program (its goals.PROGRAMS name). A dir that is a known
+    program keeps its name; any other dir is passed to servo.goals as its absolute path (goals.program_dir accepts a path)."""
+    if arg is None:
+        return PROGRAM, goals.program_dir(PROGRAM)
+    p = pathlib.Path(arg).expanduser()
+    cands = [p] if p.is_absolute() else [pathlib.Path.cwd() / p, TASK / p, TASK / "programs" / p]
+    d = next((c.resolve() for c in cands if (c / "key_poses.json").is_file()), None)
+    if d is None:
+        raise ValueError(f"--program {arg}: no key_poses.json in any of {[str(c) for c in cands]}")
+    known = next((n for n in goals.PROGRAMS if goals.program_dir(n).resolve() == d), None)
+    return (known or str(d)), d
+
+
+def no_replay_program(program_dir):
+    """True when board_ref.json says trajectory.json must not be replayed: key poses only"""
+    import board_ref
+    return not board_ref.trajectory_for_replay(program_dir)
+
+
+def replay_refusal(program_dir, frm=None, to=None):
+    """None when replay.py would accept the key-pose plan frm -> to of the program (its own board_gate: for a no-replay program only move_j to key
+    poses), else the refusal text. Offline, no cell."""
+    import replay as replay_mod
+    items, samples = replay_mod.load_run(program_dir)
+    try:
+        steps, _ = replay_mod.build_key_plan(items, samples, 0.2, 0.02, None, frm, to)
+    except replay_mod.PlanError as e:
+        return f"plan {frm or '-'} -> {to or '-'}: {e}"
+    return replay_mod.board_gate(program_dir, items, steps)
+
+
+NO_REPLAY_S6 = ("S6 INSERT needs replay.py to move_l into the lin_* poses; replay.py refuses that for a program whose board_ref.json says "
+                "trajectory_for_replay false (key poses only: move_j). Use --until S3 or --until S5 to stop earlier")
 
 STALL_FALLBACK = {"force_n": 100.0, "final_err_deg": 0.1, "tcp_gap_mm": 5.0}
 SEATED_MIN_CONF = 0.5
@@ -224,6 +266,13 @@ def next_run_dir(runs, today=None):
 class Plug(fpm.FirstPlug):
     """first_plug.FirstPlug with the run folder layout of this runtime (cam1/ and cam2/), retried gripper_state() and a still-only grab"""
 
+    def __init__(self, *a, program=PROGRAM, **kw):
+        super().__init__(*a, **kw)
+        if program != PROGRAM:  # first_plug's own default stays; this runtime points the instance at the chosen program
+            self.program_dir = goals.program_dir(program)
+            self.kp = goals.load_key_poses(program)
+            self.taught = {n: goals.pose_item(self.kp, n) for n in (fpm.LOOK_POSE, fpm.PULL_POSE, fpm.LIFT_POSE)}
+
     def save_img(self, name, img):
         import cv2
         cam = "cam1" if name.endswith("_cam1.jpg") else "cam2"
@@ -278,7 +327,11 @@ class C02Run:
         self.a, self.out, self.log0, self.runner, self.sleep, self.clock, self.ask = args, pathlib.Path(out) if out else None, log, runner, sleep, clock, ask
         self.cell = RetryCell(cell, sleep, self.log0) if cell is not None else None
         self.refs, self.c1_infer, self.jac_root = refs, c1_infer, jac_root
-        self.goal_loader = goal_loader or (lambda: goals.load_goal(PROGRAM, "grasp"))
+        self.program = getattr(args, "program_id", PROGRAM)
+        self.program_dir = getattr(args, "program_dir", None) or goals.program_dir(PROGRAM)
+        self.explicit_program = getattr(args, "program", None) is not None
+        self.no_replay = no_replay_program(self.program_dir)
+        self.goal_loader = goal_loader or (lambda: goals.load_goal(self.program, "grasp"))
         self.ref_loader = ref_loader or self._ref_from_goals
         self.lock_file, self.runs_md, self.previous_seated = lock_file, runs_md, previous_seated
         self.insert_runs_dir = pathlib.Path(insert_runs_dir) if insert_runs_dir else TASK / RUNS_REL
@@ -294,7 +347,7 @@ class C02Run:
         if self.sup is None and getattr(args, "supervisor", "off") == "cosmos":
             self.sup = lambda ck, imgs, ctx: cosmos_check.check(ck, imgs, ctx, endpoint=getattr(args, "supervisor_endpoint", None) or cosmos_check.DEFAULT_ENDPOINT,
                                                                   log_path=self.out / "supervisor.jsonl" if self.out else None)
-        self.kp = goals.load_key_poses(PROGRAM)
+        self.kp = goals.load_key_poses(self.program)
         self.taught = {i["name"]: i for i in self.kp["items"] if i["kind"] == "pose"}
 
     # --- logging
@@ -442,8 +495,18 @@ class C02Run:
             raise fpm.Abort(f"{name} exited with rc {rc} (the tool sent stop() on a fault)")
         return rc
 
+    def program_args(self):
+        """--program for retreat_home.py / move_l_to.py: only when the run was given one (default call lines unchanged)"""
+        return ["--program", str(self.program_dir)] if self.explicit_program else []
+
     def replay_cmd(self, run_dir, frm=None, to=None, record=False, speed_args=PULL_ARGS):
-        cmd = [sys.executable, "-u", str(REPLAY), str(self.fp.program_dir), *speed_args, "--run-dir", str(run_dir), "--runs-md", str(self.out / "replay-RUNS.md")]
+        if self.no_replay:  # key poses only: never build a replay command that replay.py would refuse (move_l into lin_*, dense trajectory)
+            why = replay_refusal(self.program_dir, frm, to)
+            if why:
+                raise fpm.Refused(f"replay {frm or 'start'} -> {to or 'end'} is not a key-pose (move_j) plan for {self.program_dir.name}: {why}")
+            if "--servo" in speed_args:
+                raise fpm.Refused("--servo (dense trajectory) is not allowed for this program")
+        cmd = [sys.executable, "-u", str(REPLAY), str(self.program_dir), *speed_args, "--run-dir", str(run_dir), "--runs-md", str(self.out / "replay-RUNS.md")]
         if frm:
             cmd += ["--from-pose", frm]
         if to:
@@ -458,7 +521,7 @@ class C02Run:
 
     def _ref_from_goals(self, pose):
         import cv2
-        p = goals.frame_path(PROGRAM, pose, "cam2")
+        p = goals.frame_path(self.program, pose, "cam2")
         return cv2.imread(str(p)) if p else None
 
     def measure_ref(self, img, pose, fallback=None, label=""):
@@ -615,6 +678,8 @@ class C02Run:
 
     def s3_grasp_pull(self):
         fp = self.fp
+        if fp.delta_mm is None and self.no_replay:  # key poses only: replay.py would refuse the move_l into pull_out; first_plug's guarded moves do it (approach1 == grasp1)
+            fp.delta_mm = [0.0, 0.0, 0.0]
         if fp.delta_mm is not None:  # set by step_correct / the c1 correction only when a correction move was made
             self.log(f"corrections carried: delta {[round(v, 2) for v in fp.delta_mm]} mm: grasp + pull_out + lift_up as first_plug")
             fp.step_grasp()
@@ -635,16 +700,18 @@ class C02Run:
         return {"text": f"{how}; holding, width {g['width'] * 1000:.1f} mm", "grip_width_mm": round(g["width"] * 1000, 1)}
 
     def s4_side(self):
-        self.child("s4-side", [sys.executable, "-u", str(RETREAT_HOME), "--speed", SIDE_SPEED, "--via", *SIDE_OUT])
+        self.child("s4-side", [sys.executable, "-u", str(RETREAT_HOME), "--speed", SIDE_SPEED, *self.program_args(), "--via", *SIDE_OUT])
         return {"text": "side vias reached"}
 
     def s5_descend(self):
-        self.child("s5-descend", [sys.executable, "-u", str(MOVE_L_TO), "lin_pre_insert", "--speed", DESCEND_SPEED])
+        self.child("s5-descend", [sys.executable, "-u", str(MOVE_L_TO), "lin_pre_insert", "--speed", DESCEND_SPEED, *self.program_args()])
         img = self.still("s5_pre_insert")
         r = self.measure_ref(img, "lin_pre_insert", fallback="lin_at_port2", label="S5 pre-insert")
         return {"text": "at lin_pre_insert", **r}
 
     def s6_insert(self):
+        if self.no_replay:
+            raise fpm.Refused(NO_REPLAY_S6)
         self._free_recorder()  # the replay records its own episode
         run_dir = self.out / "s6-insert"
         self.child("s6-insert", self.replay_cmd(run_dir, frm="lin_pre_insert", to="lin_retreat", record=True, speed_args=insert_args(self.a)))
@@ -669,7 +736,7 @@ class C02Run:
         return {"text": f"seated confidence {conf}: {'SEATED' if self.seated else 'UNCERTAIN'}", "seated": self.seated, "seated_conf": conf, "ref": r, "ref_insert_deep": r2}
 
     def s8_retreat(self):
-        self.child("s8-retreat", [sys.executable, "-u", str(RETREAT_HOME), "--speed", SIDE_SPEED, "--via", *SIDE_BACK])
+        self.child("s8-retreat", [sys.executable, "-u", str(RETREAT_HOME), "--speed", SIDE_SPEED, *self.program_args(), "--via", *SIDE_BACK])
         self.still("s8_home")
         return {"text": "home"}
 
@@ -701,7 +768,10 @@ class C02Run:
         self.started = datetime.datetime.now()
         a = self.a
         self.fp = Plug(a, cell=self.cell, out=self.out, log=self.log0, ask=self.ask, runner=self.runner, goal_loader=self.goal_loader, sleep=self.sleep,
-                       clock=self.clock, poll_s=self.poll_s, settle_s=self.settle_s, jac_root=self.jac_root)
+                       clock=self.clock, poll_s=self.poll_s, settle_s=self.settle_s, jac_root=self.jac_root, program=self.program)
+        self.until = getattr(a, "until", None)
+        if self.explicit_program or self.until:  # the default pass writes exactly the state records it always did
+            self.event({"kind": "run_start", "program": self.program, "program_dir": str(self.program_dir), "key_poses_only": self.no_replay, "until": self.until})
         self.fp.t0 = self.clock()
         self.fp.guard_report = self.out / "guard-rejects.jsonl"
         self.fp._check_held = lambda what: self._held(what) is not None
@@ -715,13 +785,17 @@ class C02Run:
                         self.state("S1 APPROACH", self.s1_approach)
                         self.state("S2 LOOK", self.s2_look)
                         self.state("S3 GRASP+PULL", self.s3_grasp_pull)
-                with self.episode("c02 run: side approach and descent to lin_pre_insert"):
-                    self.state("S4 SIDE APPROACH", self.s4_side)
-                    self.state("S5 DESCEND", self.s5_descend)
-                self.state("S6 INSERT", self.s6_insert)
-                with self.episode("c02 run: verify and retreat"):
-                    self.state("S7 VERIFY", self.s7_verify)
-                    self.state("S8 RETREAT", self.s8_retreat)
+                if self.until != "S3":
+                    with self.episode("c02 run: side approach and descent to lin_pre_insert"):
+                        self.state("S4 SIDE APPROACH", self.s4_side)
+                        self.state("S5 DESCEND", self.s5_descend)
+                    if self.until != "S5":
+                        self.state("S6 INSERT", self.s6_insert)
+                        with self.episode("c02 run: verify and retreat"):
+                            self.state("S7 VERIFY", self.s7_verify)
+                            self.state("S8 RETREAT", self.s8_retreat)
+                if self.until:
+                    self.log(f"--until {self.until}: the run ends here, the arm stays where {self.until} left it (the plug is still held)")
                 stalled = bool(self.stall and self.stall["stall"])
                 result, rc = (STALL, 2) if stalled else (OK, 0)
                 if self.sup_abort:
@@ -771,6 +845,8 @@ class C02Run:
     def write_report(self, rc):
         try:
             L = [f"# c02_run.py: {self.out.name}", "",
+                 f"Program `{self.program_dir}` ({'key poses only, no dense replay' if self.no_replay else 'replay'}"
+                 + (f", --until {self.until}" if getattr(self, "until", None) else "") + ").", "",
                  f"Run {self.run_no}, started {self.started.isoformat(timespec='seconds')}, correct mode {self.a.correct}, result **{self.result}**, exit {rc}"
                  + (f": {self.fail}" if self.fail else "") + ".", "",
                  "| state | time s | result | supervisor | detail |", "|---|---|---|---|---|"]
@@ -817,12 +893,22 @@ def dry_run(a, log=print, runner=run_child):
     p = log
     p("DRY RUN: no cell call, no motion, no lock, no run folder, no CELL_TOKEN needed.")
     ok = True
-    bad = guard.poses_outside_box([goals.program_dir(PROGRAM)])
-    p(f"taught poses of {PROGRAM} outside the workspace box: {bad or 'none'}")
+    prog = getattr(a, "program_id", PROGRAM)
+    pdir = getattr(a, "program_dir", None) or goals.program_dir(PROGRAM)
+    until = getattr(a, "until", None)
+    no_replay = no_replay_program(pdir)
+    import board_ref
+    ok_board, binfo = board_ref.check_program_board(pdir)
+    p(f"program: {pdir} ({'--program given' if getattr(a, 'program', None) else 'default'}); mode: "
+      f"{'KEY POSES ONLY (board_ref.json trajectory_for_replay false)' if no_replay else 'replay'}; --until {until or '-'}")
+    p(f"board check: {'OK' if ok_board else 'REFUSED'}: {binfo['reason']}")
+    ok &= ok_board or not getattr(a, "program", None)  # the default program's dry run is unchanged (its board is the old one)
+    bad = guard.poses_outside_box([pdir])
+    p(f"taught poses of {pdir.name} outside the workspace box: {bad or 'none'}")
     ok &= not bad
-    kp = goals.load_key_poses(PROGRAM)
+    kp = goals.load_key_poses(prog)
     taught = {i["name"]: i for i in kp["items"] if i["kind"] == "pose"}
-    side = json.loads((goals.program_dir(PROGRAM) / "side_approach.json").read_text())["via"]
+    side = json.loads((pdir / "side_approach.json").read_text())["via"]
     p("side vias (guard kind look, TCP from the numeric FK, nominal = itself):")
     for v in side:
         pose = list(v["tcp_fk_mm"])
@@ -856,16 +942,26 @@ def dry_run(a, log=print, runner=run_child):
     env = dict(os.environ)
     env.pop("CELL_TOKEN", None)
     for name, sel, sp in steps:
-        cmd = [sys.executable, "-u", str(REPLAY), str(goals.program_dir(PROGRAM)), *sel, *[x for x in sp if x != "--yes"], "--dry-run"]
+        if no_replay and name != "S1 APPROACH":
+            frm, to = (sel[sel.index("--from-pose") + 1] if "--from-pose" in sel else None), sel[sel.index("--to-pose") + 1]
+            why = replay_refusal(pdir, frm, to)
+            if name.startswith("S3"):
+                p(f"{name}: replay.py {' '.join(sel)} would be refused ({why}); instead first_plug step_grasp + step_pull: guarded move_l to pull_out, lift_up (key poses of {pdir.name})")
+            else:
+                p(f"{name}: NOT AVAILABLE for this program: replay.py refuses it ({why}); {NO_REPLAY_S6}")
+                ok &= until in ("S3", "S5")
+            continue
+        cmd = [sys.executable, "-u", str(REPLAY), str(pdir), *sel, *[x for x in sp if x != "--yes"], "--dry-run"]
         lines = []
         rc = runner(cmd, env, pathlib.Path(os.devnull), lambda s: lines.append(s))
         p(f"{name}: replay.py {' '.join(sel)} --dry-run rc {rc}")
         for s in lines[-6:]:
             p(s)
         ok &= rc == 0
-    p(f"S4 SIDE: retreat_home.py --speed {SIDE_SPEED} --via {' '.join(SIDE_OUT)}")
-    p(f"S5 DESCEND: move_l_to.py lin_pre_insert --speed {DESCEND_SPEED}")
-    p(f"S8 RETREAT: retreat_home.py --speed {SIDE_SPEED} --via {' '.join(SIDE_BACK)}")
+    pa = f" --program {pdir}" if getattr(a, "program", None) else ""
+    p(f"S4 SIDE: retreat_home.py --speed {SIDE_SPEED}{pa} --via {' '.join(SIDE_OUT)}" + ("" if until != "S3" else "   (not run: --until S3)"))
+    p(f"S5 DESCEND: move_l_to.py lin_pre_insert --speed {DESCEND_SPEED}{pa}" + ("" if until != "S3" else "   (not run: --until S3)"))
+    p(f"S8 RETREAT: retreat_home.py --speed {SIDE_SPEED}{pa} --via {' '.join(SIDE_BACK)}" + ("" if not until else f"   (not run: --until {until})"))
     p(f"correct mode {a.correct}; runs {a.runs}; supervisor {a.supervisor}" + (f" ({a.supervisor_endpoint or cosmos_check.DEFAULT_ENDPOINT}; not contacted in a dry run)" if a.supervisor != "off" else ""))
     p("DRY RUN " + ("OK" if ok else "FOUND A PROBLEM"))
     return 0 if ok else 3
@@ -885,22 +981,65 @@ def parse(argv=None):
     ap.add_argument("--yes", action="store_true", help='skip the typed "go" (KIT-ADR-013: autonomous motion)')
     ap.add_argument("--insert-lin-speed", type=float, default=None,
                     help="S6: m/s of the straight insert moves (default 0.01 of INSERT_ARGS; C14: 0.005 = 5 mm/s to lin_at_port2)")
+    ap.add_argument("--program", default=None, metavar="PATH",
+                    help="program folder (key_poses.json, board_ref.json ...); default programs/pullplace-reference. One whose board_ref.json says trajectory_for_replay "
+                         "false runs with key poses only (move_j replay, first_plug moves, retreat_home / move_l_to); S6 INSERT is refused for it (see --until)")
+    ap.add_argument("--until", choices=("S3", "S5"), default=None,
+                    help="end the pass after S3 (plug pulled out, held at lift_up) or S5 (held at lin_pre_insert); the arm stays there (needed for a key-poses-only program: S6 is refused)")
     ap.add_argument("--host", default="192.168.252.29")
     ap.add_argument("--port", type=int, default=5560)
     backend.add_cli(ap)
     a = ap.parse_args(argv)
     backend.apply_cli(a)
+    try:
+        a.program_id, a.program_dir = resolve_program(a.program)
+    except ValueError as e:
+        ap.error(str(e))
     a.live, a.recover, a.jacobian, a.accept_residual_mm, a.lift_only, a.out = True, False, None, ACCEPT_RESIDUAL_MM, False, None
     return a
 
 
 def main(argv=None):
+    """KIT-ADR-008 am.22: the sim-before-real gate (code/vision/simgate.py) around the run: a live cell run is refused unless the same plan
+    passed in the SimCell; a live sim run writes the plan's record; a dry run only warns"""
+    import simgate
+    argv = sys.argv[1:] if argv is None else list(argv)
     a = parse(argv)
     if a.runs < 1:
         print("--runs must be >= 1")
         return 3
     if a.dry_run:
+        simgate.warn_dry("c02_run", a, a.program_dir, argv=argv)
         return dry_run(a)
+    if not backend.is_sim():
+        try:
+            simgate.require("c02_run", a, a.program_dir, argv=argv)
+        except simgate.SimGateRefused as e:
+            print(e)
+            return 3
+        return _main_live(a)
+    start, ctx = simgate.begin("c02_run", a, a.program_dir), {}
+    try:
+        rc = _main_live(a, ctx)
+    except BaseException as e:  # a crash is a FAIL of this plan (an older PASS must not survive it)
+        simgate.record("c02_run", a, a.program_dir, 99, start, argv=argv, extra={"exception": f"{type(e).__name__}: {e}"})
+        raise
+    if ctx.get("started"):  # the run got past its own refusals: record PASS / FAIL
+        r = simgate.record("c02_run", a, a.program_dir, rc, start, argv=argv, run_dir=ctx.get("out"))
+        print(f"simgate: sim {r['result']} recorded for plan {r['plan_hash'][:12]}" + (f" ({r['why']})" if r["why"] else ""))
+    return rc
+
+
+def _main_live(a, ctx=None):
+    ctx = {} if ctx is None else ctx
+    import board_ref  # KIT-ADR-012 am. (team, 2026-12-13): the program's board must be the world's, before any motion (cell and sim)
+    ok_board, board_info = board_ref.check_program_board(a.program_dir)
+    if not ok_board:
+        print(f"REFUSED before any motion: {board_info['reason']}")
+        return 3
+    if no_replay_program(a.program_dir) and a.until is None:
+        print(f"REFUSED before any motion: {NO_REPLAY_S6}")
+        return 3
     try:
         cell = backend.cell(timeout_s=10.0, port=a.port, host=a.host)
     except backend.BackendError as e:
@@ -923,10 +1062,12 @@ def main(argv=None):
         print(f"REFUSED: {e}")
         return 3
     try:
+        ctx["started"] = True
         for k in range(1, a.runs + 1):
             a.run_no = k
             out = next_run_dir(TASK / RUNS_REL)
-            print(f"c02_run: run {k}/{a.runs}, LIVE ({backend.name()}), correct {a.correct}\n  folder: {out}")
+            ctx["out"] = out
+            print(f"c02_run: run {k}/{a.runs}, LIVE ({backend.name()}), correct {a.correct}, program {a.program_dir}, until {a.until or '-'}\n  folder: {out}")
             run = C02Run(a, cell=cell, out=out, runs_md=TASK / "runs" / "RUNS.md", previous_seated=seated)
             result, rc = run.execute()
             seated = bool(run.seated)

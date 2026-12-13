@@ -94,6 +94,11 @@ def sim_frame_path(program, pose, cam="cam2"):
     return p if p.is_file() else None
 
 
+def is_sim_backend():
+    import os
+    return (os.environ.get("VISION_BACKEND") or "cell").strip().lower() == "sim"
+
+
 def frame_path(program, pose, cam="cam2"):
     """path of the goal frame of the pose in the program's source teach run, or None when it does not exist; under VISION_BACKEND=sim the
     rendered sim goal (sim_frame_path)"""

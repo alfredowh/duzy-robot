@@ -66,7 +66,7 @@ HARD, SOFT, WARN, INFO = "hard", "soft", "warn", "info"
 OFFSET_MAX_MM = 3.0
 NOMINAL_PX_PER_MM = 3.0      # UNCALIBRATED: no measured Jacobian at approach1; OFFLINE-CHECK.md measured 1.6-2.6 px/mm elsewhere
 OFFSET_MIN_CONF = 0.5
-PLUG_NCC_MIN = 0.85          # fresh approach frames 0.955-0.962, frames from the descent 0.54-0.73, plug absent 0.62
+PLUG_NCC_MIN = 0.80          # fresh approach frames 0.955-0.962; 0.829 after a robot put-back (plug re-seated slightly rotated, cam1 UPRIGHT, run 0313); descent 0.54-0.73; plug absent 0.62
 SCALE_OK = (0.95, 1.05)       # ORB scale vs the goal: 0.99-1.0 at the pose; 0.62-0.81 on frames taken during the descent (stale stream)
 GOAL_SIZE = (1024, 768)
 PLUG_TEMPLATE = (250, 480, 470, 570)   # y0, y1, x0, x1 of the plug between the fingers in the 1024x768 goal frame
@@ -82,8 +82,10 @@ COL_ROI = (100, 185, 600, 700)          # y0, y1, x0, x1: the column directly ab
 COL_DIFF = 25                           # grey-level difference vs the empty background that counts as "something there"
 COL_WIN = 12                            # px width of the plug strip
 COL_STRIP_MIN = 0.8                     # upright: 0.98-0.99; leaning 0.23; lying 0.42; empty 0.0-0.04
-COL_X = (638, 662)                      # the strip must sit above the holder centre (upright plugs: x 647-651)
-COL_GXGY_MIN = 1.5                      # vertical structure: upright 2.1-2.4; leaning/lying 0.6-0.9
+COL_X = (638, 670)                      # REPORTED ONLY since F6 (strip_x of the whole column follows the LC top and the fibre: 647-651 with the fibre down the column, 664-666 with it looped away, 2026-12-13 02:55)
+COL_BODY_ROWS = (0.4, 0.8)              # F6: fraction of COL_ROI rows that show the plug body (below the LC top, above the holder rim)
+COL_BODY_X = (640, 662)                 # F6, decisive: body strip x of a plug standing in the holder: 644-648 fibre down, 652-656 fibre looped, 655-659 after the robot re-seats of 0310-0314 (real frames 2026-12-12/13); leaning 606-635, lying 606; a plug lying ABOVE the holder reads 665 (0303), so the bound stays midway at 662
+COL_GXGY_MIN = 1.3                      # vertical structure: upright 2.1-2.4 with the fibre down the column, 1.48-1.56 with it looped away (2026-12-13, seated by hand); leaning/lying 0.6-0.9
 COL_OCCLUDED = 0.35                     # mean changed fraction above this: the arm is in the column (arm-free frames 0.0-0.25)
 
 # after_move
@@ -217,12 +219,15 @@ def column_params():
     unchanged; sim = refs/sim/roi_sim.json "holder_column" (BackendError when missing)"""
     return backend.cam1_params("holder_column", {"REFS_DIR": str(REFS), "BG": "holder_column_bg.png", "CAM1_SIZE": CAM1_SIZE, "COL_ROI": COL_ROI,
                                                  "COL_DIFF": COL_DIFF, "COL_WIN": COL_WIN, "COL_STRIP_MIN": COL_STRIP_MIN, "COL_X": COL_X,
-                                                 "COL_GXGY_MIN": COL_GXGY_MIN, "COL_OCCLUDED": COL_OCCLUDED})
+                                                 "COL_GXGY_MIN": COL_GXGY_MIN, "COL_OCCLUDED": COL_OCCLUDED, "COL_BODY_ROWS": COL_BODY_ROWS,
+                                                 "COL_BODY_X": COL_BODY_X})
 
 
 def holder_column(cam1_bgr, bg_gray=None):
-    """the column above the right holder: {"strip", "strip_x", "changed", "gx_gy", "state": UPRIGHT|NOT_UPRIGHT|OCCLUDED|NO_REFERENCE}
-    NO_REFERENCE: the backend has no column ROI / background (sim without refs/sim/roi_sim.json): unknown, like OCCLUDED (fail closed)"""
+    """the column above the right holder: {"strip", "strip_x", "body_x", "changed", "gx_gy", "state": UPRIGHT|NOT_UPRIGHT|OCCLUDED|NO_REFERENCE}
+    NO_REFERENCE: the backend has no column ROI / background (sim without refs/sim/roi_sim.json): unknown, like OCCLUDED (fail closed)
+    F6: the position test uses body_x, the strip x over the plug-body rows (COL_BODY_ROWS) inside COL_BODY_X; strip_x of the whole column
+    moved from 649 to 664 with the fibre route alone, the body rows moved 646 -> 654 and stay far from a leaning plug (606-635)."""
     try:
         P = column_params()
     except backend.BackendError as e:
@@ -239,14 +244,78 @@ def holder_column(cam1_bgr, bg_gray=None):
     i = int(np.argmax(prof))
     gx = float(np.abs(cv2.Sobel(reg, cv2.CV_64F, 1, 0)).mean())
     gy = float(np.abs(cv2.Sobel(reg, cv2.CV_64F, 0, 1)).mean())
-    out = {"strip": round(float(prof[i]), 3), "strip_x": x0 + i, "changed": round(float(d.mean()), 3), "gx_gy": round(gx / (gy + 1e-6), 2)}
+    r0, r1 = (int(round(f * d.shape[0])) for f in P.get("COL_BODY_ROWS", COL_BODY_ROWS))
+    bprof = np.convolve(d[r0:r1].mean(axis=0), np.ones(P["COL_WIN"]) / P["COL_WIN"], "same")
+    bx = x0 + int(np.argmax(bprof))
+    body_x = P.get("COL_BODY_X", COL_BODY_X)
+    out = {"strip": round(float(prof[i]), 3), "strip_x": x0 + i, "body_x": bx, "changed": round(float(d.mean()), 3),
+           "gx_gy": round(gx / (gy + 1e-6), 2)}
     if out["changed"] > P["COL_OCCLUDED"]:
         out["state"] = "OCCLUDED"
-    elif out["strip"] >= P["COL_STRIP_MIN"] and P["COL_X"][0] <= out["strip_x"] <= P["COL_X"][1] and out["gx_gy"] >= P["COL_GXGY_MIN"]:
+    elif out["strip"] >= P["COL_STRIP_MIN"] and body_x[0] <= bx <= body_x[1] and out["gx_gy"] >= P["COL_GXGY_MIN"]:
         out["state"] = "UPRIGHT"
     else:
         out["state"] = "NOT_UPRIGHT"
     return out
+
+
+# ------------------------------------------------------------------ cam1 mount (2026-12-13): which upright test applies
+CAM1_MOUNT_NEW = "20261213-0539"        # cam1 re-mounted 2026-12-13; calibration configs/calibration/cell04_cam1_20261213-0539.json
+WORLD_YAML = HERE.parents[1] / "sim" / "world" / "cell04_world.yaml"
+CALIB_DIR = HERE.parents[2] / "configs" / "calibration"
+
+
+def cam1_mount():
+    """id of the current cam1 mount (the calibration it was fitted with), e.g. "20261213-0539". Order: env CAM1_MOUNT (override);
+    the world model cameras.cam1 block (a "cell04_cam1_<id>" name, or a "YYYY-MM-DD HH:MM" calibration stamp, in its text); else the
+    newest configs/calibration/cell04_cam1_<id>.json; else "unknown" (= the archived mount: the old column test)."""
+    e = os.environ.get("CAM1_MOUNT")
+    if e:
+        return e.strip()
+    try:
+        txt = WORLD_YAML.read_text()
+        blk = txt[txt.index("\ncameras:"):]
+        blk = blk[blk.index("  cam1:"):]
+        blk = blk.split("\n  cam2:")[0]
+        m = re.search(r"cell04_cam1_(\d{8}-\d{4})", blk)
+        if m:
+            return m.group(1)
+        m = re.search(r"(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})", blk)
+        if m:
+            return "".join(m.group(1, 2, 3)) + "-" + "".join(m.group(4, 5))
+    except (OSError, ValueError):
+        pass
+    ids = sorted(m.group(1) for p in CALIB_DIR.glob("cell04_cam1_*.json") if (m := re.fullmatch(r"cell04_cam1_(\d{8}-\d{4})\.json", p.name)))
+    return ids[-1] if ids else "unknown"
+
+
+def new_mount():
+    return cam1_mount() >= CAM1_MOUNT_NEW if re.fullmatch(r"\d{8}-\d{4}", cam1_mount()) else False
+
+
+def upright_params():
+    """the new-mount upright test's EMPTY reference and program: sim = refs/sim/roi_sim.json "holder_upright" (BackendError when missing);
+    cell = refs/cam1_empty_holder_cell.jpg (written by a --capture-refs run; absent = UNSURE). OP_CHECK_PROGRAM overrides PROGRAM."""
+    P = backend.cam1_params("holder_upright", {"REFS_DIR": str(REFS), "EMPTY_REF": "cam1_empty_holder_cell.jpg",
+                                               "PROGRAM": "programs/pullplace-reference-world-1020"})
+    if os.environ.get("OP_CHECK_PROGRAM"):
+        P["PROGRAM"] = os.environ["OP_CHECK_PROGRAM"]
+    return P
+
+
+def holder_upright_new(cam1_bgr, empty_bgr=None):
+    """upright_check on the new mount: {"state": UPRIGHT | NOT_UPRIGHT | UNSURE, "reason", numbers...}; fail closed to UNSURE"""
+    import upright_check
+    try:
+        P = upright_params()
+    except backend.BackendError as e:
+        return {"state": "UNSURE", "reason": f"no holder_upright parameters: {e}"}
+    if empty_bgr is None:
+        empty_bgr = cv2.imread(str(pathlib.Path(P["REFS_DIR"]) / P["EMPTY_REF"]))
+    try:
+        return upright_check.check(cam1_bgr, empty_bgr, P["PROGRAM"])
+    except Exception as e:  # noqa: BLE001  a broken world model / program must not crash the round: UNSURE (retry, then abort)
+        return {"state": "UNSURE", "reason": f"upright_check failed: {type(e).__name__}: {e}"}
 
 
 def plug_ncc(cam2_bgr, goal_bgr):
@@ -300,12 +369,23 @@ def after_grasp_pull(gripper, cam1_bgr, attempt=1, holder=None, evidence=(), **e
     checks = [chk("grip_width_mm", None if wmm is None else round(wmm, 2), f"{GRIP_MIN_MM:g}-{GRIP_MAX_MM:g}",
                   None if wmm is None else GRIP_MIN_MM <= wmm <= GRIP_MAX_MM),
               chk("grip_detected", det, True, None if det is None else det)]
-    col = holder_column(cam1_bgr)
-    # OCCLUDED (the held plug and the fingers hang in the column at lift_up of pullplace-reference-j6short, measured on 0020 / 0022):
-    # no information, Cosmos then decides alone and stays HARD
-    col_ok = None if col["state"] in ("OCCLUDED", "NO_REFERENCE") else col["state"] != "UPRIGHT"
-    checks.append(chk("holder_column_not_upright", col["state"], "not UPRIGHT (UPRIGHT = the plug still stands in the holder)",
-                      col_ok, INFO if col_ok is None else HARD, **{k: v for k, v in col.items() if k != "state"}))
+    if new_mount():
+        # new cam1 mount: upright_check; after the pull the holder must be EMPTY: "no plug" -> ok, UPRIGHT or anything lying there -> not ok,
+        # UNSURE -> no information (like OCCLUDED below)
+        up = holder_upright_new(cam1_bgr)
+        if up["state"] == "UNSURE":
+            col_ok = None
+        else:
+            col_ok = str(up.get("reason", "")).startswith("no plug")
+        checks.append(chk("holder_empty", up["state"], "no plug in the holder (UPRIGHT = still seated; NOT_UPRIGHT with a blob = something lying there)",
+                          col_ok, INFO if col_ok is None else HARD, mount=cam1_mount(), **{k: v for k, v in up.items() if k != "state"}))
+    else:
+        col = holder_column(cam1_bgr)
+        # OCCLUDED (the held plug and the fingers hang in the column at lift_up of pullplace-reference-j6short, measured on 0020 / 0022):
+        # no information, Cosmos then decides alone and stays HARD
+        col_ok = None if col["state"] in ("OCCLUDED", "NO_REFERENCE") else col["state"] != "UPRIGHT"
+        checks.append(chk("holder_column_not_upright", col["state"], "not UPRIGHT (UPRIGHT = the plug still stands in the holder)",
+                          col_ok, INFO if col_ok is None else HARD, **{k: v for k, v in col.items() if k != "state"}))
     h = holder(cam1_bgr) if holder else None
     c_ok = None if not h or not h["state"] else h["state"] == "EMPTY"
     # KIT-ADR-008 am.7: the numeric checks decide; Cosmos is a second opinion (WARN) whenever the column test saw the holder and
@@ -317,11 +397,18 @@ def after_grasp_pull(gripper, cam1_bgr, attempt=1, holder=None, evidence=(), **e
 
 
 def holder_upright(op, cam1_bgr, attempt=1, holder=None, bg_gray=None, evidence=(), **extra):
-    """after_put_back / before_round: plug standing upright in the holder (numeric, decisive) + Cosmos FULL (warning)"""
+    """after_put_back / before_round: plug standing upright in the holder (numeric, decisive) + Cosmos FULL (warning).
+    New cam1 mount (cam1_mount() >= CAM1_MOUNT_NEW): check "holder_upright" = upright_check against the EMPTY reference of the backend;
+    the archived mount keeps the column test (check "holder_column_upright")."""
     t0 = time.monotonic()
-    col = holder_column(cam1_bgr, bg_gray)
-    ok = None if col["state"] in ("OCCLUDED", "NO_REFERENCE") else col["state"] == "UPRIGHT"
-    checks = [chk("holder_column_upright", col["state"], "UPRIGHT", ok, HARD, **{k: v for k, v in col.items() if k != "state"})]
+    if new_mount():
+        up = holder_upright_new(cam1_bgr)
+        ok = None if up["state"] == "UNSURE" else up["state"] == "UPRIGHT"
+        checks = [chk("holder_upright", up["state"], "UPRIGHT", ok, HARD, mount=cam1_mount(), **{k: v for k, v in up.items() if k != "state"})]
+    else:
+        col = holder_column(cam1_bgr, bg_gray)
+        ok = None if col["state"] in ("OCCLUDED", "NO_REFERENCE") else col["state"] == "UPRIGHT"
+        checks = [chk("holder_column_upright", col["state"], "UPRIGHT", ok, HARD, **{k: v for k, v in col.items() if k != "state"})]
     if holder is not None:
         h = holder(cam1_bgr)
         checks.append(chk("cosmos_holder_state", h and h["state"], "FULL", None if not h or not h["state"] else h["state"] == "FULL",

@@ -519,5 +519,109 @@ class TestDry(unittest.TestCase):
         self.assertTrue(all(tok is None for _, tok in calls))
 
 
+WORLD = str(c02.TASK / "programs" / "pullplace-reference-world-1020")
+WORLD_TAUGHT = {i["name"]: i for i in goals.load_key_poses(WORLD)["items"] if i["kind"] == "pose"}
+
+
+class TestProgramArg(Base):
+    """--program: parsing, threading into every child command, key-poses-only guarantee for a no-replay program, default unchanged"""
+
+    def cmds_text(self):
+        return [" ".join(map(str, c)) for c in self.runner.cmds]
+
+    def test_parse_default_and_program(self):
+        a = c02.parse([])
+        self.assertIsNone(a.program)
+        self.assertEqual(a.program_id, c02.PROGRAM)
+        self.assertIsNone(a.until)
+        self.assertEqual(a.program_dir, goals.program_dir(c02.PROGRAM))
+        b = c02.parse(["--program", "programs/pullplace-reference-world-1020", "--until", "S5"])
+        self.assertEqual(str(b.program_dir), WORLD)
+        self.assertEqual(b.program_id, WORLD)  # not a goals.PROGRAMS name: the absolute path is the id
+        self.assertEqual(b.until, "S5")
+        self.assertEqual(c02.parse(["--program", "pullplace-reference"]).program_id, "pullplace-reference")  # a known program keeps its name
+        with self.assertRaises(SystemExit):
+            c02.parse(["--program", "programs/does-not-exist"])
+
+    def test_default_commands_unchanged(self):
+        run = self.make(FakeCell())
+        self.assertFalse(run.no_replay)
+        self.assertEqual(run.program_args(), [])
+        cmd = run.replay_cmd(self.tmp / "x", to="approach1")
+        self.assertEqual(cmd[3], str(goals.program_dir(c02.PROGRAM)))
+        res, rc = run.execute()
+        self.assertEqual((res, rc), (c02.OK, 0), run.fail)
+        self.assertTrue(all("--program" not in c for c in self.cmds_text()))
+        self.assertTrue(any("replay.py" in c and "--from-pose approach1 --to-pose lift_up" in c for c in self.cmds_text()))  # the plain dense-capable replay
+        self.assertEqual(len((self.tmp / "run1" / "states.jsonl").read_text().splitlines()), 9)
+
+    def test_no_replay_program_flags(self):
+        run = self.make(FakeCell(), argv=("--program", WORLD, "--yes", "--until", "S5"))
+        self.assertTrue(run.no_replay)
+        self.assertEqual(run.program_args(), ["--program", WORLD])
+        self.assertEqual(run.taught["lin_pre_insert"]["tcp_pose"], WORLD_TAUGHT["lin_pre_insert"]["tcp_pose"])
+
+    def test_key_pose_only_guarantee(self):
+        run = self.make(FakeCell(), argv=("--program", WORLD, "--yes", "--until", "S5"))
+        ok = run.replay_cmd(self.tmp / "x", to="approach1")  # start -> approach1 is move_j only
+        self.assertEqual(ok[3], WORLD)
+        self.assertNotIn("--servo", ok)
+        for frm, to in (("approach1", "lift_up"), ("lin_pre_insert", "lin_retreat"), (None, None)):  # move_l into pull_out / lin_*, whole program
+            with self.assertRaises(fpm.Refused, msg=(frm, to)):
+                run.replay_cmd(self.tmp / "x", frm=frm, to=to)
+        with self.assertRaises(fpm.Refused):
+            run.s6_insert()
+        self.assertEqual(self.runner.cmds, [])  # no refused command ever reached the runner
+
+    def test_no_replay_pass_until_s3_and_s5(self):
+        for until, names in (("S3", ["S0 PRECHECK", "S1 APPROACH", "S2 LOOK", "S3 GRASP+PULL"]),
+                             ("S5", ["S0 PRECHECK", "S1 APPROACH", "S2 LOOK", "S3 GRASP+PULL", "S4 SIDE APPROACH", "S5 DESCEND"])):
+            cell = FakeCell()
+            run = self.make(cell, argv=("--program", WORLD, "--correct", "off", "--yes", "--until", until))
+            res, rc = run.execute()
+            self.assertEqual((res, rc), (c02.OK, 0), (until, run.fail))
+            self.assertEqual(self.names(run), names)
+            cmds = self.cmds_text()
+            replays = [c for c in cmds if "replay.py" in c]
+            self.assertEqual(len(replays), 1)  # S1 only: the pull-out is first_plug's guarded move_l, not a replay
+            self.assertIn(f"{WORLD} ", replays[0] + " ")
+            self.assertIn("--to-pose approach1", replays[0])
+            self.assertTrue(all("--servo" not in c for c in cmds))
+            self.assertTrue(len(cell.move_l_sent) >= 2)  # pull_out, lift_up
+            if until == "S5":
+                for c in cmds:
+                    if "retreat_home.py" in c or "move_l_to.py" in c:
+                        self.assertIn(f"--program {WORLD}", c)
+                self.assertEqual(sum("retreat_home.py" in c for c in cmds), 1)
+                self.assertEqual(sum("move_l_to.py" in c for c in cmds), 1)
+            out = self.tmp / f"run{1}"
+            first = json.loads((out / "states.jsonl").read_text().splitlines()[0])
+            self.assertEqual((first["program"], first["key_poses_only"], first["until"]), (WORLD, True, until))
+            self.assertIn(WORLD, (out / "report.md").read_text())
+            shutil.rmtree(out)
+            self.runner.cmds.clear()
+
+    def test_dry_run_names_the_program(self):
+        lines, calls = [], []
+        a = c02.parse(["--dry-run", "--program", WORLD, "--until", "S5"])
+        c02.dry_run(a, log=lines.append, runner=lambda cmd, env, lp, echo: (calls.append(cmd), 0)[1])
+        text = "\n".join(lines)
+        self.assertIn(WORLD, text)
+        self.assertIn("KEY POSES ONLY", text)
+        self.assertIn("board check: OK", text)
+        self.assertIn("S6 INSERT: NOT AVAILABLE", text)
+        self.assertEqual(len(calls), 1)  # only S1 is a replay dry run; S3 / S6 are not even built as replay commands
+        self.assertIn(WORLD, calls[0])
+        self.assertIn(f"--program {WORLD}", text)
+
+    def test_main_refuses_s6_without_until(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = c02.main(["--program", WORLD, "--yes"])
+        self.assertEqual(rc, 3)
+        self.assertIn("--until", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

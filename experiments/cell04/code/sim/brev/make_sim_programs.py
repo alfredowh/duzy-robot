@@ -33,9 +33,10 @@ def recorded():
     return {"name": "run5_recorded", "rate_hz": t["rate_hz"], "samples": s}
 
 
-def side(direct=False):
-    items = json.load(open(REF / "key_poses.json"))["items"]
-    via = json.load(open(REF / "side_approach.json"))["via"]
+def side(direct=False, ref=None, prog_name=None):
+    ref = Path(ref) if ref else REF
+    items = json.load(open(ref / "key_poses.json"))["items"]
+    via = json.load(open(ref / "side_approach.json"))["via"]
     seq = []  # (label, joints or None, width)
     width = 0.11
     skip = set() if direct else {"align_j6"}
@@ -67,11 +68,17 @@ def side(direct=False):
         s = dict(s)
         s["k"] = i
         samples[i] = s
-    return {"name": "run5_direct" if direct else "run5_side", "rate_hz": 10.0, "samples": samples}
+    return {"name": prog_name or ("run5_direct" if direct else "run5_side"), "rate_hz": 10.0, "samples": samples}
 
 
 if __name__ == "__main__":
+    import sys
     OUT.mkdir(exist_ok=True)
+    if len(sys.argv) > 1:  # make_sim_programs.py PROGRAM_DIR NAME: the side-approach program of another (retargeted) program
+        p = side(ref=sys.argv[1], prog_name=sys.argv[2])
+        json.dump(p, open(OUT / f"{p['name']}.json", "w"))
+        print(p["name"], len(p["samples"]), "samples")
+        raise SystemExit(0)
     for p in (recorded(), side(), side(direct=True)):
         json.dump(p, open(OUT / f"{p['name']}.json", "w"))
         print(p["name"], len(p["samples"]), "samples")

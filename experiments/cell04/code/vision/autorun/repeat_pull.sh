@@ -12,6 +12,7 @@ PY=~/venvs/cell/bin/python
 export PYTHONPATH=$PWD/code/cell/forgisx-cell-api:$PWD/code/cell/tools
 RUNS=_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs
 SET=$RUNS/$(date +%F)-repeat-pull-$(date +%H%M)
+$PY code/vision/board_ref.py programs/pullplace-reference || { echo "STOP: board check refused programs/pullplace-reference (KIT-ADR-012 am., team 2026-12-13): nothing was moved"; exit 3; }
 mkdir -p "$SET"
 echo "repeat_pull: $N runs -> $SET"
 REC_PID=""; REC_OUT=""

@@ -152,9 +152,9 @@ class HolderNumeric:
         if self._refs is None:
             self._refs = seg_check.load_refs()  # four 1920x1200 frames: once, not per frame
         r = seg_check.holder_check(img, self._refs)
-        st = "FULL" if r["d_full_min"] < r["d_empty"] else "EMPTY"
-        return {"ok": True, "state": st, "d_full_min": r["d_full_min"], "d_empty": r["d_empty"],
-                "margin": round(abs(r["d_empty"] - r["d_full_min"]), 2), "rule": "nearest reference (KIT-ADR-008 am.7)"}
+        st = r.get("state") or ("FULL" if r["d_full_min"] < r["d_empty"] else "EMPTY")  # F6: FULL | EMPTY | UNSURE
+        return {"ok": True, "state": st, "ratio": r.get("ratio"), "d_full_min": r["d_full_min"], "d_empty": r["d_empty"],
+                "margin": round(abs(r["d_empty"] - r["d_full_min"]), 2), "rule": "nearest reference with the F6 UNSURE band (KIT-ADR-008 am.7)"}
 
 
 class WorkspaceClear:

@@ -1,3 +1,4 @@
+# cell 04 world model (Challenge C02). fit_world.py, refit_board_z.py, place_board_now.py; cameras from configs/calibration; see README.md and checks/.
 schema: cell04-world/1
 written: '2026-12-12T19:09:36'
 units: metres, radians; quaternions x,y,z,w; T(parent, child)
@@ -8,6 +9,7 @@ notes:
 - Michal's scene (cable_cell.usda) has the robot base at board (0.0537, -0.665, 0.030) yaw 90 deg; ours is in vs_michal of fit_report.json.
 - '2026-12-12T21:27:23: board z fixed to the measured table plane -0.0418 m by refit_board_z.py (ChArUco plane on the table, configs/calibration/cell04_cameras.yaml
   board.T_base_board z = -0.04181 (calib session, KIT-ADR-011, solved 2026-12-12T20:44:17); organisers'' file -0.039); was -0.0610 (assumed).'
+- '2026-12-13T05:47:17: board and cam1 placed for the station NOW by place_board_now.py (cam1 re-mounted ~05:00; board moved ~16 cm).'
 frames:
   base:
     parent: null
@@ -25,21 +27,19 @@ frames:
   board:
     parent: base
     xyz:
-    - 0.67331
-    - 0.06831
+    - 0.5229
+    - 0.00739
     - -0.0418
     quat_xyzw:
     - 0.0
     - 0.0
-    - -0.660525
-    - 0.750804
-    source: 'x, y, yaw: refit_board_z.py 2026-12-12T21:27:23 from taught contacts grasp1 + lin_insert_deep (run 5); z: ChArUco plane on the table,
-      configs/calibration/cell04_cameras.yaml board.T_base_board z = -0.04181 (calib session, KIT-ADR-011, solved 2026-12-12T20:44:17); organisers''
-      file -0.039'
-    confidence: medium (x, y, yaw); high (z, measured table plane)
-    note: z fixed -0.0418 m (was -0.0610, an assumption). Fitted grip slide along the SFP axis 18.7 mm, SFP depth in port A 4.4 mm (only their
-      sum 23.2 mm is determined); residual [5.86, 1.16, 5.96, -5.86, -1.16, -0.01] mm; 1-sigma (6 mm per contact) x 5.1 mm, y 4.7 mm, yaw 2.96
-      deg. Origin = centre of the board's bottom face = Michal's /World origin; +X NIC->SC rail, +Y to the foot/camera post.
+    - -0.703596
+    - 0.7106
+    source: 'place_board_now.py 2026-12-13T05:47:17: board flat on the table (z -0.0418), x/y/yaw fitted to the board corners in a live cam1 frame
+      through the eye-to-hand cam1 calibration cell04_cam1_20261213-0539.json + BB''s SFP-holder TCP datum'
+    confidence: 'medium-high (x, y, yaw: cam1 calibration ~4 mm / 1.3 deg); high (z)'
+    note: corner reprojection [6.18, 5.95, 5.95, 6.72] px; SFP grip point - TCP datum [8.9, 17.5] mm; previous board [0.6733, 0.0683] m, yaw -82.68
+      deg (moved ~16 cm towards the robot on 2026-12-13 morning). Origin = centre of the board's bottom face = Michal's /World.
   table:
     parent: board
     xyz:
@@ -97,7 +97,7 @@ frames:
   holder_sfp:
     parent: board
     xyz:
-    - -0.0279
+    - -0.0179
     - -0.09571
     - 0.012
     quat_xyzw:
@@ -105,13 +105,14 @@ frames:
     - 0.0
     - 0.0
     - 1.0
-    source: cam1 frame 02, pixel pick of the holder disc, ray at the SC-holder height
-    confidence: medium
+    source: 'cam1 frame 02, pixel pick of the holder disc, ray at the SC-holder height (holders_now: live cam1 frame 2026-12-13, holder discs
+      at board z 30-40 mm -> both holders read about +10 mm in board x against the model; BB freedrive datum)'
+    confidence: medium (+-5 mm)
     note: REAL position; Michal's model has it at [-0.0443, -0.0525] (shift [0.0164, -0.0432] m)
   holder_sc:
     parent: board
     xyz:
-    - 0.0658
+    - 0.0758
     - -0.0975
     - 0.012
     quat_xyzw:
@@ -119,21 +120,23 @@ frames:
     - 0.0
     - 0.0
     - 1.0
-    source: Michal SCPark; matches cam1 within 0.0018 m
-    confidence: medium
+    source: 'Michal SCPark; matches cam1 within 0.0018 m (holders_now: live cam1 frame 2026-12-13, holder discs at board z 30-40 mm -> both holders
+      read about +10 mm in board x against the model; BB freedrive datum)'
+    confidence: medium (+-5 mm)
   sfp_grip_parked:
     parent: board
     xyz:
-    - -0.0279
-    - -0.11666
-    - 0.05245
+    - -0.01046
+    - -0.1257
+    - 0.0662
     quat_xyzw:
     - 0.0
     - 0.0
     - 0.0
     - 1.0
-    source: Michal ParkedSFP/Grip moved with the real holder, slid along the plug axis to BB's grip (refit_board_z.py); = grasp1 TCP
-    confidence: medium
+    source: 'BB freedrive datum 2026-12-13: TCP above the SFP holder at (397.1, 16.6, 24.4) mm in base, taken as the grip point (ground truth
+      for the grasp), expressed in the current board frame'
+    confidence: medium-high (hand placement, +-5 mm)
   sc_grip_parked:
     parent: board
     xyz:
@@ -148,23 +151,19 @@ frames:
     source: Michal ParkedSC/Grip (not taught yet)
     confidence: low
   cam1:
-    parent: board
+    parent: base
     xyz:
-    - 0.12123
-    - 0.07215
-    - 0.46256
+    - 0.454326
+    - -0.325494
+    - 0.637006
     quat_xyzw:
-    - 0.075642
-    - 0.987422
-    - -0.138838
-    - -0.000317
-    source: 'ChArUco: T_base_cam1 = board (via robot + cam2 hand-eye) * inv(PnP in cam1), solve.py 2026-12-12T20:44:17'
-    confidence: medium
-    note: 'cam1 was MOVED (lowered) during 2026-12-12 ~20:40, when its camera node was restarted: run 1 (old mount) PnP puts it 0.818 m above
-      the board (= sim-world 0.847 m / Michal 0.870 m, the old mount); run 2 (current mount, same 1920x1200 frames) 0.463 m with the nominal fx
-      1365 or 0.508 m with fx 1499 fitted from the single static board view. This entry is the CURRENT mount; its height is uncertain by ~+-0.05
-      m through fx (one static board view cannot fix the intrinsics). T_base_cam1 xyz [0.76032, -0.04274, 0.42076]; intrinsics nominal 8 mm /
-      5.86 um, centre, no distortion (one static board view cannot calibrate it)'
+    - -0.9914239
+    - -0.00484912
+    - -0.01279462
+    - 0.12996706
+    source: team calibration cam1_fixed_20261213-050150 (configs/calibration/cam1_fixed_20261213_team.json); OpenCV axes
+    confidence: high
+    note: 'Child of base on purpose: refitting `board` must not move the camera. Camera centre 0.679 m above the table.'
   flange_mount:
     parent: null
     xyz:
@@ -192,6 +191,37 @@ frames:
     source: hand-eye (daniilidis) from ChArUco, 14 poses, solve.py 2026-12-12T20:44:17; flange = tcp * inv(tcp_offset)
     confidence: high
     note: board spread 1.985 mm rms / 0.4582 deg rms; methods agree 11.078 mm
+  board_2026_12_12:
+    parent: base
+    xyz:
+    - 0.67331
+    - 0.06831
+    - -0.0418
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - -0.660525
+    - 0.750804
+    source: 'the board frame before it was moved on 2026-12-13 morning (refit_board_z.py; Michal scene: board against the foot profile)'
+    confidence: medium
+    note: what stayed fixed to the robot (table, camera post and foot, robot bench) sits where Michal modelled it relative to THIS board pose;
+      sim_server moves those prims by inv(board) @ board_2026_12_12
+  camera_post_foot:
+    parent: base
+    xyz:
+    - 0.5145
+    - -0.3838
+    - -0.0268
+    quat_xyzw:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    source: 'live cam1 frame 2026-12-13 ~05:30 UTC (team cam1 calibration), the foot profile end points at the foot top (table + 30 mm): ends
+      (367.9, -384.2) and (661.1, -383.4) mm in base, measured length 293 mm (real 290 mm); column at x 463 mm'
+    confidence: medium (+-10 mm, pixel picks)
+    note: 'centre of the 290 mm foot profile (z = its centre, table + 15 mm); +x points from the foot centre towards the column side (Michal:
+      foot along the board, column at +x)'
 robot:
   model: UFactory 850 (cell 04, UFactory_850_3)
   kinematics: UF850 URDF chain in world.py (UF850_CHAIN)
@@ -250,20 +280,17 @@ robot:
   gripper: Weiss WSG 050-110-P, stroke 0-0.110 m
   sim_base_in_board:
     xyz:
-    - 0.03105
-    - -0.67477
-    - 0.0418
+    - 0.02536
+    - -0.52114
+    - 0.03875
     quat_xyzw:
-    - -0.0
-    - -0.0
-    - 0.685418
-    - 0.728149
-    source: fit on nominal FK(q)+offset with table z -0.0418 (refit_board_z.py 2026-12-12T21:27:23); USD layer only
+    - -0.00083
+    - -0.002422
+    - 0.713505
+    - 0.700645
+    source: 'place_board_now.py 2026-12-13T05:47:17: inv(T_base_board) @ T_fix, T_fix = rigid nominal-FK -> controller fit over 21 taught poses
+      (residual mean 4.0 mm, max 8.5 mm); USD layer only'
     confidence: medium
-    diff_vs_real_mm:
-    - 49.1
-    - 1.8
-    - 0.0
 cameras:
   cam1:
     mount: fixed
@@ -273,20 +300,18 @@ cameras:
     - 1920
     - 1200
     intrinsics:
-      fx: 1365.188
-      fy: 1365.188
-      cx: 960.0
-      cy: 600.0
+      fx: 1345.283352
+      fy: 1346.402536
+      cx: 946.623887
+      cy: 603.752471
       dist:
-      - 0.0
-      - 0.0
-      - 0.0
-      - 0.0
-      - 0.0
-      rms_px: 0.276
-      source: nominal 8 mm / 5.86 um, centre, no distortion (one static board view cannot calibrate it), solve.py 2026-12-12T20:44:17
-      confidence: medium
-      note: fx nominal; a fit from the one static board view gives 1499 px (weak)
+      - -0.09532618
+      - 0.16817026
+      - 0.00045911
+      - 0.00148661
+      - -0.14707596
+      source: team calibration 2026-12-13 05:39, lens rms 0.31 px
+      confidence: high
   cam2:
     mount: flange
     frame: cam2

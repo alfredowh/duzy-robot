@@ -103,7 +103,7 @@ def endpoint(port: int | None = None, host: str | None = None) -> dict:
         return {"backend": "sim", "host": h, "port": p, "token": _sim("SIM_TOKEN")}
     token = os.environ.get("CELL_TOKEN")
     if not token:
-        raise BackendError("CELL_TOKEN is not set (set -a; . your cell env file; set +a)")
+        raise BackendError("CELL_TOKEN is not set (set -a; . $CELL_ENV_FILE; set +a)")
     return {"backend": "cell", "host": os.environ.get("CELL_HOST") or host or REAL_HOST, "port": int(port or REAL_PORT), "token": token}
 
 

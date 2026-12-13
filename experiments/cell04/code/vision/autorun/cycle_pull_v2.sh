@@ -21,6 +21,7 @@ PROGRAM=${PROGRAM:-programs/pullplace-reference-j6short}
 RUNS=_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs
 SET=$RUNS/$(date +%F)-cycle-pull-v2-$(date +%H%M)
 REP="$PY -u code/cell/tools/replay.py $PROGRAM --force-limit 1000000 --force-jump 0"
+$PY code/vision/board_ref.py "$PROGRAM" || { echo "STOP: board check refused $PROGRAM (KIT-ADR-012 am., team 2026-12-13): nothing was moved"; exit 3; }
 RH="$PY -u code/vision/servo/retreat_home.py --program $PROGRAM"
 OC="$PY code/vision/autorun/op_check.py"
 OPEN="$PY -c \"import os;from cell_api import Cell;c=Cell(os.environ.get('CELL_HOST','192.168.252.29'),os.environ['CELL_TOKEN']);print('open',c.gripper_move(0.1,20))\""

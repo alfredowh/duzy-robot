@@ -41,6 +41,12 @@ def main():
     for n in a.via:
         if n not in kp:
             sys.exit(f"unknown pose {n}")
+    import board_ref  # KIT-ADR-012 am. (team, 2026-12-13): board-relative vias only when the program's board is the world's; start/home only: allowed
+    try:
+        board_ref.require(pathlib.Path(a.program) if a.program else PROG.parent, poses=a.via, who="retreat_home")
+    except board_ref.BoardMismatch as e:
+        print(e)
+        return 3
     c = backend.cell(timeout_s=10.0)
     print(backend.describe())
     s = c.state()

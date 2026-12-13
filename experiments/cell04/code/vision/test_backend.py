@@ -306,11 +306,11 @@ class Cam1PerBackend(unittest.TestCase):
         "autorun/refs/cam1_clear.jpg": "f231933a432874ffb7ae43c258f1650d1834afed55c18c893e353fe3abac33b4",
     }
     # outputs of the code BEFORE the change (git HEAD b36c1bb) on two real cam1 frames, cell backend
-    PINNED = {"cam1_r1_0_start.jpg": {"col": {"changed": 0.102, "gx_gy": 0.86, "state": "NOT_UPRIGHT", "strip": 0.225, "strip_x": 637},
-                                      "seg": {"holder": {"d_empty": 13.62, "d_full_min": 0.0, "plug_present": True, "threshold": 6.5},
+    PINNED = {"cam1_r1_0_start.jpg": {"col": {"body_x": 615, "changed": 0.102, "gx_gy": 0.86, "state": "NOT_UPRIGHT", "strip": 0.225, "strip_x": 637},
+                                      "seg": {"holder": {"d_empty": 13.62, "d_full_min": 0.0, "plug_present": True, "threshold": 6.5, "state": "FULL", "ratio": 99.0},
                                               "path": {"blob_px": 0, "path_free": True, "threshold": 1500}}},
-              "cam1_r2_1_lift_up.jpg": {"col": {"changed": 0.011, "gx_gy": 0.86, "state": "NOT_UPRIGHT", "strip": 0.043, "strip_x": 645},
-                                        "seg": {"holder": {"d_empty": 0.0, "d_full_min": 12.72, "plug_present": False, "threshold": 6.5},
+              "cam1_r2_1_lift_up.jpg": {"col": {"body_x": 600, "changed": 0.011, "gx_gy": 0.86, "state": "NOT_UPRIGHT", "strip": 0.043, "strip_x": 645},
+                                        "seg": {"holder": {"d_empty": 0.0, "d_full_min": 12.72, "plug_present": False, "threshold": 6.5, "state": "EMPTY", "ratio": 0.0},
                                                 "path": {"blob_px": 0, "path_free": True, "threshold": 1500}}}}
 
     @classmethod
@@ -335,12 +335,12 @@ class Cam1PerBackend(unittest.TestCase):
             self.assertEqual((p["REF_SIZE"], p["PRESENT_MIN"], p["BLOB_MAX_PX"], p["DIFF_THR"]), ((1920, 1200), 6.5, 1500, 35))
             self.assertEqual(pathlib.Path(p["REFS_DIR"]), HERE / "solution" / "runtime" / "refs")
             c = self.oc.column_params()
-            self.assertEqual((c["COL_ROI"], c["COL_X"], c["CAM1_SIZE"]), ((100, 185, 600, 700), (638, 662), (960, 600)))
-            self.assertEqual((c["COL_DIFF"], c["COL_WIN"], c["COL_STRIP_MIN"], c["COL_GXGY_MIN"], c["COL_OCCLUDED"]), (25, 12, 0.8, 1.5, 0.35))
+            self.assertEqual((c["COL_ROI"], c["COL_X"], c["CAM1_SIZE"]), ((100, 185, 600, 700), (638, 670), (960, 600)))  # COL_X 670: 90b2cbf (real-cell finding)
+            self.assertEqual((c["COL_DIFF"], c["COL_WIN"], c["COL_STRIP_MIN"], c["COL_GXGY_MIN"], c["COL_OCCLUDED"]), (25, 12, 0.8, 1.3, 0.35))
             self.assertEqual(pathlib.Path(c["REFS_DIR"]) / c["BG"], HERE / "autorun" / "refs" / "holder_column_bg.png")
             import workspace_clear
             w = workspace_clear.params()
-            self.assertEqual((w["ROI"], w["SKIN_ROI"], w["DIFF_MAX"], w["SKIN_MAX"]), ((300, 570, 430, 820), (150, 590, 300, 900), 12.0, 15000))
+            self.assertEqual((w["ROI"], w["SKIN_ROI"], w["DIFF_MAX"], w["SKIN_MAX"]), ((300, 570, 430, 820), (150, 590, 300, 900), 12.0, 8000))
 
     def test_sim_roi_file_in_repo_is_complete(self):
         with env(VISION_BACKEND="sim"):

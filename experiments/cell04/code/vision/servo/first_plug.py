@@ -717,6 +717,11 @@ def main(argv=None):
         return 3
     if not a.live:
         return FirstPlug(a).dry()
+    import board_ref  # KIT-ADR-012 am. (team, 2026-12-13): the program's board must be the world's, before any motion
+    ok_board, board_info = board_ref.check_program_board(goals.program_dir(PROGRAM))
+    if not ok_board:
+        print(f"REFUSED before any motion: {board_info['reason']}")
+        return 3
     import teach_record as tr
     cell = connect(a)
     out = pathlib.Path(a.out) if a.out else tr.next_run_dir(TASK / goals.RUNS_REL, "firstplug", "run5")

@@ -4,6 +4,7 @@
 set -u
 export PYTHONPATH=$PWD/code/cell/forgisx-cell-api
 PY=~/venvs/cell/bin/python; REF=code/vision/adaptive/refs_seated; RH="$PY -u code/vision/servo/retreat_home.py --program programs/pullplace-reference-j6short"
+$PY code/vision/board_ref.py programs/pullplace-reference-j6short || { echo "STOP: board check refused programs/pullplace-reference-j6short (KIT-ADR-012 am., team 2026-12-13): nothing was moved"; exit 3; }
 mkdir -p $REF
 waitclear() { for i in $(seq 1 30); do $PY code/vision/autorun/workspace_clear.py --save $REF/clear_$1.jpg && return 0; sleep 3; done; echo "STOP: work area not clear before $1"; return 1; }
 waitclear start || exit 1

@@ -28,11 +28,17 @@ if str(HERE.parents[1]) not in sys.path:
     sys.path.append(str(HERE.parents[1]))  # code/vision (backend.py), appended: no shadowing
 REFS = HERE / "refs"
 EMPTY_REFS = ("cam1_r1_1_lift_up.jpg", "cam1_r2_1_lift_up.jpg")
-FULL_REFS = ("cam1_r1_0_start.jpg", "cam1_r2_0_start.jpg")
+FULL_REFS = ("cam1_r1_0_start.jpg", "cam1_r2_0_start.jpg", "cam1_full_looped_0254_hover.jpg")  # F6: + an upright plug with the fibre looped away (960x600, resized)
 REF_SIZE = (1920, 1200)
 HOLDER_ROI = (1230, 290, 1440, 500)  # x0, y0, x1, y1 around the right grey holder and the plug body above it
 BOARD_ROI = (900, 360, 1560, 1120)
 PRESENT_MIN = 6.5      # grey levels
+# F6 three-state nearest-reference verdict on ratio = d_empty / d_full_min (holder_state): FULL at or above RATIO_FULL_MIN, EMPTY below
+# RATIO_EMPTY_MAX, UNSURE in between. Fitted on the labelled arm-out-of-view frames of holder_labels.json (2026-12-13, 3 FULL refs):
+# FULL 1.59-3.11 (fibre down 1.62-2.39, looped 2.33-3.11; the 0254 hover is the reference itself and held out), EMPTY 0.47-0.95,
+# a hand on the board over a lying plug 1.00. With only the two 12-12 FULL refs the looped-fibre uprights read 1.12-1.19.
+RATIO_EMPTY_MAX = 0.97
+RATIO_FULL_MIN = 1.30
 BLOB_MAX_PX = 1500
 DIFF_THR = 35
 
@@ -43,7 +49,8 @@ def params():
     import backend
     return backend.cam1_params("seg_check", {"REFS_DIR": str(REFS), "EMPTY_REFS": EMPTY_REFS, "FULL_REFS": FULL_REFS, "REF_SIZE": REF_SIZE,
                                              "HOLDER_ROI": HOLDER_ROI, "BOARD_ROI": BOARD_ROI, "PRESENT_MIN": PRESENT_MIN,
-                                             "BLOB_MAX_PX": BLOB_MAX_PX, "DIFF_THR": DIFF_THR})
+                                             "BLOB_MAX_PX": BLOB_MAX_PX, "DIFF_THR": DIFF_THR, "RATIO_EMPTY_MAX": RATIO_EMPTY_MAX,
+                                             "RATIO_FULL_MIN": RATIO_FULL_MIN})
 
 
 def _gray(img, size=REF_SIZE):
@@ -73,8 +80,29 @@ def holder_check(img, refs=None):
     g = _gray(img, sz)[y0:y1, x0:x1]
     de = [float(np.abs(g - _gray(r, sz)[y0:y1, x0:x1]).mean()) for r in refs["empty"]]
     df = [float(np.abs(g - _gray(r, sz)[y0:y1, x0:x1]).mean()) for r in refs["full"]]
-    return {"plug_present": min(de) > p["PRESENT_MIN"], "d_empty": round(min(de), 2), "d_full_min": round(min(df), 2),
-            "threshold": p["PRESENT_MIN"]}
+    out = {"plug_present": min(de) > p["PRESENT_MIN"], "d_empty": round(min(de), 2), "d_full_min": round(min(df), 2),
+           "threshold": p["PRESENT_MIN"]}
+    out.update(holder_state(out, p))
+    return out
+
+
+def holder_state(r, p=None):
+    """F6: {"state": FULL|EMPTY|UNSURE, "ratio": d_empty / d_full_min (capped at 99)} from a holder_check result. Callers that need FULL
+    must treat UNSURE as not FULL (fail closed); re-grab and vote() over up to 3 frames before deciding."""
+    p = p or params()
+    ratio = 99.0 if r["d_full_min"] <= 0 else min(99.0, r["d_empty"] / r["d_full_min"])
+    lo, hi = p.get("RATIO_EMPTY_MAX", RATIO_EMPTY_MAX), p.get("RATIO_FULL_MIN", RATIO_FULL_MIN)
+    state = "FULL" if ratio >= hi else ("EMPTY" if ratio < lo else "UNSURE")
+    return {"state": state, "ratio": round(ratio, 3)}
+
+
+def vote(states):
+    """majority of FULL / EMPTY over the given verdicts (UNSURE and None count as votes for neither); no strict majority -> UNSURE"""
+    states = list(states)
+    for s in ("FULL", "EMPTY"):
+        if sum(x == s for x in states) * 2 > len(states):
+            return s
+    return "UNSURE"
 
 
 def path_check(img, refs=None):

@@ -302,6 +302,11 @@ def main(argv=None, ask=input, cell_factory=None, sleep=time.sleep):
             guard.report_reject(res, "look", f"collect_c1.taught {p['pose']}")
             print(f"the taught pose {p['pose']} is outside the workspace box: nothing was moved")
             return 4
+    import board_ref  # KIT-ADR-012 am. (team, 2026-12-13): the program's board must be the world's, before any motion
+    ok_board, board_info = board_ref.check_program_board(pdir)
+    if not ok_board:
+        print(f"REFUSED before any motion: {board_info['reason']}")
+        return 4
     cell = cell_factory(a) if cell_factory else connect(a)
     st = cell.state()
     if st.get("mode") != "ready":

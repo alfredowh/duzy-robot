@@ -30,6 +30,30 @@ Called by rounds.Round._run after the grasp and pull (op after_grasp_pull procee
   LEARN: a port prior (prior_port.json next to prior.json, same Prior class) of the look-pose total of verified inserts; the next round
   starts the aim from it. Failures go to failures_port.jsonl.
 
+LOAD WATCH (F1 of the full-motion fix plan, 2026-12-13): the joint load is the first of `current` (A, measured motor current) and `effort`
+(Nm, the controller's model estimate) whose 6 values are all finite; NaN, inf, None or a short list is MISSING. The signal is fixed for the
+whole insert at the gate before the transfer. No finite load signal there: op before_insert abort ("no load signal"), the plug is carried back
+held; tracking error alone is never enough to insert. No finite baseline after the transfer steps: abort before the first insert step. No
+finite reading before an insert step (LOAD_LOST_READS tries): abort. During the insert phase the watch counts non-finite reads across steps
+(reset by a finite one) and stops the arm at LOAD_LOST_READS; it is polled every 0.5 s (cells.monitored_move_j watch_s), so a 1 mm step gets
+about one mid-move read and a short spike may be caught only by the end-of-move check (the move fails, no cell.stop). The only way past the gate is --insert-no-load-watch, refused unless the
+backend is the sim. Measured on the real cell (state(), the path this code polls): `current` and `effort` both finite in 73 of 73 samples of
+the 2026-12-12 recordings (local-only/datasets/*/frames.jsonl) and in run 2026-12-13-adaptive-0254 still S1 (current [0.31, 2.895, -1.117,
+0.04, -0.06, -0.03], effort [0.0, 39.907, -14.363, -0.151, -0.519, 0.0], wrench NaN); the sim gives effort NaN and no current.
+
+FUSION (KIT-ADR-008 am.21 add.1, `--fusion`, off by default): at every port look the team's networks (Kosma's fused cam1 + cam2 net and
+Michal's wrist net, fusion_estimator.py) give a 6-DoF tool-frame correction with a confidence, logged side by side with our port-local estimate.
+The aim applies the NETWORK's correction (correct.solve_relative of its 4x4 D, guard.check_target of X @ D) only when the agreement gate passes:
+it agrees with ours within fusion_estimator.GATE_MM (0.5 mm, x / y) and GATE_DEG (1 deg, yaw) and its confidence is at least FUSION_MIN_CONF;
+otherwise our step is taken and the disagreement is logged. Readiness stays ours (ALIGN). After a network move the insert path is planned from
+the pose actually reached, so its tilt is carried along the whole path (rigid L, not position + yaw). Before the first transfer step Cosmos
+Reason looks at the pre-insert stills (the am.20 neutral judge): a veto (good False) = no insert (abort, plug carried back held); no answer =
+no veto. Without --fusion none of this runs: no network, no Cosmos call, the same moves as before.
+
+TILT (F8): the plug-tilt estimate is ADVISORY; the insert aborts only when it is observable (coherence >= TILT_MIN_COH on both frames) and
+over ALIGN tilt on TILT_CONFIRM consecutive looks (the first exceedance is re-looked without motion). --insert-aim-only: carry, aim, op
+before_insert aim_only, carry back held to the hover (no insert step; ladder rung L4).
+
 Numbers marked ASSUMED were never measured on this arm (effort factors and floor, cam2 jump and verify limits, the tilt estimator).
 """
 from __future__ import annotations
@@ -59,7 +83,11 @@ ROT_DEG_S = 2.0
 MIN_JSPEED, MAX_JSPEED = 1e-4, 0.05   # the floor only keeps the speed > 0; it never lifts a step above its mm/s
 JOINT_STEP_MAX_DEG = 4.0
 FK_TOL_MM, FK_TOL_DEG = 0.2, 0.2
-EFFORT_SOFT, EFFORT_HARD, EFFORT_FLOOR = 2.0, 3.0, 0.3   # ASSUMED: x the free-space per-step peak; floor in Nm
+EFFORT_SOFT, EFFORT_HARD, EFFORT_FLOOR = 2.0, 3.0, 0.3   # ASSUMED: x the free-space per-step peak; floor in the signal's unit (A or Nm)
+LOAD_KEYS = ("current", "effort")                       # F1: measured motor current first, then the controller's effort estimate
+LOAD_UNIT = {"current": "A", "effort": "Nm"}
+LOAD_LOST_READS = 3                                     # consecutive non-finite load reads during an insert step = stop
+TILT_CONFIRM = 2                                        # F8: consecutive observable tilt exceedances before an abort
 SHORT_MM = 0.5                                          # TCP short of the step target along the motion
 DEPTH_TOL_MM = 1.0
 CAM2_JUMP_PX, CAM2_MIN_CONF = 8.0, 0.5                  # ASSUMED
@@ -76,6 +104,30 @@ class BackOut(Exception):
 
 class Abort(Exception):
     """stop trying: carry the plug back (held) or leave empty (not held)"""
+
+
+# ---------------------------------------------------------------- load signal (F1)
+def finite6(v):
+    """the first 6 values as floats when all are finite, else None (NaN, inf, None, a short list or a non-number = missing)"""
+    if not isinstance(v, (list, tuple, np.ndarray)) or len(v) < 6:
+        return None
+    try:
+        out = [float(x) for x in list(v)[:6]]
+    except (TypeError, ValueError):
+        return None
+    return out if all(math.isfinite(x) for x in out) else None
+
+
+def load_of(s, kind=None):
+    """(kind, 6 values) of a state or trace sample: the first of current, effort with 6 finite values; kind given: only that field (the
+    signal the baseline was taken from). -> (None, None) when missing"""
+    if not isinstance(s, dict):
+        return None, None
+    for k in ((kind,) if kind else LOAD_KEYS):
+        v = finite6(s.get(k))
+        if v is not None:
+            return k, v
+    return None, None
 
 
 # ---------------------------------------------------------------- geometry
@@ -220,9 +272,44 @@ def axis_check(res, tilt):
     return all(a["ok"] is not False for a in axes.values()), axes
 
 
-def misfit(axes):
-    """largest |value| / limit over the observable axes (<= 1 = ready)"""
-    return max([abs(a["value"]) / a["limit"] for a in axes.values() if a["observable"] and a["value"] is not None] or [0.0])
+def misfit(axes, skip=()):
+    """largest |value| / limit over the observable axes not in skip (<= 1 = ready)"""
+    return max([abs(a["value"]) / a["limit"] for k, a in axes.items() if k not in skip and a["observable"] and a["value"] is not None]
+               or [0.0])
+
+
+def tilted(axes):
+    """the tilt is observable (coherence >= TILT_MIN_COH on both frames) and over its limit"""
+    return axes["tilt_deg"]["ok"] is False
+
+
+def add_cli(ap):
+    """the insert-stage flags (rounds.py wires them: insert_stage.add_cli(ap); cfg.update(insert_stage.cfg_from_args(a)))"""
+    ap.add_argument("--insert-aim-only", action="store_true", help="--insert: carry, aim, log op before_insert, carry back held to the "
+                    "hover; NO insert step (ladder rung L4)")
+    ap.add_argument("--insert-no-load-watch", action="store_true", help="--insert, SIM ONLY: insert without a finite load signal "
+                    "(refused on the cell; logged in the report header)")
+    ap.add_argument("--no-port-local", action="store_true", help="--insert: aim with the whole-scene goal image only (no port ROI); for "
+                    "comparison runs (the sim jam test), not for production")
+    ap.add_argument("--ws-write-refs", action="store_true", help="SIM ONLY: a pose without its own sim cam1 workspace reference gets one "
+                    "(workspace_clear.py --write-ref --pose) the moment the round stands there (refused on the cell)")
+    ap.add_argument("--fusion", action="store_true", help="--insert: the team's networks (Kosma fusion + Michal wrist) next to our port-local "
+                    "estimate; their correction is applied only when both agree (0.5 mm / 1 deg) and it is confident; Cosmos Reason can veto "
+                    "the insert (KIT-ADR-008 am.21 add.1)")
+    ap.add_argument("--fusion-kosma-weights", default=None, metavar="DIR", help="--fusion: folder with SFP_coarse.pt and SFP_fine.pt")
+    ap.add_argument("--fusion-michal-weights", default=None, metavar="DIR", help="--fusion: folder with SFP_{relative192,relative256,jitter256}.pt")
+    ap.add_argument("--fusion-michal-kind", default=None, choices=("relative192", "relative256", "jitter256"))
+    ap.add_argument("--fusion-min-conf", type=float, default=None, help="--fusion: network confidence threshold (default 0.427)")
+    ap.add_argument("--fusion-no-cosmos", action="store_true", help="--fusion: no Cosmos Reason pre-insert check")
+
+
+def cfg_from_args(a):
+    cfg = {"insert_aim_only": bool(getattr(a, "insert_aim_only", False)), "insert_no_load_watch": bool(getattr(a, "insert_no_load_watch", False)),
+           "port_local": not bool(getattr(a, "no_port_local", False)), "ws_write_refs": bool(getattr(a, "ws_write_refs", False))}
+    if getattr(a, "fusion", False):   # the fusion keys exist only with --fusion: the default cfg is unchanged
+        cfg.update(fusion=True, fusion_kosma_weights=a.fusion_kosma_weights, fusion_michal_weights=a.fusion_michal_weights,
+                   fusion_michal_kind=a.fusion_michal_kind, fusion_min_conf=a.fusion_min_conf, fusion_cosmos=not a.fusion_no_cosmos)
+    return cfg
 
 
 def fmt_axes(axes):
@@ -231,6 +318,298 @@ def fmt_axes(axes):
 
 
 # ---------------------------------------------------------------- the stage
+# ---- JAM WATCH (coordinator decision 2026-12-13, owner priority: safety at contact). ALL NUMBERS PROVISIONAL: calibrated on the sim jam test and
+# clean insert after sim-world's contact-poller fix, then on the real cell during the first --insert-aim-only and insert runs.
+# Before the expected-seat window (the last SEAT_WINDOW_MM of the planned depth): stop when any joint's load changes by more than
+# JAM_STEP_RISE_A against its value at the end of the previous insert step, or when any of J1-J5 rises by more than JAM_CUM_RISE_A, or the SUM of
+# the J1-J5 rises by more than JAM_CUM_SUM_A, against the value at the start of the first insert step. Inside the window: stop when any joint
+# exceeds the seated profile (the per-depth deltas of a clean insert, refs/<backend>/seat_profile_<backend>.json) by more than
+# SEAT_PROFILE_MARGIN_A, or the J1-J5 excesses over the profile sum to more than SEAT_PROFILE_SUM_MARGIN_A, or when the TCP stalls more than
+# SEAT_STALL_MM short of the step target. J1 is watched since 2026-12-13 (sim-world: a 48 N side contact with the cage along world x showed as
+# J1 +1.75 A, J5 +1.0 A, J2 only +0.1 A; a J2-J5 watch misses it). The 3 x free-space ratio (EFFORT_HARD) stays as a second rule everywhere. Polled every rounds.INSERT_WATCH_S (0.1 s) during a step.
+JAM_STEP_RISE_A = 0.25        # PROVISIONAL
+JAM_CUM_RISE_A = 0.4          # PROVISIONAL
+JAM_CUM_JOINTS = (0, 1, 2, 3, 4)  # J1..J5
+JAM_CUM_SUM_A = 0.6           # PROVISIONAL: sum of the J1-J5 rises since the first insert step
+SEAT_PROFILE_SUM_MARGIN_A = 0.5   # PROVISIONAL: sum of the J1-J5 excesses over the seated profile
+# calibrated on the station-now sim jam test (run adaptive-sim-1010 J1, aim +2.0 / -1.5 mm off): the first cage contact (10 N, 1.92 mm left)
+# showed J1 +0.125 A and J5 +0.217 A over the clean seated profile, J2 / J3 under it; the 0.3 A per-joint margin let the plug go on to 38 N at
+# the bottom. A clean insert repeats its profile within 0.001 A in the sim; the real cell's noise is not known yet: re-calibrate there.
+SEAT_LATERAL_JOINTS = (0, 4)      # J1, J5
+SEAT_LATERAL_MARGIN_A = 0.10      # PROVISIONAL (sim)
+SEAT_WINDOW_MM = 3.0          # PROVISIONAL
+SEAT_PROFILE_MARGIN_A = 0.3   # PROVISIONAL
+SEAT_STALL_MM = 0.3           # PROVISIONAL
+
+
+# --ws-write-refs (sim): port poses that no workspace check stands at; their reference is written at the end of the transfer segment that
+# reaches them (the checked poses are written by Round.clear itself)
+WS_CAPTURE_AT_STEP_END = ("lin_at_port2", "insert")
+
+
+def transfer_segment_end(label):
+    """'transfer lin_pre_insert->lin_at_port2 7/7' -> 'lin_at_port2' (the last step of a segment), else None"""
+    import re
+    m = re.search(r"->(\S+) (\d+)/(\d+)$", label or "")
+    return m.group(1) if m and m.group(2) == m.group(3) else None
+
+
+CONTACT_FIRST_N = 1.0         # sim log only: a contact sample is the first with |contact_force_n_sim| >= this
+
+
+def step_deltas(tgt, last_cmd, meas_before, meas_after):
+    """the commanded step (target minus the previous commanded target; the first step of a chain: target minus the measured start) and the
+    measured step (TCP after minus TCP before) -> {"cmd", "meas", "ref"}"""
+    tgt, mb, ma = (np.asarray(v, float) for v in (tgt, meas_before, meas_after))
+    if last_cmd is None:
+        return {"cmd": tgt - mb, "meas": ma - mb, "ref": "measured start (first step of the chain)"}
+    return {"cmd": tgt - np.asarray(last_cmd, float), "meas": ma - mb, "ref": "previous commanded target"}
+
+
+def contact_log(trace, s_end, e_end, e_ins0=None):
+    """per-step log of the load at the end of the step (load_end; load_rise against the first insert step = the seat-profile data) and, in the
+    sim, the peaks of current_contact_part_sim (A, per joint) and |contact_force_n_sim| (N) over the step's trace and the end state"""
+    out = {}
+    if e_end is not None:
+        out["load_end"] = [round(v, 3) for v in e_end]
+        if e_ins0 is not None:
+            out["load_rise"] = [round(a - b, 3) for a, b in zip(e_end, e_ins0)]
+    end = {"contact_part": (s_end or {}).get("current_contact_part_sim"), "contact_force": (s_end or {}).get("contact_force_n_sim")}
+    parts = [x["contact_part"] for x in list(trace or []) + [end] if x.get("contact_part")]
+    forces = [x["contact_force"] for x in list(trace or []) + [end] if x.get("contact_force")]
+    if parts:
+        out["contact_part_peak"] = [round(max(abs(float(p[j])) for p in parts), 3) for j in range(min(len(p) for p in parts))]
+        out["contact_part_end"] = [round(float(v), 3) for v in parts[-1]]
+    if forces:
+        out["contact_force_peak_n"] = round(max(float(np.linalg.norm(np.asarray(f, float))) for f in forces), 2)
+        out["contact_force_end_n"] = [round(float(v), 2) for v in forces[-1]]
+        tq = [x for x in list(trace or []) if x.get("contact_force") and x.get("position")]
+        first = next((x for x in tq if float(np.linalg.norm(np.asarray(x["contact_force"], float))) >= CONTACT_FIRST_N), None)
+        q_end = (s_end or {}).get("position")
+        if first is not None and q_end:
+            out["contact_first_t"] = first.get("t")
+            try:   # TCP travel after the first contact sample (the jam-stop distance); FK of cell04_world.yaml
+                import correct
+                fk = correct.default_fk()
+                T0, T1 = np.asarray(fk(first["position"][:6])), np.asarray(fk(list(q_end)[:6]))
+                out["travel_after_contact_mm"] = round(float(np.linalg.norm(T1[:3, 3] - T0[:3, 3])) * 1000.0, 3)
+            except Exception as ex:  # noqa: BLE001  (logging only)
+                out["travel_after_contact_mm"] = f"n/a: {type(ex).__name__}"
+    return out
+
+
+def seat_profile_file(name=None):
+    import backend
+    n = name or backend.name()
+    return C.VISION / "autorun" / "refs" / n / f"seat_profile_{n}.json"
+
+
+def load_seat_profile(path=None):
+    """[(remaining_mm, [6 deltas])] sorted by remaining depth, or None (no profile: the window keeps the ratio rule and the stall check)"""
+    import json
+    p = pathlib.Path(path) if path else seat_profile_file()
+    if not p.is_file():
+        return None
+    pts = json.loads(p.read_text()).get("points") or []
+    return sorted(((float(q["remaining_mm"]), [float(v) for v in q["delta"]]) for q in pts), key=lambda t: t[0]) or None
+
+
+def profile_at(profile, remaining_mm):
+    """per-joint expected delta at a remaining depth (linear between the profile points, the nearest point outside)"""
+    xs = [r for r, _ in profile]
+    return [float(np.interp(remaining_mm, xs, [d[j] for _, d in profile])) for j in range(6)]
+
+
+def jam_check(e, e_prev, e_ins0, remaining_mm, profile=None, baseline=None, e_step0=None):
+    """the PROVISIONAL jam rules for one load reading -> reason or None.
+    e: now; e_prev: at the end of the previous insert step; e_ins0: at the start of the first insert step; remaining_mm: planned depth left at the
+    end of this step; baseline: the free-space per-step peaks (the EFFORT_HARD ratio rule, compared with e - e_step0, this step's start)"""
+    if e is None:
+        return None
+    e0 = e_step0 if e_step0 is not None else e_prev
+    if baseline is not None and e0 is not None:
+        d = [abs(a - b) for a, b in zip(e, e0)]
+        hit = [i for i, (v, b) in enumerate(zip(d, baseline)) if v > EFFORT_HARD * b]
+        if hit:
+            return f"effort spike on J{','.join(str(i + 1) for i in hit)}: {[round(v, 2) for v in d]} > {EFFORT_HARD} x baseline"
+    in_window = remaining_mm is not None and remaining_mm <= SEAT_WINDOW_MM
+    if not in_window:
+        if e_prev is not None:
+            d = [abs(a - b) for a, b in zip(e, e_prev)]
+            hit = [i for i, v in enumerate(d) if v > JAM_STEP_RISE_A]
+            if hit:
+                return (f"jam: J{','.join(str(i + 1) for i in hit)} changed {[round(v, 2) for v in d]} against the previous step "
+                        f"(> {JAM_STEP_RISE_A}, PROVISIONAL)")
+        if e_ins0 is not None:
+            d = [abs(a - b) for a, b in zip(e, e_ins0)]
+            hit = [i for i in JAM_CUM_JOINTS if d[i] > JAM_CUM_RISE_A]
+            if hit:
+                return (f"jam: J{','.join(str(i + 1) for i in hit)} rose {[round(v, 2) for v in d]} since the first insert step "
+                        f"(> {JAM_CUM_RISE_A}, PROVISIONAL)")
+            tot = sum(d[i] for i in JAM_CUM_JOINTS)
+            if tot > JAM_CUM_SUM_A:
+                return (f"jam: J1-J5 rises sum to {tot:.2f} A since the first insert step {[round(v, 2) for v in d]} "
+                        f"(> {JAM_CUM_SUM_A}, PROVISIONAL)")
+        return None
+    if profile is None or e_ins0 is None:
+        return None
+    exp = profile_at(profile, remaining_mm)
+    d = [abs(a - b) for a, b in zip(e, e_ins0)]
+    hit = [i for i in range(6) if d[i] > abs(exp[i]) + SEAT_PROFILE_MARGIN_A]
+    if hit:
+        return (f"jam in the seat window ({remaining_mm:.1f} mm left): J{','.join(str(i + 1) for i in hit)} {[round(v, 2) for v in d]} > seated "
+                f"profile {[round(abs(v), 2) for v in exp]} + {SEAT_PROFILE_MARGIN_A} (PROVISIONAL)")
+    lat = [i for i in SEAT_LATERAL_JOINTS if d[i] - abs(exp[i]) > SEAT_LATERAL_MARGIN_A]
+    if lat:
+        return (f"jam in the seat window ({remaining_mm:.1f} mm left): lateral J{','.join(str(i + 1) for i in lat)} "
+                f"{[round(d[i] - abs(exp[i]), 2) for i in lat]} A over the seated profile (> {SEAT_LATERAL_MARGIN_A}, PROVISIONAL: a side contact "
+                f"with the cage shows on J1 / J5, the seat itself on J2 / J3)")
+    over = sum(max(0.0, d[i] - abs(exp[i])) for i in JAM_CUM_JOINTS)
+    if over > SEAT_PROFILE_SUM_MARGIN_A:
+        return (f"jam in the seat window ({remaining_mm:.1f} mm left): J1-J5 excesses over the seated profile sum to {over:.2f} A "
+                f"{[round(v, 2) for v in d]} (> {SEAT_PROFILE_SUM_MARGIN_A}, PROVISIONAL)")
+    return None
+
+
+# ---- port-local registration at the look pose (coordinator 2026-12-13, B-real finding): the whole-scene goal image saw only ~45 % of x and
+# ~26 % of y of a REAL port shift in the sim (the board and bracket, which did not move, dominate the scene), so x / y are measured on a port
+# ROI only, with a Jacobian measured on the same ROI; the whole-scene estimate is kept as a logged second opinion.
+# PROVISIONAL box in the port_a frame (x, y, z out of the socket) whose projection covers the NIC card that carries the port (everything a port
+# shift moves): at lin_pre_insert it projects to (131, 90, 357, 293) of 960x720. Measured on the B-real frames (sim, NIC shifted +1.5 / -1.0 mm):
+# the cage-mouth box (+-12 / +-10 / -5..15 mm, 75x80 px) was not repeatable (re-looks 0.7-5.7 mm apart, J fit rms 1.6 px); this card box
+# repeats within 0.03 mm (J rms 0.06 px) and reads (+2.03, -1.45) mm against the nominal (+1.5, -1.0): ~35-45 % over, not explained yet
+# (the 0.55 mm z part of the shift is a candidate); to be checked on the real cell.
+PORT_BOX_M = ((0.0, 0.10), (-0.04, 0.04), (-0.01, 0.02))
+PORT_ROI_PAD_PX = 15
+PORT_ROI_MIN_PX = 400                 # a projected ROI smaller than this (area) or outside the frame is not used
+PORT_SCENE_DISAGREE_MM = 1.0          # port-local vs whole scene: above this the look is UNSURE and re-looked (no motion)
+PORT_REPEAT_MM = 0.3                  # the re-look's port-local estimate must repeat within this to decide on it
+PORT_MIN_CONF = 0.5
+PORT_J_DISAGREE = 0.5                 # |analytic - probe| / |probe| on the diagonal above this: calibration warning (not a block)
+
+
+def port_roi_file(name=None):
+    import backend
+    n = name or backend.name()
+    return C.VISION / "autorun" / "refs" / n / f"port_roi_{n}.json"
+
+
+def project_port_roi(look_joints, size, world=None):
+    """(x0, y0, x1, y1) in pixels of `size` (w, h): the PORT_BOX_M corners around port_a (code/sim/world, cell04_world.yaml) projected
+    into cam2 at the given joints through the hand-eye and K / rational distortion of the calibration, padded by PORT_ROI_PAD_PX"""
+    import cv2
+    from world import World, fk_flange
+    w = world or World.load()
+    Tf = fk_flange(np.asarray(look_joints, float))
+    Tp = w.T("base", "port_a")
+    pts = np.array([(Tp @ np.array([x, y, z, 1.0]))[:3] for x in PORT_BOX_M[0] for y in PORT_BOX_M[1] for z in PORT_BOX_M[2]])
+    Tbc = Tf @ w.T("flange_mount", "cam2")
+    pc = (np.linalg.inv(Tbc) @ np.c_[pts, np.ones(len(pts))].T)[:3].T
+    if (pc[:, 2] <= 0.01).any():
+        raise ValueError("port box behind cam2")
+    cam = w.cameras["cam2"]
+    K, D = w.K("cam2"), np.array(cam["intrinsics"].get("dist") or [], float)
+    uv, _ = cv2.projectPoints(pc.astype(np.float64), np.zeros(3), np.zeros(3), K, D)
+    sx, sy = size[0] / float(cam["size"][0]), size[1] / float(cam["size"][1])
+    uv = uv.reshape(-1, 2) * [sx, sy]
+    x0, y0 = np.floor(uv.min(0)) - PORT_ROI_PAD_PX
+    x1, y1 = np.ceil(uv.max(0)) + PORT_ROI_PAD_PX
+    x0, y0, x1, y1 = int(max(0, x0)), int(max(0, y0)), int(min(size[0], x1)), int(min(size[1], y1))
+    if (x1 - x0) * (y1 - y0) < PORT_ROI_MIN_PX:
+        raise ValueError(f"projected port ROI too small or outside the frame: {(x0, y0, x1, y1)}")
+    return x0, y0, x1, y1
+
+
+def analytic_port_jacobian(look_joints, tcp_taught, size, fk=None, world=None, step_mm=1.0):
+    """J (px per mm of tool x / y) of the port card points (a PORT_BOX_M grid at z = 0 of port_a) in cam2 at the look pose, from the world model,
+    the hand-eye and K / D under +-step_mm tool moves (correct.py). Why: the +-2 mm probes move the whole ROI, the near card AND the far board /
+    floor behind it, and ECC fits a blended, lower px/mm; a real port shift moves only the near card -> the probe J over-estimated the shift
+    1.3-1.45 x (B-real 0451: probe J y 1.00 vs analytic 1.82 px/mm; with the analytic J (+1.39, -0.96) mm vs the true (+1.500, -1.001)).
+    -> {"J", "Jinv", "cond", "source"}"""
+    import cv2
+    from world import World, fk_flange
+    w = world or World.load()
+    fk = fk or correct.default_fk()
+    cam = w.cameras["cam2"]
+    K, D = w.K("cam2"), np.array(cam["intrinsics"].get("dist") or [], float)
+    sx, sy = size[0] / float(cam["size"][0]), size[1] / float(cam["size"][1])
+    Tp = w.T("base", "port_a")
+    pts = np.array([(Tp @ np.array([x, y, 0.0, 1.0]))[:3] for x in np.linspace(*PORT_BOX_M[0], 3) for y in np.linspace(*PORT_BOX_M[1], 3)])
+
+    def uv(q):
+        Tbc = fk_flange(np.asarray(q, float)) @ w.T("flange_mount", "cam2")
+        pc = (np.linalg.inv(Tbc) @ np.c_[pts, np.ones(len(pts))].T)[:3].T
+        u, _ = cv2.projectPoints(pc.astype(np.float64), np.zeros(3), np.zeros(3), K, D)
+        return u.reshape(-1, 2) * [sx, sy]
+    cols = []
+    for dx, dy in ((step_mm, 0.0), (0.0, step_mm)):
+        up = correct.joint_delta_for_tool_delta(look_joints, dx, dy, 0.0, 0.0, tcp_taught=tcp_taught, kind="offset", fk=fk)
+        um = correct.joint_delta_for_tool_delta(look_joints, -dx, -dy, 0.0, 0.0, tcp_taught=tcp_taught, kind="offset", fk=fk)
+        cols.append((uv(up["q_target"]) - uv(um["q_target"])).mean(0) / (2 * step_mm))
+    J = np.array(cols).T
+    return {"J": J.tolist(), "Jinv": np.linalg.inv(J).tolist(), "cond": float(np.linalg.cond(J)), "source": "analytic (world port_a card, hand-eye, K / D)"}
+
+
+def port_roi(look, look_joints, size):
+    """-> (roi or None, source): the projection from the world model, else the saved ROI of the backend
+    (autorun/refs/<backend>/port_roi_<backend>.json: {"<pose>": [x0, y0, x1, y1], "size": [w, h]})"""
+    why = []
+    try:
+        return project_port_roi(look_joints, size), "projected (world port_a, cam2 hand-eye, K / D)"
+    except Exception as e:  # noqa: BLE001
+        why.append(f"projection: {type(e).__name__}: {e}")
+    f = port_roi_file()
+    if f.is_file():
+        import json
+        d = json.loads(f.read_text())
+        if look in d:
+            r = d[look]
+            ws, hs = d.get("size", size)
+            sx, sy = size[0] / float(ws), size[1] / float(hs)
+            return (int(r[0] * sx), int(r[1] * sy), int(r[2] * sx), int(r[3] * sy)), f"saved {f.name}"
+        why.append(f"{f.name}: no entry for {look}")
+    else:
+        why.append(f"no {f}")
+    return None, "; ".join(why)
+
+
+class PortLocal:
+    """x / y of the port in cam2 by ECC on the port ROI only (servo.offset.estimate_offset with a mask), mm through the Jacobian measured on
+    the same ROI (jacobians/<look>_port.json); dyaw is left to the whole-scene estimator (a small ROI is a poor rotation sensor)"""
+
+    def __init__(self, goal_bgr, roi, jac_fit=None, source=""):
+        self.goal, self.roi, self.source = goal_bgr, tuple(int(v) for v in roi), source
+        self.Jinv = np.asarray(jac_fit["Jinv"], float) if jac_fit and jac_fit.get("Jinv") else None
+
+    @property
+    def calibrated(self):
+        return self.Jinv is not None
+
+    def mask(self):
+        m = np.zeros(self.goal.shape[:2], np.uint8)
+        x0, y0, x1, y1 = self.roi
+        m[y0:y1, x0:x1] = 255
+        return m
+
+    def shift_px(self, cur_bgr, ref_bgr=None):
+        import cv2
+        from servo import offset as off
+        ref = self.goal if ref_bgr is None else ref_bgr
+        cur = cv2.resize(cur_bgr, (ref.shape[1], ref.shape[0]), interpolation=cv2.INTER_AREA) if cur_bgr.shape[:2] != ref.shape[:2] else cur_bgr
+        return off.estimate_offset(cur, ref, mask=self.mask())
+
+    def estimate(self, cur_bgr):
+        from servo import jacobian as jac
+        o = self.shift_px(cur_bgr)
+        if o.get("method") == "none" or o.get("conf", 0.0) < PORT_MIN_CONF:
+            return {"error": f"port ROI: no confident estimate (method {o.get('method')}, conf {o.get('conf', 0.0):.2f})"}
+        if self.Jinv is None:
+            return {"error": "port ROI: no measured port Jacobian"}
+        dx, dy = jac.px_to_mm((o["dx_px"], o["dy_px"]), self.Jinv)
+        return {"dx_mm": dx, "dy_mm": dy, "dz_mm": 0.0, "conf": float(o["conf"]),
+                "info": {"method": o["method"], "dx_px": o["dx_px"], "dy_px": o["dy_px"], "rot_deg": o.get("rot_deg"), "roi": list(self.roi)}}
+
+
 class PortInsert:
     def __init__(self, rnd):
         self.r = rnd
@@ -249,6 +628,15 @@ class PortInsert:
         self.prior = Prior.load(self.prior_path)
         self.baseline = None
         self.est = None
+        self.load_kind = None                                    # F1: fixed at the load gate before the transfer
+        self._miss = [0]
+        self._jam_ins0, self._jam_prev, self.seat_profile = None, None, None
+        self.no_load_watch = bool(self.cfg.get("insert_no_load_watch"))
+        self.aim_only = bool(self.cfg.get("insert_aim_only"))
+        self.net, self._net_X = None, None                       # --fusion: the networks; the pose reached by the last network move
+        if self.aim_only:
+            self.tries = 1
+        self.rec.update(aim_only=self.aim_only, no_load_watch=self.no_load_watch)
 
     # ---- records
     def op(self, name, decision, ev):
@@ -275,9 +663,11 @@ class PortInsert:
         self.empty_back = self.back_plan   # the same checked segments (lift_up_corrected kept: the w0a -> hover joint path is not checked)
         self.rec["carry"] = {"out": [s["to"] for s in out], "back": [s["to"] for s in self.back_plan]}
         r._grip_bad = 0
+        self.at = C.LIFT  # the taught pose the arm stands at: workspace_clear.py --pose (F5 per-pose cam1 references)
         for s in out:
-            r.clear(f"to-port -> {s['to']}")
+            r.clear(f"to-port -> {s['to']}", pose=self.at)
             r.move(f"to-port -> {s['to']}", s["q_target"], s["speed"], watch=r.grip_watch)
+            self.at = s["to"]
             if s["to"].startswith("side_w0"):   # wrist-trade segment: the fibre must not catch on the housing (coordinator, a5d174c)
                 f = r.grab(f"r{r.k}_P_carry_{s['to']}")
                 self.rec.setdefault("carry_stills", []).append({"after": s["to"], "cam1": f.get("cam1"), "cam2": f.get("cam2")})
@@ -287,14 +677,20 @@ class PortInsert:
         segs = self.back_plan if held else self.empty_back
         r._grip_bad = 0
         for s in segs:
-            r.clear(f"back -> {s['to']}")
+            r.clear(f"back -> {s['to']}", pose=getattr(self, "at", None))
             r.move(f"back -> {s['to']}", s["q_target"], s["speed"], watch=r.grip_watch if held else None)
+            self.at = s["to"]
 
     # ---- 2. aim
     def goal_path(self, pose):
         if self.cfg.get("port_goal") and pose == self.look:
             return pathlib.Path(self.cfg["port_goal"])
         from servo import goals
+        prog = self.r.cfg.get("program")
+        if prog:   # the program's own goal first (sim: goals/<program>/<pose>_cam2.jpg rendered in ITS scene; an old-scene goal biased the look)
+            own = goals.frame_path(pathlib.Path(str(prog)).name, pose, "cam2") if goals.is_sim_backend() else None
+            if own is not None:
+                return own
         return goals.frame_path(GOAL_PROGRAM, pose, "cam2")
 
     def estimator(self):
@@ -326,19 +722,57 @@ class PortInsert:
             if not ans or ans.get("error"):
                 lk["error"] = (ans or {}).get("error", "no estimate")
                 return lk
+            if getattr(self, "port", None) is not None:
+                ans = self.port_decide(lk, ans, f, tag)
+                if ans.get("error"):
+                    lk["error"] = ans["error"]
+                    return lk
             res = estimators.residual(ans, desired, self.est.ref)
             tilt = plug_tilt(f["cam2_bgr"], getattr(r, "s1_cam2", None))
-        ready, axes = axis_check(res, tilt)
-        lk.update(estimate=ans, residual=res, tilt=tilt, axes=axes, ready=ready, misfit=round(misfit(axes), 3))
+            if self.net is not None:
+                lk["fusion"] = self.fusion_look(lk, f, st, res)
+        ready_all, axes = axis_check(res, tilt)
+        axes["tilt_deg"]["advisory"] = True   # F8: the tilt never gates readiness or the best look; a confirmed tilt aborts (aim)
+        ready = all(a["ok"] is not False for k, a in axes.items() if k != "tilt_deg")
+        lk.update(estimate=ans, residual=res, tilt=tilt, axes=axes, ready=ready, ready_with_tilt=ready_all,
+                  misfit=round(misfit(axes, skip=("tilt_deg",)), 3))
         return lk
+
+    def port_decide(self, lk, scene, f, tag):
+        """x / y from the port ROI, dyaw from the whole scene; |port - scene| > PORT_SCENE_DISAGREE_MM: UNSURE, one re-look without motion; the
+        port-local estimate decides when it repeats within PORT_REPEAT_MM (the port moved relative to the scene), else no estimate"""
+        pl = self.port.estimate(f["cam2_bgr"])
+        lk["scene_estimate"] = {k: scene.get(k) for k in ("dx_mm", "dy_mm", "dyaw_deg", "conf")}
+        lk["port_estimate"] = {k: pl.get(k) for k in ("dx_mm", "dy_mm", "conf", "info", "error")}
+        if pl.get("error"):
+            return pl
+        d = math.hypot(pl["dx_mm"] - scene["dx_mm"], pl["dy_mm"] - scene["dy_mm"])
+        lk["port_vs_scene_mm"] = round(d, 3)
+        if d > PORT_SCENE_DISAGREE_MM:
+            f2 = self.r.grab(tag + "_relook")
+            pl2 = self.port.estimate(f2["cam2_bgr"]) if f2.get("cam2_bgr") is not None else {"error": "no cam2 frame"}
+            lk["port_relook"] = {k: pl2.get(k) for k in ("dx_mm", "dy_mm", "conf", "error")}
+            rep = None if pl2.get("error") else math.hypot(pl2["dx_mm"] - pl["dx_mm"], pl2["dy_mm"] - pl["dy_mm"])
+            if rep is None or rep > PORT_REPEAT_MM:
+                lk["port_decision"] = "UNSURE"
+                self.log(f"  port look: UNSURE: port-local ({pl['dx_mm']:+.2f}, {pl['dy_mm']:+.2f}) vs scene ({scene['dx_mm']:+.2f}, "
+                         f"{scene['dy_mm']:+.2f}) differ {d:.2f} mm and the re-look did not repeat ({rep})")
+                return {"error": f"UNSURE: port-local vs scene {d:.2f} mm, re-look repeat {rep}"}
+            lk["port_decision"] = f"port-local (repeated within {rep:.2f} mm): the port moved relative to the scene by ~{d:.2f} mm"
+            pl = pl2
+        else:
+            lk["port_decision"] = "port-local (agrees with the scene)"
+        self.log(f"  port look: port-local ({pl['dx_mm']:+.2f}, {pl['dy_mm']:+.2f}) mm, scene ({scene['dx_mm']:+.2f}, {scene['dy_mm']:+.2f}) mm "
+                 f"-> {lk['port_decision']}")
+        return {**scene, "dx_mm": pl["dx_mm"], "dy_mm": pl["dy_mm"], "info": {"port": pl.get("info"), "scene": scene.get("info")}}
 
     def aim(self, tr, total):
         """the look loop at the port look pose; returns (total at the best look, best look)"""
         r = self.r
         desired = self.prior.start_correction()
-        best, prev, n, grabs = None, None, 0, 0
+        best, prev, n, grabs, tilt_hits = None, None, 0, 0, 0
         while True:
-            lk = self.look_once(f"r{r.k}_P{tr['try']}_look{n}", desired)
+            lk = self.look_once(f"r{r.k}_P{tr['try']}_look{n}" + (f"_tilt{tilt_hits}" if tilt_hits else ""), desired)
             lk["commanded_total"] = dict(total)
             tr["looks"].append(lk)
             if lk.get("error"):
@@ -350,28 +784,119 @@ class PortInsert:
             self.log(f"  port look {n}: {fmt_axes(lk['axes'])} (misfit {lk['misfit']:.2f}) at total {self.M.fmt(total)}")
             if best is None or lk["misfit"] < best[1]["misfit"]:
                 best = (dict(total), lk)
+            tilt_hits = tilt_hits + 1 if tilted(lk["axes"]) else 0
+            lk["tilt_hits"] = tilt_hits
+            if tilt_hits >= TILT_CONFIRM:   # F8: observable and over the limit on TILT_CONFIRM consecutive looks
+                self.op("before_insert", "abort", {"reason": f"plug tilted in the fingers on {tilt_hits} consecutive looks", "axes": lk["axes"],
+                                                   "tilt": lk.get("tilt")})
+                raise Abort(f"plug tilt {lk['axes']['tilt_deg']['value']} deg > {ALIGN['tilt_deg']} deg on {tilt_hits} consecutive looks "
+                            "(no rotation fix about that axis: put it back)")
+            if tilt_hits:   # advisory until confirmed: one more look from the same pose, no motion
+                self.log(f"  port look {n}: tilt {lk['axes']['tilt_deg']['value']} deg over {ALIGN['tilt_deg']} (advisory, ASSUMED "
+                         "estimator): re-look without motion to confirm")
+                tr.setdefault("tilt_advisory", []).append({"look": n, "tilt": lk.get("tilt")})
+                continue
             if lk["ready"]:
                 break
-            if not lk["axes"]["tilt_deg"]["ok"] in (None, True):
-                self.op("before_insert", "abort", {"reason": "plug tilted in the fingers", "axes": lk["axes"]})
-                raise Abort(f"plug tilt {lk['axes']['tilt_deg']['value']} deg > {ALIGN['tilt_deg']} deg (no rotation fix about that axis: put it back)")
             if prev is not None and lk["misfit"] >= prev["misfit"] - 0.05:
                 self.log(f"  port aim: no improvement ({prev['misfit']:.2f} -> {lk['misfit']:.2f}): keep the best")
                 break
             if n >= MAX_AIM_STEPS:
                 break
+            fu = lk.get("fusion")
+            p = self.net_plan(fu) if fu and fu["gate"]["decision"] == "apply" else None
+            if p is not None:   # --fusion: the network agrees with ours and is confident: its 6-DoF move
+                total = C.compose(total, p["used"])
+                tr["corrections"].append({"i": n, "source": "network", "residual": lk["residual"], "step": p["used"], "clamped": p["clamped"],
+                                          "tilt_deg": round(p["tilt_deg"], 3), "D": p["D"], "gate": fu["gate"], "total_after": total})
+                self.op("before_insert", "correct", {"look": n, "axes": lk["axes"], "step": p["used"], "source": "network", "gate": fu["gate"]})
+                r.move(f"port correction {n + 1} (network)", p["q_target"], SPEED_CORRECT, p)
+                self._net_X = list(p["target_tcp"])
+                prev, n = lk, n + 1
+                continue
             new, step, hit = correct.step_toward(total, lk["residual"])
             p = r.plan_total(new, kind="correction", pose=self.look)
             tr["corrections"].append({"i": n, "residual": lk["residual"], "step": step, "clamped": hit, "total_after": p["used"]})
             self.op("before_insert", "correct", {"look": n, "axes": lk["axes"], "step": step})
             r.move(f"port correction {n + 1}", p["q_target"], SPEED_CORRECT, p)
             total, prev, n = p["used"], lk, n + 1
+            self._net_X = None
         btot, blk = best
         if btot != total:
             p = r.plan_total(btot, kind="correction", pose=self.look)
             r.move("port: back to the best look", p["q_target"], SPEED_CORRECT, p)
             total = p["used"]
+            self._net_X = None
         return total, blk
+
+    # ---- --fusion (KIT-ADR-008 am.21 add.1)
+    def fusion_net(self):
+        """the NetworkEstimator under --fusion, else None. Missing weights are not an error: that network answers with its reason and the
+        gate falls back to ours. The tip-in-tool is calibrated on the program's seated pose (lin_insert_deep)."""
+        if not self.cfg.get("fusion"):
+            return None
+        import fusion_estimator as FE
+        cfg = dict(self.cfg)
+        if cfg.get("fusion_seated_tcp") is None and DEEP in self.T:
+            cfg["fusion_seated_tcp"] = self.T[DEEP]["tcp_pose"]
+        try:
+            net = FE.load(cfg)
+        except Exception as e:  # noqa: BLE001  (frames or vendored code missing: every look falls back to ours, logged)
+            self.rec["fusion"] = {"error": f"{type(e).__name__}: {e}", "looks": []}
+            self.log(f"  fusion: UNAVAILABLE ({type(e).__name__}: {e}): our estimate alone")
+            return None
+        self.rec["fusion"] = {"setup": net.describe(), "looks": [], "cosmos": []}
+        self.log(f"  fusion: {net.describe()}")
+        return net
+
+    def fusion_look(self, lk, f, st, res):
+        """the networks' answer at this look next to ours, and the gate"""
+        import fusion_estimator as FE
+        cam1 = f.get("cam1_bgr")
+        if cam1 is None and f.get("cam1") and pathlib.Path(str(f["cam1"])).is_file():
+            import cv2
+            cam1 = cv2.imread(str(f["cam1"]))
+        net = self.net.estimate(f["cam2_bgr"], cam1, st["tcp_pose"])
+        g = FE.gate(net, res, self.net.min_conf)
+        info = net.get("info") or {}
+        keys = ("dx_mm", "dy_mm", "dz_mm", "dyaw_deg")
+        rec = {"look": lk["tag"], "tcp_pose": list(st["tcp_pose"]), "ours": {k: round(float(res.get(k, 0.0)), 3) for k in keys},
+               "net": None if net.get("error") else {**{k: round(net[k], 3) for k in keys}, "conf": round(net["conf"], 3),
+                                                       "tilt_deg": round(info.get("tilt_deg", 0.0), 3)},
+               "net_error": net.get("error"), "answers": info.get("answers"), "combined": info.get("combined"), "cam2": info.get("cam2"),
+               "D": info.get("D"), "gate": g}
+        self.rec.setdefault("fusion", {"looks": []}).setdefault("looks", []).append(rec)
+        o = rec["ours"]
+        n = rec["net"]
+        self.log(f"  fusion {lk['tag']}: ours ({o['dx_mm']:+.2f}, {o['dy_mm']:+.2f}) mm yaw {o['dyaw_deg']:+.2f} | network "
+                 + (f"({n['dx_mm']:+.2f}, {n['dy_mm']:+.2f}, z {n['dz_mm']:+.2f}) mm yaw {n['dyaw_deg']:+.2f} tilt {n['tilt_deg']:.2f} conf "
+                    f"{n['conf']:.2f}" if n else f"none ({net.get('error')})") + f" -> {g['decision'].upper()}: {g['reason']}")
+        return rec
+
+    def net_plan(self, fu):
+        import fusion_estimator as FE
+        st = self.state()
+        p = FE.plan_relative(self.fk, st["position"][:6], st["tcp_pose"], fu["D"], self.T[self.look]["tcp_pose"])
+        if not p["ok"]:   # the network's move fails the guard / FK checks: our step instead (logged)
+            fu["gate"] = {**fu["gate"], "decision": "fallback", "reason": "network move rejected: " + "; ".join(p["reasons"])}
+            self.log(f"  fusion: network move rejected ({'; '.join(p['reasons'])}): our step instead")
+            return None
+        return p
+
+    def cosmos_check(self, best, tr):
+        """--fusion: Cosmos Reason on the pre-insert stills; a veto = no insert (Abort, the plug is carried back held)"""
+        if self.net is None or not self.cfg.get("fusion_cosmos", True):
+            return None
+        import fusion_estimator as FE
+        log = pathlib.Path(self.cfg["state_dir"]) / "cosmos_pre_insert.jsonl" if self.cfg.get("state_dir") else None
+        v = FE.cosmos_pre_insert(best.get("cam1"), best.get("cam2"), log_path=log)
+        tr["cosmos_pre_insert"] = v
+        self.rec.setdefault("fusion", {}).setdefault("cosmos", []).append({"try": tr["try"], **v})
+        self.log(f"  cosmos pre-insert: {'VETO' if v['veto'] else 'no veto'} {v.get('verdict') or v.get('note')}")
+        if v["veto"]:
+            self.op("before_insert", "abort", {"reason": "Cosmos Reason vetoed the pre-insert view", "cosmos": v})
+            raise Abort(f"Cosmos Reason veto at the pre-insert view: {(v.get('verdict') or {}).get('reasons')}")
+        return v
 
     def ensure_jacobian(self, tr, total):
         r = self.r
@@ -385,6 +910,81 @@ class PortInsert:
         if fit is not None:
             self.est = self.estimator()
 
+    def port_estimator(self):
+        """PortLocal at the look pose, or None (dry-run, a stubbed estimator without a goal frame, cfg port_local False, no ROI: logged)"""
+        import estimators
+        if self.dry or not self.cfg.get("port_local", True) or not isinstance(self.est, estimators.Estimator) or self.est.goal is None:
+            return None
+        from servo import jacobian as jac
+        g = self.est.goal
+        roi, src = port_roi(self.look, self.T[self.look]["joints"], (g.shape[1], g.shape[0]))
+        self.rec["port_roi"] = {"roi": list(roi) if roi else None, "source": src}
+        if roi is None:
+            self.log(f"  port ROI: none ({src}): whole-scene estimate only")
+            return None
+        fit, jsrc = None, None
+        try:
+            fit = analytic_port_jacobian(self.T[self.look]["joints"], self.T[self.look]["tcp_pose"], (g.shape[1], g.shape[0]), fk=self.fk)
+            jsrc = fit["source"]
+        except Exception as e:  # noqa: BLE001  (no world model / projection: the probe-measured J on the ROI is the fallback)
+            self.log(f"  analytic port Jacobian unavailable ({type(e).__name__}: {e}): probe-measured fallback")
+        probe = jac.load_jacobian(f"{self.look}_port", self.cfg.get("jacobian_root"))
+        self.rec["port_jacobian"] = {"used": fit["J"] if fit else (probe or {}).get("J"), "source": jsrc or ("probe-measured" if probe else None),
+                                     "probe_measured": (probe or {}).get("J"), "note": "the probe J blends the near card with the far background"}
+        if fit is not None and probe and probe.get("J"):
+            a, b = np.diag(np.asarray(fit["J"], float)), np.diag(np.asarray(probe["J"], float))
+            rel = np.abs(a - b) / np.maximum(np.abs(b), 1e-6)
+            self.rec["port_jacobian"]["diag_rel_diff"] = [round(float(v), 3) for v in rel]
+            if (rel > PORT_J_DISAGREE).any():   # a calibration warning only (sim: parallax of the far background is expected)
+                self.log(f"  CALIBRATION WARNING: analytic vs probe port J diagonal differ {np.round(rel, 2).tolist()} (> {PORT_J_DISAGREE}): "
+                         "check the hand-eye / K / D, or the background parallax in the ROI")
+                self.rec["port_jacobian"]["warning"] = True
+        if fit is None:
+            fit = probe
+        self.log(f"  port ROI {list(roi)} ({src}); port Jacobian {jsrc or ('probe-measured' if probe else 'MISSING: measured next')}"
+                 + (f" J {np.round(fit['J'], 2).tolist()}" if fit else "") + (f"; probe J {np.round(probe['J'], 2).tolist()}" if probe else ""))
+        return PortLocal(g, roi, fit, src)
+
+    def ensure_port_jacobian(self, tr, total):
+        """four guarded +-2 mm tool x / y moves at the look pose (Round.measure_jacobian's pattern), the shifts measured on the port ROI only"""
+        import cv2
+        from servo import jacobian as jac
+        from servo.first_plug import check_fit
+        r, P = self.r, self.port
+        if P is None or P.calibrated or not self.cfg.get("measure_jacobian", True):
+            return
+        size = (P.goal.shape[1], P.goal.shape[0])
+        f0 = r.grab(f"r{r.k}_P_portjac_ref")
+        if f0.get("cam2_bgr") is None:
+            raise Abort("port Jacobian: no cam2 reference frame")
+        ref = cv2.resize(f0["cam2_bgr"], size, interpolation=cv2.INTER_AREA)
+        self.log(f"  no port Jacobian at {self.look}: four guarded +-{self.M.JAC_STEP_MM:g} mm moves, shifts on the port ROI {list(P.roi)}")
+        moves, shifts = [], []
+        for name, step in (("+x", (self.M.JAC_STEP_MM, 0)), ("-x", (-self.M.JAC_STEP_MM, 0)), ("+y", (0, self.M.JAC_STEP_MM)),
+                           ("-y", (0, -self.M.JAC_STEP_MM))):
+            tgt = C.compose(total, {"dx_mm": step[0], "dy_mm": step[1], "dz_mm": 0.0, "dyaw_deg": 0.0})
+            p = r.plan_total(tgt, kind="offset", pose=self.look)
+            r.move(f"port jacobian {self.look} {name}", p["q_target"], self.M.SPEED["jacobian"], p)
+            f = r.grab(f"r{r.k}_P_portjac_{name.replace('+', 'p').replace('-', 'm')}")
+            if f.get("cam2_bgr") is None:
+                raise Abort(f"port jacobian {name}: no cam2 frame")
+            o = P.shift_px(f["cam2_bgr"], ref)
+            if o.get("conf", 0.0) < PORT_MIN_CONF:
+                raise Abort(f"port jacobian {name}: confidence {o.get('conf', 0.0):.2f} < {PORT_MIN_CONF}")
+            moves.append(list(step)); shifts.append([o["dx_px"], o["dy_px"]])
+            back = r.plan_total(total, kind="offset", pose=self.look)
+            r.move(f"port jacobian {self.look} back from {name}", back["q_target"], self.M.SPEED["jacobian"], back)
+        fit = jac.fit_jacobian(moves, shifts)
+        why = check_fit(fit)
+        tr["port_jacobian"] = {"J": fit["J"], "cond": fit["cond"], "moves_mm": moves, "shifts_px": shifts, "rejected": why}
+        if why:
+            raise Abort(f"degenerate port Jacobian at {self.look} rejected: {why} (not saved)")
+        path = jac.save_jacobian(f"{self.look}_port", fit, {"moves_mm": moves, "shifts_px": shifts, "roi": list(P.roi), "pixel_frame": list(size),
+                                                         "how": "insert_stage.ensure_port_jacobian: shifts on the port ROI"},
+                                 root=self.cfg.get("jacobian_root"))
+        self.log(f"  port jacobian {self.look} saved {path}: J {np.round(fit['J'], 2).tolist()} cond {fit['cond']:.1f}")
+        P.Jinv = np.asarray(fit["Jinv"], float)
+
     # ---- 3. insert path
     def plan_insert(self, total):
         r = self.r
@@ -393,10 +993,16 @@ class PortInsert:
         L = C.T_from_pose(p_look["target_tcp"]) @ C.inv(Tl)
         yaw = p_look["used"]["dyaw_deg"]
         q0 = self.state()["position"][:6]
+        Xn = getattr(self, "_net_X", None)
+        if Xn is not None:   # --fusion: the last move was the network's 6-DoF correction: carry the pose reached (tilt included) rigidly
+            L = C.T_from_pose(Xn) @ C.inv(Tl)
+            self.log(f"  insert plan from the network-corrected look pose (rigid L, tilt {C.delta_of_T(L)['tilt_deg']:.2f} deg kept)")
 
         def wp(name):
+            if Xn is not None:
+                return (name, L @ C.T_from_pose(self.T[name]["tcp_pose"]), C.T_from_pose(self.T[name]["tcp_pose"]), name)
             return (name, corrected(self.T, name, L, yaw), C.T_from_pose(self.T[name]["tcp_pose"]), name)
-        start = (self.look, C.T_from_pose(p_look["target_tcp"]), Tl, self.look)
+        start = (self.look, C.T_from_pose(Xn) if Xn is not None else C.T_from_pose(p_look["target_tcp"]), Tl, self.look)
         chain = [n for n in [PORT_LOOK, *TRANSFER] if n != self.look and list(self.T).index(n) > list(self.T).index(self.look)] \
             if self.look in (PORT_LOOK, *TRANSFER) else list(TRANSFER)
         t_steps, bad1 = plan_line(self.fk, self.T, q0, [start] + [wp(n) for n in chain], TRANSFER_STEP_MM, TRANSFER_STEP_DEG, TRANSFER_MM_S,
@@ -416,7 +1022,7 @@ class PortInsert:
         i_steps, bad2 = plan_line(self.fk, self.T, q_entry, ins_wps, INSERT_STEP_MM, INSERT_STEP_DEG, INSERT_MM_S, "insert")
         u_steps, bad3 = plan_line(self.fk, self.T, i_steps[-1]["q"], [ins_wps[-1], wp(UP)], INSERT_STEP_MM, INSERT_STEP_DEG, INSERT_MM_S, "release-up")
         depth_mm = float(np.linalg.norm(ins_wps[-1][1][:3, 3] - e[1][:3, 3])) * 1000
-        plan = {"L": L, "yaw": yaw, "look_target": p_look["target_tcp"], "transfer": t_steps, "insert": i_steps, "up": u_steps,
+        plan = {"L": L, "yaw": yaw, "look_target": list(Xn) if Xn is not None else p_look["target_tcp"], "from_network": Xn is not None, "transfer": t_steps, "insert": i_steps, "up": u_steps,
                 "entry_tcp": C.pose_from_T(e[1]), "deep_tcp": C.pose_from_T(ins_wps[-1][1]), "depth_mm": depth_mm,
                 "axis": [float(v) for v in (ins_wps[-1][1][:3, 3] - e[1][:3, 3]) / max(depth_mm / 1000, 1e-9)], "bad": bad1 + bad2 + bad3}
         self.log(f"  insert plan: transfer {len(t_steps)} steps, insert {len(i_steps)} steps ({self.axis_mode} axis, depth {depth_mm:.1f} mm), "
@@ -424,26 +1030,91 @@ class PortInsert:
         return plan
 
     def effort_of(self, s):
-        e = s.get("effort") or s.get("current")
-        return [float(v) for v in e[:6]] if isinstance(e, (list, tuple)) and len(e) >= 6 else None
+        """the joint load of the gate's signal (current or effort), 6 finite values, else None"""
+        return load_of(s, self.load_kind)[1] if self.load_kind else None
 
-    def hard_watch(self, e0, held=True):
+    def unit(self):
+        return LOAD_UNIT.get(self.load_kind, "?")
+
+    def load_gate(self):
+        """F1: before any transfer step. A finite load signal fixes the signal of the insert; none: abort before contact."""
+        s = self.state()
+        kind, v = load_of(s)
+        seen = {k: (repr(s.get(k)[:6]) if isinstance(s.get(k), (list, tuple)) else repr(s.get(k))) for k in LOAD_KEYS}
+        self.rec["load_signal"] = {"kind": kind, "unit": LOAD_UNIT.get(kind), "at_gate": [round(x, 3) for x in v] if v else None,
+                                   "fields": seen, "override": self.no_load_watch}
+        if kind:
+            self.load_kind = kind
+            self.log(f"  load signal: {kind} ({LOAD_UNIT[kind]}) {[round(x, 3) for x in v]}")
+            return
+        if self.dry:
+            self.rec["load_signal"]["note"] = "dry-run: no load signal (a live run aborts here)"
+            self.log("  load signal: none (dry-run: a live run aborts here)")
+            return
+        if self.no_load_watch:
+            try:
+                import backend
+                sim = backend.is_sim()
+            except Exception:  # noqa: BLE001  (unknown backend = not the sim)
+                sim = False
+            if sim:
+                self.rec["load_signal"]["note"] = "NO LOAD WATCH (--insert-no-load-watch, sim only)"
+                self.log("  load signal: none; --insert-no-load-watch (sim): the insert runs WITHOUT a load watch")
+                return
+            self.op("before_insert", "abort", {"reason": "no load signal; --insert-no-load-watch is for the sim only", "fields": seen})
+            raise Abort("no load signal, and --insert-no-load-watch is refused outside the sim (no insert step sent)")
+        self.op("before_insert", "abort", {"reason": "no load signal", "fields": seen})
+        raise Abort("no load signal: neither current nor effort has 6 finite values (tracking error alone is not enough to insert; "
+                    "no insert step sent)")
+
+    def ensure_seat_profile(self):
+        """load the seated profile of the backend once (security review of dc73e47: the old hasattr check never loaded it). Missing: on the cell
+        abort before the first insert step (no in-window jam rule = no insert); in the sim a warning. rec["seat_profile"]: the path or "missing"."""
+        import backend
+        f = seat_profile_file()
+        if self.seat_profile is None and not self.dry:
+            self.seat_profile = load_seat_profile(f)
+        self.rec["seat_profile"] = str(f) if self.seat_profile else "missing"
+        if self.seat_profile is None and not self.dry:
+            if not backend.is_sim():
+                self.op("before_insert", "abort", {"reason": f"no seated profile {f}: the in-window jam rule cannot run"})
+                raise Abort(f"no seated profile {f} on the cell: no insert step (the jam watch needs it in the last {SEAT_WINDOW_MM:g} mm)")
+            self.log(f"  WARNING: no seated profile {f} (sim): in the last {SEAT_WINDOW_MM:g} mm only the ratio rule and the stall check")
+
+    def remaining_mm(self, st):
+        """planned depth left at the end of an insert step (the plan's entry, axis and depth), or None"""
+        pl = getattr(self, "ins_plan", None)
+        if not pl or not st.get("target_tcp"):
+            return None
+        ax, e = np.asarray(pl["axis"], float), np.asarray(pl["entry_tcp"][:3], float)
+        return float(pl["depth_mm"] - np.dot(np.asarray(st["target_tcp"][:3], float) - e, ax) * 1000.0)
+
+    def hard_watch(self, e0, held=True, need_load=False, jam=None):
+        """jam: dict(e_prev, e_ins0, remaining_mm) of an insert step -> the PROVISIONAL jam rules (jam_check) in addition to the ratio rule"""
         lim = None if self.baseline is None else [EFFORT_HARD * b for b in self.baseline]
+        miss = self._miss   # counted across the steps of the insert phase (run_steps resets it)
 
         def w():
             if held:
                 why = self.r.grip_watch()
                 if why:
                     return why
-            if lim is None or e0 is None:
+            if lim is None:
                 return None
             e = self.effort_of(self.state())
-            if e is None:
-                return None
+            if e is None or e0 is None:
+                miss[0] += 1
+                return (f"load signal lost: {self.load_kind} not finite on {miss[0]} reads during the step"
+                        if need_load and miss[0] >= LOAD_LOST_READS else None)
+            miss[0] = 0
             d = [abs(a - b) for a, b in zip(e, e0)]
             hit = [i for i, (v, m) in enumerate(zip(d, lim)) if v > m]
-            return (f"effort spike on J{','.join(str(i + 1) for i in hit)}: {[round(v, 2) for v in d]} Nm > {EFFORT_HARD} x baseline "
-                    f"{[round(b, 2) for b in self.baseline]}") if hit else None
+            if hit:
+                return (f"effort spike on J{','.join(str(i + 1) for i in hit)} ({self.load_kind}): {[round(v, 2) for v in d]} {self.unit()} > "
+                        f"{EFFORT_HARD} x baseline {[round(b, 2) for b in self.baseline]}")
+            if jam is not None and self.load_kind == "current":   # the jam thresholds are in A (current); effort (Nm) keeps the ratio rules
+                return jam_check(e, jam.get("e_prev"), jam.get("e_ins0"), jam.get("remaining_mm"), self.seat_profile, None, e0)
+            return None
         return w
 
     def run_steps(self, steps, tr, phase, held=True):
@@ -451,18 +1122,44 @@ class PortInsert:
         r, done = self.r, []
         r._grip_bad = 0
         prev_off = None
+        if phase == "transfer":
+            self.baseline = None   # a baseline of an earlier try never carries over
+        if phase == "insert":
+            self._jam_ins0, self._jam_prev = None, None   # the jam rules start fresh with every insert phase
+            self._entry_meas = None                       # the measured TCP at the start of the first insert step (verify: relative depth)
+        watched = phase == "insert" and self.baseline is not None
+        self._miss[0] = 0
         for st in steps:
             s0 = self.state()
             e0 = self.effort_of(s0)
+            if watched and e0 is None:   # F1: no step into the port without a load reading to compare against
+                for _ in range(LOAD_LOST_READS - 1):
+                    e0 = self.effort_of(self.state())
+                    if e0 is not None:
+                        break
+                if e0 is None:
+                    ev = {"step": st["label"], "reason": f"load signal lost: {self.load_kind} not finite before the step"}
+                    tr["steps"].append(ev)
+                    self.op("insert_step", "abort", ev)
+                    raise Abort(f"{st['label']}: load signal lost ({self.load_kind} not finite before the step)")
             trace = []
-            ev = {"step": st["label"], "speed": round(st["speed"], 4)}
+            ev = {"step": st["label"], "speed": round(st["speed"], 4), "load": self.load_kind}
+            jam = None
+            if watched:
+                if self._jam_ins0 is None:
+                    self._jam_ins0 = e0
+                rem = self.remaining_mm(st)
+                jam = {"e_prev": self._jam_prev or e0, "e_ins0": self._jam_ins0, "remaining_mm": rem}
+                ev["remaining_mm"] = None if rem is None else round(rem, 2)
             try:
-                res = r.move(st["label"], st["q"], st["speed"], watch=self.hard_watch(e0, held), trace=trace)
+                res = r.move(st["label"], st["q"], st["speed"], watch=self.hard_watch(e0, held, need_load=watched, jam=jam), trace=trace,
+                             watch_s=getattr(self.M, "INSERT_WATCH_S", 0.1))
             except self.M.HardFail as e:
                 s = self.state()
                 ev.update(error=str(e), mode=s.get("mode"))
+                ev.update(contact_log(trace, s, self.effort_of(s), self._jam_ins0))
                 tr["steps"].append(ev)
-                if s.get("mode") != "ready" or "STOP" in str(e) or "effort spike" in str(e) or "grip lost" in str(e):
+                if s.get("mode") != "ready" or any(m in str(e) for m in ("STOP", "effort spike", "grip lost", "load signal lost", "jam")):
                     self.op("insert_step", "abort", {**ev, "anomaly": True})
                     raise
                 self.op("insert_step", "back_out", ev)
@@ -471,18 +1168,40 @@ class PortInsert:
             s = self.state()
             tcp = np.array(s["tcp_pose"][:3])
             tgt = np.array(st["target_tcp"][:3])
-            short = float(np.dot(tgt - tcp, np.array(st["axis"]))) * 1000
+            short_abs = float(np.dot(tgt - tcp, np.array(st["axis"]))) * 1000
+            if phase == "insert" and self._entry_meas is None:
+                self._entry_meas = np.array(s0["tcp_pose"][:3])
+            # RELATIVE (coordinator 2026-12-13, (b)): the commanded step (this target minus the previous commanded target) against the
+            # measured step (TCP after minus TCP before); a constant controller / anchor bias cancels (station-now sim: the reported TCP was
+            # 3.4 mm off the program's TCP at the port poses while the plug seated normally). The absolute values are logged only.
+            rel = step_deltas(tgt, getattr(self, "_last_cmd", None), np.array(s0["tcp_pose"][:3]), tcp)
+            short = float(np.dot(rel["cmd"] - rel["meas"], np.array(st["axis"]))) * 1000
+            self._last_cmd = tgt
             peaks = None
-            es = [self.effort_of(x) for x in trace if self.effort_of(x)]
+            es = [e for e in (self.effort_of(x) for x in trace) if e is not None]
             if es and e0:
                 peaks = [max(abs(e[i] - e0[i]) for e in es) for i in range(6)]
-            ev.update(tcp_err_mm=round(float(np.linalg.norm(tgt - tcp)) * 1000, 3), short_mm=round(short, 3),
+            ev["load_abs_peak"] = [round(max(abs(e[i]) for e in es), 3) for i in range(6)] if es else None   # F13 data
+            ev.update(contact_log(trace, s, self.effort_of(s), self._jam_ins0 if watched else None))
+            ev.update(tcp_err_mm=round(float(np.linalg.norm(rel["cmd"] - rel["meas"])) * 1000, 3), short_mm=round(short, 3),
+                      tcp_err_abs_mm=round(float(np.linalg.norm(tgt - tcp)) * 1000, 3), short_abs_mm=round(short_abs, 3), step_ref=rel["ref"],
                       joint_err_deg=round(res.get("joint_err_deg") or 0.0, 4), effort_peak=[round(v, 3) for v in peaks] if peaks else None)
             if phase == "transfer":
                 if peaks:
                     tr.setdefault("_free_peaks", []).append(peaks)
                 tr["steps"].append(ev)
+                end = transfer_segment_end(st["label"])
+                if end in WS_CAPTURE_AT_STEP_END:
+                    r.ws_write_ref(end)   # --ws-write-refs (sim only): no-op otherwise
                 continue
+            if watched and self.load_kind == "current":
+                self._jam_prev = self.effort_of(s) or self._jam_prev
+                rem = ev.get("remaining_mm")
+                if rem is not None and rem <= SEAT_WINDOW_MM and short > SEAT_STALL_MM:   # PROVISIONAL: a stall in the seat window is a jam
+                    ev["reason"] = f"TCP stalled {short:.2f} mm short in the seat window (> {SEAT_STALL_MM}, PROVISIONAL)"
+                    tr["steps"].append(ev)
+                    self.op("insert_step", "abort", {**ev, "anomaly": True})
+                    raise Abort(f"{st['label']}: {ev['reason']}")
             why = []
             if short > SHORT_MM:
                 why.append(f"TCP {short:.2f} mm short of the step target along the motion (> {SHORT_MM})")
@@ -511,10 +1230,15 @@ class PortInsert:
             if why:
                 raise BackOut(f"{st['label']}: " + "; ".join(why))
         if phase == "transfer" and tr.get("_free_peaks"):
-            P = np.array(tr["_free_peaks"])
-            self.baseline = [max(EFFORT_FLOOR, float(v)) for v in P.max(axis=0)]
-            tr["effort_baseline"] = [round(v, 3) for v in self.baseline]
-            self.log(f"  free-space effort baseline (per-step peak, floor {EFFORT_FLOOR} Nm): {tr['effort_baseline']}")
+            P = np.array(tr["_free_peaks"], float)
+            with np.errstate(all="ignore"):
+                m = np.nanmax(P, axis=0) if P.size and not np.all(np.isnan(P)) else None
+            if m is not None and np.all(np.isfinite(m)):   # a NaN baseline is no baseline (the caller aborts)
+                self.baseline = [max(EFFORT_FLOOR, float(v)) for v in m]
+                tr["effort_baseline"] = [round(v, 3) for v in self.baseline]
+                tr["load_signal"] = self.load_kind
+                self.log(f"  free-space load baseline ({self.load_kind}, per-step peak, floor {EFFORT_FLOOR} {self.unit()}): "
+                         f"{tr['effort_baseline']}")
         return done
 
     def step_look(self, st, tr):
@@ -543,13 +1267,22 @@ class PortInsert:
         s = self.state()
         tcp = np.array(s["tcp_pose"][:3])
         entry = np.array(plan["entry_tcp"][:3])
-        depth = float(np.dot(tcp - entry, np.array(plan["axis"]))) * 1000
-        dev = float(np.linalg.norm(tcp - np.array(plan["deep_tcp"][:3]))) * 1000
+        ax = np.array(plan["axis"])
+        depth_abs = float(np.dot(tcp - entry, ax)) * 1000
+        dev_abs = float(np.linalg.norm(tcp - np.array(plan["deep_tcp"][:3]))) * 1000
+        # RELATIVE (coordinator 2026-12-13, (b)): depth = the TCP travel along the axis from the MEASURED entry; dev = that travel against the
+        # commanded entry -> deep move; the absolute values (controller / anchor bias included) are logged only
+        em = getattr(self, "_entry_meas", None)
+        em = entry if em is None else np.asarray(em, float)
+        travel = tcp - em
+        depth = float(np.dot(travel, ax)) * 1000
+        dev = float(np.linalg.norm(travel - (np.array(plan["deep_tcp"][:3]) - entry))) * 1000
         g = r.cell.gripper_state()
         f, e = r.still(7, f"P{tr['try']}_inserted")
         cam2 = self.compare(f, DEEP)
         jams = [x for x in tr["steps"] if x.get("why")]
         v = {"depth_mm": round(depth, 2), "planned_depth_mm": round(plan["depth_mm"], 2), "tcp_dev_mm": round(dev, 3),
+             "depth_abs_mm": round(depth_abs, 2), "tcp_dev_abs_mm": round(dev_abs, 3), "depth_ref": "measured entry" if em is not entry else "plan entry",
              "grip_ok": self.M.grip_ok(g), "width_mm": round((g.get("width") or 0) * 1000, 2), "cam2_vs_taught_deep": cam2,
              "cam1": self.cam1_check(f, "inserted"), "jam_steps": len(jams),
              "effort_peak_max": self.peak_of(tr)}
@@ -600,8 +1333,12 @@ class PortInsert:
         return str(p)
 
     def refs_dir(self):
-        """today's cam1 references at the port (the first verified insert / release writes them; never the teach-run cam1)"""
-        return pathlib.Path(self.cfg.get("port_refs") or (C.local_only_root() / "vision" / "port_refs"))
+        """today's cam1 references at the port (the first verified insert / release writes them; never the teach-run cam1), one folder per
+        backend (port_refs/<backend>/; until 2026-12-13 05:40 one shared folder, whose released_cam1.jpg was a sim frame of run 0315)"""
+        if self.cfg.get("port_refs"):
+            return pathlib.Path(self.cfg["port_refs"])
+        import backend
+        return C.local_only_root() / "vision" / "port_refs" / backend.name()
 
     @staticmethod
     def peak_of(tr):
@@ -630,14 +1367,16 @@ class PortInsert:
                                LEAVE_STEP_MM, LEAVE_STEP_DEG, LEAVE_MM_S, "leave")
         if bad:
             raise self.M.HardFail(f"leave plan rejected at {bad[0]['label']}: {bad[0]['why']} (the arm stands above the port, gripper open)")
-        r.clear("leave")
+        r.clear("leave", pose=DEEP)  # plug released in the port, gripper open, arm at the deep pose
         for st in leave:
             r.move(st["label"], st["q"], st["speed"])
         segs = r.plan_segments(self.state()["position"][:6], self.state()["tcp_pose"],
                                [(PORT_LOOK, self.T[PORT_LOOK]["joints"], self.T[PORT_LOOK]["tcp_pose"])], [self.M.PORT_SPEED["free"]])
+        self.at = RETREAT
         for s in segs + self.empty_back:
-            r.clear(f"leave -> {s['to']}")
+            r.clear(f"leave -> {s['to']}", pose=self.at)
             r.move(f"leave -> {s['to']}", s["q_target"], s["speed"])
+            self.at = s["to"]
 
     # ---- the stage
     def run(self, grasp_plan, pull):
@@ -647,6 +1386,7 @@ class PortInsert:
         self.carry_out(grasp_plan)
         self.est = self.estimator()
         self.rec["estimator"] = {"goal": self.est.goal_path, "calibrated": self.est.calibrated, "notes": self.est.notes}
+        self.net = self.fusion_net()
         total = r.plan_total(self.prior.start_correction(), kind="correction", from_here=False, pose=self.look)["used"]
         if any(abs(v) > 1e-9 for v in total.values()):
             p = r.plan_total(total, kind="correction", pose=self.look)
@@ -657,22 +1397,41 @@ class PortInsert:
             self.rec["tries"].append(tr)
             if k == 1:
                 self.ensure_jacobian(tr, total)
+                if getattr(self, "port", "unset") == "unset":
+                    self.port = self.port_estimator()
+                self.ensure_port_jacobian(tr, total)
             done = []
             try:
-                total, best = self.aim(tr, total)
+                try:
+                    total, best = self.aim(tr, total)
+                except (BackOut, Abort) as e:
+                    if not self.aim_only:
+                        raise
+                    self.aim_only_failed(tr, e)   # L4: never the put-back from here; carry back held and stop
                 tr["total"], tr["best_look"] = total, {kk: best.get(kk) for kk in ("tag", "axes", "misfit", "ready")}
+                if self.aim_only:
+                    self.finish_aim_only(tr, total, best, grasp_plan)
+                    return
                 if not best.get("ready"):
                     self.op("before_insert", "back_out", {"axes": best["axes"], "misfit": best["misfit"]})
                     raise BackOut(f"not aligned after the aim: {fmt_axes(best['axes'])}")
-                self.op("before_insert", "proceed", {"axes": best["axes"], "total": total})
+                self.cosmos_check(best, tr)   # --fusion only: a Cosmos veto = no insert
+                self.load_gate()   # F1: aborts before any transfer step when there is no finite load signal
+                self.op("before_insert", "proceed", {"axes": best["axes"], "total": total, "load": self.rec.get("load_signal")})
                 plan = self.plan_insert(total)
                 tr["plan"] = {"transfer_steps": len(plan["transfer"]), "insert_steps": len(plan["insert"]), "depth_mm": round(plan["depth_mm"], 2),
                               "problems": [b["label"] + ": " + "; ".join(b["why"]) for b in plan["bad"]]}
                 if plan["bad"]:
                     self.op("before_insert", "abort", {"plan_problems": tr["plan"]["problems"][:5]})
                     raise Abort(f"insert plan rejected: {tr['plan']['problems'][0]} (no motion sent)")
-                r.clear("insert")
+                r.clear("insert", pose=self.look)
+                self.at = self.look
                 done += self.run_steps(plan["transfer"], tr, "transfer")
+                if self.load_kind and self.baseline is None:   # F1: no finite free-space baseline = no watch = no insert
+                    self.op("before_insert", "abort", {"reason": "no finite load baseline from the transfer steps", "load": self.load_kind})
+                    raise Abort(f"no finite {self.load_kind} baseline from the transfer steps (no insert step sent)")
+                self.ins_plan = plan
+                self.ensure_seat_profile()   # fail closed on the cell: no seated profile, no insert step
                 done += self.run_steps(plan["insert"], tr, "insert")
                 v = self.verify(plan, tr)
                 self.op("after_insert", "proceed" if v["inserted"] else "back_out", v)
@@ -700,6 +1459,45 @@ class PortInsert:
                 return
         self.op("before_insert", "abort", {"reason": f"{self.tries} tries without a verified insert", "last": last_why})
         self.abort(f"{self.tries} tries without a verified insert (last: {last_why})", [], None, grasp_plan, pull)
+
+    def finish_aim_only(self, tr, total, best, grasp_plan):
+        """F8 --insert-aim-only (ladder L4): log the aim (op before_insert aim_only), carry the plug back held to the hover, no insert step,
+        no put-back (as --to-port: put it back with --resume putback), no port prior update"""
+        r = self.r
+        kind, v = load_of(self.state())
+        ev = {"axes": best.get("axes"), "misfit": best.get("misfit"), "ready": best.get("ready"), "total": total, "looks": len(tr["looks"]),
+              "corrections": len(tr["corrections"]), "jacobian": tr.get("jacobian"), "residual": best.get("residual"),
+              "load": {"kind": kind, "unit": LOAD_UNIT.get(kind), "values": [round(x, 3) for x in v] if v else None},
+              "note": "--insert-aim-only: NO insert step; carried back held"}
+        self.rec["load_signal"] = {**ev["load"], "at_gate": ev["load"]["values"], "note": "aim-only: logged, not gated"}
+        self.op("before_insert", "aim_only", ev)
+        tr["result"] = f"aim only: ready {best.get('ready')}, misfit {best.get('misfit')}"
+        self.rec["result"] = tr["result"]
+        tr["learn"] = "aim only: no port prior update"
+        r.stage = "to_port"
+        self.carry_back(held=True)
+        g = r.cell.gripper_state()
+        tr["end"] = {"at": C.HOVER, "plug_held": self.M.grip_ok(g), "width_mm": round((g.get("width") or 0) * 1000, 2)}
+        if not self.M.grip_ok(g):
+            raise self.M.HardFail(f"insert aim-only: the plug is not held back at the hover (width {g.get('width')})")
+        self.log(f"  insert aim-only done: {tr['result']}; back at the hover holding the plug; put it back with --resume putback")
+        self.finish(grasp_plan)
+
+    def aim_only_failed(self, tr, e):
+        """--insert-aim-only and the aim failed (no estimate, a confirmed tilt): carry back held to the hover, no put-back, no failure
+        record, HardFail"""
+        r = self.r
+        tr["result"] = f"aim only: aim failed: {e}"
+        self.rec["result"] = tr["result"]
+        tr["learn"] = "aim only: nothing recorded"
+        self.op("before_insert", "aim_only", {"error": str(e), "looks": len(tr["looks"]), "jacobian": tr.get("jacobian"),
+                                              "note": "--insert-aim-only: the aim failed; carried back held, no put-back"})
+        r.stage = "to_port"
+        self.carry_back(held=True)
+        g = r.cell.gripper_state()
+        tr["end"] = {"at": C.HOVER, "plug_held": self.M.grip_ok(g), "width_mm": round((g.get("width") or 0) * 1000, 2)}
+        raise self.M.HardFail(f"insert aim-only: the aim failed ({e}); carried back to the hover, plug held {tr['end']['plug_held']} "
+                              "(put it back with --resume putback)")
 
     def abort(self, why, done, tr, grasp_plan, pull):
         r = self.r
@@ -748,6 +1546,18 @@ def report_lines(rec, fmt):
     L = [f"- INSERT stage (KIT-ADR-008 am.14): look pose {ins['look_pose']}, axis {ins['axis_mode']}; taught insert axis vs pull mirror "
          f"{ins['axes']['angle_deg']} deg apart (tool frame {ins['axes']['taught_insert_axis_tool']} vs {ins['axes']['pull_mirror_axis_tool']}), "
          f"taught depth {ins['axes']['taught_depth_mm']} mm; result: {ins.get('result', 'not finished')}"]
+    ls = ins.get("load_signal") or {}
+    L.append(f"  - load signal: {ls.get('kind') or 'NONE'}" + (f" ({ls.get('unit')})" if ls.get("unit") else "") +
+             (f", at the gate {ls.get('at_gate')}" if ls.get("at_gate") else "") + (f"; {ls['note']}" if ls.get("note") else "") +
+             ("; --insert-no-load-watch GIVEN" if ins.get("no_load_watch") else "") + ("; --insert-aim-only (no insert step)" if ins.get("aim_only") else ""))
+    fu = ins.get("fusion") or {}
+    if fu:
+        L.append(f"  - FUSION (am.21 add.1): {fu.get('setup') or fu.get('error')}")
+        for x in fu.get("looks", []):
+            o, n = x["ours"], x["net"]
+            L.append(f"    - {x['look']}: ours ({o['dx_mm']:+.2f}, {o['dy_mm']:+.2f}) yaw {o['dyaw_deg']:+.2f} | network "
+                     + (f"({n['dx_mm']:+.2f}, {n['dy_mm']:+.2f}, z {n['dz_mm']:+.2f}) yaw {n['dyaw_deg']:+.2f} tilt {n['tilt_deg']} conf {n['conf']}"
+                        if n else f"none ({x['net_error']})") + f" -> {x['gate']['decision']}: {x['gate']['reason']}")
     for tr in ins.get("tries", []):
         L.append(f"  - try {tr['try']} ({tr.get('t')}): {tr.get('result', 'not finished')}")
         if tr.get("jacobian"):
@@ -758,12 +1568,16 @@ def report_lines(rec, fmt):
             else:
                 L.append(f"    - port look {i}: no estimate ({lk.get('error')})")
         for c in tr.get("corrections", []):
-            L.append(f"    - correction {c['i'] + 1}: step {fmt(c['step'])}{' (clamped)' if c['clamped'] else ''} -> total {fmt(c['total_after'])}")
+            L.append(f"    - correction {c['i'] + 1}{' (NETWORK, tilt ' + str(c.get('tilt_deg')) + ' deg)' if c.get('source') == 'network' else ''}: "
+                     f"step {fmt(c['step'])}{' (clamped)' if c['clamped'] else ''} -> total {fmt(c['total_after'])}")
+        if tr.get("cosmos_pre_insert"):
+            L.append(f"    - Cosmos pre-insert: {'VETO' if tr['cosmos_pre_insert']['veto'] else 'no veto'} "
+                     f"{tr['cosmos_pre_insert'].get('verdict') or tr['cosmos_pre_insert'].get('note')}")
         if tr.get("plan"):
             L.append(f"    - plan: {tr['plan']['transfer_steps']} transfer + {tr['plan']['insert_steps']} insert steps, depth {tr['plan']['depth_mm']} mm"
                      + (f"; problems {tr['plan']['problems'][:2]}" if tr['plan']['problems'] else ""))
         if tr.get("effort_baseline"):
-            L.append(f"    - effort baseline (free space, Nm): {tr['effort_baseline']}")
+            L.append(f"    - load baseline (free space, {tr.get('load_signal') or ls.get('kind')}): {tr['effort_baseline']}")
         for st in tr.get("steps", []):
             if str(st.get("step", "")).startswith("insert") or st.get("why") or st.get("error"):
                 L.append(f"    - {st['step']}: {st.get('decision', 'error' if st.get('error') else '')} short {st.get('short_mm')} mm, tcp err "
@@ -774,6 +1588,10 @@ def report_lines(rec, fmt):
             L.append(f"    - verify: inserted {v['inserted']}; depth {v['depth_mm']} / {v['planned_depth_mm']} mm, TCP dev {v['tcp_dev_mm']} mm, grip "
                      f"{v['grip_ok']} ({v['width_mm']} mm), effort peak {v['effort_peak_max']}, cam2 vs taught deep {v['cam2_vs_taught_deep']}, "
                      f"cam1 {v['cam1']}{' ; ' + '; '.join(v['reasons']) if v['reasons'] else ''}")
+        if tr.get("tilt_advisory"):
+            L.append(f"    - tilt advisory (not confirmed on the next look): {tr['tilt_advisory']}")
+        if tr.get("end"):
+            L.append(f"    - end: {tr['end']}")
         if tr.get("release"):
             L.append(f"    - release: {tr['release']}")
         L.append(f"    - learn: {tr.get('learn')}")

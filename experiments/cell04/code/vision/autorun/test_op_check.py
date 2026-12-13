@@ -1,10 +1,12 @@
 """Unit tests for op_check.py decision rules with fake inputs (no cell, no Cosmos, no stream).
     cd code/vision/autorun && ~/venvs/cell/bin/python -m unittest test_op_check"""
 import json
+import os
 import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -44,6 +46,9 @@ class Decide(unittest.TestCase):
 class GraspPull(unittest.TestCase):
     """im = a lift_up view with the holder column free (no plug standing); occl = the column hidden (arm in view)"""
     def setUp(self):
+        p = mock.patch.dict(os.environ, {"CAM1_MOUNT": "20261212-0000"})   # the archived mount: the old column test
+        p.start()
+        self.addCleanup(p.stop)
         self.im = HolderUpright().frame("empty")
         self.occl = np.zeros((600, 960, 3), np.uint8)
 
@@ -97,6 +102,11 @@ class GraspPull(unittest.TestCase):
 class HolderUpright(unittest.TestCase):
     """the column test on synthetic frames: background = the stored column, a vertical bar = upright, a diagonal bar = lying"""
 
+    def setUp(self):
+        p = mock.patch.dict(os.environ, {"CAM1_MOUNT": "20261212-0000"})   # the archived mount: the old column test
+        p.start()
+        self.addCleanup(p.stop)
+
     def frame(self, kind):
         bg = oc.cv2.imread(str(oc.REFS / "holder_column_bg.png"), oc.cv2.IMREAD_GRAYSCALE)
         im = np.full((600, 960), 200, np.uint8)
@@ -125,6 +135,85 @@ class HolderUpright(unittest.TestCase):
         self.assertEqual(oc.holder_upright("after_put_back", self.frame("lying"), holder=holder("FULL"))["decision"], "abort")
         self.assertEqual(oc.holder_upright("after_put_back", self.frame("arm"))["decision"], "retry")
         self.assertEqual(oc.holder_upright("after_put_back", self.frame("arm"), attempt=2)["decision"], "abort")
+
+
+class HolderUprightNewMount(unittest.TestCase):
+    """new cam1 mount (20261213-0539): holder_upright check = upright_check against the sim EMPTY reference (VISION_BACKEND=sim)"""
+    SIM = oc.REFS / "sim"
+
+    def setUp(self):
+        p = mock.patch.dict(os.environ, {"CAM1_MOUNT": oc.CAM1_MOUNT_NEW, "VISION_BACKEND": "sim"})
+        p.start()
+        self.addCleanup(p.stop)
+        os.environ.pop("OP_CHECK_PROGRAM", None)
+
+    def img(self, name):
+        return oc.cv2.imread(str(self.SIM / name))
+
+    def test_mount_override_and_world_model(self):
+        self.assertTrue(oc.new_mount())
+        with mock.patch.dict(os.environ, {"CAM1_MOUNT": "20261212-0000"}):
+            self.assertFalse(oc.new_mount())
+        os.environ.pop("CAM1_MOUNT")
+        self.assertEqual(oc.cam1_mount(), oc.CAM1_MOUNT_NEW)   # read from the world model / calibration folder
+
+    def test_seated_proceeds(self):
+        r = oc.holder_upright("before_round", self.img("cam1_full_home_a.jpg"))
+        self.assertEqual(r["decision"], "proceed")
+        c = r["checks"][0]
+        self.assertEqual((c["name"], c["value"], c["ok"], c["severity"]), ("holder_upright", "UPRIGHT", True, oc.HARD))
+        self.assertEqual(oc.holder_upright("after_put_back", self.img("cam1_full_home_b.jpg"))["decision"], "proceed")
+
+    def test_empty_does_not_proceed(self):
+        r = oc.holder_upright("before_round", self.img("cam1_empty_home_b.jpg"))
+        self.assertEqual(r["decision"], "abort")
+        self.assertEqual(r["checks"][0]["value"], "NOT_UPRIGHT")
+        self.assertIs(r["checks"][0]["ok"], False)
+
+    def test_unsure_retries_then_aborts(self):
+        busy = self.img("cam1_full_home_a.jpg").copy()
+        busy[60:190, 330:465] = 30          # the arm fills the search box
+        r = oc.holder_upright("before_round", busy)
+        self.assertEqual(r["checks"][0]["value"], "UNSURE")
+        self.assertEqual(r["decision"], "retry")
+        self.assertEqual(oc.holder_upright("before_round", busy, attempt=2)["decision"], "abort")
+
+    def test_cell_without_empty_reference_is_unsure(self):
+        with mock.patch.dict(os.environ, {"VISION_BACKEND": "cell"}), mock.patch.object(oc, "REFS", pathlib.Path(tempfile.mkdtemp())):
+            r = oc.holder_upright("before_round", self.img("cam1_full_home_a.jpg"))
+        self.assertEqual(r["checks"][0]["value"], "UNSURE")
+        self.assertIn("no EMPTY reference", r["checks"][0]["reason"])
+        self.assertEqual(r["decision"], "retry")
+
+    def test_program_env_override(self):
+        with mock.patch.dict(os.environ, {"OP_CHECK_PROGRAM": "programs/does-not-exist"}):
+            r = oc.holder_upright("before_round", self.img("cam1_full_home_a.jpg"))
+        self.assertEqual(r["checks"][0]["value"], "UNSURE")
+
+    def test_after_grasp_pull_holder_must_be_empty(self):
+        g = {"width": 0.0125, "grip_detected": True}
+        r = oc.after_grasp_pull(g, self.img("cam1_empty_home_b.jpg"), holder=holder("EMPTY"))
+        self.assertEqual(r["decision"], "proceed")
+        c = [c for c in r["checks"] if c["name"] == "holder_empty"][0]
+        self.assertIs(c["ok"], True)
+        r = oc.after_grasp_pull(g, self.img("cam1_full_home_a.jpg"), holder=holder("EMPTY"))
+        self.assertEqual(r["decision"], "abort")
+        self.assertEqual([c for c in r["checks"] if c["name"] == "holder_empty"][0]["value"], "UPRIGHT")
+
+    def test_after_grasp_pull_lying_is_not_ok_and_unsure_is_none(self):
+        g = {"width": 0.0125, "grip_detected": True}
+        lying = self.img("cam1_empty_home_a.jpg").copy()
+        lying[95:125, 380:440] = 20          # a dark blob in the search box, off the axis direction
+        with mock.patch.object(oc, "holder_upright_new", return_value={"state": "NOT_UPRIGHT", "reason": "plug tilted or lying"}):
+            r = oc.after_grasp_pull(g, lying, holder=holder("EMPTY"))
+        self.assertEqual(r["decision"], "abort")
+        with mock.patch.object(oc, "holder_upright_new", return_value={"state": "UNSURE", "reason": "occluded or arm in view"}):
+            r = oc.after_grasp_pull(g, lying, holder=holder("EMPTY"))
+        c = [c for c in r["checks"] if c["name"] == "holder_empty"][0]
+        self.assertIsNone(c["ok"])
+        self.assertEqual(c["severity"], oc.INFO)
+        self.assertEqual(r["decision"], "proceed")     # Cosmos EMPTY decides alone (as with OCCLUDED before)
+        self.assertEqual(oc.after_grasp_pull(g, lying, holder=None)["decision"], "retry")
 
 
 class Approach(unittest.TestCase):

@@ -50,13 +50,17 @@ def make_samples(items, n=31, wrench=(1.0, 2.0, 2.0)):
     return out
 
 
-def write_source(d, items=None, samples=None):
+def write_source(d, items=None, samples=None, board=True):
+    """board True: a board_ref.json at the CURRENT world board (the program passes the board gate); False: none (the OLD board)"""
     items = items or make_items()
     samples = samples or make_samples(items)
     d = pathlib.Path(d)
     d.mkdir(parents=True, exist_ok=True)
     (d / "key_poses.json").write_text(json.dumps({"items": items}))
     (d / "trajectory.json").write_text(json.dumps({"meta": {}, "samples": samples}))
+    if board:
+        wb = rp.board_ref.world_board()
+        (d / "board_ref.json").write_text(json.dumps({"xy": wb["xy"], "yaw_deg": wb["yaw_deg"], "how": "test"}))
     return d
 
 
@@ -287,6 +291,8 @@ class SplitMoveL(unittest.TestCase):
             self.assertAlmostEqual(sum(v * v for v in s["pose"][3:7]), 1.0, places=9)
             prev = s["pose"]
         self.assertTrue(any("split into" in n for n in notes))
+        self.assertTrue(all(s.get("part") for s in lin[:-1]))  # inner parts: interpolated joints, TCP error only
+        self.assertFalse(lin[-1].get("part"))
 
     def test_short_move_l_unchanged(self):
         steps, notes = rp.build_key_plan(self.items(False), [], 0.2, 0.02, None)
@@ -435,6 +441,55 @@ class Validate(unittest.TestCase):
         self.assertIsNotNone(rp.validate(args_("x", speed=0.6)))
         self.assertIsNotNone(rp.validate(args_("x", lin_speed=0.06)))
         self.assertIsNotNone(rp.validate(args_("x", servo_scale=0.5)))
+
+
+
+class BoardGateTests(Base):
+    """KIT-ADR-012 am. (team, 2026-12-13): a program taught for another board never moves the arm"""
+
+    def test_old_program_refused_before_any_motion(self):
+        src = write_source(self.dir / "2026-12-12-11-teach-old", board=False)
+        cell = FakeCell()
+        rc = rp.run(cell, args_(src), self.out, self.runs_md, ask=lambda *_: "go", log=self.logs.append)
+        self.assertEqual(rc, 4)
+        self.assertEqual(moves(cell.calls), [])
+        self.assertTrue(any("REFUSED before any motion" in x and "retarget" in x and "off by" in x for x in self.logs))
+
+    def test_old_program_dry_run_only_warns(self):
+        src = write_source(self.dir / "2026-12-12-11-teach-old", board=False)
+        rc = rp.run(None, args_(src, dry_run=True), self.out, self.runs_md, log=self.logs.append)
+        self.assertEqual(rc, 0)
+        self.assertTrue(any(x.startswith("WARNING (dry run") for x in self.logs))
+
+    def test_matching_program_passes(self):
+        items = make_items()
+        self.assertIsNone(rp.board_gate(self.src, items, rp.build_key_plan(items, [], 0.2, 0.02, None)[0]))
+
+    def test_trajectory_not_for_replay_refuses_dense_moves_and_allows_key_pose_move_j(self):
+        items = make_items()
+        f = pathlib.Path(self.src) / "board_ref.json"
+        rec = json.loads(f.read_text())
+        rec["trajectory_for_replay"] = False
+        f.write_text(json.dumps(rec))
+        key, _ = rp.build_key_plan(items, [], 0.2, 0.02, None)
+        if all(s.get("kind") == "move_j" for s in key if s.get("kind") != "gripper"):
+            self.assertIsNone(rp.board_gate(self.src, items, key))
+        dense = [{"kind": "servo", "name": "samples"}]
+        self.assertIn("NOT for replay", rp.board_gate(self.src, items, dense))
+
+    def test_home_only_moves_pass_for_an_old_program(self):
+        q = lambda k: [START[0] + D(k * 5)] + START[1:]
+        items = [pose_item("start", q(0), [0.3, 0.0, 0.4], t=0.0, idx=0), pose_item("home", q(1), [0.3, 0.05, 0.4], t=1.0, idx=1),
+                 pose_item("grasp", q(2), [0.4, 0.0, 0.25], t=2.0, idx=2)]
+        src = write_source(self.dir / "2026-12-12-12-teach-old", items=items, board=False)
+        home, _ = rp.build_key_plan(items, [], 0.2, 0.02, None, to_pose="home")
+        self.assertIsNone(rp.board_gate(src, items, home))
+        full, _ = rp.build_key_plan(items, [], 0.2, 0.02, None)
+        self.assertIn("retarget", rp.board_gate(src, items, full))
+        cell = FakeCell()
+        rc = rp.run(cell, args_(src, to_pose="home"), self.out, self.runs_md, ask=lambda *_: "go", log=self.logs.append)
+        self.assertNotEqual(rc, 4)
+        self.assertTrue(any(c.startswith("move_j") for c in cell.calls))
 
 
 if __name__ == "__main__":

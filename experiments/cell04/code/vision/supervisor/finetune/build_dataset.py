@@ -38,7 +38,7 @@ RUNS_REL = "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs"
 GRABS_REL = "local-only/datasets/20261212-shared-grabs/cam1"
 SYNTH_REL = "local-only/datasets/bench-pullout-synth-v1"
 SYNTH_COSMOS_REL = "local-only/datasets/bench-pullout-synth-v1-cosmos"
-DEFAULT_MAIN = pathlib.Path(os.environ.get("MAIN_REPO", "."))
+DEFAULT_MAIN = pathlib.Path(os.environ.get("TASK_REALIZATION_DIR", "."))
 
 # held out as whole runs: they contain the three frames the base model got wrong (0016 r1_0_home, 0032 r1_0_hover, 0033 r1_0_hover)
 # and the two newest runs; none of them is a source of refs/holder_full.jpg (repeat-pull-2239 r2_0_start) or of the numeric refs

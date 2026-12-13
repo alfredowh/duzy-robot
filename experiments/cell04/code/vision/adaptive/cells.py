@@ -38,14 +38,30 @@ def connect_real():
     return backend.cell(timeout_s=10.0)
 
 
+
+def _state(cell, tries=6, wait_s=0.5):
+    """cell.state() that survives a short Wi-Fi drop (2026-12-13 03:2x: 'cell isn't reachable' mid-round, the arm itself fine).
+    Only reads are retried; a motion command is never re-sent."""
+    last = None
+    for _ in range(tries):
+        try:
+            return cell.state()
+        except Exception as e:  # noqa: BLE001 - cell_api.Unreachable and timeouts
+            if "reach" not in str(e).lower() and "timeout" not in type(e).__name__.lower():
+                raise
+            last = e
+            time.sleep(wait_s)
+    raise last
+
 def monitored_move_j(cell, q_target, speed, tol_deg=ENVELOPE_DEG, poll_s=0.1, sleep=time.sleep, watch=None, watch_s=0.5, trace=None):
     """-> dict(ok, reason, q_before, q_after, tcp_after, joint_err_deg, secs)
     watch: optional callable polled every watch_s while the arm moves (and once at the end); a non-empty answer (the reason) sends
     cell.stop() at once and fails the move (e.g. the grip lost while carrying the plug). trace: optional list; every polled state's
-    position, target_position and current are appended (the seat push / release logging)."""
+    position, target_position and current are appended (the seat push / release logging); in the sim also contact_part
+    (current_contact_part_sim, A) and contact_force (contact_force_n_sim, N) when the SimCell reports them."""
     if not 0 < speed <= MAX_SPEED:
         return {"ok": False, "reason": f"speed {speed} outside (0, {MAX_SPEED}] rad/s"}
-    s0 = cell.state()
+    s0 = _state(cell)
     if s0.get("mode") != "ready":
         return {"ok": False, "reason": f"not ready: mode {s0.get('mode')}", "q_before": s0.get("position", [])[:6]}
     q0 = [math.degrees(v) for v in s0["position"][:6]]
@@ -69,7 +85,9 @@ def monitored_move_j(cell, q_target, speed, tol_deg=ENVELOPE_DEG, poll_s=0.1, sl
             trace.append({"t": round(time.time() - t0, 3), "position": list(st.get("position") or [])[:6],
                           "target_position": list(st.get("target_position") or [])[:6] or None,
                           "current": list(st.get("current") or [])[:6] or None, "effort": list(st.get("effort") or [])[:6] or None,
-                          "wrench": list(st.get("wrench") or [])[:6] or None})
+                          "wrench": list(st.get("wrench") or [])[:6] or None,
+                          **({"contact_part": list(st["current_contact_part_sim"])[:6]} if st.get("current_contact_part_sim") else {}),
+                          **({"contact_force": list(st["contact_force_n_sim"])[:3]} if st.get("contact_force_n_sim") else {})})
 
     def watched(force=False):
         if watch is None or not (force or time.time() - t_watch[0] >= watch_s):
@@ -84,14 +102,14 @@ def monitored_move_j(cell, q_target, speed, tol_deg=ENVELOPE_DEG, poll_s=0.1, sl
     th.start()
     try:
         while th.is_alive():
-            st = cell.state()
+            st = _state(cell)
             sample(st)
             pos = [math.degrees(v) for v in st["position"][:6]]
             why = watched()
             if why:
                 cell.stop()
                 th.join(2.0)
-                st = cell.state()
+                st = _state(cell)
                 return {"ok": False, "reason": f"STOP: {why}", "stopped_by_watch": why, "q_before": s0["position"][:6],
                         "q_after": st["position"][:6], "tcp_after": list(st["tcp_pose"][:7])}
             if st.get("mode") != "ready" or any(p < a or p > b for p, a, b in zip(pos, lo, hi)):
@@ -104,7 +122,7 @@ def monitored_move_j(cell, q_target, speed, tol_deg=ENVELOPE_DEG, poll_s=0.1, sl
         cell.stop()
         raise
     th.join()
-    st = cell.state()
+    st = _state(cell)
     sample(st)
     why = watched(force=True)
     if why:  # the move ended: the arm already stands, no STOP (it would disable the arm for nothing)

@@ -1,0 +1,16 @@
+cam1_in_board:
+  xyz:
+  - 0.10641
+  - 0.05887
+  - 0.4627
+  quat_xyzw:
+  - 0.000351
+  - 0.994003
+  - -0.10814
+  - -0.016211
+  axes: OpenCV
+  source: PnP of the 4 board edges in the CURRENT real cam1 frame (Jetson stream 960x600,
+    2026-12-13 ~02:40 UTC, run 2026-12-13-06), calib K scaled to 960 (fx 682.6); reprojection
+    1.4-1.7 px. The calibration yaml pose gave 22-81 px on the same frame (9.5 deg,
+    15 mm off).
+  fx_at_960: 682.594

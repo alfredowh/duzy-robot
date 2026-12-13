@@ -67,6 +67,19 @@ def load_bench_rows(folders):
     return rows
 
 
+def load_auto_rows(folders, oversample_c1=1):
+    """mixed training (KIT-ADR-010 am.5): each folder by its own format (bench_labels.jsonl -> synthetic bench rows, else collect_c1 rows, e.g.
+    the real frames of build_real_c1.py). collect_c1 rows are repeated oversample_c1 times so a dozen real frames are not lost among ~1300
+    synthetic ones; the copies keep their id, so a --heldout file never matches only part of them."""
+    rows = []
+    for f in folders:
+        if (pathlib.Path(f) / "bench_labels.jsonl").exists():
+            rows += [dict(r, _src="bench") for r in load_bench_rows([f])]
+        else:
+            rows += [dict(r, _src="c1") for r in load_rows([f]) for _ in range(max(1, oversample_c1))]
+    return rows
+
+
 def scales_from(rows):
     """per-axis normalisation = the sampling bounds recorded in meta.json (max over the folders)"""
     b = [r["_meta"].get("bounds") for r in rows if r.get("_meta", {}).get("bounds")]
@@ -329,7 +342,9 @@ def export_onnx(model, scales, val, out, log=print, tol=1e-3):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", nargs="+", required=True, help="collect_c1.py dataset folders (or synthetic bench folders with --format bench)")
-    ap.add_argument("--format", choices=("c1", "bench"), default="c1", help="c1: collect_c1 labels.jsonl; bench: synth bench_labels.jsonl")
+    ap.add_argument("--format", choices=("c1", "bench", "auto"), default="c1",
+                    help="c1: collect_c1 labels.jsonl; bench: synth bench_labels.jsonl; auto: per folder (mixed synth + real)")
+    ap.add_argument("--oversample-c1", type=int, default=1, help="--format auto: repeat each collect_c1 (real) row N times in training")
     ap.add_argument("--heldout", help="file with the held-out ids (one per line); default: seeded 15 percent split")
     ap.add_argument("--aug", choices=("default", "strong"), default="default")
     ap.add_argument("--out", required=True)
@@ -340,7 +355,8 @@ def main(argv=None):
     ap.add_argument("--no-pretrained", action="store_true", help="random init (offline smoke test only)")
     ap.add_argument("--device", default=None)
     a = ap.parse_args(argv)
-    rows = load_bench_rows(a.data) if a.format == "bench" else load_rows(a.data)
+    rows = (load_auto_rows(a.data, a.oversample_c1) if a.format == "auto" else
+            load_bench_rows(a.data) if a.format == "bench" else load_rows(a.data))
     held = set(pathlib.Path(a.heldout).read_text().split()) if a.heldout else None
     if len(rows) < 20:
         print(f"only {len(rows)} samples: collect more (150-250 per look pose)")

@@ -3,7 +3,7 @@
 in freedrive and the pose is overwritten or kept; gripper events run as recorded or with a new width/force. Output = a new run folder in
 the teach format (key_poses.json + trajectory.json + frames/ + code/ + manifest), so replay.py and teach_report.py read it.
 
-    set -a; . ~/.config/forgis/cell.env; set +a
+    set -a; . $CELL_ENV_FILE; set +a
     ~/venvs/cell/bin/python teach_touchup.py <source teach run> --name pullplace2
 
 Commands (one per line) at a POSE step:
@@ -27,6 +27,9 @@ import run_record
 from run_record import iso_ms
 from joint_jog_log import REPO, DEFAULT_RUNS_MD, write_json, deg
 from teach_record import Sampler, next_run_dir, append_runs_line, DEFAULT_RUNS_DIR, NAME_RE
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "vision"))  # code/vision, appended (no shadowing)
+import board_ref  # noqa: E402  (KIT-ADR-012 am.: the board-reference gate before any motion)
 
 SPEED_J = 0.2
 SPEED_L = 0.02
@@ -174,6 +177,9 @@ def main(argv=None):
         print("set CELL_TOKEN first"); return 2
     src = pathlib.Path(args.source)
     src_items = json.loads((src / "key_poses.json").read_text())["items"]
+    ok_board, board_info = board_ref.check_program_board(src)  # the touch-up drives to every recorded pose: same board as the world's
+    if not ok_board:
+        print(f"REFUSED before any motion: {board_info['reason']}"); return 4
     from cell_api import Cell
     cell = Cell(args.host, token, port=args.port, timeout_s=30.0)
     state = cell.state()

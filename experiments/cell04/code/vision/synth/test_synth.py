@@ -41,7 +41,7 @@ def test_config_objects_complete(cfg):
 def test_scale_intrinsics_matches_world_yaml_1024(rig):
     ref = rig.world.K("cam2")
     assert np.abs(rig.cam["cam2"]["K"] - ref).max() < 1e-3  # the half-pixel convention reproduces cell04_world.yaml
-    assert rig.cam["cam1"]["K"][0, 0] == pytest.approx(1365.188 / 2)
+    assert rig.cam["cam1"]["K"][0, 0] == pytest.approx(1345.283352 / 2, abs=0.01)  # team cam1 calibration after the 2026-12-13 re-mount (b24fe30)
 
 
 def test_scale_intrinsics_rejects_other_aspect():

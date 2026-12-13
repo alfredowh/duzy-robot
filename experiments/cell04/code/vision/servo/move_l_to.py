@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One guarded, monitored straight move to the recorded tcp_pose of a taught key pose (KIT-ADR-012 guard, kind "look").
 
-    move_l_to.py <pose name> [--speed 0.01] [--max-dist 0.15]
+    move_l_to.py <pose name> [--speed 0.01] [--max-dist 0.15] [--program DIR]
 
 Refuses when the target is outside the guard box or farther than --max-dist from the current TCP. While moving, state() is
 polled at ~10 Hz: mode not ready, a joint outside [current, target joints] +- 5 deg, or the TCP more than 20 mm off the
@@ -28,13 +28,22 @@ def main():
     ap.add_argument("pose")
     ap.add_argument("--speed", type=float, default=0.01)
     ap.add_argument("--max-dist", type=float, default=0.15)
+    ap.add_argument("--program", default=None, help="program folder with key_poses.json (default pullplace-reference)")
     backend.add_cli(ap)
     a = ap.parse_args()
     backend.apply_cli(a)
     if not 0 < a.speed <= 0.02:
         sys.exit("speed must be in (0, 0.02] m/s")
-    kp = {i["name"]: i for i in json.load(open(PROG))["items"] if i["kind"] == "pose"}
+    prog_dir = pathlib.Path(a.program) if a.program else PROG.parent
+    kp = {i["name"]: i for i in json.load(open(prog_dir / "key_poses.json"))["items"] if i["kind"] == "pose"}
+    if a.pose not in kp:
+        sys.exit(f"unknown pose {a.pose} in {prog_dir}")
     tgt = kp[a.pose]
+    import board_ref  # KIT-ADR-012 am. (team, 2026-12-13): the program's board must be the world's, before any motion
+    try:
+        board_ref.require(prog_dir, poses=[a.pose], who="move_l_to")
+    except board_ref.BoardMismatch as e:
+        sys.exit(str(e))
     c = backend.cell(timeout_s=10.0)
     print(backend.describe())
     s0 = c.state()

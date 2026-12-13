@@ -9,7 +9,8 @@ Measurement at pull_out (cam2 rides the gripper; frames from stream_fresh, never
     d_scene = estimate_offset(cur, ref)              scene (holder, board; the top half of cam2) displacement vs the aligned reference
     d_plug  = template shift of the plug patch       the plug between the fingers (it moves with the gripper) vs the reference
     aligned when d_scene == d_plug: moving the tool by m shifts the scene by J @ m and the plug not at all, so
-    move_mm = Jinv @ (d_plug - d_scene),   yaw = rot_deg(scene)  (image deg per tool deg 1.0, as the goal_image adapter)
+    move_mm = Jinv @ (d_plug - d_scene)   translation only, when no measured yaw response exists (the yaw is not corrected: am.16)
+    move = -J3inv @ [d_scene - d_plug, rot_deg(scene)]   x, y and yaw, with the measured 3x3 of pull_out.json (KIT-ADR-008 am.15)
 J is the cam2 Jacobian AT PULL_OUT (local-only/vision/jacobians/pull_out.json, four +-2 mm test moves with the plug held, 25 mm above the
 holder; rounds.py measures it on the first live put-back). No correction is made with an unmeasured J (servo/OFFLINE-CHECK.md: px/mm is
 1.6-2.6 at some poses, not a constant).
@@ -43,7 +44,8 @@ PLUG_TEMPLATE = (250, 480, 470, 570)   # y0, y1, x0, x1 in 1024x768 cam2 (op_che
 PLUG_SEARCH = (200, 500, 380, 660)
 FINGER_CROP = (200, 490, 280, 740)     # op_check.py FINGER_CROP (the crop of refs/fingers_*.jpg)
 PLUG_NCC_MIN = 0.85
-ALIGN_MM, ALIGN_DEG = 0.5, 2.0
+ALIGN_MM, ALIGN_DEG = 0.5, 1.0   # KIT-ADR-008 am.15: centre AND angle (was 2 deg)
+ACCEPT_DEG = 2.0                   # the best pose may still be used up to this (yaw not correctable without a measured J3)
 SEAT_TCP_MM = 0.5
 MIN_CONF = 0.5
 REF_CAM2, REF_CAM1 = "cam2_pull_out_aligned.jpg", "cam1_pull_out_aligned.jpg"
@@ -76,32 +78,133 @@ def plug_shift(cur_bgr, ref_bgr):
     return float(sx0 + loc[0] - tx0), float(sy0 + loc[1] - ty0), float(mx)
 
 
-HELD_FRAME = (960, 720)   # the pixel frame of the measured approach1 Jacobian (jacobians/approach1.json "pixel_frame")
+# ---------------------------------------------------------------- the plug in the fingers vs S1 (KIT-ADR-008 am.15)
+# Two channels, because the plug can move two ways in a gripper camera's view:
+#   lateral (across the fingers, image x): template of the plug body only (PLUG_CORE, between the fingers, below the holder edge), NCC >= 0.85
+#            or "unmeasured"; more than HELD_LATERAL_MAX_MM is "implausible" (the fingers clamp it), never a measurement.
+#   axial   (along the tool axis, image y): the plug strip (its label, PROFILE_ROWS x PROFILE_COLS, below the holder edge) searched
+#            +-PROFILE_SEARCH_PX along y and +-PROFILE_X_SLACK along x, NCC >= 0.85 or "unmeasured" (with the best candidate logged).
+#            slip_mm > 0 = the plug moved toward the flange (up in the fingers); > SLIP_NOT_ENTERED_MM at the seat = the plug did not enter.
+# The mm scale is the plug's own, from the cam2 calibration (cell04_cameras.yaml, hand-eye) at the TCP: NOT the scene Jacobian (that maps
+# scene motion under arm motion; using it gave the 29.8 mm of run 0303). ASSUMPTION: an image-y shift of the plug is tool-z slip; a tool-y
+# move of the plug in the fingers would look the same (-2.1 px/mm) and is taken as clamped by the fingers.
+# Run 0303 (S1 closed at approach1 vs S3 closed at the seat): S2 pull_out strip NCC 0.97 at 0 px (slip 0); S3 best NCC 0.73 at +51 px
+# (about +33 mm toward the flange, by eye the label moved about 50 px down): the plug view at the seat does not match S1 well enough to be a
+# measurement, although S3 is taken at the same pose as S1. A seated plug looks like S1, so a view
+# that does not match is itself evidence of a plug that did not enter (SEAT_SLIP_UNMEASURED in rounds.py decides what it means).
+PLUG_CORE = (338, 420, 492, 535)        # y0, y1, x0, x1 (1024x768): the plug body between the fingers, below the holder's lower edge
+PLUG_CORE_SEARCH = (300, 470, 440, 590)
+PROFILE_COLS = (500, 528)               # the plug strip (its label), 1024x768
+PROFILE_ROWS = (340, 420)
+PROFILE_SEARCH_PX = 80
+PROFILE_X_SLACK = 15
+PROFILE_LIMITS = (250, 485)             # rows the shifted profile may use (the holder above, the gripper plate below)
+HELD_NCC_MIN = 0.85
+HELD_LATERAL_MAX_MM = 5.0
+SLIP_NOT_ENTERED_MM = 1.5
+FLAT_STD = 3.0
+PX_PER_MM_LATERAL = 2.64   # |du| per mm of tool x at the TCP (cam2 calibration, 1024 wide), fallback when the calibration cannot be read
+PX_PER_MM_AXIAL = 1.54     # +dv per mm of tool -z (toward the flange) at the TCP, same source
+HELD_FRAME = (960, 720)    # kept for callers of the old API
+
+
+def plug_scales():
+    """(px per mm lateral, px per mm axial, source) at the TCP from the cam2 model; the constants when it cannot be loaded"""
+    try:
+        import recover_plug as RP
+        m = RP.Cam2Model()
+        I = [0, 0, 0, 0, 0, 0, 1]
+        p0 = m.project([0, 0, 0], I, GOAL_SIZE[0])[0]
+        lat = abs(float((m.project([0.001, 0, 0], I, GOAL_SIZE[0])[0] - p0)[0]))
+        ax = float((m.project([0, 0, -0.001], I, GOAL_SIZE[0])[0] - p0)[1])
+        if lat > 0.1 and abs(ax) > 0.1:
+            return lat, ax, "cam2 calibration (cell04_cameras.yaml) projected at the TCP"
+    except Exception:  # noqa: BLE001
+        pass
+    return PX_PER_MM_LATERAL, PX_PER_MM_AXIAL, "constants (cam2 calibration not readable)"
+
+
+def _parabola(c, i):
+    """subpixel offset of the peak at index i of the 1-D array c"""
+    if 0 < i < len(c) - 1:
+        d = c[i - 1] - 2 * c[i] + c[i + 1]
+        if d < 0:
+            return float(0.5 * (c[i - 1] - c[i + 1]) / d)
+    return 0.0
+
+
+def _grey(im):
+    import cv2
+    return cv2.cvtColor(_resize(im), cv2.COLOR_BGR2GRAY).astype(np.float32)
+
+
+def held_lateral(cur, ref, px_per_mm=PX_PER_MM_LATERAL):
+    """the lateral channel on grey 1024x768 frames"""
+    import cv2
+    y0, y1, x0, x1 = PLUG_CORE
+    sy0, sy1, sx0, sx1 = PLUG_CORE_SEARCH
+    t = ref[y0:y1, x0:x1]
+    if float(t.std()) < FLAT_STD or float(cur[sy0:sy1, sx0:sx1].std()) < FLAT_STD:
+        return {"status": "unmeasured", "why": "flat plug region (no texture)", "measurable": False}
+    res = cv2.matchTemplate(cur[sy0:sy1, sx0:sx1], t, cv2.TM_CCOEFF_NORMED)
+    _, mx, _, loc = cv2.minMaxLoc(res)
+    dx = sx0 + loc[0] - x0 + _parabola(res[loc[1], :], loc[0])
+    dy = sy0 + loc[1] - y0 + _parabola(res[:, loc[0]], loc[1])
+    out = {"dx_px": round(float(dx), 2), "dy_px_2d": round(float(dy), 2), "ncc": round(float(mx), 3), "measurable": True}
+    if mx < HELD_NCC_MIN:
+        return {**out, "status": "unmeasured", "why": f"plug template NCC {mx:.2f} < {HELD_NCC_MIN}"}
+    mm = -dx / px_per_mm   # +u = tool -x (cam2 calibration)
+    out["dx_mm"] = round(float(mm), 3)
+    if abs(mm) > HELD_LATERAL_MAX_MM:
+        return {**out, "status": "implausible", "why": f"|{mm:.1f}| mm > {HELD_LATERAL_MAX_MM} mm across the clamped fingers"}
+    return {**out, "status": "measured"}
+
+
+def held_axial(cur, ref, px_per_mm=PX_PER_MM_AXIAL):
+    """the axial channel (slip along the tool axis) on grey 1024x768 frames: the plug strip (PROFILE_ROWS x PROFILE_COLS of S1) searched
+    +-PROFILE_SEARCH_PX along y and +-PROFILE_X_SLACK along x (a lateral shift must not read as slip)"""
+    import cv2
+    c0, c1 = PROFILE_COLS
+    r0, r1 = PROFILE_ROWS
+    lo, hi = PROFILE_LIMITS
+    t = ref[r0:r1, c0:c1]
+    y0, y1 = max(lo, r0 - PROFILE_SEARCH_PX), min(hi, r1 + PROFILE_SEARCH_PX)
+    x0, x1 = c0 - PROFILE_X_SLACK, c1 + PROFILE_X_SLACK
+    win = cur[y0:y1, x0:x1]
+    if float(t.std()) < FLAT_STD or float(win.std()) < FLAT_STD:
+        return {"status": "unmeasured", "why": "flat plug strip (no texture)", "measurable": False}
+    res = cv2.matchTemplate(win, t, cv2.TM_CCOEFF_NORMED)
+    _, mx, _, loc = cv2.minMaxLoc(res)
+    col = res[:, loc[0]]
+    dy = y0 + loc[1] - r0 + _parabola(col, loc[1])
+    z = r0 - y0
+    out = {"dy_px": round(float(dy), 2), "dx_px": round(float(x0 + loc[0] - c0), 2), "ncc": round(float(mx), 3),
+           "ncc_at_0": round(float(res[z, PROFILE_X_SLACK]), 3) if 0 <= z < res.shape[0] else None, "measurable": True}
+    if mx < HELD_NCC_MIN:
+        return {**out, "status": "unmeasured", "candidate_slip_mm": round(float(dy / px_per_mm), 1),
+                "why": f"plug strip NCC {mx:.2f} < {HELD_NCC_MIN}: the plug view does not match S1 (view changed); best candidate "
+                       f"{dy:+.0f} px = {dy / px_per_mm:+.1f} mm, not a measurement"}
+    if loc[1] in (0, res.shape[0] - 1):
+        return {**out, "status": "unmeasured", "why": f"best match at the search edge ({dy:+.0f} px)"}
+    return {**out, "status": "measured", "slip_mm": round(float(dy / px_per_mm), 3)}
 
 
 def held_plug_shift(cur_bgr, ref_bgr, jac=None):
-    """the plug between the fingers now vs a held-plug reference taken by the same gripper camera (S1: cam2 at approach1, fingers closed
-    on the seated plug): subpixel phase correlation of the plug crop (PLUG_TEMPLATE, 1024x768) plus the integer template match as a
-    cross-check; with a measured approach1 Jacobian (pixel frame 960x720) also mm: d = -Jinv @ px (the plug moving by d in the tool
-    frame shifts its image by -J d, the sign convention of the scene Jacobian). The crop also holds background: at S3 (same pose as
-    S1) the background is the same, at S2 it is not, so read S2 values together with the stills."""
-    import cv2
-    y0, y1, x0, x1 = PLUG_TEMPLATE
-
-    def crop(im):
-        return cv2.cvtColor(_resize(im), cv2.COLOR_BGR2GRAY).astype(np.float32)[y0:y1, x0:x1]
-    a, b = crop(ref_bgr), crop(cur_bgr)
-    (dx, dy), resp = cv2.phaseCorrelate(a, b, cv2.createHanningWindow((a.shape[1], a.shape[0]), cv2.CV_32F))
-    tx, ty, ncc = plug_shift(cur_bgr, ref_bgr)
-    out = {"dx_px": round(float(dx), 2), "dy_px": round(float(dy), 2), "frame": "1024x768", "response": round(float(resp), 3),
-           "template_px": [tx, ty], "plug_ncc": round(ncc, 3)}
-    sx, sy = HELD_FRAME[0] / GOAL_SIZE[0], HELD_FRAME[1] / GOAL_SIZE[1]
-    if jac and jac.get("Jinv") and list(jac.get("pixel_frame") or HELD_FRAME) == list(HELD_FRAME):
-        d = -np.asarray(jac["Jinv"], float) @ np.array([dx * sx, dy * sy])
-        out.update(dx_mm=round(float(d[0]), 3), dy_mm=round(float(d[1]), 3), shift_mm=round(float(np.hypot(*d)), 3),
-                   mm_note="plug motion in the fingers, tool x / y: -Jinv(approach1) @ px (960x720)")
-    else:
-        out["mm_note"] = "no measured approach1 Jacobian in the 960x720 frame: px only"
+    """the plug between the fingers now vs a held-plug reference by the same gripper camera (S1: cam2 at approach1, fingers closed on the
+    seated plug). -> dict(lateral, axial, slip_mm, entered, dx_px, dy_px, scale). entered: True (slip <= SLIP_NOT_ENTERED_MM), False
+    (slip above it), None (slip unmeasured; axial["measurable"] says whether the frames had texture at all). `jac` is ignored (the scene
+    Jacobian is not the scale of the plug in the fingers) and kept for the old callers."""
+    a, b = _grey(ref_bgr), _grey(cur_bgr)
+    lat_s, ax_s, src = plug_scales()
+    lat = held_lateral(b, a, lat_s)
+    ax = held_axial(b, a, ax_s)
+    slip = ax.get("slip_mm")
+    out = {"frame": "1024x768", "lateral": lat, "axial": ax, "slip_mm": slip,
+           "entered": None if slip is None else bool(slip <= SLIP_NOT_ENTERED_MM),
+           "dx_px": lat.get("dx_px"), "dy_px": ax.get("dy_px"), "plug_ncc": lat.get("ncc"),
+           "scale": {"lateral_px_per_mm": round(lat_s, 3), "axial_px_per_mm": round(ax_s, 3), "source": src}}
+    if lat.get("status") == "measured":
+        out["dx_mm"] = lat["dx_mm"]
     return out
 
 
@@ -121,7 +224,9 @@ def fingers_state(cam2_bgr):
 
 
 def holder_numeric(cam1_bgr):
-    """the numeric holder check of the main session (nearest reference, am.7): {'state': FULL|EMPTY, d_full, d_empty}"""
+    """the numeric holder check of the main session (nearest reference, am.7): {'state': FULL|EMPTY, 'state3': FULL|EMPTY|UNSURE, ratio,
+    d_full, d_empty}. F6: 'state' is FULL only when the three-state verdict is FULL; UNSURE reads as EMPTY (= not FULL) here, so every
+    caller that aborts on EMPTY (before_round, after_put_back, the release check) fails closed on an UNSURE frame."""
     if str(RUNTIME) not in sys.path:
         sys.path.insert(0, str(RUNTIME))
     try:
@@ -129,7 +234,19 @@ def holder_numeric(cam1_bgr):
         r = seg_check.holder_check(cam1_bgr)
     except Exception as e:  # noqa: BLE001
         return {"state": None, "error": f"{type(e).__name__}: {e}"}
-    return {"state": "FULL" if r["d_full_min"] < r["d_empty"] else "EMPTY", "d_full": r["d_full_min"], "d_empty": r["d_empty"]}
+    st3 = r.get("state") or ("FULL" if r["d_full_min"] < r["d_empty"] else "EMPTY")
+    return {"state": "FULL" if st3 == "FULL" else "EMPTY", "state3": st3, "ratio": r.get("ratio"), "d_full": r["d_full_min"],
+            "d_empty": r["d_empty"]}
+
+
+def holder_numeric_vote(results):
+    """F6: majority of the three-state verdicts of several holder_numeric results (re-grabs); no majority -> UNSURE (state EMPTY)"""
+    votes = [r.get("state3") for r in results]
+    st = "UNSURE"
+    for k in ("FULL", "EMPTY"):
+        if sum(v == k for v in votes) * 2 > len(votes):
+            st = k
+    return {**(results[0] if results else {}), "state": "FULL" if st == "FULL" else "EMPTY", "state3": st, "votes": votes}
 
 
 class PutBackAligner:
@@ -186,14 +303,24 @@ class PutBackAligner:
         if ncc < PLUG_NCC_MIN:
             out["error"] = f"plug patch NCC {ncc:.2f} < {PLUG_NCC_MIN}: the plug is not where the reference has it"
             return out
-        yaw = -float(o["rot_deg"])
         if self.jac is None:
             out["error"] = "no measured cam2 Jacobian at pull_out: no correction"
-            out["err_deg"] = abs(yaw)
+            out["err_deg"] = abs(float(o["rot_deg"]))
             return out
-        m = np.asarray(self.jac["Jinv"], float) @ e
-        out["move"] = {"dx_mm": float(m[0]), "dy_mm": float(m[1]), "dz_mm": 0.0, "dyaw_deg": yaw}
-        out["err_mm"], out["err_deg"] = float(np.hypot(*m)), abs(yaw)
+        from servo import jacobian as J
+        yaw_ok, why = J.yaw_response_ok(self.jac)
+        if yaw_ok and not getattr(self, "yaw_enabled", True):
+            yaw_ok, why = False, "--yaw-correct off (measure only)"
+        if yaw_ok:   # KIT-ADR-008 am.15: centre and angle together through the measured 3x3 (cross terms, measured sign)
+            mx, my, myaw = J.correction3([-e[0], -e[1], float(o["rot_deg"])], self.jac["J3inv"])
+            out["move"] = {"dx_mm": mx, "dy_mm": my, "dz_mm": 0.0, "dyaw_deg": myaw}
+            out["err_mm"], out["err_deg"] = float(np.hypot(mx, my)), abs(myaw)
+            out["yaw_correction"] = "J3"
+        else:        # translation only; the yaw is reported in image degrees (sign and gain unmeasured), never corrected (am.16)
+            m = np.asarray(self.jac["Jinv"], float) @ e
+            out["move"] = {"dx_mm": float(m[0]), "dy_mm": float(m[1]), "dz_mm": 0.0, "dyaw_deg": 0.0}
+            out["err_mm"], out["err_deg"] = float(np.hypot(*m)), abs(float(o["rot_deg"]))
+            out["yaw_correction"] = f"off: {why}"
         out["ok"] = True
         out["aligned"] = out["err_mm"] <= ALIGN_MM and out["err_deg"] <= ALIGN_DEG
         if cam1_bgr is not None and self.ref1 is not None:
