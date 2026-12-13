@@ -5,7 +5,8 @@ Weights: `cable-sim/fusion_runs/<run>/results/{SFP,SC}_{coarse,fine}.pt` (not in
 Nothing below moves the robot: you move it (pendant / your own tools), with someone at the e-stop.
 
 All commands from `~/ws/insertion-net/cable-sim`, after `set -a; . ~/.config/forgis/cell.env; set +a`, with
-`export PYTHONPATH=~/Documents/DuzyRobot/duzy-robot/Hackathon-NvidiaxForgis-CellsAPI` and `W=fusion_runs/<run>/results`.
+`export PYTHONPATH=~/Documents/DuzyRobot/duzy-robot/Hackathon-NvidiaxForgis-CellsAPI` and `W=fusion_runs/fusion-1797139263-24180/results`
+(the full run, 2026-12-13: sim closed loop SFP 73 % to 0.25 mm / 1 deg, 90 % within 0.4 mm / 1.5 deg; SC 35 % / 57 %).
 
 ## 1. Record the seated pose (once per plug, per board placement)
 Seat the plug by hand-guiding / the taught program, gripper closed on it:
