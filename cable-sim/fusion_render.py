@@ -74,6 +74,10 @@ OPEN_FRAME = {"SFP": 40, "SC": 420}                      # a recorded frame with
 # the target's axis, in the target's socket axes.
 # run B: each part moves on its own relative to the board, about its centre: up to (mm in x/y, yaw deg, tilt deg).
 # Off by default; FUSION_PART_JITTER="10,5,2" (fusion_generate.py --part-jitter) switches it on.
+# finger colours per scene group: the real fingers were black and taped (photo 2026-12-13), the CAD's printed tips are teal and
+# the sensor fingers light grey; the network must not depend on it. (rgb, weight); the tip takes the body colour half the time.
+FINGER_COLOURS = [((0.06, 0.06, 0.07), 3), ((0.16, 0.16, 0.17), 2), ((0.35, 0.36, 0.38), 1), ((0.64, 0.65, 0.66), 1),
+                  ((0.16, 0.49, 0.51), 1), ((0.85, 0.85, 0.83), 0.5)]
 PART_JITTER = tuple(float(v) for v in os.environ.get("FUSION_PART_JITTER", "0,0,0").split(","))
 PARTS = {("port", "SFP"): "PortA_NIC", ("port", "SC"): "PortB_SC", ("holder", "SFP"): "SFPPark", ("holder", "SC"): "SCPark"}
 TASKS = {("port", "insert"): 0.35, ("holder", "insert"): 0.25, ("holder", "pick"): 0.25, ("port", "pick"): 0.15}
@@ -495,7 +499,8 @@ class FusionScene:
             gl.glPixelStorei(gl.GL_UNPACK_ALIGNMENT, 1)
             gl.glTexSubImage2D(gl.GL_TEXTURE_2D, 0, 0, 0, t.shape[1], t.shape[0], gl.GL_RGB, gl.GL_UNSIGNED_BYTE, t)
         self._set_extra("tape", self.board_prim, self._tape_list(rng) if rng.random() < 0.85 else None)
-        return dict(board_mm_deg=[bx, by, yaw], parts=parts, task=[self.target, self.mode], cam1_jitter=(j * [*[CAM1_JITTER[0] * 1000] * 3, *[CAM1_JITTER[1]] * 3]).round(3).tolist(),
+        fingers = self._finger_colours(rng)
+        return dict(fingers=fingers, board_mm_deg=[bx, by, yaw], parts=parts, task=[self.target, self.mode], cam1_jitter=(j * [*[CAM1_JITTER[0] * 1000] * 3, *[CAM1_JITTER[1]] * 3]).round(3).tolist(),
                     cam2_mount=(mt * [*[CAM2_MOUNT[0]] * 3, *[CAM2_MOUNT[1]] * 3]).round(3).tolist(),
                     grip_rotvec_deg=np.degrees(rv).round(3).tolist(), grip_mm=(np.asarray(shift)).round(3).tolist())
 
@@ -577,6 +582,32 @@ class FusionScene:
                 gl.glEnd()
         gl.glEndList()
         return h
+
+    def _finger_colours(self, rng):
+        """recolour the finger bodies and tips (display lists are compiled with their colour)"""
+        if not hasattr(self, "_finger_idx"):
+            self._finger_idx = {"ForceSensor": [], "InstalledTip": []}
+            for i, (p, _) in enumerate(self.cam.objects):
+                for k in self._finger_idx:
+                    if str(p.GetPath()).endswith("/Geometry/" + k) and "Jaw" in str(p.GetPath()):
+                        self._finger_idx[k].append(i)
+        cols = [np.array(c) for c, _ in FINGER_COLOURS]
+        w = np.array([wt for _, wt in FINGER_COLOURS], float)
+        pick = lambda: np.clip(cols[rng.choice(len(cols), p=w / w.sum())] * rng.uniform(0.85, 1.15, 3), 0, 1)
+        body = pick()
+        tip = body if rng.random() < 0.5 else pick()
+        self.cam.activate()
+        orig = sim_camera.surface
+        try:
+            for k, colour in (("ForceSensor", body), ("InstalledTip", tip)):
+                sim_camera.surface = lambda prim, c=colour: (tuple(float(v) for v in c), None)
+                for i in self._finger_idx[k]:
+                    p, h = self.cam.objects[i]
+                    gl.glDeleteLists(h, 1)
+                    self.cam.objects[i] = (p, self.cam.compile(p))
+        finally:
+            sim_camera.surface = orig
+        return dict(body=body.round(3).tolist(), tip=tip.round(3).tolist())
 
     # ---- per image
     def pivot_axis(self):
