@@ -52,6 +52,13 @@ MIN_CAM2_VIS = 0.3          # the plug is always in the wrist view on the cell; 
 CAM2_MOUNT = (3.0, 2.0)    # mm, deg: the hand-eye methods disagreed by several mm and degrees
 CAM1_CENTRE_NOISE_PX = 15.0
 INSERT_WINDOW = {"SFP": (178, 358), "SC": (533, 619)}   # recorded ground-truth insertion frames
+HOLDER_WINDOW = {"SFP": (12, 123), "SC": (384, 494)}     # recorded approach + extraction at the start holder
+OPEN_FRAME = {"SFP": 40, "SC": 420}                      # a recorded frame with the gripper fully open (52 mm)
+# what one scene group shows: (target, mode) -> share. target: "port" (Port A / SC port) or "holder" (start holder);
+# mode: "insert" (plug in the gripper, put it in) or "pick" (plug seated in the target, gripper open above it: take it out).
+# Labels are the same in both modes: the correction that brings the plug (held, or where it would be if grasped now) onto
+# the target's axis, in the target's socket axes.
+TASKS = {("port", "insert"): 0.35, ("holder", "insert"): 0.25, ("holder", "pick"): 0.25, ("port", "pick"): 0.15}
 CAGE_HALF = (7.6, 6.2)     # mm, SFP cage opening half sizes (cage A measured from the CAD)
 CAGE_A_CENTRE = (-0.65, 0.0)
 BOARD = "/World/Station/Baseplate/taskboard_3_rail_version"
@@ -336,7 +343,7 @@ class FusionScene:
         s.rim = self.socket_frame()
         self.base_rim = s.rim.copy()
         self.ref_index = next(i for i, e in self.m.events.items() if e == plug + " / Ground truth insertion")
-        lo, hi = INSERT_WINDOW[plug]
+        lo, hi = HOLDER_WINDOW[plug][0], INSERT_WINDOW[plug][1]   # holder approach .. port insertion: IK seeds near both
         self.window = list(range(lo, hi))
         self.frames_np = {k: self.m.frames[k].transpose(0, 2, 1) for k in self.window}
         wsg = self.names.index("WSG50")
@@ -367,6 +374,24 @@ class FusionScene:
         self.rear_body = far.mean(0)
         self.tip_body = tip_body[:3, 3]
         self.other = "ParkedSC" if plug == "SFP" else "ParkedSFP"
+        # the start holder as a socket: the plug's recorded rest pose (frame 0, board at the model pose)
+        body0 = self.m.frames[0].transpose(0, 2, 1)[self.names.index(s.plug)]
+        tip_rest = body0 @ np.linalg.inv(ref[s.plug]) @ np.linalg.inv(s.inv_tip)
+        self.holder_rim0 = tip_rest @ np.linalg.inv(s.seated)
+        Fo = self.m.frames[OPEN_FRAME[plug]].transpose(0, 2, 1)
+        wsg_o = Fo[self.names.index("WSG50")]
+        self.open_jaw = {n: np.linalg.inv(wsg_o) @ Fo[self.names.index(n)] for n in ("LeftJaw", "RightJaw")}
+        self.set_task("port", "insert")
+
+    def set_task(self, target, mode):
+        """what the next samples show (see TASKS); sets the socket frame for the current board"""
+        self.target, self.mode = target, mode
+        self.s.rim = self.task_frame()
+
+    def task_frame(self):
+        if self.target == "holder":
+            return self.board @ self.holder_rim0
+        return self.socket_frame()
 
     # ---- per group: board, cameras, grasp, label, tape
     def randomize(self, rng):
@@ -375,7 +400,8 @@ class FusionScene:
         yaw, bx, by = (c + rng.uniform(*BOARD_RANGE[k]) for c, k in ((cyaw, "yaw"), (cx, "x"), (cy, "y")))
         self.board = pose([bx, by, 0], [0, 0, yaw])
         self.station_op.Set(Gf.Matrix4d((self.board @ self.station_scale).T.tolist()))
-        s.rim = self.socket_frame()
+        keys = list(TASKS)
+        self.set_task(*keys[rng.choice(len(keys), p=np.array([TASKS[k] for k in keys]))])
         j = rng.uniform(-1, 1, 6)
         self.cam1_world = self.mast_world0 @ pose(j[:3] * CAM1_JITTER[0] * 1000, j[3:] * CAM1_JITTER[1])
         mt = rng.uniform(-1, 1, 6)
@@ -532,8 +558,9 @@ class FusionScene:
         """put the plug tip at socket-frame offset xyz (mm) and rotation (deg, xyz Euler), the hand follows with the
         group's grasp; the arm follows from the nearest recorded frame. Returns the label dict."""
         s = self.s
-        target = s.rim @ pose(xyz_mm, rot_deg) @ s.seated
-        shift = target @ s.inv_tip
+        target = s.rim @ pose(xyz_mm, rot_deg) @ s.seated      # the plug tip (held), or where it would be if grasped now
+        pick = getattr(self, "mode", "insert") == "pick"
+        shift = (s.rim @ s.seated if pick else target) @ s.inv_tip   # pick: the plug stays seated in the target
         hand = target @ s.rel @ self.slip @ np.linalg.inv(s.rel) @ s.inv_tip @ s.reference["WSG50"]
         # whole arm by inverse kinematics from the nearest recorded insertion frame: no gap between links
         dp = np.linalg.norm(self.window_hand[:, :3, 3] - hand[:3, 3], axis=1)
@@ -548,14 +575,18 @@ class FusionScene:
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(L.T.tolist()))
         hand_ik = links[-1] @ np.linalg.inv(self.hand_to_link6)
         for name in ("WSG50", "LeftJaw", "RightJaw"):
-            self.m.ops[self.names.index(name)].Set(Gf.Matrix4d((hand_ik @ np.linalg.inv(ref["WSG50"]) @ ref[name]).T.tolist()))
+            if pick and name != "WSG50":   # open fingers
+                M_j = hand_ik @ self.open_jaw[name]
+            else:
+                M_j = hand_ik @ np.linalg.inv(ref["WSG50"]) @ ref[name]
+            self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(M_j.T.tolist()))
         s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug]).T.tolist()))
         s.ops[self.other].Set(Gf.Matrix4d((self.board @ s.reference[self.other]).T.tolist()))
         if cable and rng is not None and rng.random() < 0.85:
             self._set_extra("cable", self.world_prim, self._cable_list(rng, shift @ s.reference[s.plug]))
         else:
             self._set_extra("cable", self.world_prim, None)
-        M = np.linalg.inv(s.rim) @ frame(s.tip) @ np.linalg.inv(s.seated)
+        M = np.linalg.inv(s.rim) @ (target if pick else frame(s.tip)) @ np.linalg.inv(s.seated)
         nominal_tip = hand @ np.linalg.inv(s.reference["WSG50"]) @ np.linalg.inv(s.inv_tip)
         return dict(d_mm=(-M[:2, 3] * 1000).tolist(), phi_deg=(-np.degrees(Rot.from_matrix(M[:3, :3]).as_rotvec())).tolist(),
                     height_mm=float(M[2, 3] * 1000), frame=int(k), ik_err_mm=pos_err * 1000, ik_err_deg=math.degrees(ang_err),
@@ -667,7 +698,7 @@ class FusionScene:
         s1, s2 = rng.uniform(*STREAM_SCALE["cam1"]), rng.uniform(*STREAM_SCALE["cam2"])
         img1 = stream(photometric(c1, rng), s1, rng)
         img2 = stream(photometric(c2, rng), s2, rng)
-        rec = dict(stage=stage, d_mm=lab["d_mm"], phi_deg=lab["phi_deg"], height_mm=lab["height_mm"], vis1=v1, vis2=v2,
+        rec = dict(stage=stage, target=self.target, mode=self.mode, d_mm=lab["d_mm"], phi_deg=lab["phi_deg"], height_mm=lab["height_mm"], vis1=v1, vis2=v2,
                    scale1=s1, scale2=s2, cam1_centre=centre.tolist(), cam1_box=cfg["cam1_box"], cam2_box=cfg["cam2_box"],
                    ik_err_mm=lab["ik_err_mm"], q_deg=lab["q_deg"], tries=attempt + 1)
         return img1, img2, rec

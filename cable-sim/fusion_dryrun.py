@@ -55,6 +55,7 @@ def truth(tcp, seated, frames, plug):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--plug", choices=("SFP", "SC"), required=True)
+    p.add_argument("--target", choices=("port", "holder"), default="port", help="Port A / SC port, or the start holder")
     p.add_argument("--weights", type=pathlib.Path, required=True)
     p.add_argument("--frames", default=str(HERE / "fusion_frames.json"))
     p.add_argument("--cam1-calibration", default=str(HERE.parent / "calibrations/cam1_20261213.json"))
@@ -71,7 +72,8 @@ def main():
     p.add_argument("--record-seated", type=pathlib.Path, help="save the current TCP pose as the seated pose and exit")
     a = p.parse_args()
 
-    frames = fc.Frames.load(a.frames, {a.plug: a.seated_tcp if a.seated_tcp and pathlib.Path(a.seated_tcp).is_file() else None})
+    key = a.plug if a.target == "port" else a.plug + "_holder"   # socket frame in fusion_frames.json
+    frames = fc.Frames.load(a.frames, {key: a.seated_tcp if a.seated_tcp and pathlib.Path(a.seated_tcp).is_file() else None})
     if getattr(frames, "report", None):
         print("seated-pose calibration:", frames.report)
     cal = json.loads(open(a.cam1_calibration).read())
@@ -85,7 +87,7 @@ def main():
         tcp = list(cell.state()["tcp_pose"]) if cell else json.loads(a.tcp)
         a.record_seated.write_text(json.dumps(tcp))
         print("seated TCP saved to", a.record_seated, tcp)
-        print("check:", fc.Frames.load(a.frames).calibrate(a.plug, tcp))
+        print("check:", fc.Frames.load(a.frames).calibrate(a.plug if a.target == "port" else a.plug + "_holder", tcp))
         return
     seated = None
     if a.seated_tcp:
@@ -114,19 +116,19 @@ def main():
                     continue
             last_tcp = tcp
             if a.every and seated is not None:   # capture mode: the network for the true height (fine below 22 mm)
-                ctl.reset("coarse" if truth(tcp, seated, frames, a.plug)[5] > 22 else "fine")
+                ctl.reset("coarse" if truth(tcp, seated, frames, key)[5] > 22 else "fine")
             c2 = cell.image_array("cam2")
             c1 = None if a.no_cam1 else cell.image_array("cam1")
         look += 1
         t1 = time.perf_counter()
-        centre = fc.cam1_centre(tcp, frames, a.plug, cal) if c1 is not None else None
+        centre = fc.cam1_centre(tcp, frames, key, cal) if c1 is not None else None
         r = est[ctl.stage].estimate(c2, c1, centre)
         t2 = time.perf_counter()
         mu = [r[k] for k in ("dx_mm", "dy_mm", "rx_deg", "ry_deg", "rz_deg", "height_mm")]
         sg = [r["sigma"][k] for k in ("dx_mm", "dy_mm", "rx_deg", "ry_deg", "rz_deg", "height_mm")]
         stage = ctl.stage
         act = ctl.update(mu, sg)
-        D = fc.tool_delta(tcp, frames, a.plug, act["d_mm"], act["phi_deg"], act["height_mm"])
+        D = fc.tool_delta(tcp, frames, key, act["d_mm"], act["phi_deg"], act["height_mm"])
         X = fc.T_from_pose(tcp)
         T = X @ D
         target = [*T[:3, 3], *Rot.from_matrix(T[:3, :3]).as_quat()]
@@ -140,7 +142,7 @@ def main():
                    grab_ms=round((t1 - t0) * 1e3), infer_ms=round((t2 - t1) * 1e3),
                    frames=[None if c1 is None else list(c1.shape[1::-1]), list(c2.shape[1::-1])])
         if seated is not None:
-            true = truth(tcp, seated, frames, a.plug)
+            true = truth(tcp, seated, frames, key)
             rec["true"] = dict(zip(("dx_mm", "dy_mm", "rx_deg", "ry_deg", "rz_deg", "height_mm"), np.round(true, 3).tolist()))
             err = np.array(mu[:5]) - true[:5]
             rec["error"] = dict(lateral_mm=round(float(np.linalg.norm(err[:2])), 3), angle_deg=round(float(np.linalg.norm(err[2:])), 3))

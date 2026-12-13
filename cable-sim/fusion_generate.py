@@ -19,7 +19,7 @@ for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "PXR_WORK_THREAD_LIMIT"):
     os.environ[key] = "1"
 
 FIELDS = ("cam1 cam2 plug stage split group dx_mm dy_mm rx_deg ry_deg rz_deg height_mm vis1 vis2 "
-          "scale1 scale2 cam1_cx cam1_cy cam1_box cam2_box ik_err_mm tries").split()
+          "scale1 scale2 cam1_cx cam1_cy cam1_box cam2_box ik_err_mm tries target mode").split()
 def worker(job):
     out, plug, stage, start, stop, per, seed, gpu, min_free, cal1, board = job
     if not gpu:
@@ -55,7 +55,7 @@ def worker(job):
             rows.append([n1, n2, plug, stage, split, g, *np.round(r["d_mm"], 5), *np.round(r["phi_deg"], 5),
                          round(r["height_mm"], 4), round(r["vis1"], 4), round(r["vis2"], 4), round(r["scale1"], 4),
                          round(r["scale2"], 4), *np.round(r["cam1_centre"], 2), r["cam1_box"], r["cam2_box"],
-                         round(r["ik_err_mm"], 5), r["tries"]])
+                         round(r["ik_err_mm"], 5), r["tries"], r["target"], r["mode"]])
         (folder / "domain.json").write_text(json.dumps(domain, indent=1))
     if skipped:
         print(f"{plug} groups {start}-{stop}: {skipped} samples skipped (unreachable or plug hidden)", flush=True)

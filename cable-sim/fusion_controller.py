@@ -184,8 +184,10 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
     base = fr.frame(sc.m.stage.GetPrimAtPath("/World/Cell/UF850/Arm"))
     data = {"board_centre_vs_model": list(board_centre), "frame": "robot base (state()['tcp_pose']); tool = TCP",
             "note": "socket z points out of the socket; network d/phi are in these socket axes about the plug tip"}
-    for plug in ("SFP", "SC"):
+    for plug, target in (("SFP", "port"), ("SC", "port"), ("SFP", "holder"), ("SC", "holder")):
         sc.prepare(plug)
+        sc.set_task(target, "insert")
+        key = plug if target == "port" else plug + "_holder"
         rim = sc.s.rim                                  # the socket frame the labels use (turned, FLIP_ABOUT_AXIS_DEG)
         S = np.linalg.inv(base) @ rim
         sc.slip = sc.nominal_slip()
@@ -194,7 +196,7 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
             else np.array(sc.m.bodies["WSG50"].ComputeLocalToWorldTransform(0)).T @ sc.s.housing_tool
         tip = fr.frame(sc.s.tip)
         tool_tip = np.linalg.inv(tool) @ tip
-        data[plug] = {"base_R_socket": S[:3, :3].round(6).tolist(), "base_p_socket_m": S[:3, 3].round(5).tolist(),
+        data[key] = {"base_R_socket": S[:3, :3].round(6).tolist(), "base_p_socket_m": S[:3, 3].round(5).tolist(),
                       "tool_p_tip_m": tool_tip[:3, 3].round(5).tolist(),
                       "base_R_tool_seated": (np.linalg.inv(base) @ tool)[:3, :3].round(6).tolist(),
                       "socket_z_in_base": S[:3, 2].round(4).tolist()}
@@ -210,4 +212,4 @@ if __name__ == "__main__":
     p.add_argument("--board-centre", default="53,-144,2.7")
     a = p.parse_args()
     d = export_frames(a.out, tuple(float(v) for v in a.board_centre.split(",")))
-    print(json.dumps({k: v for k, v in d.items() if k in ("SFP", "SC")}, indent=1))
+    print(json.dumps({k: v["base_p_socket_m"] for k, v in d.items() if isinstance(v, dict)}, indent=1))
