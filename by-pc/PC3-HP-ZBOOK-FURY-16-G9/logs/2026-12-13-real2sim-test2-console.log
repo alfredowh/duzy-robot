@@ -1,0 +1,48 @@
+[run_demo] sim gateway on 127.0.0.1:15560 (log /home/eeschner/duzy-robot/local-only/ui/logs/sim_gateway.log)
+[run_demo] console on http://127.0.0.1:8090/  (Ctrl-C stops all)
+[ui 04:00:54] INFO  console up; target sim = sim gateway 127.0.0.1:15560; real: enabled
+[ui 04:00:54] OP    resync (server start): twin SimCell restarted at the target's joints [0.0, 0.023, -0.771, 0.0, -0.793, -0.0]
+twin console on http://127.0.0.1:8090/
+[ui 04:00:54] INFO  Isaac twin online (http://127.0.0.1:8082)
+[ui 04:00:54] INFO  twin cameras: main, wrist, context (listed in /stats)
+[ui 04:22:38] INFO  Isaac twin offline (http://127.0.0.1:8082)
+[ui 04:22:39] INFO  Isaac twin online (http://127.0.0.1:8082)
+[ui 04:22:41] INFO  Isaac twin offline (http://127.0.0.1:8082)
+[ui 04:22:42] INFO  Isaac twin online (http://127.0.0.1:8082)
+[ui 04:23:02] INFO  Isaac twin offline (http://127.0.0.1:8082)
+[ui 04:23:04] INFO  Isaac twin online (http://127.0.0.1:8082)
+[ui 04:23:38] INFO  Isaac twin offline (http://127.0.0.1:8082)
+[ui 04:23:39] INFO  Isaac twin online (http://127.0.0.1:8082)
+[ui 04:24:46] INFO  Isaac twin offline (http://127.0.0.1:8082)
+[ui 04:24:48] INFO  Isaac twin online (http://127.0.0.1:8082)
+
+[run_demo] stopping process groups: 460110 460231
+Traceback (most recent call last):
+  File "/home/eeschner/duzy-robot/code/ui/server.py", line 1304, in <module>
+    main()
+  File "/home/eeschner/duzy-robot/code/ui/server.py", line 1298, in main
+    console.stop("server exit")
+  File "/home/eeschner/duzy-robot/code/ui/server.py", line 537, in stop
+    reply = self.targets.cell(target, timeout_s=2.0, connect_s=1.0).stop()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 78, in stop
+    return self._call("stop")
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 187, in _call
+    return parse_reply(self._exchange(command, **args)[0])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 192, in _exchange
+    frames = self._ask(command, timeout, **args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 222, in _ask
+    if not s.poll(self.connect_timeout_s * 1000, zmq.POLLOUT):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/twin/.venv/lib/python3.12/site-packages/zmq/sugar/socket.py", line 1106, in poll
+    evts = dict(p.poll(timeout))
+                ^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/twin/.venv/lib/python3.12/site-packages/zmq/sugar/poll.py", line 106, in poll
+    return zmq_poll(self.sockets, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1680, in zmq.backend.cython._zmq.zmq_poll
+  File "zmq/backend/cython/_zmq.py", line 179, in zmq.backend.cython._zmq._check_rc
+KeyboardInterrupt

@@ -1,0 +1,3 @@
+line: plan 7.5 s, 27 pts, peak joint 0.016 rad/s; TCP [0.56, -0.18, 0.18] -> [0.56, -0.23, 0.18] m; TCP z min 0.1800 (table -0.024: 204.0 mm over it); rehearsal done, sim err 1.8 mrad; twin collisions_unexpected 0 -> 0
+line: REAL done; vs plan max 2.2 mrad; vs rehearsal 0.5 mrad (shift 15 ms)
+grab 064728-line: mode ready, TCP [0.56, -0.23, 0.18] m, jaws 0.1

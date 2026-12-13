@@ -1,0 +1,4 @@
+look: straight down over (0.56, -0.13) at TCP z 0.18, jaw yaw 90 deg
+look: plan 23.7 s, 475 pts, peak joint 0.050 rad/s; TCP [0.3969, 0.0294, 0.055] -> [0.56, -0.13, 0.18] m; TCP z min 0.0550 (table -0.024: 79.0 mm over it); rehearsal done, sim err 5.8 mrad; twin collisions_unexpected 0 -> 0
+look: REAL done; vs plan max 19.3 mrad; vs rehearsal 6.8 mrad (shift 165 ms)
+grab 063954-look: mode ready, TCP [0.56, -0.13, 0.18] m, jaws 0.1

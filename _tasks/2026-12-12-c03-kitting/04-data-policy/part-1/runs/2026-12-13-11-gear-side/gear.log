@@ -1,0 +1,4 @@
+06:44:58 grab 064453-before: mode ready, TCP [0.56, -0.13, 0.18] m, jaws 0.1
+06:45:14 line: plan 7.5 s, 26 pts, peak joint 0.017 rad/s; TCP [0.56, -0.13, 0.18] -> [0.56, -0.18, 0.18] m; TCP z min 0.1800 (table -0.024: 204.0 mm over it); rehearsal done, sim err 1.9 mrad; twin collisions_unexpected 0 -> 0
+06:45:23 line: REAL done; vs plan max 3.5 mrad; vs rehearsal 1.0 mrad (shift 70 ms)
+06:45:31 grab 064523-line: mode ready, TCP [0.56, -0.18, 0.18] m, jaws 0.09999

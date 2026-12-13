@@ -1,0 +1,4 @@
+07:44:17 grab 074417-before: mode ready, TCP [0.5615, -0.1669, -0.0139] m, jaws 0.09999
+07:44:49 line: plan 22.5 s, 61 pts, peak joint 0.002 rad/s; TCP [0.5615, -0.1669, -0.0139] -> [0.5615, -0.1669, -0.0289] m; TCP z min -0.0289 (table -0.024: -4.9 mm over it, model TCP 0.172); rehearsal done, sim err 0.2 mrad; twin unexpected contacts: {'LeftJaw-Table': 10.6, 'RightJaw-Table': 10.2}; ignored (jaw-table <= 20.0 mm): 2
+07:45:15 line: REAL done; vs plan max 0.4 mrad; vs rehearsal 0.2 mrad (shift 115 ms)
+07:45:17 grab 074515-line: mode ready, TCP [0.5615, -0.1669, -0.0289] m, jaws 0.1

@@ -1,0 +1,6 @@
+06:34:13 grab 063401-before: mode ready, TCP [0.3969, 0.0294, 0.055] m, jaws 0.09999
+06:38:34 grab 063827-before2: mode ready, TCP [0.3969, 0.0294, 0.055] m, jaws 0.09999
+06:39:02 look: straight down over (0.56, -0.13) at TCP z 0.18, jaw yaw 90 deg
+06:39:28 look: plan 23.7 s, 475 pts, peak joint 0.050 rad/s; TCP [0.3969, 0.0294, 0.055] -> [0.56, -0.13, 0.18] m; TCP z min 0.0550 (table -0.024: 79.0 mm over it); rehearsal done, sim err 5.8 mrad; twin collisions_unexpected 0 -> 0
+06:39:54 look: REAL done; vs plan max 19.3 mrad; vs rehearsal 6.8 mrad (shift 165 ms)
+06:39:59 grab 063954-look: mode ready, TCP [0.56, -0.13, 0.18] m, jaws 0.1
