@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C02 vision servo: stack and status</title>
+<meta name="claude:search" content="One-page technical overview of a robot cable-plug insertion system for a hackathon: a flow diagram of cameras, edge computer, vision loop and NVIDIA cloud tools, a stack table, and what is proven on the real arm versus in simulation. Reads like a newspaper briefing with a system diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef0);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb4cc);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#c9d3d8,#2c3d46);--muted:light-dark(#4a5a62,#a9b8bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:6px 12px;margin-top:20px}
+h1{font:600 clamp(30px,5vw,48px)/1.08 "Source Serif 4",Georgia,serif;margin:14px 0 10px;max-width:22ch}
+h2{font:600 26px/1.15 "Source Serif 4",Georgia,serif;margin:44px 0 12px;padding-top:14px;border-top:2px solid var(--ink)}
+.lede{font-size:18px;max-width:68ch;color:var(--muted);margin:0 0 18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0}
+.figs div{padding:14px 12px;border-right:1px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font:600 30px/1.1 "Source Serif 4",Georgia,serif;color:var(--red)}
+.figs span{font-size:13px;color:var(--muted)}
+figure{margin:10px 0 0;background:var(--panel);padding:16px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.ok{color:var(--slate);font-weight:600}.todo{color:var(--red);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.cols section{background:var(--panel);padding:16px}
+.cols h3{margin:0 0 8px;font:600 19px/1.2 "Source Serif 4",Georgia,serif}
+ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+.scroll{overflow-x:auto}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0 0}
+nav a{color:var(--slate)}
+small{color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<span class="tab">Forgis x NVIDIA Physical AI Hackathon - Challenge C02, cell 04</span>
+<h1>The arm finds the plug, corrects itself and inserts it into Port A</h1>
+<p class="lede">A UFactory 850 pulls an SFP fibre plug from its holder and inserts it into Port A of a network card. A camera on the gripper measures the offset before every contact, the loop corrects it, and every operation ends in a logged decision. NVIDIA Isaac Sim on Brev mirrors the cell, and the full motion is rehearsed there before it runs on the arm.</p>
+<nav><a href="#flow">System flow</a><a href="#stack">Stack</a><a href="#status">Proven where</a><a href="#numbers">Numbers</a><a href="#next">Next</a></nav>
+
+<div class="figs" id="numbers">
+<div><b>0.03 mm</b><span>port aim residual, Isaac Sim, new layout</span></div>
+<div><b>22.0 / 21.8 mm</b><span>insert depth reached / planned, sim</span></div>
+<div><b>0.03-0.37 mm</b><span>grasp residual after one correction, real arm</span></div>
+<div><b>4 of 6</b><span>straight put-backs left upright, real arm</span></div>
+<div><b>2-6 px</b><span>sim cam1 render vs live cam1</span></div>
+</div>
+
+<h2 id="flow">System flow</h2>
+<figure>
+<svg viewBox="0 0 1000 470" role="img" aria-label="Cameras stream through the Jetson to the vision loop, which commands the arm through the cell gateway; Isaac Sim, Cosmos and GR00T on NVIDIA Brev serve rehearsal, reasoning and data.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="13" fill="none" stroke="currentColor" stroke-width="1.4">
+<rect x="20" y="40" width="180" height="70"/><rect x="20" y="140" width="180" height="70"/>
+<rect x="270" y="80" width="200" height="90"/>
+<rect x="540" y="60" width="210" height="130" stroke="#e3120b" stroke-width="2.4"/>
+<rect x="820" y="80" width="160" height="90"/>
+<rect x="540" y="300" width="210" height="140"/>
+<rect x="270" y="300" width="200" height="140"/>
+<rect x="820" y="300" width="160" height="140"/>
+<line x1="200" y1="75" x2="268" y2="110" marker-end="url(#a)"/>
+<line x1="200" y1="175" x2="268" y2="140" marker-end="url(#a)"/>
+<line x1="470" y1="125" x2="538" y2="125" marker-end="url(#a)"/>
+<line x1="750" y1="110" x2="818" y2="110" marker-end="url(#a)"/>
+<line x1="818" y1="145" x2="752" y2="145" marker-end="url(#a)"/>
+<line x1="645" y1="190" x2="645" y2="298" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<line x1="610" y1="298" x2="610" y2="192" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<line x1="540" y1="370" x2="472" y2="370" marker-end="url(#a)"/>
+<line x1="750" y1="370" x2="818" y2="370" marker-end="url(#a)"/>
+</g>
+<g font-family="Inter,sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+<text x="110" y="70" font-weight="600">cam2 (gripper)</text><text x="110" y="90">fisheye, plug close-up</text>
+<text x="110" y="170" font-weight="600">cam1 (fixed)</text><text x="110" y="190">top-down, whole table</text>
+<text x="370" y="112" font-weight="600">Jetson at the cell</text><text x="370" y="132">MJPEG stream, cell_api</text><text x="370" y="152">gateway, ROS 2 Jazzy</text>
+<text x="645" y="92" font-weight="600">Adaptive vision loop</text><text x="645" y="114">look on holder / port ROI</text><text x="645" y="134">analytic Jacobian, correct</text><text x="645" y="154">decide per operation, learn</text><text x="645" y="174">guards, jam watch</text>
+<text x="900" y="112" font-weight="600">UFactory 850</text><text x="900" y="132">WSG 50 gripper</text><text x="900" y="152">pedal STOP</text>
+<text x="785" y="100" font-size="12">move_j steps</text><text x="785" y="162" font-size="12">state, currents</text>
+<text x="645" y="328" font-weight="600">NVIDIA Brev L40S</text><text x="645" y="352">Isaac Sim 6.2 SimCell</text><text x="645" y="374">(USD twin of the cell)</text><text x="645" y="396">Cosmos Reason vLLM</text><text x="645" y="418">GR00T N1.6</text>
+<text x="370" y="328" font-weight="600">NVIDIA Brev A100</text><text x="370" y="356">Cosmos Transfer</text><text x="370" y="378">Cosmos Reason LoRA</text><text x="370" y="400">C1 training</text>
+<text x="900" y="328" font-weight="600">Isaac Replicator</text><text x="900" y="356">660 labelled frames</text><text x="900" y="378">synthetic set</text>
+<text x="520" y="245" font-size="12">same code,</text><text x="520" y="261" font-size="12">VISION_BACKEND=sim</text>
+<text x="700" y="245" font-size="12">second opinion</text><text x="700" y="261" font-size="12">(Cosmos)</text>
+<text x="505" y="360" font-size="12">renders</text><text x="785" y="360" font-size="12">scenes</text>
+</g>
+</svg>
+<figcaption>The red box is the decision maker: one code path drives the real cell or the Isaac Sim twin (dashed), and Cosmos Reason gives a second opinion at checkpoints. Brev hosts all GPU work; the Jetson is the edge at the cell.</figcaption>
+</figure>
+
+<h2 id="stack">Stack</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Layer</th><th>Technology</th><th>Runs on</th><th>Role</th><th>Status</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+
+<h2 id="status">Proven where</h2>
+<div class="cols">
+<section><h3>Real arm (cell 04)</h3><ul>
+<li>Camera-corrected grasp: 1-2 mm down to 0.03-0.37 mm in one correction.</li>
+<li>Pull-out with grip confirmation (12 mm).</li>
+<li>Straight put-back: plug upright 4 of 6; the 2 failures were plug slip in the fingers (fixed: seat push stops on contact).</li>
+<li>Offset memory: the next round starts closer.</li>
+<li>Gripper fast stop cleared through ROS on the Jetson.</li>
+</ul></section>
+<section><h3>Isaac Sim twin (today's layout)</h3><ul>
+<li>Full motion: holder look 0.01 mm, carry, port aim 0.03 mm, insert 22.0 / 21.8 mm, release (plug stays), leave.</li>
+<li>Port-local aim finds a real port shift (+1.5 / -1.0 mm) where whole-scene registration saw only 26-45%.</li>
+<li>Jam watch stopped the arm on a cage-edge contact.</li>
+<li>Cautious approach: 20 mm standoff, 1 mm steps with contact check.</li>
+</ul></section>
+<section><h3>Safety layer</h3><ul>
+<li>Workspace box and swept-path check on every target.</li>
+<li>Board-reference gate: programs taught for an old board placement are refused before motion.</li>
+<li>Per-pose, exposure-robust workspace-clear check on cam1.</li>
+<li>Jam watch on J1-J5 currents; relative insert depth.</li>
+</ul></section>
+</div>
+
+<h2 id="next">Next</h2>
+<ul>
+<li class="todo">First real-arm run on the new layout: slow, owner at the pedal (standoff approach measures the real controller offset).</li>
+<li class="todo">Port A insert on the real arm.</li>
+<li>Top-down "plug upright" check for the re-mounted cam1.</li>
+<li>GR00T episodes from the recorded rounds.</li>
+</ul>
+<p><small>Figures from the run logs of 2026-12-13 (real runs adaptive-0310 to 0325, sim runs insert-sim-0520 and adaptive-sim-1010). Source: TASK-realization/code/vision/results/2026-12-13/stack/index.html.</small></p>
+</main>
+<script>
+{
+const rows=[
+["Digital twin","NVIDIA Isaac Sim 6.2 (USD scene, calibrated cameras)","Brev L40S","Rehearse every program before the arm","ok"],
+["Reasoning","NVIDIA Cosmos Reason 7B + LoRA","Brev L40S (vLLM), A100","Second opinion: holder full/empty, board moved, area clear","ok"],
+["Synthetic data","Isaac Replicator + Cosmos Transfer","Brev A100","660 labelled frames, sim-to-real look","ok"],
+["Policy","NVIDIA GR00T N1.6","Brev L40S","Learned policy from recorded rounds","prepared"],
+["Edge","Jetson: camera stream, cell_api gateway, ROS 2","Cell 04","Frames and robot I/O at the cell","ok"],
+["Vision loop","Goal-image registration on holder/port ROI, analytic Jacobian","PC","Look, correct, decide, learn","ok"],
+["Safety","Guard, swept check, board gate, jam watch, pedal STOP","Everywhere","Fail closed before contact","ok"]];
+document.getElementById('tb').innerHTML=rows.map(r=>`<tr>${r.slice(0,4).map(c=>`<td>${c}</td>`).join('')}<td class="${r[4]=='ok'?'ok':'todo'}">${r[4]=='ok'?'Live':'Prepared'}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
