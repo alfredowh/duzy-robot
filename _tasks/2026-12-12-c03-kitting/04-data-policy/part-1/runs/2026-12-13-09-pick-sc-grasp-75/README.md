@@ -11,3 +11,14 @@ Result: ENDED by the link during the move back up to the pre-grasp: play() retri
 the Jetson and stopped the arm. Real vs plan max 1.6 mrad until then. Arm at [-0.0368, -0.6694, -0.5188, -3.1739,
 -0.9359, 1.5639] = the pre-grasp within ~5 mrad, disabled, jaws 34.9 mm. Event Wi-Fi at the time: ping avg 71 ms,
 max 444 ms, 0% loss, signal -53 dBm (congestion). Decision (alfredo): stop here for now.
+
+## Third-person phone photos of the end state (alfredo, ~02:40)
+end-phone-front.jpg, end-phone-right-above.jpg (two side views with people in the background are kept out of git).
+- Across the jaws: the plug's boot is centred between the open fingertips within ~2-3 mm (matches cam1 + wrist camera).
+- Height / along the axis: in both side views the fingertips' centre sits clearly BELOW the plug's axis line extended
+  toward the gripper, roughly 10-20 mm (phone perspective, no calibration used: an estimate). The rest of the approach
+  would bring the lower finger below the grip line, likely into the holder.
+- Most likely cause: pick_plan's default --z-source calib lowers every pose by 14.8 mm (ChArUco face, board thickness
+  3 mm ESTIMATED; README_pick.md "Height"). 14.8 mm down on the 45 deg axis = ~10.5 mm below the line + ~10.5 mm along
+  it, consistent with the operator's ">10 mm off". Next: re-plan with --z-source scene (+14.8 mm), go to the pre-grasp
+  slowly, compare with the same photos; or measure the ChArUco thickness (CHARUCO_THICKNESS_M).
