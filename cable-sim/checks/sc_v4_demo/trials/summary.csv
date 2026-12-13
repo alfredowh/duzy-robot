@@ -1,0 +1,7 @@
+trial,board_x_mm,board_y_mm,board_yaw_deg,start_x_mm,start_y_mm,start_yaw_deg,plug,start_roll_deg,start_pitch_deg,corrections,predicted_xy_mm,pre_xy_mm,pre_yaw_deg,pre_roll_deg,pre_pitch_deg,pre_angle_deg,depth_mm,final_xy_mm,angle_deg,seated,stop
+nominal,0,0,0,0,0,0,SFP,0,0,0,0.077,0.075,-0.156,0.006,-0.005,0.156,39.99,0.09,0.11,1,
+nominal,0,0,0,0,0,0,SC,0,0,2,0.057,0.641,-0.168,0.720,0.247,0.780,2.22,1.28,0.41,0,"TCP tracking limit at -8 mm, lag [-0.08320172  2.06752897  3.63404392] mm"
+step,0,0,0,3,-2,2,SFP,0,0,3,0.048,0.270,-0.016,-0.012,-0.001,0.020,42.89,0.40,0.03,1,
+step,0,0,0,3,-2,2,SC,0,0,3,0.102,0.880,-0.249,0.738,0.250,0.819,2.20,1.42,0.82,0,"TCP tracking limit at -8 mm, lag [0.09815581 2.06154784 3.55316234] mm"
+shifted,12,-16,7,3,-2,2,SFP,0,0,3,0.037,0.064,-0.054,-0.173,0.721,0.743,39.89,0.18,0.79,1,
+shifted,12,-16,7,3,-2,2,SC,0,0,7,0.323,,,,,,7.43,5.01,108.62,0,Relative wrist alignment did not converge.
