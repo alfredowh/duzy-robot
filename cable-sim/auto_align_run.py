@@ -12,7 +12,8 @@ import fusion_controller as fc
 import fusion_skills as fs
 from fusion_dryrun import truth
 
-PLUG, TARGET, MOUTH = "SFP", "port", "seated/mouth_SFP_port.json"
+PLUG = sys.argv[3] if len(sys.argv) > 3 else "SFP"
+TARGET, MOUTH = "port", f"seated/mouth_{PLUG}_port.json"
 APPROACH_MM = 2.0
 
 
