@@ -1,0 +1,116 @@
+Isaac Sim / CPU PhysX / Mesa EGL / cable off / calibrated camera mounts
+The arm used RGB picks, assisted grasps and ground truth for insertion.
+The end check measured both plug poses after both releases.
+Latch engagement and retention force were not tested.
+Contact counts include the wrist camera and bracket against any object, and the arm against the camera post, overhead camera and port fixtures.
+Jaw-to-plug and plug-to-socket contacts are expected and excluded from this count.
+The baseline and the first offset gave identical poses, PNGs and estimates on a second run.
+
+585959bc1d9fec564f9c280ec68422f76d244e7771bd1fff4bcef9ef36d3dda7  cable_cell.usda
+3a4b50320416b856927337d7c374030216d36d9458520ce749b5ec34314a6b8e  ../calibrations/overhead_camera_calibration.json
+1eaae9da73e2a3b25c2f000621e7a7e7f0b4dac464f1a9b3318be5cf9c731b82  ../calibrations/wrist_camera_calibration.json
+
+~/isaacsim/python.sh insert_plugs.py --vision /tmp/baseline
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board (0, 0, 0)
+SC initial holder edge support: 98.5%
+SFP RGB edge support: holder 99.1%, plug 89.6%
+SFP holder error: 0.067 mm, 0.045 deg
+SFP plug error: 0.279 mm, 0.705 deg
+SFP grasp error: 0.488 mm, 0.705 deg
+SFP grasp check: 0.46 mm, 0.64 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.0 mm
+SFP before release: depth 40.00 mm, lateral error 0.02 mm
+SFP after release: depth 40.10 mm, lateral error 0.01 mm
+SC RGB edge support: holder 98.5%, plug 88.2%
+SC holder error: 0.051 mm, 0.003 deg
+SC plug error: 0.265 mm, 0.808 deg
+SC grasp error: 0.117 mm, 0.808 deg
+SC grasp check: 0.12 mm, 0.60 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.9 mm
+SC before release: depth 14.00 mm, lateral error 0.01 mm
+SC after release: depth 15.62 mm, lateral error 0.14 mm
+SFP final: seated by pose, depth 40.10 mm, lateral 0.01 mm, angle 0.13 deg
+SC final: seated by pose, depth 15.62 mm, lateral 0.14 mm, angle 0.03 deg
+Camera, post or arm-to-socket contact pairs: 0
+
+~/isaacsim/python.sh insert_plugs.py --vision /tmp/board1 --board 12 -16 7
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board [12.0, -16.0, 7.0]
+SC initial holder edge support: 99.8%
+SFP RGB edge support: holder 98.7%, plug 84.4%
+SFP holder error: 0.053 mm, 0.025 deg
+SFP plug error: 0.325 mm, 0.408 deg
+SFP grasp error: 0.250 mm, 0.408 deg
+SFP grasp check: 0.27 mm, 0.38 deg, jaw gap 14.50 mm
+SFP extraction along holder axis: 65.1 mm
+SFP before release: depth 40.00 mm, lateral error 0.02 mm
+SFP after release: depth 40.10 mm, lateral error 0.05 mm
+SC RGB edge support: holder 99.8%, plug 86.7%
+SC holder error: 0.042 mm, 0.053 deg
+SC plug error: 0.427 mm, 1.026 deg
+SC grasp error: 0.298 mm, 1.026 deg
+SC grasp check: 0.32 mm, 1.06 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.8 mm
+SC before release: depth 14.00 mm, lateral error 0.02 mm
+SC after release: depth 14.02 mm, lateral error 0.16 mm
+SFP final: seated by pose, depth 40.10 mm, lateral 0.05 mm, angle 0.44 deg
+SC final: seated by pose, depth 14.02 mm, lateral 0.16 mm, angle 0.59 deg
+Camera, post or arm-to-socket contact pairs: 0
+
+~/isaacsim/python.sh insert_plugs.py --vision /tmp/board2 --board -18 -20 -9
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board [-18.0, -20.0, -9.0]
+SC initial holder edge support: 99.8%
+SFP RGB edge support: holder 99.4%, plug 83.4%
+SFP holder error: 0.067 mm, 0.044 deg
+SFP plug error: 0.370 mm, 1.106 deg
+SFP grasp error: 0.701 mm, 1.106 deg
+SFP grasp check: 0.59 mm, 0.70 deg, jaw gap 14.46 mm
+SFP extraction along holder axis: 65.0 mm
+SFP before release: depth 40.00 mm, lateral error 0.02 mm
+SFP after release: depth 40.15 mm, lateral error 0.09 mm
+SC RGB edge support: holder 99.8%, plug 85.7%
+SC holder error: 0.031 mm, 0.140 deg
+SC plug error: 0.331 mm, 1.530 deg
+SC grasp error: 0.276 mm, 1.530 deg
+SC grasp check: 0.27 mm, 1.18 deg, jaw gap 9.82 mm
+SC extraction along holder axis: 65.0 mm
+SC before release: depth 14.00 mm, lateral error 0.02 mm
+SC after release: depth 14.08 mm, lateral error 0.03 mm
+SFP final: seated by pose, depth 42.84 mm, lateral 0.42 mm, angle 0.57 deg
+SC final: seated by pose, depth 14.08 mm, lateral 0.03 mm, angle 0.49 deg
+Camera, post or arm-to-socket contact pairs: 0
+
+Ground truth for pick and insertion
+~/isaacsim/python.sh insert_plugs.py
+SFP extraction along holder axis: 65.0 mm
+SFP before release: depth 40.00 mm, lateral error 0.01 mm
+SFP after release: depth 40.16 mm, lateral error 0.11 mm
+SC extraction along holder axis: 64.6 mm
+SC before release: depth 14.00 mm, lateral error 0.02 mm
+SC after release: depth 14.05 mm, lateral error 0.13 mm
+SFP final: seated by pose, depth 42.89 mm, lateral 0.39 mm, angle 0.04 deg
+SC final: seated by pose, depth 14.05 mm, lateral 0.13 mm, angle 0.35 deg
+
+Offline / python check_parked_pose.py
+Overhead (1920, 1200), wrist (1024, 768), cable off.
+Offline CAD test. Noise sigma is 2 RGB levels. Poses are in mm and degrees.
+(0, 0, 0) SFP holder 0.078 mm, 0.097 deg. Grasp 0.046 mm, 0.158 deg.
+(0, 0, 0) SC holder 0.047 mm, 0.030 deg. Grasp 0.049 mm, 0.117 deg.
+(12, -16, 7) SFP holder 0.065 mm, 0.070 deg. Grasp 0.123 mm, 0.799 deg.
+(12, -16, 7) SC holder 0.049 mm, 0.061 deg. Grasp 0.094 mm, 0.618 deg.
+(-18, -20, -9) SFP holder 0.097 mm, 0.106 deg. Grasp 0.184 mm, 0.696 deg.
+(-18, -20, -9) SC holder 0.062 mm, 0.023 deg. Grasp 0.135 mm, 0.721 deg.
+SFP rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SFP rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blank image. Insufficient RGB edge support. Holder 0%, plug 0%.
+SC rejected blurred image. Insufficient RGB edge support. Holder 0%, plug 0%.
+
+Baseline video verification / 3008 x 2160 / H.264
+Frames 645 FPS 24
+SFP / RGB approach (1200, 1920, 3) (768, 1024, 3) (816, 1480, 3) (816, 1480, 3)
+Camera mean error 0.0
+SC / RGB approach (1200, 1920, 3) (768, 1024, 3) (816, 1480, 3) (816, 1480, 3)
+Camera mean error 0.0
+Decoded 645 frames, all four feeds checked at phase boundaries

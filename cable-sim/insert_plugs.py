@@ -8,6 +8,8 @@ from scipy.spatial.transform import Rotation as R
 
 from isaacsim import SimulationApp
 
+from grasp import grasp_axes, pull_axis
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fit-only", action="store_true", help="Drop each aligned plug into its port without the cable or arm load.")
 parser.add_argument("--gui", action="store_true", help="Show the simulation in Isaac Sim.")
@@ -16,7 +18,17 @@ parser.add_argument("--with-cable", action="store_true", help="Enable the flexib
 parser.add_argument("--vision", type=Path, metavar="DIR", help="Pick from RGB. Save the images, poses and replay data in DIR.")
 parser.add_argument("--board", type=float, nargs=3, default=(0,0,0), metavar=("X_MM","Y_MM","YAW_DEG"),
                     help="Move the board and cable before a vision test.")
+parser.add_argument("--servo", action="store_true", help="Use the trained wrist CNN with --vision.")
+parser.add_argument("--servo-device",choices=("cpu","cuda"),default="cpu",help="Device for wrist CNN inference.")
+parser.add_argument("--servo-weights",type=Path,help="Directory with the two jitter256 checkpoints.")
+parser.add_argument("--approach-error", type=float, nargs=3, default=(0,0,0), metavar=("X_MM","Y_MM","YAW_DEG"))
 args = parser.parse_args()
+if args.servo_weights and not args.servo:
+    parser.error("--servo-weights requires --servo")
+if args.servo and not args.vision:
+    parser.error("--servo requires --vision")
+if any(args.approach_error) and not args.servo:
+    parser.error("--approach-error requires --servo")
 if args.vision and (args.fit_only or args.video):
     parser.error("Use --vision alone. Use vision_video.py for its replay.")
 if any(args.board) and not args.vision:
@@ -79,16 +91,15 @@ def geometry(label):
         model = body+"/Geometry"
         mouth = BASE+"PortA_NIC/SFPSocketMouth"
         seated = axis_frame([0,1,0],[1,0,0])  # Local Y points out of the port.
-        tool_axes = axis_frame([-1,0,0],[0,1,0])
     else:
         model = body+"/Geometry/SC_plug_connector"
         mouth = BASE+"PortB_SC/SCSocketMouth"
         seated = axis_frame([0,0,-1],[0,-1,0])
-        tool_axes = axis_frame([0,0,1],[-1,0,0])
     rim = frame(mouth)
     tip = np.linalg.inv(frame(model))@frame(model+"/Tip")
     goal = rim@pose(seated,[0,0,0])@np.linalg.inv(tip)
-    grasp = np.linalg.inv(frame(model))@frame(model+"/Grip")@pose(tool_axes,[0,0,0])
+    axes = R.from_matrix(grasp_axes(label))
+    grasp = np.linalg.inv(frame(model))@frame(model+"/Grip")@pose(axes,[0,0,0])
     return body, model, rim, goal, grasp
 
 
@@ -190,6 +201,31 @@ def phase(name):
         events.append((len(replay.frames), name))
 
 
+def monitor_clearance(stage, pairs):
+    """Report contacts with the cameras, post and sockets separately from seating."""
+    from pxr import PhysicsSchemaTools, PhysxSchema
+
+    for prim in stage.Traverse():
+        if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+            PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr(0)
+
+    def contacts(headers, data):
+        for h in headers:
+            if not h.num_contact_data:
+                continue
+            paths = [str(PhysicsSchemaTools.intToSdfPath(c)) for c in (h.collider0, h.collider1)]
+            for robot, other in (paths, paths[::-1]):
+                if not robot.startswith(ARM):
+                    continue
+                camera = robot.startswith((TOOL+"/WristCamera", TOOL+"/WristBracket"))
+                fixture = other.startswith(("/World/Cell/CameraPost/", BASE+"PortA_", BASE+"PortB_"))
+                if (camera or fixture) and (robot, other) not in pairs:
+                    pairs.add((robot, other))
+                    print(f"Contact at {clock/240:.3f} s: {robot} and {other}", flush=True)
+
+    return sim.subscribe_contact_report_events(contacts)
+
+
 def attempt(arm,label):
     phase(label+" / RGB approach")
     if vision:
@@ -203,7 +239,12 @@ def attempt(arm,label):
     else:
         body,model,rim,goal,grasp = geometry(label)
         pick = frame(model)@grasp
-        pull = pick[:3,2]
+        pull = frame(model)[:3,:3] @ pull_axis(label)
+    if label == "SC":
+        # Move clear of the card before turning the fingers towards the SC plug.
+        clear = frame(TOOL) @ arm.tcp
+        clear[:3, 3] = [pick[0, 3], pick[1, 3], .25]
+        arm.move(clear)
     arm.jaws(.052)
     arm.move(translation(.075*pull)@pick)
     error = arm.move(pick)
@@ -238,6 +279,8 @@ def attempt(arm,label):
     print(f"{label} extraction along holder axis: {1000*pulled:.1f} mm",flush=True)
     if pulled < .035:
         raise RuntimeError("Plug did not clear the holder.")
+    if args.servo:
+        return servo.insert(arm,label,fit.holder,lambda: frame(TOOL)@arm.tcp,phase,args.approach_error)
     phase(label+" / Ground truth transfer")
     if vision:
         _,model,rim,goal,_ = geometry(label)
@@ -254,14 +297,17 @@ def attempt(arm,label):
     for _ in range(3):
         arm.move(entry@np.linalg.inv(frame(model))@arm.fk(arm.q))
     depth = .040 if label=="SFP" else .014
+    reached = True
     for dz in np.arange(0,depth+.0005,.002):
         target = translation(-dz*rim[:3,2])@goal
         arm.move(target@np.linalg.inv(frame(model))@arm.fk(arm.q))
         error = (np.linalg.inv(rim)@frame(model+"/Tip"))[:3,3]
         if np.linalg.norm(error[:2])>.002 or error[2]+dz>.003:
+            reached = False
             print(f"{label}: stopped at contact or alignment limit.",flush=True)
             break
     print(f"{label} before release: depth {-error[2]*1000:.2f} mm, lateral error {np.linalg.norm(error[:2])*1000:.2f} mm",flush=True)
+    return reached
 
 
 try:
@@ -284,7 +330,14 @@ try:
         print(f"Mast {MAST_SIZE}, wrist {WRIST_SIZE}, cable enabled {args.with_cable}", flush=True)
         offset_board(stage, args.board)
         vision = Vision(stage, args.vision)
-        print(f"Isaac Sim / RGB picks / assisted grasps / ground truth insertion / board {args.board}",flush=True)
+        clearance_pairs = set()
+        contact_subscription = monitor_clearance(stage, clearance_pairs)
+        mode = "ground truth"
+        if args.servo:
+            from wrist_servo import WristServo
+            servo = WristServo(vision,args.servo_weights,args.servo_device)
+            mode = "wrist CNN"
+        print(f"Isaac Sim / RGB picks / assisted grasps / {mode} insertion / board {args.board}",flush=True)
     if args.video or args.vision:
         from insertion_video import Replay
         replay = Replay(stage)
@@ -296,18 +349,22 @@ try:
         sim.attach_stage(stage_id)
         advance(120)
         for label in ("SFP","SC"):
+            inserted = False
             try:
-                attempt(arm,label)
+                inserted = attempt(arm,label)
             except RuntimeError as err:
                 success = False
                 print(f"{label} skipped: {err}",flush=True)
             finally:
                 phase(label+" / Release")
-                # Unload the drive and open the jaws before removing the assisted grasp.
-                for j in arm.joints:
-                    measured = j.GetPrim().GetAttribute("state:angular:physics:position").Get()
-                    UsdPhysics.DriveAPI.Get(j.GetPrim(),"angular").GetTargetPositionAttr().Set(measured)
-                arm.jaws(.052)
+                # Keep the drive compensation during release so the fingers stay
+                # above the socket. Unload the arm if it stopped against a fixture.
+                if not inserted:
+                    for j in arm.joints:
+                        measured = j.GetPrim().GetAttribute("state:angular:physics:position").Get()
+                        UsdPhysics.DriveAPI.Get(j.GetPrim(),"angular").GetTargetPositionAttr().Set(measured)
+                # A wider SFP release can push the right jaw against the card clamp.
+                arm.jaws(.026 if label == "SFP" else .052)
                 stage.RemovePrim("/World/DemoGrasp")
                 advance(24)
             retreat = frame(TOOL)@arm.tcp
@@ -327,6 +384,7 @@ try:
                   f"depth {-delta[2]:.2f} mm, lateral {np.linalg.norm(delta[:2]):.2f} mm, angle {tilt:.2f} deg",flush=True)
     sim.detach_stage()
     if args.vision:
+        print(f"Camera, post or arm-to-socket contact pairs: {len(clearance_pairs)}", flush=True)
         np.savez_compressed(args.vision/"motion.npz", poses=np.array(replay.frames),
                             paths=[str(b.GetPath()) for b in replay.bodies],
                             events=events, board=args.board, success=success, fps=24,

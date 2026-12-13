@@ -7,6 +7,8 @@ from scipy.ndimage import map_coordinates
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as R
 
+from grasp import grasp_axes, pull_axis
+
 
 def project(P, points):
     uvz = points @ P[:,:3].T + P[:,3]
@@ -28,7 +30,12 @@ class Template:
     plug: np.ndarray
     mount: np.ndarray
     grasp: np.ndarray
-    height: float
+    pull: np.ndarray
+    origin: np.ndarray
+
+    @property
+    def height(self):
+        return self.origin[2]
 
 
 @dataclass
@@ -59,7 +66,7 @@ def cad_templates(P, size):
     def samples(path, local):
         # Lift the visible contours of the reference CAD into the part frame.
         camera.render(P, include=path)
-        depth = camera.cad_depth()
+        depth = camera.depth()
         mask = (depth < 5) & (depth <= scene_depth + .00003)
         y,x = np.where(mask & boundary)
         points = np.c_[x,y,np.ones_like(x)] * depth[y,x,None]
@@ -67,7 +74,7 @@ def cad_templates(P, size):
         return transform(np.linalg.inv(local), world)
 
     reference = camera.render(P)
-    scene_depth = camera.cad_depth()
+    scene_depth = camera.depth()
     boundary = edges(reference) > 0
     templates = {}
     for label in ("SFP", "SC"):
@@ -75,12 +82,10 @@ def cad_templates(P, size):
         body = base + "Parked" + label
         model = body + "/Geometry" + ("/SC_plug_connector" if label == "SC" else "")
         H, M = frame(holder), frame(model)
-        axes = np.array([[-1,0,0],[0,0,1],[0,1,0]]) if label == "SFP" else np.array(
-            [[0,0,-1],[0,1,0],[1,0,0]])
         grasp = np.linalg.inv(M) @ frame(model+"/Grip")
-        grasp[:3,:3] = axes
+        grasp[:3,:3] = grasp_axes(label)
         templates[label] = Template(samples(holder,H), samples(body,M),
-                                    np.linalg.inv(H) @ M, grasp, H[2,3])
+                                    np.linalg.inv(H) @ M, grasp, pull_axis(label), H[:3,3])
     return templates
 
 
@@ -99,9 +104,9 @@ def locate(P, distance, cad):
     score -= .75 * cv2.GaussianBlur(score, (0,0), 2.5)
     points = np.vstack([cad.holder, transform(cad.mount, cad.plug)])
     best = -np.inf
-    origin = np.array([0,0,cad.height])
+    origin = cad.origin
     for yaw in range(-20,21,4):
-        xy = project(P, transform(holder_frame(0,0,yaw,cad.height),points)) / scale
+        xy = project(P, transform(holder_frame(*(1000 * origin[:2]), yaw, cad.height),points)) / scale
         ij = np.rint(xy).astype(int)
         start = ij.min(axis=0)
         u,v = (ij-start).T
@@ -149,11 +154,18 @@ def estimate(rgb, P, cad, fixed_holder=None):
         return np.r_[residual(plug(q), cad.plug), 5*q/[.6,1.,.7,4.,2.,2.]]
 
     limit = np.array([2.,3.,2.,8.,5.,5.])
-    q = least_squares(cost, np.zeros(6), bounds=(-limit,limit), loss="soft_l1",
-                      f_scale=2, max_nfev=45).x
-    M = plug(q)
+    # Repeated edges on the duplex plug can trap the fit in a local minimum.
+    # Start on both sides of the nominal seat and keep the lowest RGB cost.
+    def refine(y):
+        return least_squares(cost, [0., y, 0., 0., 0., 0.], bounds=(-limit,limit),
+                             loss="soft_l1", f_scale=2, max_nfev=45)
+
+    result = refine(0.)
+    if np.mean(residual(plug(result.x), cad.plug) < 2.5) < .85:
+        result = min(result, refine(-1.), refine(1.), key=lambda fit: fit.cost)
+    M = plug(result.x)
     scores = tuple(float(np.mean(residual(T,pts) < 2.5))
                    for T,pts in [(H,cad.holder),(M,cad.plug)])
     if scores[0] < (.40 if fixed_holder is not None else .75) or scores[1] < .75:
         raise RuntimeError(f"Insufficient RGB edge support. Holder {scores[0]:.0%}, plug {scores[1]:.0%}.")
-    return Estimate(H, M, M @ cad.grasp, (H @ cad.mount @ cad.grasp)[:3,2], scores)
+    return Estimate(H, M, M @ cad.grasp, (H @ cad.mount)[:3,:3] @ cad.pull, scores)

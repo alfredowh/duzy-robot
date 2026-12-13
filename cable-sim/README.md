@@ -16,9 +16,9 @@ The scene uses the supplied three-rail board, 212.5 × 250 × 12 mm. It also use
 
 With the holders on the near side and the NIC on the left, the SFP holder centre is 62 mm from the left board edge on the upper holder row. The SC holder centre is 172 mm from that edge on the lower row. The blue socket centre is 70 mm from the far board edge. The NIC uses the original CAD placement.
 
-In the full cell, the far board edge touches the inner face of the 290 × 30 × 30 mm aluminium foot. The left end of the foot aligns with the left board edge. The outer face of the foot is flush with the far long table edge. The other end is 275 mm from the nearest short table edge. The robot base centre is 820 mm from the far long edge and 405 mm from the same short edge. The model puts its mounting face 30 mm above the white tabletop. The fixed camera optical centre is 870 mm above the tabletop.
+In the full cell, the far board edge touches the inner face of the 290 × 30 × 30 mm aluminium foot. The left end of the foot aligns with the left board edge. The outer face of the foot is flush with the far long table edge. The other end is 275 mm from the nearest short table edge. The robot base centre is 820 mm from the far long edge and 405 mm from the same short edge. The model puts its mounting face 30 mm above the white tabletop. The fixed camera optical centre comes from the robot-base calibration.
 
-The model uses an estimated 1430 × 700 mm tabletop. Camera aim, horizontal lens offset, robot base yaw, holder yaw, and cable shape are estimates. Photos 19635–19646 and the two station photos from December 12 supply the visual references.
+The model uses an estimated 1430 × 700 mm tabletop. Robot base yaw, holder yaw, camera support geometry, and cable shape are estimates. Photos 19635–19646 and the two station photos from December 12 supply the visual references.
 
 ## Rebuild and render
 
@@ -62,7 +62,7 @@ The cell references NVIDIA’s Isaac Sim 6.2 UF850 model at `assets/nvidia/uf850
 
 The SCHUNK WSG 50 attaches to the native `Arm/link6` flange. Its two slide drives use metres. Set their targets to opposite halves of the desired opening. The initial jaw gap is 44 mm. [Gripper geometry and licence](assets/gripper/README.md)
 
-The wrist F/T adapter has an estimated shape and a fixed joint named `WristFT`. The check reads all six reaction components at this joint from the PhysX articulation. Sensor calibration, noise, and hardware force readings are unverified. [Simulation results](checks/cell_physics_check.txt) The fixed camera lens uses estimated parameters. The wrist camera uses the [cell calibration](../calibrations/wrist_camera_calibration.json). The build converts the calibrated TCP pose to the USD camera frame and sets the wrist near clip to 0.01 m. The calibration estimates the mount pose to within 1–2 cm and 1°. The overview camera is a separate inspection view. The build preserves the three-rail cable board from the earlier scene.
+The wrist F/T adapter has an estimated shape and a fixed joint named `WristFT`. The check reads all six reaction components at this joint from the PhysX articulation. Sensor calibration, noise, and hardware force readings are unverified. [Simulation results](checks/cell_physics_check.txt) The fixed camera uses the [cam1 calibration](../calibrations/overhead_camera_calibration.json). The source uses nominal pinhole intrinsics and zero distortion. To update cam1, edit `intrinsics.K`, `image_size`, or `base_from_camera` in the JSON and run `python build_cell.py` again. The build converts the robot-base pose from OpenCV optical axes to USD camera axes. The wrist camera uses the [cell calibration](../calibrations/wrist_camera_calibration.json). The build converts the calibrated TCP pose to the USD camera frame and sets the wrist near clip to 0.01 m. The calibration estimates the mount pose to within 1–2 cm and 1°. The overview camera is a separate inspection view. The build preserves the three-rail cable board from the earlier scene.
 
 To rebuild, render, and check the full cell, run these commands from this directory.
 
@@ -74,16 +74,32 @@ python build_cell.py
 
 The check runs a base joint move and a jaw closing command in a temporary simulation layer. It measures tool travel and jaw gap, checks the wrist camera frame, and checks that both parked plugs stay in their holders. [Cell overview](media/cell_overview.png)
 
+## Compare the RGB views with the cell photos
+
+Run `python render_reference.py` with OpenUSD, SciPy, NumPy, OpenCV with ArUco, PyOpenGL and Mesa EGL. The script saves the [overhead image](media/sim_overhead.png) and the [wrist image](media/sim_wrist.png). If both photos are present, it uses Pillow and the Lato font to make the [comparison](media/camera_comparison.png).
+
+The preview uses an estimated arm pose, a 5 mm jaw gap, the calibration card and the SFP on the table. The SC plug is out of view. These changes apply only to the preview. The motion demo starts with both plugs in their holders.
+
+The Mesa renderer approximates exposure, colour balance, lens blur, dark corners and fixed sensor noise from the photos. It applies the wrist effects after fisheye projection. These settings apply to the RGB observations and replay. They do not change the USD camera calibration, collision shapes or RTX viewport.
+
+The [first camera test](media/camera_demo.mp4) shows the contacts before the grasp changes. Both insertions failed in that [test](checks/camera_demo.txt).
+
 ## RGB pick and ground-truth insertion
 
-[Baseline replay](media/rgb_pick.mp4) · [Offset replay](media/rgb_offset.mp4) · [Inspect the RGB fits](media/rgb_pick.png) · [Simulation log](checks/rgb_pick.txt) · [Offline tests](checks/parked_pose_check.txt)
+[Four camera views](media/insertion_clearance.mp4) · [RGB estimates](media/insertion_clearance.png) · [Simulation and offline tests](checks/insertion_clearance.txt)
+
+Both plugs passed the final pose check at the baseline and at two test offsets. The contact monitor reported no contact between the arm and either port fixture or the camera post. It also reported no contact with the wrist camera or bracket. The controller uses these motions.
+
+- For the SFP, tilt the gripper 8° about the jaw closing axis to move link 4 away from the overhead camera. Open the jaws to 26 mm at release to clear the NIC clamp.
+- Move the tool above the SC holder before turning the wrist. For the SC plug, rotate the gripper 180° about the pull axis to put the wrist camera on the side opposite the NIC. Tilt the gripper 4° away from the post.
+- Keep the pull direction along each holder guide. The gripper tilt does not change this direction. The simulation log reports contacts with the cameras, post and port fixtures separately from the plug pose checks.
 
 Run these commands in this directory. Use Isaac Sim Python for the robot. For the other commands, use Python with OpenUSD, NumPy, SciPy, OpenCV, PyOpenGL and Pillow. The headless camera uses Mesa EGL. The replay uses FFmpeg with libx264 and the Ubuntu Lato fonts.
 
 ```bash
 python check_parked_pose.py
 ~/isaacsim/python.sh insert_plugs.py --vision /tmp/cable-pick
-python vision_video.py /tmp/cable-pick media/rgb_pick.mp4
+python vision_video.py /tmp/cable-pick media/insertion_clearance.mp4
 ```
 
 To test a board offset in millimetres and degrees, run the command below. It moves the board and both plugs in the session layer. The estimator does not receive the offset.
@@ -93,17 +109,36 @@ To test a board offset in millimetres and degrees, run the command below. It mov
 ```
 
 - The estimator uses only the 1920 × 1200 overhead image before each pick. The wrist camera supplies a 1024 × 768 view for inspection. The software renderer uses the USD lens settings. It uses a pinhole model for the overhead camera and the calibrated OpenCV fisheye model for the wrist camera.
-- `parked_pose.py` projects the separate CAD assembly in `cable_station.usdc` to make local edge templates. Only this template step uses a depth buffer. The estimator uses RGB and camera calibration. It searches for the clamps across the image over ±20° of yaw. It assumes a level board with a known top height. It refines each plug pose near the nominal pose in its clamp. It rejects weak edge matches.
+- `parked_pose.py` projects the separate CAD assembly in `cable_station.usdc` to make local edge templates. The renderer uses depth to shade the scene and to build CAD templates. The pose fit uses only RGB, camera calibration and the templates. It searches for the clamps across the image over ±20° of yaw. It assumes a level board with a known top height. It refines each plug pose near the nominal pose in its clamp. If fewer than 85% of the plug samples match edges, it also tries initial positions 1 mm to each side along the local Y axis of the clamp. It selects the fit with the lowest cost and rejects weak edge matches.
 - The first image locates both fixed clamps. The arm can hide part of the SC clamp after the SFP insertion. The second image updates the SC plug pose. The estimator uses the first measurement of the fixed SC clamp.
 - The controller uses the estimated plug frame for the grasp and the clamp frame for the pull direction. It corrects arm drive error from the measured tool pose. The simulator scores the estimates and checks the grasp before it adds the temporary fixed joint. The joint uses the actual relative pose. It does not move the plug into the jaws.
-- After extraction, the controller uses ground truth for transfer and insertion. Both plugs must pass the final pose checks after release. The simulation does not check latch engagement or retention force.
+- Without `--servo`, the controller uses ground truth for transfer and insertion after extraction. Both plugs must pass the final pose checks after release. The simulation does not check latch engagement or retention force.
 - The output directory contains the two input PNGs, the estimated poses in JSON and `motion.npz` for the replay. Each pose maps local coordinates to world coordinates in metres. The pull vector has unit length. The score is the fraction of projected CAD samples within 2.5 pixels of an image edge.
 
 The recording shows all four views at the same time. It preserves the native pixels of both RGB feeds. The wrist view moves with the gripper. The overhead and both side cameras stay fixed. The replay uses one sample every 10 physics steps for real-time playback at 24 frames per second. It saves the pose overlay as a separate PNG.
 
-The [baseline recording](checks/rgb_baseline/) contains the images, estimates and motion from the first replay. To render it again, use `checks/rgb_baseline` as the input directory for `vision_video.py`.
+The [baseline recording](checks/insertion_clearance/) contains the images, estimates and measured motion. To render it again, use `checks/insertion_clearance` as the input directory for `vision_video.py`.
 
 These tests use the same CAD and camera calibration for the templates and simulated images. They do not measure performance on real camera images.
+
+## Wrist CNN insertion
+
+Run from `cable-sim`. Set `CORRECTION_SITE` to a directory with PyTorch for the Python version in Isaac Sim. The example uses the local training environment. The two trained `jitter256` checkpoints must be in `correction_models_cuda/`. Inference runs on the CPU.
+
+```bash
+export CORRECTION_SITE="$HOME/code/intel_hackathon_2026/sim-vla/.venv/lib/python3.12/site-packages"
+~/isaacsim/python.sh insert_plugs.py --vision /tmp/wrist-run --servo --approach-error 3 -2 2
+python check_servo.py /tmp/wrist-run
+python vision_video.py /tmp/wrist-run /tmp/wrist-run.mp4
+```
+
+Omit `--approach-error` for the nominal approach. This test option adds X and Y in mm and yaw in degrees to the first wrist waypoint. It does not change the board. Use `--board 12 -16 7` to move the board independently.
+
+- The overhead RGB estimate locates the holder. A separate CAD assembly gives the transform from holder to socket. The fixed hand-to-tip calibration comes from the same reference grasps used for training in `checks/insertion_clearance/motion.npz`. No current socket or plug pose enters the transfer or insertion controller.
+- At a nominal tip height of 15 mm, the controller samples the calibrated 256 × 256 camera crop and saves each input as a PNG. It applies the CNN corrections in socket axes about the estimated tip. The maximum lateral step is 3 mm. The controller stops alignment when the predicted lateral correction is below 0.20 mm and yaw is below 0.22°. It rejects invalid predictions and stops after eight observations.
+- During descent, the controller uses the socket axis, nominal insertion depth and measured TCP feedback. It stops if the TCP lags by more than 3 mm or moves more than 2 mm laterally from the command. The CNN does not control depth, pitch or roll.
+- The simulator still uses object poses to check extraction, attach the temporary grasp joint and score the run. The separate `check_servo.py` script measures the last recorded pose before descent. Replay images show the full camera view. Use the saved wrist crops for the exact CNN input.
+- The cable is off by default. A pose pass does not verify latch engagement or retention.
 
 ## Ground-truth cable insertion
 
@@ -114,7 +149,7 @@ Run these commands from this directory. The first runs the robot. Add `--gui` fo
 ~/isaacsim/python.sh insert_plugs.py --fit-only
 ```
 
-The script reads the plug, grasp, and socket frames from USD. Inverse kinematics supplies joint targets for the UF850. The WSG 50 closes on each plug. A temporary fixed joint assists the grasp during extraction and insertion. At release, the script holds the measured arm angles, opens the jaws, and removes the temporary joint. The two plugs stay dynamic. The flexible cable is off by default. The script changes arm drive settings for this demonstration in the session layer.
+The script reads the plug, grasp, and socket frames from USD. Inverse kinematics supplies joint targets for the UF850. The WSG 50 closes on each plug. A temporary fixed joint assists the grasp during extraction and insertion. At release, the script keeps the compensated arm targets while the jaws open. It then removes the temporary joint. If the approach stops early, the script first resets the drives to the measured arm angles. The two plugs stay dynamic. The flexible cable is off by default. The script changes arm drive settings for this demonstration in the session layer.
 
 The arm extracts the plug along the holder axis, lifts it, aligns it above the correct port, and advances in 2 mm steps. It stops the approach if lateral error exceeds 2 mm or the measured tip falls more than 3 mm behind the command. The final check uses tip depth, lateral offset, and orientation after both releases. It does not test latch engagement or retention force.
 

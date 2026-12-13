@@ -1,0 +1,108 @@
+Isaac Sim / CPU PhysX / Mesa EGL / jitter256 CPU inference / cable off
+Overhead RGB picks, assisted grasp, wrist CNN alignment and TCP descent.
+Ground truth used for scoring, grasp checks and fixed joint setup.
+Latch engagement and retention not tested.
+55b4f8aeb86a86add2d895ac0992b43b2b2d6eaa2134bd24a09445c387fb289e  correction_models_cuda/SC_jitter256.pt
+b969c90b26c00ac6ddcf312be36bed6893735ad52ee74b5b3922d6adff3523fa  correction_models_cuda/SFP_jitter256.pt
+3d490122dfaf0d9088dfab37362413aafb20a4b627b68dd60994dbd8cfc0c307  wrist_servo.py
+50eb28d912af764d13daff8baf01c7374233522cd01c1b926e842c0e1d3d79a1  checks/insertion_clearance/motion.npz
+
+servo_base_final
+Passing the following args to the base kit application:  ['--vision', 'checks/servo_base_final', '--servo']
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board (0, 0, 0)
+SC initial holder edge support: 98.5%
+SFP RGB edge support: holder 99.1%, plug 89.6%
+SFP holder error: 0.067 mm, 0.045 deg
+SFP plug error: 0.279 mm, 0.705 deg
+SFP grasp error: 0.488 mm, 0.705 deg
+SFP grasp check: 0.46 mm, 0.64 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.0 mm
+SFP wrist 0: dx 0.014 dy -0.042 mm, yaw 0.120 deg
+SFP completed 40 mm insertion command
+SFP after release: depth 39.99 mm, lateral error 0.09 mm
+SC RGB edge support: holder 98.5%, plug 88.2%
+SC holder error: 0.051 mm, 0.003 deg
+SC plug error: 0.265 mm, 0.808 deg
+SC grasp error: 0.117 mm, 0.808 deg
+SC grasp check: 0.12 mm, 0.60 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.9 mm
+SC wrist 0: dx 0.113 dy 0.076 mm, yaw 0.009 deg
+SC completed 14 mm insertion command
+SC after release: depth 13.99 mm, lateral error 0.06 mm
+SFP final: seated by pose, depth 39.99 mm, lateral 0.09 mm, angle 0.11 deg
+SC final: seated by pose, depth 13.99 mm, lateral 0.06 mm, angle 0.30 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.075 mm, height 14.928 mm, yaw -0.156 deg
+SC before descent: lateral 0.123 mm, height 14.932 mm, yaw 0.011 deg
+
+servo_step_final
+Passing the following args to the base kit application:  ['--vision', 'checks/servo_step_final', '--servo', '--approach-error', '3', '-2', '2']
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board (0, 0, 0)
+SC initial holder edge support: 98.5%
+SFP RGB edge support: holder 99.1%, plug 89.6%
+SFP holder error: 0.067 mm, 0.045 deg
+SFP plug error: 0.279 mm, 0.705 deg
+SFP grasp error: 0.488 mm, 0.705 deg
+SFP grasp check: 0.46 mm, 0.64 deg, jaw gap 14.51 mm
+SFP extraction along holder axis: 65.0 mm
+SFP wrist 0: dx -2.922 dy 1.984 mm, yaw -1.970 deg
+SFP wrist 1: dx -1.020 dy 0.215 mm, yaw -0.216 deg
+SFP wrist 2: dx -0.269 dy 0.019 mm, yaw 0.006 deg
+SFP wrist 3: dx -0.010 dy -0.020 mm, yaw -0.007 deg
+SFP completed 40 mm insertion command
+SFP after release: depth 39.99 mm, lateral error 0.07 mm
+SC RGB edge support: holder 98.5%, plug 88.2%
+SC holder error: 0.051 mm, 0.003 deg
+SC plug error: 0.265 mm, 0.808 deg
+SC grasp error: 0.117 mm, 0.808 deg
+SC grasp check: 0.12 mm, 0.60 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.9 mm
+SC wrist 0: dx -2.735 dy 2.035 mm, yaw -2.057 deg
+SC wrist 1: dx -1.078 dy 0.252 mm, yaw -0.311 deg
+SC wrist 2: dx -0.225 dy 0.139 mm, yaw -0.038 deg
+SC wrist 3: dx -0.051 dy -0.018 mm, yaw -0.001 deg
+SC completed 14 mm insertion command
+SC after release: depth 13.99 mm, lateral error 0.12 mm
+SFP final: seated by pose, depth 39.99 mm, lateral 0.07 mm, angle 0.03 deg
+SC final: seated by pose, depth 13.99 mm, lateral 0.12 mm, angle 0.23 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 0.088 mm, height 15.000 mm, yaw -0.003 deg
+SC before descent: lateral 0.069 mm, height 14.979 mm, yaw -0.125 deg
+
+servo_offset_final
+Passing the following args to the base kit application:  ['--vision', 'checks/servo_offset_final', '--servo', '--board', '12', '-16', '7', '--approach-error', '3', '-2', '2']
+Mast (1920, 1200), wrist (1024, 768), cable enabled False
+Isaac Sim / RGB picks / assisted grasps / wrist CNN insertion / board [12.0, -16.0, 7.0]
+SC initial holder edge support: 99.8%
+SFP RGB edge support: holder 98.7%, plug 84.4%
+SFP holder error: 0.053 mm, 0.025 deg
+SFP plug error: 0.325 mm, 0.408 deg
+SFP grasp error: 0.250 mm, 0.408 deg
+SFP grasp check: 0.27 mm, 0.38 deg, jaw gap 14.50 mm
+SFP extraction along holder axis: 65.1 mm
+SFP wrist 0: dx -0.064 dy 2.707 mm, yaw -5.339 deg
+SFP wrist 1: dx -0.450 dy 0.266 mm, yaw -0.845 deg
+SFP wrist 2: dx -0.276 dy 0.026 mm, yaw 0.083 deg
+SFP wrist 3: dx -0.227 dy 0.005 mm, yaw -0.018 deg
+SFP wrist 4: dx -0.157 dy -0.008 mm, yaw 0.026 deg
+SFP skipped: TCP tracking limit at -4 mm, lag [0.04753635 1.12822445 3.45970221] mm
+SFP after release: depth -0.15 mm, lateral error 2.76 mm
+SC RGB edge support: holder 99.8%, plug 86.7%
+SC holder error: 0.042 mm, 0.053 deg
+SC plug error: 0.427 mm, 1.026 deg
+SC grasp error: 0.298 mm, 1.026 deg
+SC grasp check: 0.32 mm, 1.06 deg, jaw gap 9.86 mm
+SC extraction along holder axis: 64.7 mm
+SC wrist 0: dx -3.046 dy 1.490 mm, yaw -1.315 deg
+SC wrist 1: dx -1.060 dy 0.216 mm, yaw -0.079 deg
+SC wrist 2: dx -0.285 dy -0.033 mm, yaw -0.201 deg
+SC wrist 3: dx -0.090 dy -0.018 mm, yaw 0.038 deg
+SC skipped: TCP tracking limit at -8 mm, lag [0.42299856 1.91664775 3.32890833] mm
+SC after release: depth 2.25 mm, lateral error 0.79 mm
+SFP final: not seated, depth -0.15 mm, lateral 2.76 mm, angle 3.56 deg
+SC final: not seated, depth 2.25 mm, lateral 0.79 mm, angle 0.73 deg
+Camera, post or arm-to-socket contact pairs: 0
+SFP before descent: lateral 2.467 mm, height 15.120 mm, yaw -3.532 deg
+SC before descent: lateral 1.013 mm, height 15.068 mm, yaw 0.631 deg

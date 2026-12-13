@@ -68,7 +68,7 @@ class Motion:
     def views(self, i):
         self.set_frame(i)
         # Recompute only the wrist extrinsics. All views use the same physics sample.
-        return (self.cam.render(self.mast), self.wrist.render(self.cam),
+        return (self.cam.overhead(self.mast), self.wrist.render(self.cam),
                 self.cam.render(self.left, SIDE), self.cam.render(self.right, SIDE))
 
     def gap(self):
@@ -146,6 +146,12 @@ def compose(run, canvas, i, label, phase):
     target = "SFP   /   Port A" if label == "SFP" else "Duplex SC   /   Port B"
     action = phase.removeprefix("RGB ").removeprefix("Ground truth ").capitalize()
     mode = "RGB + CAD" if phase.startswith("RGB") else "Simulation ground truth"
+    if phase == "Wrist alignment":
+        mode = "Wrist CNN   /   XY + yaw"
+    elif phase == "Axial insertion":
+        mode = "CNN alignment   /   TCP feedback"
+    elif phase == "Release":
+        mode = "Open gripper and retreat"
     color = TEAL if phase.startswith("RGB") else GOLD
     if i >= len(run.frames)-run.fps//2:
         target = "Final check"

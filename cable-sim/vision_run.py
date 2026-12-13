@@ -52,7 +52,7 @@ class Vision:
         self.holders = {}
 
     def observe(self, label):
-        rgb = self.camera.render(self.P)
+        rgb = self.camera.overhead(self.P)
         if not cv2.imwrite(str(self.folder/(label+".png")), rgb[:,:,::-1]):
             raise RuntimeError("Cannot save the RGB observation.")
         # Measure the fixed SC clamp before the arm can hide it. Refit the
