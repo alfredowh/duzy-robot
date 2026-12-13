@@ -483,7 +483,7 @@ class FusionScene:
         rv = self.pivot_axis() * math.radians(pivot) + np.radians(a) * (1 - np.abs(self.closing))
         other_axes = np.eye(3)[np.argsort(-np.abs(self.closing))]
         if self.plug in GRIP_TIP_MM:
-            centre = GRIP_TIP_MM[self.plug] if GRIP_TIP_MM[self.plug] is not None else self.sim_tip_flange
+            centre = self.pivoted_tip(rv)
             shift = np.add(centre, rng.uniform(-1, 1, 3) * GRIP_TIP_RANGE_MM[self.plug])
             self.slip = self.grasp_slip(rv, shift)
         else:
@@ -618,11 +618,24 @@ class FusionScene:
         """the grasp at the centre of the range (the measured real grasp)"""
         rv = self.pivot_axis() * math.radians(GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0))
         if self.plug in GRIP_TIP_MM:
-            centre = GRIP_TIP_MM[self.plug] if GRIP_TIP_MM[self.plug] is not None else self.sim_tip_flange
-            return self.grasp_slip(rv, centre)
+            return self.grasp_slip(rv, self.pivoted_tip(rv))
         S = np.eye(4)
         S[:3, :3] = Rot.from_rotvec(rv).as_matrix()
         return S
+
+    def pivoted_tip(self, rv):
+        """the nominal plug tip (flange frame, mm) after turning the grasp by rotvec rv (tool axes) about the grasp point
+        between the fingertips (the repaired grasp TCP): the gripped part of the plug stays between the jaws"""
+        tip0 = np.asarray(GRIP_TIP_MM[self.plug] if GRIP_TIP_MM[self.plug] is not None else self.sim_tip_flange, float)
+        G = (np.linalg.inv(self.hand_to_link6) @ self.s.housing_tool)[:3, 3] * 1000
+        # plug orientation in the flange frame with and without the turn (as grasp_slip applies it)
+        def plug_in_flange(r):
+            s = self.s
+            R = np.eye(4)
+            R[:3, :3] = Rot.from_rotvec(r).as_matrix()
+            return np.linalg.inv(s.rel @ R @ np.linalg.inv(s.rel) @ s.inv_tip @ s.reference["WSG50"] @ self.hand_to_link6)[:3, :3]
+        Rf = plug_in_flange(rv) @ plug_in_flange(np.zeros(3)).T
+        return G + Rf @ (tip0 - G)
 
     def grasp_slip(self, rv, tip_flange_mm):
         """slip for a grasp turned by rotvec rv (tool axes, about the recorded grasp) with the plug tip at tip_flange_mm in
