@@ -42,7 +42,7 @@ case "${1:-}" in
       echo "no terminal here: the password box opens on the desktop"
       export _JETSON_L0_ASKPASS=1 SSH_ASKPASS="$(realpath "$0")" SSH_ASKPASS_REQUIRE=force
     fi
-    ssh -o NumberOfPasswordPrompts=1"${CM[@]}" -o ControlMaster=yes -o ControlPersist=8h -o ConnectTimeout=10 -fN "$JETSON"
+    ssh -o NumberOfPasswordPrompts=1 "${CM[@]}" -o ControlMaster=yes -o ControlPersist=8h -o ConnectTimeout=10 -fN "$JETSON"
     echo "connected to $JETSON for 8 h (the password is not kept; '$0 logout' closes it)"
     ;;
   logout)
