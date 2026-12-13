@@ -1,0 +1,463 @@
+{
+ "written": "2026-12-12T19:09:36",
+ "fx_cam1": 1365.0,
+ "fk": {
+  "n_static_samples": 5382,
+  "tcp_offset_mean_xyz_m": [
+   -0.00435,
+   0.00038,
+   0.174
+  ],
+  "tcp_offset_spread_std_m": [
+   0.0047,
+   0.00336,
+   0.0018
+  ],
+  "tcp_offset_rot_mean_deg": [
+   0.08,
+   -0.323,
+   -0.701
+  ],
+  "pos_err_mm_full_offset": {
+   "mean": 5.72,
+   "p95": 8.23,
+   "max": 16.01
+  },
+  "pos_err_mm_z_only_offset": {
+   "mean": 6.51,
+   "p95": 11.93,
+   "max": 13.19
+  },
+  "rot_err_deg": {
+   "mean": 1.107,
+   "max": 2.261
+  },
+  "per_key_pose_err_mm_z_only": {
+   "start": 10.39,
+   "pre_connector1": 11.79,
+   "approach1": 11.93,
+   "grasp1": 11.93,
+   "pull_out": 12.48,
+   "lift_up": 11.33,
+   "align_j6": 8.38,
+   "lin_pre_insert": 1.36,
+   "lin_at_port2": 1.45,
+   "insert": 3.73,
+   "lin_insert_final": 3.51,
+   "lin_insert_deep": 3.45,
+   "lin_retreat_up": 3.58,
+   "lin_regrasp": 3.58,
+   "lin_press_1": 3.5,
+   "lin_press_2": 3.5,
+   "lin_press_3": 3.48,
+   "lin_release": 3.48,
+   "lin_retreat_up2": 3.58,
+   "lin_retreat": 3.82,
+   "home": 10.39
+  },
+  "tcp_offset_z_m": 0.174
+ },
+ "cam1_from_board": {
+  "frame": "02_start_t0063717ms_cam1.jpg",
+  "edge_line_resid_px": {
+   "x_neg": 0.12,
+   "x_pos": 0.196,
+   "y_neg": 0.55,
+   "y_pos": 0.279
+  },
+  "corner_px": {
+   "(-0.10625, -0.125, 0.012)": [
+    1252.949951171875,
+    613.6900024414062
+   ],
+   "(0.10625, -0.125, 0.012)": [
+    918.3699951171875,
+    618.8400268554688
+   ],
+   "(0.10625, 0.125, 0.012)": [
+    921.97998046875,
+    1033.0400390625
+   ],
+   "(-0.10625, 0.125, 0.012)": [
+    1285.1600341796875,
+    1026.8199462890625
+   ]
+  },
+  "reproj_px": [
+   0.37,
+   0.366,
+   0.414,
+   0.416
+  ],
+  "cam_in_board_m": [
+   0.0948,
+   0.092,
+   0.847
+  ],
+  "tilt_deg": 15.35,
+  "cam_in_board_by_fx": {
+   "1300": [
+    0.0818,
+    0.0859,
+    0.811
+   ],
+   "1365": [
+    0.0948,
+    0.092,
+    0.847
+   ],
+   "1400": [
+    0.1013,
+    0.0953,
+    0.8663
+   ]
+  },
+  "michal_post_cam_in_board_m": [
+   0.09,
+   0.034,
+   0.87
+  ]
+ },
+ "charuco_check": {
+  "found": true,
+  "markers": [
+   1,
+   5,
+   10,
+   13
+  ],
+  "corners": 24,
+  "reproj_px_mean": 0.288,
+  "cam_height_above_paper_if_30mm_squares_m": 0.9006,
+  "cam_height_above_table_from_board_m": 0.847,
+  "implied_square_mm_if_board_is_right": 28.21
+ },
+ "holders": {
+  "disc_height_m": 0.0057,
+  "sc_holder_model_miss_m": 0.0018,
+  "sfp_holder_real_xy_m": [
+   -0.0279,
+   -0.0957
+  ],
+  "sfp_holder_michal_xy_m": [
+   -0.0443,
+   -0.0525
+  ],
+  "sfp_holder_shift_vs_michal_m": [
+   0.0164,
+   -0.0432
+  ]
+ },
+ "base_from_board": {
+  "xyz_m": [
+   0.68,
+   0.0696,
+   -0.061
+  ],
+  "yaw_deg": -82.3,
+  "sfp_insert_depth_m": 0.004,
+  "std_xyz_m": [
+   0.0044,
+   0.0048,
+   0.006
+  ],
+  "std_yaw_deg": 2.74,
+  "resid_mm_grasp": [
+   -0.62,
+   -0.12,
+   -0.0
+  ],
+  "resid_mm_insert": [
+   0.62,
+   0.12,
+   0.0
+  ],
+  "table_z_in_base_m": -0.061
+ },
+ "base_from_board_sim": {
+  "note": "base pose for the USD layer: fitted on nominal FK(q)+offset, so the simulated gripper lands on the holder and port",
+  "base_in_board_xyz_m": [
+   0.0268,
+   -0.6822,
+   0.0616
+  ],
+  "base_yaw_in_board_deg": 86.14,
+  "resid_mm": [
+   -1.17,
+   -0.15,
+   -0.0,
+   1.17,
+   0.15,
+   0.0
+  ],
+  "depth_m": 0.0001,
+  "diff_vs_real_fit_mm": [
+   7.6,
+   -48.3,
+   0.6
+  ],
+  "diff_vs_real_fit_yaw_deg": 3.84
+ },
+ "vs_michal_robot_base": {
+  "ours_base_in_board_xyz_m": [
+   -0.0221,
+   -0.6832,
+   0.061
+  ],
+  "ours_base_yaw_in_board_deg": 82.3,
+  "michal_base_in_board_xyz_m": [
+   0.05375,
+   -0.665,
+   0.03
+  ],
+  "michal_base_yaw_deg": 90.0,
+  "difference_xyz_m_in_board": [
+   -0.0759,
+   -0.0182,
+   0.031
+  ],
+  "difference_yaw_deg": -7.7
+ },
+ "closure_projection": {
+  "start": {
+   "frame": "01_start_t0000002ms_cam1.jpg",
+   "tcp_px": [
+    1251.9,
+    -89.2
+   ],
+   "flange_px": [
+    1292.1,
+    -694.7
+   ]
+  },
+  "pre_connector1": {
+   "frame": "05_pre_connector1_t0450675ms_cam1.jpg",
+   "tcp_px": [
+    1406.2,
+    294.0
+   ],
+   "flange_px": [
+    1441.2,
+    -444.7
+   ]
+  },
+  "approach1": {
+   "frame": "06_approach1_t0505522ms_cam1.jpg",
+   "tcp_px": [
+    1141.7,
+    585.9
+   ],
+   "flange_px": [
+    1198.2,
+    409.0
+   ]
+  },
+  "grasp1": {
+   "frame": "07_grasp1_t0520857ms_cam1.jpg",
+   "tcp_px": [
+    1141.7,
+    585.9
+   ],
+   "flange_px": [
+    1198.2,
+    409.0
+   ]
+  },
+  "pull_out": {
+   "frame": "09_pull_out_t0584027ms_cam1.jpg",
+   "tcp_px": [
+    1146.2,
+    537.3
+   ],
+   "flange_px": [
+    1205.0,
+    342.0
+   ]
+  },
+  "lift_up": {
+   "frame": "10_lift_up_t0616876ms_cam1.jpg",
+   "tcp_px": [
+    1207.6,
+    626.3
+   ],
+   "flange_px": [
+    1279.0,
+    311.8
+   ]
+  },
+  "align_j6": {
+   "frame": "11_align_j6_t0692998ms_cam1.jpg",
+   "tcp_px": [
+    1142.0,
+    866.0
+   ],
+   "flange_px": [
+    1185.3,
+    483.3
+   ]
+  },
+  "lin_pre_insert": {
+   "frame": "12_lin_pre_insert_t0755922ms_cam1.jpg",
+   "tcp_px": [
+    1099.3,
+    598.3
+   ],
+   "flange_px": [
+    857.1,
+    576.5
+   ]
+  },
+  "lin_at_port2": {
+   "frame": "13_lin_at_port2_t0822459ms_cam1.jpg",
+   "tcp_px": [
+    1241.8,
+    870.0
+   ],
+   "flange_px": [
+    1016.2,
+    754.2
+   ]
+  },
+  "insert": {
+   "frame": "12_lin_pre_insert_t0755922ms_cam1.jpg",
+   "tcp_px": [
+    1252.2,
+    862.6
+   ],
+   "flange_px": [
+    898.6,
+    766.3
+   ]
+  },
+  "lin_insert_final": {
+   "frame": "15_insert_final_t0983821ms_cam1.jpg",
+   "tcp_px": [
+    1246.4,
+    864.2
+   ],
+   "flange_px": [
+    909.5,
+    762.1
+   ]
+  },
+  "lin_insert_deep": {
+   "frame": "16_insert_deep_t1014156ms_cam1.jpg",
+   "tcp_px": [
+    1237.0,
+    863.9
+   ],
+   "flange_px": [
+    909.3,
+    760.6
+   ]
+  },
+  "lin_retreat_up": {
+   "frame": "18_lin_retreat_up_t1062110ms_cam1.jpg",
+   "tcp_px": [
+    1253.2,
+    859.3
+   ],
+   "flange_px": [
+    911.0,
+    760.3
+   ]
+  },
+  "lin_regrasp": {
+   "frame": "20_regrasp_t1093090ms_cam1.jpg",
+   "tcp_px": [
+    1253.2,
+    859.3
+   ],
+   "flange_px": [
+    911.0,
+    760.3
+   ]
+  },
+  "lin_press_1": {
+   "frame": "21_press_1_t1129943ms_cam1.jpg",
+   "tcp_px": [
+    1253.8,
+    861.3
+   ],
+   "flange_px": [
+    924.1,
+    762.8
+   ]
+  },
+  "lin_press_2": {
+   "frame": "22_press_2_t1152808ms_cam1.jpg",
+   "tcp_px": [
+    1253.8,
+    861.3
+   ],
+   "flange_px": [
+    924.1,
+    762.8
+   ]
+  },
+  "lin_press_3": {
+   "frame": "25_press_3_t1263598ms_cam1.jpg",
+   "tcp_px": [
+    1247.4,
+    861.8
+   ],
+   "flange_px": [
+    924.0,
+    764.3
+   ]
+  },
+  "lin_release": {
+   "frame": "27_release_t1288690ms_cam1.jpg",
+   "tcp_px": [
+    1247.4,
+    861.8
+   ],
+   "flange_px": [
+    924.0,
+    764.3
+   ]
+  },
+  "lin_retreat": {
+   "frame": "28_lin_retreat_t1319543ms_cam1.jpg",
+   "tcp_px": [
+    544.5,
+    558.9
+   ],
+   "flange_px": [
+    85.1,
+    314.6
+   ]
+  }
+ },
+ "home": {
+  "program_home_joints_rad": [
+   0.17620645463466644,
+   0.6500511765480042,
+   -0.2553042471408844,
+   -1.4317102432250977,
+   -0.01235537976026535,
+   6.248189449310303
+  ],
+  "live_state": {
+   "position": [
+    -0.008964200504124165,
+    -0.28709983825683594,
+    -0.20516417920589447,
+    -3.439927101135254,
+    -0.4224541187286377,
+    1.6144169569015503
+   ],
+   "tcp_pose": [
+    0.3075050048828125,
+    0.01325991153717041,
+    0.05344150161743164,
+    0.6051971206095272,
+    0.777953140503474,
+    0.13178815091639912,
+    0.10562783565308873
+   ],
+   "mode": "ready",
+   "read_at": "2026-12-12T19:09:40"
+  }
+ }
+}

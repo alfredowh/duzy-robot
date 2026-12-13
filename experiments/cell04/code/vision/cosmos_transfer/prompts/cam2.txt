@@ -1,0 +1,6 @@
+A real photograph from a fisheye camera mounted on an industrial robot gripper, looking down at a matte black
+aluminium board on a workbench. Two black gripper fingers are in the foreground. On the board a grey 3D-printed
+plastic holder holds a silver metal SFP fibre transceiver module with an orange fibre-optic cable; strips of
+semi-transparent packing tape lie on the board. Around the board is an industrial workshop hall with warm indoor
+light, light grey floor and table. Realistic camera image with natural reflections on metal, slight sensor noise,
+mild fisheye vignetting, static camera, no motion.

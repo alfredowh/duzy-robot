@@ -1,0 +1,10 @@
+# Python 3.10+ ; one venv for the engine (cell, sim client, tests). cell_api comes from the
+# Hackathon-NvidiaxForgis-CellsAPI submodule (git submodule update --init), reached through code/cell/forgisx-cell-api.
+numpy
+scipy
+opencv-python
+pyyaml
+pyzmq
+pytest
+# Isaac Sim (sim_server.py) runs on the Brev L40S only: code/sim/brev/install_isaacsim.sh
+# Cosmos Reason serving (vLLM) runs on the Brev L40S only: code/vision/supervisor/serve_cosmos_reason.sh

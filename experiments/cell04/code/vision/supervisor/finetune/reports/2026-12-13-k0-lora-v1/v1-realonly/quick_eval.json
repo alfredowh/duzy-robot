@@ -1,0 +1,118 @@
+{
+ "accuracy": 1.0,
+ "train_s": 791,
+ "steps": 63,
+ "samples": 500,
+ "args": {
+  "data": "data/k0-holder-sft-v1-realonly",
+  "out": "runs/v1-realonly",
+  "model": "nvidia/Cosmos-Reason1-7B",
+  "epochs": 2,
+  "rank": 16,
+  "alpha": 32,
+  "lr": 0.0001,
+  "accum": 8,
+  "seed": 13,
+  "no_merge": true
+ },
+ "results": [
+  {
+   "id": "2026-12-13-batch-pull-0016__r1_0_home",
+   "label": "FULL",
+   "flag": "",
+   "pred": "FULL",
+   "text": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0032__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "pred": "FULL",
+   "text": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "pred": "FULL",
+   "text": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "pred": "FULL",
+   "text": "The gripper is nearby, but the silver SFP module still stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_2_lift_up",
+   "label": "EMPTY",
+   "flag": "",
+   "pred": "EMPTY",
+   "text": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r2_0_hover",
+   "label": "EMPTY",
+   "flag": "hand",
+   "pred": "EMPTY",
+   "text": "The SFP module is lying on top of the holder rim, not standing in it, so the right holder is not holding it.\nEMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r2_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "pred": "FULL",
+   "text": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0037__r1_0_hover",
+   "label": "EMPTY",
+   "flag": "",
+   "pred": "EMPTY",
+   "text": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__clear_approach_r1_1",
+   "label": "FULL",
+   "flag": "",
+   "pred": "FULL",
+   "text": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__clear_putback_r1_1",
+   "label": "EMPTY",
+   "flag": "",
+   "pred": "EMPTY",
+   "text": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "pred": "FULL",
+   "text": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "pred": "FULL",
+   "text": "The gripper is nearby, but the silver SFP module still stands upright in the right grey holder, as in image 1.\nFULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_2_lift_up",
+   "label": "EMPTY",
+   "flag": "",
+   "pred": "EMPTY",
+   "text": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r2_0_hover",
+   "label": "EMPTY",
+   "flag": "lying",
+   "pred": "EMPTY",
+   "text": "The SFP module is lying on top of the holder rim, not standing in it, so the right holder is not holding it.\nEMPTY"
+  }
+ ]
+}

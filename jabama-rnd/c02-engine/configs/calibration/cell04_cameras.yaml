@@ -1,0 +1,247 @@
+# Cell 04 (UFactory_850_3) camera calibration, our own (KIT-ADR-011, task 01.1.T7). Solved by
+# code/vision/calibration/solve.py from a capture.py run; nothing was written to the cell or the Jetson
+# (the organisers' calibration is untouched). Units: m, px; quaternions x,y,z,w; OpenCV camera axes.
+# cam1 (2026-12-13): replaced by the team's calibration after the re-mount; the cam1 entry of 2026-12-12 is stale.
+run: local-only/calibration/20261212-run2
+solved: '2026-12-12T20:44:17'
+board:
+  squares:
+  - 5
+  - 7
+  square_m: 0.0285
+  marker_m: 0.021
+  dictionary: DICT_4X4_50
+  scale_vs_nominal: 1.0
+  scale_source: 'board.py: BB''s ruler measurement of a marker (21 mm vs 22 nominal); robot-chain best scale reported in chain_scale'
+  chain_scale: 0.9925
+  T_base_board:
+    xyz:
+    - 0.31022
+    - -0.08377
+    - -0.04181
+    quat_xyzw:
+    - 0.999977
+    - 0.006593
+    - -0.00068
+    - 0.00119
+cam2:
+  size:
+  - 2048
+  - 1536
+  model: rational
+  rms_px: 0.8866
+  per_view_px:
+  - 0.851
+  - 0.262
+  - 0.336
+  - 0.329
+  - 0.268
+  - 0.198
+  - 0.569
+  - 0.311
+  - 0.762
+  - 1.709
+  - 2.528
+  - 0.205
+  - 0.304
+  - 0.325
+  K:
+  - - 854.197
+    - 0.0
+    - 1024.159
+  - - 0.0
+    - 853.433
+    - 764.911
+  - - 0.0
+    - 0.0
+    - 1.0
+  D:
+  - 2.661617
+  - 0.529737
+  - -0.000817
+  - 0.000198
+  - -0.002822
+  - 3.008652
+  - 1.312564
+  - 0.038416
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  other_model:
+    fisheye: 0.8874
+  hand_eye:
+    method: daniilidis
+    parent: tcp (controller tcp_pose)
+    T_tcp_cam:
+      xyz:
+      - -0.00247
+      - 0.09433
+      - -0.1317
+      quat_xyzw:
+      - 0.002685
+      - 0.32671
+      - -0.945026
+      - 0.013377
+    T_flange_cam:
+      xyz:
+      - -0.00247
+      - 0.09433
+      - 0.0423
+      quat_xyzw:
+      - 0.002685
+      - 0.32671
+      - -0.945026
+      - 0.013377
+    board_spread_pos_rms_mm: 1.985
+    board_spread_pos_max_mm: 3.655
+    board_spread_rot_rms_deg: 0.4582
+    board_spread_rot_max_deg: 0.9895
+    methods_agree_mm: 11.078
+    methods_agree_deg: 6.0588
+    all_methods:
+      tsai:
+        pos_rms_mm: 4.85
+        rot_rms_deg: 0.9365
+      park:
+        pos_rms_mm: 2.11
+        rot_rms_deg: 0.4532
+      horaud:
+        pos_rms_mm: 2.106
+        rot_rms_deg: 0.4532
+      andreff:
+        pos_rms_mm: 5.924
+        rot_rms_deg: 0.4532
+      daniilidis:
+        pos_rms_mm: 1.985
+        rot_rms_deg: 0.4582
+  n_views: 14
+  n_views_intrinsics: 32
+cam1:
+  size:
+  - 1920
+  - 1200
+  model: pinhole
+  rms_px: 0.309
+  K:
+  - - 1345.283352
+    - 0
+    - 946.623887
+  - - 0
+    - 1346.402536
+    - 603.752471
+  - - 0
+    - 0
+    - 1
+  D:
+  - -0.09532618
+  - 0.16817026
+  - 0.00045911
+  - 0.00148661
+  - -0.14707596
+  intrinsics_source: team calibration cam1_fixed_20261213-050150 (49 views, small board 12.5 mm squares on the gripper)
+  T_base_cam:
+    xyz:
+    - 0.454326
+    - -0.325494
+    - 0.637006
+    quat_xyzw:
+    - -0.9914239
+    - -0.00484912
+    - -0.01279462
+    - 0.12996706
+  source_file: configs/calibration/cam1_fixed_20261213_team.json
+  created: '2026-12-13T05:39:57'
+  errors:
+    views: 49
+    lens_rms_px: 0.309
+    chain_median_px: 5.1
+    chain_max_px: 27.3
+    validation_chain_median_px: 7.3
+    validation_chain_max_px: 10.6
+  accuracy: 'base_from_camera ~4 mm / ~1.3 deg (their validation); our check on one held-board frame: 7.1 px median chain, 0.17 px board PnP'
+  valid_from: the cam1 mount of 2026-12-13 ~05:00; all earlier cam1 entries (fit_cam1.py, 2026-12-12) are for older mounts
+checks:
+  leave_one_out_hand_eye:
+    px_rms: 4.922243089495893
+    px_max: 7.772948183353753
+    mm_rms: 2.326132441404824
+    mm_max: 4.262925780177632
+  other_calibration:
+    file: <downloads>/cam2_tool_final_1024x768.json
+    fx_full: 853.97
+    fx_ours: 854.2
+    t_other_mm:
+    - 16.0
+    - 97.4
+    - -128.5
+    t_ours_mm:
+    - -2.5
+    - 94.3
+    - -131.7
+    dt_mm: 19.01
+    drot_deg: 2.909
+  cam1_tcp_projection_images: check_cam1_tcp_*.jpg in the run folder
+  note: cam1 extrinsics come from the same board pose, so its 0.2 px is cam1's own PnP fit, not an independent check
+compensation:
+  per_pose_mm:
+  - - -0.13
+    - 0.95
+    - 1.28
+  - - -1.26
+    - 1.09
+    - 1.61
+  - - -0.12
+    - 0.25
+    - -0.87
+  - - -0.33
+    - 0.78
+    - -1.38
+  - - 1.46
+    - 0.6
+    - 1.0
+  - - 0.86
+    - -0.21
+    - 0.89
+  - - 2.53
+    - 0.26
+    - -0.15
+  - - 1.21
+    - -1.78
+    - 0.59
+  - - 0.42
+    - -0.36
+    - 0.74
+  - - 0.92
+    - -2.03
+    - -2.9
+  - - -2.33
+    - 0.14
+    - -1.05
+  - - -2.1
+    - 0.15
+    - 0.14
+  - - 0.23
+    - -0.18
+    - 0.3
+  - - -1.34
+    - 0.34
+    - -0.19
+  const_rms_mm: 1.9853752115620238
+  affine_loo_rms_mm: 2.3837259574190126
+  affine_W:
+  - - -21.0080543256134
+    - 15.235030876613187
+    - 12.505077972924068
+    - 7.119557727628867
+  - - 16.22025199121975
+    - -5.3802338282270155
+    - 19.612453976461207
+    - -8.332610930052978
+  - - -2.4178013982586117
+    - 14.531224573350809
+    - 15.832639100248505
+    - -0.254216196806091
+  use_affine: false

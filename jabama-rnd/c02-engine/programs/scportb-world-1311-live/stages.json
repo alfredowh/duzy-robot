@@ -1,0 +1,8 @@
+{
+ "name": "SC (holder_sc -> Port B)",
+ "plug": "sc",
+ "grasp": "approach1",
+ "pull_out_end": "lift_up",
+ "pre_insert": "lin_at_port2",
+ "insert": "insert"
+}

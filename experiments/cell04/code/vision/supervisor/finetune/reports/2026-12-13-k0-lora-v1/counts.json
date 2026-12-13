@@ -1,0 +1,22 @@
+{
+ "real_drop": 10,
+ "real_eval_EMPTY": 6,
+ "real_eval_FULL": 8,
+ "real_train_frames_EMPTY": 12,
+ "real_train_frames_FULL": 13,
+ "real_train_samples_EMPTY": 120,
+ "real_train_samples_FULL": 130,
+ "synth_EMPTY": 75,
+ "synth_FULL": 75,
+ "synth_cosmos_missing": 1,
+ "train_samples": 400,
+ "eval_frames": 14,
+ "holdout_runs": [
+  "2026-12-13-batch-pull-0016",
+  "2026-12-13-cycle-pull-0032",
+  "2026-12-13-cycle-pull-0033",
+  "2026-12-13-cycle-pull-0037",
+  "2026-12-13-cycle-pull-0038"
+ ],
+ "missing": []
+}

@@ -1,0 +1,18 @@
+{
+ "xy": [
+  0.5229,
+  0.00739
+ ],
+ "yaw_deg": -89.4325,
+ "how": "from-world: grasp at sc_grip_parked (+10 mm board x), seat at port_b, vertical top-down; LIVE copy of scportb-world-1235-sim: world-frame poses, untaught (KIT-ADR-008 am.26)",
+ "world_yaml": "code/sim/world/cell04_world.yaml",
+ "world_yaml_sha256": "ede34f53c9058cdfd289751983aa2b92f6ff73bf4a690396aadb60599e23bde1",
+ "world_commit": "394968b",
+ "trajectory_for_replay": false,
+ "plug": "sc",
+ "sim_only": false,
+ "source": "world",
+ "gates_ok": true,
+ "trajectory_note": "no dense trajectory: key poses only (rounds.py uses the key poses and side_approach.json)",
+ "untaught": true
+}

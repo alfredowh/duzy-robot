@@ -1,0 +1,489 @@
+{
+ "deciders": [
+  [
+   "lora_v1_synth",
+   "http://127.0.0.1:8001/v1",
+   "holder"
+  ],
+  [
+   "base_on_a100",
+   "http://127.0.0.1:8001/v1",
+   "nvidia/Cosmos-Reason1-7B"
+  ]
+ ],
+ "summary": {
+  "numeric": {
+   "accuracy": 0.929,
+   "correct": 13,
+   "n": 14,
+   "confusion": {
+    "FULL": {
+     "FULL": 8,
+     "EMPTY": 0,
+     "None": 0
+    },
+    "EMPTY": {
+     "FULL": 1,
+     "EMPTY": 5,
+     "None": 0
+    }
+   }
+  },
+  "lora_v1_synth": {
+   "accuracy": 1.0,
+   "correct": 14,
+   "n": 14,
+   "confusion": {
+    "FULL": {
+     "FULL": 8,
+     "EMPTY": 0,
+     "None": 0
+    },
+    "EMPTY": {
+     "FULL": 0,
+     "EMPTY": 6,
+     "None": 0
+    }
+   }
+  },
+  "base_on_a100": {
+   "accuracy": 0.929,
+   "correct": 13,
+   "n": 14,
+   "confusion": {
+    "FULL": {
+     "FULL": 7,
+     "EMPTY": 1,
+     "None": 0
+    },
+    "EMPTY": {
+     "FULL": 0,
+     "EMPTY": 6,
+     "None": 0
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "2026-12-13-batch-pull-0016__r1_0_home",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    6.6,
+    15.77
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 4230,
+   "lora_v1_synth_raw": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 2119,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0032__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    8.92,
+    17.4
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 4640,
+   "lora_v1_synth_raw": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 2214,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    8.25,
+    16.79
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 4654,
+   "lora_v1_synth_raw": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 2236,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "numeric": "FULL",
+   "numeric_d": [
+    10.94,
+    19.24
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 5569,
+   "lora_v1_synth_raw": "The gripper is nearby, but the silver SFP module still stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 2396,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r1_2_lift_up",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.14,
+    6.54
+   ],
+   "lora_v1_synth": "EMPTY",
+   "lora_v1_synth_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "lora_v1_synth_ms": 4834,
+   "lora_v1_synth_raw": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 2029,
+   "base_on_a100_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r2_0_hover",
+   "label": "EMPTY",
+   "flag": "hand",
+   "numeric": "FULL",
+   "numeric_d": [
+    26.86,
+    26.92
+   ],
+   "lora_v1_synth": "EMPTY",
+   "lora_v1_synth_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "lora_v1_synth_ms": 5056,
+   "lora_v1_synth_raw": "The SFP module is lying on top of the holder rim, not standing in it, so the right holder is not holding it.\nEMPTY",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 2022,
+   "base_on_a100_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0033__r2_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "numeric": "FULL",
+   "numeric_d": [
+    11.83,
+    17.5
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 4488,
+   "lora_v1_synth_raw": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 2103,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0037__r1_0_hover",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.56,
+    7.54
+   ],
+   "lora_v1_synth": "EMPTY",
+   "lora_v1_synth_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "lora_v1_synth_ms": 4991,
+   "lora_v1_synth_raw": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 2011,
+   "base_on_a100_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__clear_approach_r1_1",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    10.59,
+    17.2
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 4865,
+   "lora_v1_synth_raw": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 2046,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__clear_putback_r1_1",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.25,
+    6.73
+   ],
+   "lora_v1_synth": "EMPTY",
+   "lora_v1_synth_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "lora_v1_synth_ms": 4513,
+   "lora_v1_synth_raw": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 2326,
+   "base_on_a100_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_0_hover",
+   "label": "FULL",
+   "flag": "",
+   "numeric": "FULL",
+   "numeric_d": [
+    10.52,
+    17.1
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 4432,
+   "lora_v1_synth_raw": "The silver SFP module stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 2059,
+   "base_on_a100_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_1_approach1",
+   "label": "FULL",
+   "flag": "gripper",
+   "numeric": "FULL",
+   "numeric_d": [
+    15.5,
+    22.19
+   ],
+   "lora_v1_synth": "FULL",
+   "lora_v1_synth_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "lora_v1_synth_ms": 7332,
+   "lora_v1_synth_raw": "The gripper is nearby, but the silver SFP module still stands upright in the right grey holder, as in image 1.\nFULL",
+   "base_on_a100": "FULL",
+   "base_on_a100_votes": [
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL",
+    "FULL"
+   ],
+   "base_on_a100_ms": 4447,
+   "base_on_a100_raw": "FULL"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r1_2_lift_up",
+   "label": "EMPTY",
+   "flag": "",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    14.31,
+    6.81
+   ],
+   "lora_v1_synth": "EMPTY",
+   "lora_v1_synth_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "lora_v1_synth_ms": 5909,
+   "lora_v1_synth_raw": "The right grey holder shows only its open square top with no module in it, as in image 2.\nEMPTY",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 3616,
+   "base_on_a100_raw": "EMPTY"
+  },
+  {
+   "id": "2026-12-13-cycle-pull-0038__r2_0_hover",
+   "label": "EMPTY",
+   "flag": "lying",
+   "numeric": "EMPTY",
+   "numeric_d": [
+    15.53,
+    13.24
+   ],
+   "lora_v1_synth": "EMPTY",
+   "lora_v1_synth_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "lora_v1_synth_ms": 7657,
+   "lora_v1_synth_raw": "The SFP module is lying on top of the holder rim, not standing in it, so the right holder is not holding it.\nEMPTY",
+   "base_on_a100": "EMPTY",
+   "base_on_a100_votes": [
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY"
+   ],
+   "base_on_a100_ms": 3217,
+   "base_on_a100_raw": "EMPTY"
+  }
+ ]
+}

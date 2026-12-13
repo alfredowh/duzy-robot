@@ -1,0 +1,400 @@
+{
+ "what": "cam1 holder labels (F6, 2026-12-13, labelled by eye by the forgis-vision-servo F6 agent from holder crops): holder = is the plug body in the right holder (FULL) or not (EMPTY: in the gripper, lying beside or across it, or absent); upright = standing upright in it (null = unknown or disputed)",
+ "groups": {
+  "arm_out": "arm out of the column (hover / home / start / put-back at the hover): the acceptance set",
+  "arm_above": "the arm in view but above the holder (lift_up): scored with the acceptance set",
+  "release_at_pull_out": "gripper over the holder at pull_out: reported separately; the numeric check is near ratio 1 here whatever the holder holds, UNSURE is the honest answer"
+ },
+ "held_out": "reference frames of seg_check (d = 0 to themselves): never scored",
+ "frames": [
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-12-repeat-pull-2234/cam1/r1_0_start.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-12-repeat-pull-2239/cam1/r1_0_start.jpg",
+   "holder": "FULL",
+   "upright": false,
+   "group": "arm_out",
+   "note": "leaning out to the right; a seg_check FULL reference",
+   "held_out": true
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-12-repeat-pull-2239/cam1/r2_0_start.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "a seg_check FULL reference",
+   "held_out": true
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-12-repeat-pull-2239/cam1/r1_1_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above",
+   "note": "a seg_check EMPTY reference",
+   "held_out": true
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-12-repeat-pull-2239/cam1/r2_1_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above",
+   "note": "a seg_check EMPTY reference",
+   "held_out": true
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-12-repeat-pull-2234/cam1/r1_1_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "fibre down the column"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0051/cam1/r1_2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "fibre down the column"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_3_put_back.jpg",
+   "holder": "FULL",
+   "upright": null,
+   "group": "arm_out",
+   "note": "root-cause H7: tilted (LC top +18 px, body +8 px vs the hover); its column profile equals the hand-seated looped-fibre uprights of 02:51-03:03: a person labels it",
+   "disputed": true
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0251/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "seated by hand, fibre looped away"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0254/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "the looped-fibre FULL reference of seg_check (F6)",
+   "held_out": true
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0258/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "fibre looped away"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0259/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "fibre looped away"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0303/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out",
+   "note": "fibre looped away"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0303/cam1/r1_3_put_back.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying above the holder after the put-back"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0303/cam1/r1_S2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0016/cam1/r1_0_home.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r1_0_home.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r1_2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-batch-pull-0017/cam1/r2_0_home.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying across the holder"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0020/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r1_3_put_back.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying across the holder"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r2_0_hover.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying across the holder"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0022/cam1/r3_0_hover.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying across the holder"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0032/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r1_3_put_back.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying beside the holder, a hand on the board"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0033/cam1/r2_0_hover.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying beside the holder, a hand on the board"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0037/cam1/r1_0_hover.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "holder empty"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/clear_approach_r1_1.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/clear_putback_r1_1.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/clear_return_r1_1.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": true,
+   "group": "arm_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r1_3_put_back.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-cycle-pull-0038/cam1/r2_0_hover.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_out",
+   "note": "plug lying"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_mx.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_my.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_px.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_jac_pull_out_py.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_align_i0.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_jacref.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam1/r1_pb_release_0.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out",
+   "note": "gripper over the holder at pull_out, plug held above or beside it"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_pb_align_i1.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_pb_align_i2.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_pb_align_i3.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0104/cam1/r1_pb_align_i4.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "release_at_pull_out"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0310/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": null,
+   "group": "arm_out",
+   "note": "held-out check (recorded after the band was fitted); plug in the holder; the same slightly leaning silhouette as 0104 r1_3_put_back (62e285e calls the 0310 put-back UPRIGHT): label it together with that frame"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0310/cam1/r1_3_put_back.jpg",
+   "holder": "FULL",
+   "upright": null,
+   "group": "arm_out",
+   "note": "held-out check (recorded after the band was fitted); plug in the holder; the same slightly leaning silhouette as 0104 r1_3_put_back (62e285e calls the 0310 put-back UPRIGHT): label it together with that frame"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0313/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": null,
+   "group": "arm_out",
+   "note": "held-out check (recorded after the band was fitted); plug in the holder; the same slightly leaning silhouette as 0104 r1_3_put_back (62e285e calls the 0310 put-back UPRIGHT): label it together with that frame"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0314/cam1/r1_0_hover.jpg",
+   "holder": "FULL",
+   "upright": null,
+   "group": "arm_out",
+   "note": "held-out check (recorded after the band was fitted); plug in the holder; the same slightly leaning silhouette as 0104 r1_3_put_back (62e285e calls the 0310 put-back UPRIGHT): label it together with that frame"
+  },
+  {
+   "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0310/cam1/r1_S2_lift_up.jpg",
+   "holder": "EMPTY",
+   "upright": false,
+   "group": "arm_above",
+   "note": "held-out check"
+  }
+ ],
+ "cam2_release_strip": {
+  "what": "align.seated_strip (SEAT_STRIP_MAX 45, PROVISIONAL) labels: cam2 at pull_out with the gripper open after a release",
+  "frames": [
+   {
+    "path": "_tasks/2026-12-12-c03-kitting/01-cell-grasp/part-1/runs/2026-12-13-adaptive-0056/cam2/r1_pb_release_0.jpg",
+    "seated": false,
+    "strip_diff": 46.0,
+    "note": "plug out of the holder beside the open gripper"
+   }
+  ],
+  "note": "n = 1: not enough to fit the threshold; the 0303 S3-S5 frames are at the seat pose, a different view. 45 stays PROVISIONAL."
+ }
+}

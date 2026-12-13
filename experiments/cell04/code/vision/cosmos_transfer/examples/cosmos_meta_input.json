@@ -1,0 +1,38 @@
+{
+ "model": "nvidia/Cosmos3-Nano-Sim-Transfer (OpenMDW 1.1), cosmos-framework ec05337b, no HF token, --no-guardrails",
+ "control": "edge (Canny 100/200 on the letterboxed 480-tier canvas), one-frame requests, seed 2025, 4 steps",
+ "prompt_cam2": "A real photograph from a fisheye camera mounted on an industrial robot gripper, looking down at a matte black\naluminium board on a workbench. Two black gripper fingers are in the foreground. On the board a grey 3D-printed\nplastic holder holds a silver metal SFP fibre transceiver module with an orange fibre-optic cable; strips of\nsemi-transparent packing tape lie on the board. Around the board is an industrial workshop hall with warm indoor\nlight, light grey floor and table. Realistic camera image with natural reflections on metal, slight sensor noise,\nmild fisheye vignetting, static camera, no motion.\n",
+ "prompt_cam1": "A real photograph from a fixed ceiling camera looking straight down at a work cell, with a strong yellow colour\ncast and dark vignetting in the corners. A black board taped to a pale table, grey 3D-printed holders, a silver\nSFP module with an orange fibre cable, an aluminium profile rail along the bottom edge and a white robot arm\nentering from the top. Warm industrial hall light, realistic camera image, slight sensor noise, static camera.\n",
+ "host": "Brev vision-cosmos-a100, A100-SXM4-80GB",
+ "timing": {
+  "cam2": {
+   "requests": 660,
+   "wall_s": 635,
+   "rc": 0
+  },
+  "cam1": {
+   "requests": 660,
+   "wall_s": 634,
+   "rc": 0
+  }
+ },
+ "geometry": {
+  "cam2": {
+   "n": 2653,
+   "median": 0.0,
+   "p90": 1.0,
+   "max": 12.042,
+   "mean": 0.24
+  },
+  "cam2_pass": true,
+  "cam1": {
+   "n": 3866,
+   "median": 1.414,
+   "p90": 8.246,
+   "max": 16.971,
+   "mean": 2.617
+  },
+  "cam1_pass": false
+ },
+ "note": "cam2/ images are label-valid (geometry check passed). cam1 failed the geometry rule and is kept in cam1_unverified/ only; cam1/ is absent on purpose."
+}

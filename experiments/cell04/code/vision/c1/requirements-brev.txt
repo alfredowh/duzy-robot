@@ -1,0 +1,9 @@
+# Brev L40S instance (the NVIDIA PyTorch image already has torch/torchvision with CUDA; do not reinstall them there).
+# torch>=2.4 and torchvision>=0.19 (torchvision ImageNet weights, BSD-3; torch.onnx.export(dynamo=False) needs torch>=2.5, older torch is handled)
+torch>=2.4
+torchvision>=0.19
+numpy
+opencv-python-headless
+pillow
+onnx>=1.16
+onnxruntime>=1.18

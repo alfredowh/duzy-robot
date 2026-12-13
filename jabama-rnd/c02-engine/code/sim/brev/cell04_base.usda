@@ -1,0 +1,650 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cell04 = {
+            string generated_by = "code/sim/world/write_usd_layer.py"
+            string note = "kinematic playback of the reference program; base pose and home are ours (fit_world.py)"
+            string trajectory = "../world/trajectories/pullplace_ref.json"
+            string world = "code/sim/world/cell04_world.yaml"
+        }
+    }
+    endTimeCode = 0
+    framesPerSecond = 10
+    startTimeCode = 0
+    subLayers = [
+        @../../../local-only/team-repo-latest/cable-sim/cable_cell.usda@
+    ]
+    timeCodesPerSecond = 10
+)
+
+over "World"
+{
+    over "Cell"
+    {
+        over "UF850"
+        {
+            over "Arm"
+            {
+                quatd xformOp:orient = (0.700645225595888, -0.000830000267246019, -0.002422000779843203, 0.7135052297365914)
+                double3 xformOp:translate = (0.02536, -0.52114, 0.03875)
+
+                over "link1"
+                {
+                    quatd xformOp:orient = (0.9961214404958658, 0, 0, 0.08798906627781296)
+                    double3 xformOp:translate = (0, 0, 0.36399999260902405)
+                }
+
+                over "link2"
+                {
+                    quatd xformOp:orient = (0.257193963957982, 0.36867633444750497, -0.6033885403392453, 0.6586738910183147)
+                    double3 xformOp:translate = (0, 0, 0.36399999260902405)
+                }
+
+                over "link3"
+                {
+                    quatd xformOp:orient = (0.6606305640334489, -0.6062095888392118, -0.36402313924897345, -0.25211970640067666)
+                    double3 xformOp:translate = (-0.232384631227289, -0.04137753700663562, 0.6744597668836185)
+                }
+
+                over "link4"
+                {
+                    quatd xformOp:orient = (-0.2568855957920522, -0.6239755644031858, -0.6475783123468348, -0.3539867442155335)
+                    double3 xformOp:translate = (0.18871413478390495, 0.03359900463891736, 0.529441325151778)
+                }
+
+                over "link5"
+                {
+                    quatd xformOp:orient = (-0.6272264484623783, -0.25828328794703836, -0.20919883174085804, -0.7043525923248944)
+                    double3 xformOp:translate = (0.18871413478390495, 0.03359900463891736, 0.529441325151778)
+                }
+
+                over "link6"
+                {
+                    quatd xformOp:orient = (0.266967373506332, 0.6147516919492397, 0.6568360662855268, 0.34550710666386114)
+                    double3 xformOp:translate = (0.25851021987080297, 0.04490711469481696, 0.47375799014716163)
+                }
+
+                over "joints"
+                {
+                    over "joint1"
+                    {
+                        float drive:angular:physics:targetPosition = 10.0958605
+                        float state:angular:physics:position = 10.0958605
+                    }
+
+                    over "joint2"
+                    {
+                        float drive:angular:physics:targetPosition = 37.24518
+                        float state:angular:physics:position = 37.24518
+                    }
+
+                    over "joint3"
+                    {
+                        float drive:angular:physics:targetPosition = -14.627842
+                        float state:angular:physics:position = -14.627842
+                    }
+
+                    over "joint4"
+                    {
+                        float drive:angular:physics:targetPosition = -82.03094
+                        float state:angular:physics:position = -82.03094
+                    }
+
+                    over "joint5"
+                    {
+                        float drive:angular:physics:targetPosition = -0.7078894
+                        float state:angular:physics:position = -0.7078894
+                    }
+
+                    over "joint6"
+                    {
+                        float drive:angular:physics:targetPosition = 357.99487
+                        float state:angular:physics:position = 357.99487
+                    }
+                }
+            }
+
+            over "WSG50"
+            {
+                quatf xformOp:orient = (0.038991533, -0.05737061, 0.43350428, -0.8984778)
+                double3 xformOp:translate = (-0.03962153946511334, -0.18983543350252827, 0.45327046796738607)
+            }
+
+            over "LeftJaw"
+            {
+                quatf xformOp:orient = (0.038991533, -0.05737061, 0.43350428, -0.8984778)
+                double3 xformOp:translate = (-0.03962153946511334, -0.18983543350252827, 0.45327046796738607)
+            }
+
+            over "RightJaw"
+            {
+                quatf xformOp:orient = (0.038991533, -0.05737061, 0.43350428, -0.8984778)
+                double3 xformOp:translate = (-0.03962153946511334, -0.18983543350252827, 0.45327046796738607)
+            }
+
+            over "LeftSlide"
+            {
+                float drive:linear:physics:targetPosition = -0
+                custom float state:linear:physics:position = -0
+            }
+
+            over "RightSlide"
+            {
+                float drive:linear:physics:targetPosition = 0
+                custom float state:linear:physics:position = 0
+            }
+        }
+    }
+
+    def Xform "SimWorld" (
+        customData = {
+            string note = "markers from code/sim/world (not physical, no collision)"
+        }
+    )
+    {
+        def "Anchors"
+        {
+            def Xform "port_a" (
+                customData = {
+                    string source = "Michal SFPSocketMouth (NIC, CAD cross section); z out of the socket; projects onto the upper NIC cage in cam1"
+                }
+            )
+            {
+                quatf xformOp:orient = (0.99997723, 2.429931e-21, 0.0067500016, 3.4047987e-19)
+                double3 xformOp:translate = (-0.039500000000000014, 0.04709999999999992, 0.1812)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cylinder "X"
+                {
+                    uniform token axis = "X"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(1, 0, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0.015, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Y"
+                {
+                    uniform token axis = "Y"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 1, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0.015, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Z"
+                {
+                    uniform token axis = "Z"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 0, 1)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0, 0.015)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+
+            def Xform "port_b" (
+                customData = {
+                    string source = "Michal SCSocketMouth (blue SC adapter); z out of the socket; projects onto the blue adapter in cam1"
+                }
+            )
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:translate = (0.04380000000000001, 0.05500000000000005, 0.0302)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cylinder "X"
+                {
+                    uniform token axis = "X"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(1, 0, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0.015, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Y"
+                {
+                    uniform token axis = "Y"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 1, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0.015, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Z"
+                {
+                    uniform token axis = "Z"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 0, 1)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0, 0.015)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+
+            def Xform "holder_sfp" (
+                customData = {
+                    string source = "cam1 frame 02, pixel pick of the holder disc, ray at the SC-holder height"
+                }
+            )
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:translate = (-0.02790000000000001, -0.09571000000000002, 0.012)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cylinder "X"
+                {
+                    uniform token axis = "X"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(1, 0, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0.015, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Y"
+                {
+                    uniform token axis = "Y"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 1, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0.015, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Z"
+                {
+                    uniform token axis = "Z"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 0, 1)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0, 0.015)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+
+            def Xform "holder_sc" (
+                customData = {
+                    string source = "Michal SCPark; matches cam1 within 0.0018 m"
+                }
+            )
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:translate = (0.06580000000000001, -0.09750000000000003, 0.012)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cylinder "X"
+                {
+                    uniform token axis = "X"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(1, 0, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0.015, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Y"
+                {
+                    uniform token axis = "Y"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 1, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0.015, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Z"
+                {
+                    uniform token axis = "Z"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 0, 1)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0, 0.015)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+
+            def Xform "sfp_grip_parked" (
+                customData = {
+                    string source = "Michal ParkedSFP/Grip moved with the real holder, slid along the plug axis to BB's grip (refit_board_z.py); = grasp1 TCP"
+                }
+            )
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:translate = (-0.027900000000000008, -0.11665999999999999, 0.05245)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cylinder "X"
+                {
+                    uniform token axis = "X"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(1, 0, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0.015, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Y"
+                {
+                    uniform token axis = "Y"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 1, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0.015, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Z"
+                {
+                    uniform token axis = "Z"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 0, 1)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0, 0.015)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+
+            def Xform "cam1" (
+                customData = {
+                    string source = "team calibration cam1_fixed_20261213-050150 (configs/calibration/cam1_fixed_20261213_team.json); OpenCV axes"
+                }
+            )
+            {
+                quatf xformOp:orient = (-0.10135685, 0.7010941, 0.7010078, -0.08235246)
+                double3 xformOp:translate = (0.3321884423785588, -0.07186786265158396, 0.6788059999999999)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                def Cylinder "X"
+                {
+                    uniform token axis = "X"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(1, 0, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0.015, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Y"
+                {
+                    uniform token axis = "Y"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 1, 0)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0.015, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Z"
+                {
+                    uniform token axis = "Z"
+                    double height = 0.03
+                    color3f[] primvars:displayColor = [(0, 0, 1)]
+                    double radius = 0.0015
+                    double3 xformOp:translate = (0, 0, 0.015)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+        }
+
+        def "KeyPoses"
+        {
+            def Sphere "start" (
+                customData = {
+                    string anchor = "base"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.040665338893475296, -0.13311393553276119, 0.4030815184312962)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "pre_connector1" (
+                customData = {
+                    string anchor = "board"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.0724693583270494, 0.08200016429490653, 0.51543872696114)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "approach1" (
+                customData = {
+                    string anchor = "sfp_grip_parked"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.06456519641511901, 0.025497323773466474, 0.04428265774396087)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "grasp1" (
+                customData = {
+                    string anchor = "sfp_grip_parked"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.06456938835135917, 0.025496637104742148, 0.04428263316217468)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "pull_out" (
+                customData = {
+                    string anchor = "sfp_grip_parked"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.06157668654999767, 0.003285383356249505, 0.06917264159364679)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lift_up" (
+                customData = {
+                    string anchor = "board"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.07967304125357866, 0.0898184281853307, 0.20688169592988478)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "align_j6" (
+                customData = {
+                    string anchor = "board"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.05209206663497295, 0.20988098078973838, 0.27016205177797575)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_pre_insert" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.02408007737235307, 0.0974886491045669, 0.25661426903491125)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_at_port2" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10387644965346832, 0.20019666063878994, 0.21091540839760692)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "insert" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.1050110988183039, 0.19796552934847977, 0.22617875012592312)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_insert_final" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10486889417916362, 0.19778596079367905, 0.21490656380033132)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_insert_deep" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.1027986948937826, 0.19717348274803825, 0.20452456292248425)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_retreat_up" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10672535713313033, 0.19576831574499576, 0.21958157863388153)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_regrasp" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10672014907198416, 0.195776059294541, 0.21957338038172572)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_press_1" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10962148625218035, 0.19530001684063436, 0.20721014949173303)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_press_2" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.1096227916641056, 0.195300963181669, 0.20721315170601132)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_press_3" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10865920514676905, 0.19494647503750895, 0.19804615907353462)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_release" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10866167620759432, 0.19494708929187654, 0.19805171869963525)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_retreat_up2" (
+                customData = {
+                    string anchor = "port_a"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.10672535713313033, 0.19576831574499576, 0.21958157863388153)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "lin_retreat" (
+                customData = {
+                    string anchor = "base"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (0.19391442843731016, 0.13032553655089352, 0.323704738009111)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Sphere "home" (
+                customData = {
+                    string anchor = "base"
+                }
+            )
+            {
+                color3f[] primvars:displayColor = [(1, 0.1, 0.6)]
+                double radius = 0.004
+                double3 xformOp:translate = (-0.040665338893475296, -0.13311393553276119, 0.4030815184312962)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+}
+

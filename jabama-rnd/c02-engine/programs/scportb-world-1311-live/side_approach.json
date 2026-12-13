@@ -1,0 +1,21 @@
+{
+ "note": "from-world: grasp at sc_grip_parked (+10 mm board x), seat at port_b, vertical top-down; SIM ONLY; carry via lift_up -> above the midpoint -> lin_pre_insert (IK 0.000 mm 0.00 deg)",
+ "via": [
+  {
+   "name": "sc_via_carry",
+   "joints": [
+    -0.10598854010126679,
+    -0.4146950882983882,
+    -0.9315169973028294,
+    2.0494094481904312e-05,
+    -0.5168205287974894,
+    -0.11590879257594766
+   ],
+   "tcp_fk_mm": [
+    495.2,
+    -52.7,
+    160.7
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+cam1_in_board:
+  xyz:
+  - 0.09476
+  - 0.09196
+  - 0.84695
+  quat_xyzw:
+  - 0.007826
+  - 0.991007
+  - -0.133351
+  - -0.007782
+  axes: OpenCV
+  fx_at_1920: 1365.0
+  source: 'PROVISIONAL: fit_world.py PnP of the 4 board edges in cam1 frame 02 (fx
+    nominal 1365), commit 186c182; height 0.847 m above the table. Used in the sim
+    until calib re-solves cam1 (its T_base_cam1 puts cam1 0.46 m above the table).'

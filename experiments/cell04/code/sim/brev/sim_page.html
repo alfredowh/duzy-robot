@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cell 04 - Isaac Sim (C12)</title>
+<style>
+body{margin:0;background:#15171a;color:#dde;font:14px system-ui,sans-serif}
+header{padding:8px 14px;background:#202328;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:16px;margin:0 10px 0 0}
+button{background:#2f6fd6;color:#fff;border:0;border-radius:4px;padding:6px 10px;cursor:pointer}
+button.stop{background:#c83a3a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+.v{background:#000;position:relative}.v img{width:100%;display:block}
+.v span{position:absolute;left:6px;top:4px;background:#0008;padding:2px 6px;border-radius:3px}
+pre{margin:0;padding:8px;background:#0c0d0f;white-space:pre-wrap;font-size:12px;max-height:40vh;overflow:auto}
+</style></head><body>
+<header><h1>Cell 04 in Isaac Sim 6.2 (Brev L40S)</h1><span id="progs"></span><button class="stop" onclick="api('stop')">STOP program</button> <button onclick="api('reset_plug')">reset plugs</button><span id="fps"></span></header>
+<div class="grid">
+<div class="v"><img id="cam1"><span>cam1 (fixed, our calibration)</span></div>
+<div class="v"><img id="cam2"><span>cam2 (wrist, rational lens, hand-eye)</span></div>
+<div class="v"><img id="overview"><span>overview (CellView)</span></div>
+<div><pre id="state">...</pre></div>
+</div>
+<script>
+const cams=['cam1','cam2','overview'];let last={};
+async function api(p){const r=await fetch('/api/'+p);return r.json()}
+async function progs(){const l=await api('programs');document.getElementById('progs').innerHTML=l.map(n=>`<button onclick="api('run?program=${n}')">run ${n}</button> <button onclick="api('run?program=${n}&record=1')">run+record ${n}</button>`).join(' ')}
+async function tick(){
+ try{const s=await (await fetch('/stats.json')).json();let t=[];
+  for(const c of cams){if(s[c]&&s[c].frames!==last[c]){document.getElementById(c).src='/'+c+'.jpg?'+s[c].frames;
+   t.push(c+' #'+s[c].frames);last[c]=s[c].frames}}
+  document.getElementById('fps').textContent='render '+s.render_ms+' ms/frame; '+t.join(' ');
+  const st=await api('state');document.getElementById('state').textContent=JSON.stringify(st,null,1)}catch(e){}
+ setTimeout(tick,200)}
+progs();tick();
+</script></body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cell 04 viewer - C02 cable insertion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light dark; --bg:#eef1f5; --fg:#1b1f24; --panel:rgba(255,255,255,.92); --line:#c4cad2; --acc:#0a6cff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --fg:#e6e9ee; --panel:rgba(28,33,40,.92); --line:#39414b; --acc:#5aa2ff; } }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:13px/1.35 system-ui, sans-serif; overflow:hidden; }
+  #c { position:fixed; inset:0; }
+  .panel { position:fixed; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; backdrop-filter:blur(4px); }
+  #left { top:10px; left:10px; width:290px; max-height:calc(100% - 90px); overflow:auto; }
+  #right { top:10px; right:10px; width:250px; }
+  #bottom { left:10px; right:10px; bottom:10px; display:flex; gap:10px; align-items:center; }
+  h3 { margin:6px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; opacity:.7; }
+  .row { display:grid; grid-template-columns:28px 1fr 56px; gap:6px; align-items:center; margin:2px 0; }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  button, select { font:inherit; color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:4px; padding:3px 8px; cursor:pointer; margin:2px 2px 2px 0; }
+  button:hover { border-color:var(--acc); }
+  button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  #t { flex:1; } .mono { font-family:ui-monospace, monospace; font-size:12px; }
+  #msg { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  small { opacity:.7; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg" class="panel">Loading scene...</div>
+
+<div id="left" class="panel">
+  <b>Cell 04 - C02 cable insertion</b><br><small>World = robot base frame, metres, z up</small>
+  <h3>Joints (FK of the UF850)</h3>
+  <div id="joints"></div>
+  <h3>Poses</h3>
+  <button id="bHome">HOME</button>
+  <select id="keys" title="Key poses of the reference program"></select>
+  <h3>Views</h3>
+  <button data-view="iso">Iso</button><button data-view="top">Top</button><button data-view="side">Side</button>
+  <button data-view="front">Front</button><button data-view="cam1">Camera 1</button>
+  <h3>Show</h3>
+  <label><input type="checkbox" id="cLabels" checked> labels</label>
+  <label><input type="checkbox" id="cPath" checked> TCP path</label>
+  <label><input type="checkbox" id="cFrames" checked> frames</label>
+  <label><input type="checkbox" id="cCams" checked> cameras</label><br>
+  <label><input type="checkbox" id="cTable" checked> table, bench, post</label>
+  <h3>Live arm (read-only)</h3>
+  <label><input type="checkbox" id="cLive"> live (polls live.json)</label>
+  <div id="liveSt" class="mono"><small>off. run live_state.py, then tick</small></div>
+</div>
+
+<div id="right" class="panel">
+  <h3 style="margin-top:0">State</h3>
+  <div id="info" class="mono"></div>
+  <h3>Confidence of the poses</h3>
+  <div id="legend"></div>
+  <small>See README.md. Poses: cell04_world.yaml; FK is nominal URDF (about 6.5 mm mean vs the controller).</small>
+</div>
+
+<div id="bottom" class="panel">
+  <button id="bPlay">Play</button>
+  <input type="range" id="t" min="0" max="1" step="0.1" value="0">
+  <span id="tl" class="mono" style="min-width:150px;text-align:right"></span>
+  <select id="speed"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option></select>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

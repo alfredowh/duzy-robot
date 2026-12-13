@@ -1,0 +1,10 @@
+# Our cell (KIT-ADR-002 amendment 2). The team token is NOT here: it lives only in ~/.config/forgis/cell.env (CELL_TOKEN).
+cell: UFactory_850_3          # table label "04"
+host: 192.168.252.29          # Jetson gateway on the event Wi-Fi
+port: 5560
+robot: UFactory 850
+gripper: Weiss/SCHUNK WSG 50-110   # stroke 0-0.110 m, force 5-80 N (20 N default); reported force is not grip force
+cameras: [cam1, cam2]          # cam1 Basler acA1920-40uc top view; cam2 Lucid 3.2 MP fisheye on the gripper (enabled 2026-12-12)
+foxglove: ws://192.168.252.29:8765
+measured: [position, velocity, current, target_position, target_velocity, tcp_pose, tcp_twist, controller_time, mode, moving]
+state_rate_hz: 125
