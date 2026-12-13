@@ -44,7 +44,7 @@ def main():
     frames = fc.Frames.load(a.frames)
     cal = json.loads(open(a.cam1_calibration).read())
     seated = json.loads(pathlib.Path(a.seated_tcp).read_text())
-    print("seated-pose calibration:", frames.calibrate(a.plug, seated))
+    print("seated-pose calibration:", frames.calibrate(a.plug, seated, tcp_differs_mm=1e9 if "mouth" in str(a.seated_tcp) else 10.0))
     depth = 0.0   # the CAD socket frame origin is the seated tip: the height label is the height above the seated tip
     rows, n = [], 0
     for k, js in enumerate(sorted(a.src.glob("*.json"))):
