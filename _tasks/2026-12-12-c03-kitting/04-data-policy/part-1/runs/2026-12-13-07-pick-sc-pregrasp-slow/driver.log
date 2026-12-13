@@ -1,0 +1,27 @@
+run: {'motion': 'pick:sc', 'speed': 0.05, 'until': 'pregrasp', 'clear': True} {'ok': True}
+   0.0 s  phase sync  jetson disarmed  plan None
+   0.2 s  phase planning  jetson disarmed  plan None
+  40.6 s  phase rehearse  jetson disarmed  plan 33.423758331349504
+  75.6 s  phase replay  jetson disarmed  plan 33.423758331349504
+  76.5 s  phase replay  jetson armed (2 points)  plan 33.423758331349504
+  76.8 s  phase replay  jetson watching  plan 33.423758331349504
+  82.9 s  phase replay  jetson armed (209 points)  plan 33.423758331349504
+  83.0 s  phase replay  jetson watching  plan 33.423758331349504
+ 111.8 s  phase done  jetson disarmed  plan 33.423758331349504
+end: phase done sync AGREE mode disabled jetson disarmed
+joints [-0.0369, -0.6645, -0.5143, -3.174, -0.9355, 1.5639]
+last_result: {"outcome": "done", "err_plan_max": 0.015433486741587121, "err_rehearsal_max": 0.00993142421621282, "batches": 348, "contact_monitor": false, "twin_unexpected_collisions": 0}
+l0: {'err_rehearsal': 2.6650639573633228e-05, 'err_plan': 2.6651065816341024e-05, 'latency_p50_ms': 57.42912999994587, 'latency_max_ms': 256.3957769998524}
+  OP    run: pick:sc until pregrasp on real (speed 0.05 rad/s)
+  OP    resync (run start): twin SimCell restarted at the target's joints [0.149, 0.27, -0.702, -3.077, -0.373, 1.579]
+  INFO  planned sc pick in 40.2 s
+  INFO  pick slowed x2.70: joint peak 0.05 rad/s, straight lines 6.7 mm/s, 33 s
+  INFO  twin: plugs back in their holders (before the rehearsal)
+  INFO  plan pick:sc: 33.4 s, 210 points, 2 segments, 1 gripper events, peak joint speed 0.050 rad/s (planned in 40.3 s)
+  INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+  OK    rehearsal done: sim tracking error vs plan max 5.8 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+  INFO  twin: plugs back in their holders (before the replay)
+  INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.03464, 'holding': False, 'reached_goal': True}
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 209}
+  OK    replay done; joint error vs plan max 15.4 mrad, vs rehearsal 9.9 mrad, 348 batches

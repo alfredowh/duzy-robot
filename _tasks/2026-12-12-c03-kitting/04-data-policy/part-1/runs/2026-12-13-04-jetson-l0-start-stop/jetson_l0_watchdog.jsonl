@@ -1,0 +1,227 @@
+{"wall": 1797123631.212, "event": "gateway_ok", "mode": "ready", "age_s": 0.0102}
+{"wall": 1797123631.2121, "event": "ready", "gateway": "tcp://192.168.16.30:5560", "udp": "0.0.0.0:5591", "hz": 100.0, "max_age": 0.1, "grace_s": 0.3, "heartbeat_s": 0.5, "allowed": ["state", "stop"]}
+{"wall": 1797123656.8253, "event": "armed", "points": 2, "duration_s": 10.0, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 57982)"}
+{"wall": 1797123656.8304, "event": "started", "t_laptop": 5.758998668170534e-06}
+{"wall": 1797123656.8315, "event": "watch", "hz": 1, "rtt_ms_p50": 0.81, "rtt_ms_max": 0.81, "worst_err": 0.0, "t": 0.0}
+{"wall": 1797123657.8361, "event": "watch", "hz": 100, "rtt_ms_p50": 1.25, "rtt_ms_max": 9.29, "worst_err": 0.0, "t": 1.01}
+{"wall": 1797123658.844, "event": "watch", "hz": 100, "rtt_ms_p50": 1.87, "rtt_ms_max": 12.6, "worst_err": 0.0, "t": 2.01}
+{"wall": 1797123659.849, "event": "watch", "hz": 100, "rtt_ms_p50": 1.31, "rtt_ms_max": 12.08, "worst_err": 0.0, "t": 3.02}
+{"wall": 1797123660.8493, "event": "watch", "hz": 100, "rtt_ms_p50": 1.36, "rtt_ms_max": 8.7, "worst_err": 0.0, "t": 4.02}
+{"wall": 1797123661.8544, "event": "watch", "hz": 100, "rtt_ms_p50": 1.44, "rtt_ms_max": 13.85, "worst_err": 0.0, "t": 5.02}
+{"wall": 1797123662.8565, "event": "watch", "hz": 100, "rtt_ms_p50": 1.18, "rtt_ms_max": 9.56, "worst_err": 1e-05, "t": 6.03}
+{"wall": 1797123663.8711, "event": "watch", "hz": 101, "rtt_ms_p50": 1.38, "rtt_ms_max": 9.88, "worst_err": 1e-05, "t": 7.04}
+{"wall": 1797123664.8739, "event": "watch", "hz": 101, "rtt_ms_p50": 1.29, "rtt_ms_max": 8.99, "worst_err": 1e-05, "t": 8.04}
+{"wall": 1797123665.8839, "event": "watch", "hz": 101, "rtt_ms_p50": 1.06, "rtt_ms_max": 8.62, "worst_err": 1e-05, "t": 9.05}
+{"wall": 1797123666.8465, "event": "disarmed", "why": "laptop"}
+{"wall": 1797123675.1098, "event": "armed", "points": 2, "duration_s": 5.0, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 54820)"}
+{"wall": 1797123675.1387, "event": "started", "t_laptop": 8.613000318291597e-06}
+{"wall": 1797123675.1425, "event": "watch", "hz": 96, "rtt_ms_p50": 1.24, "rtt_ms_max": 11.45, "worst_err": 1e-05, "t": 0.0}
+{"wall": 1797123675.4715, "event": "STOP", "why": "J6 0.1000 rad from plan > band 0.05 rad at t=0.209 s", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797123675.4446, "reaction_ms": 26.9, "stop_rtt_ms": 26.83, "joint": 6, "err": 0.1, "t_plan": 0.2085, "position": [0.1675758957862854, 0.11193840950727463, -0.702164351940155, -3.0768892765045166, -0.37303072214126587, 1.6349531412124634], "expected": [0.16758, 0.11194, -0.70216, -3.07689, -0.37303, 1.73495], "stamp": 1797123675.430631}
+{"wall": 1797123675.4717, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797123786.0395, "event": "armed", "points": 755, "duration_s": 37.6921, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 48141)"}
+{"wall": 1797123786.2617, "event": "started", "t_laptop": 2.2965999960433692e-05}
+{"wall": 1797123786.2628, "event": "watch", "hz": 31, "rtt_ms_p50": 1.31, "rtt_ms_max": 6.1, "worst_err": 0.1, "t": 0.0}
+{"wall": 1797123787.2656, "event": "watch", "hz": 100, "rtt_ms_p50": 1.41, "rtt_ms_max": 9.62, "worst_err": 9e-05, "t": 1.0}
+{"wall": 1797123788.2733, "event": "watch", "hz": 101, "rtt_ms_p50": 1.24, "rtt_ms_max": 8.7, "worst_err": 0.0003, "t": 2.02}
+{"wall": 1797123789.2746, "event": "watch", "hz": 99, "rtt_ms_p50": 1.31, "rtt_ms_max": 12.14, "worst_err": 0.00019, "t": 3.02}
+{"wall": 1797123790.2859, "event": "watch", "hz": 101, "rtt_ms_p50": 1.84, "rtt_ms_max": 13.98, "worst_err": 0.00047, "t": 4.03}
+{"wall": 1797123791.291, "event": "watch", "hz": 100, "rtt_ms_p50": 2.02, "rtt_ms_max": 13.86, "worst_err": 0.00062, "t": 5.03}
+{"wall": 1797123792.3018, "event": "watch", "hz": 101, "rtt_ms_p50": 1.43, "rtt_ms_max": 7.71, "worst_err": 0.00103, "t": 6.04}
+{"wall": 1797123793.3033, "event": "watch", "hz": 98, "rtt_ms_p50": 1.42, "rtt_ms_max": 22.57, "worst_err": 0.00115, "t": 7.05}
+{"wall": 1797123794.3046, "event": "watch", "hz": 101, "rtt_ms_p50": 1.34, "rtt_ms_max": 7.72, "worst_err": 0.00144, "t": 8.05}
+{"wall": 1797123795.307, "event": "watch", "hz": 100, "rtt_ms_p50": 1.32, "rtt_ms_max": 11.62, "worst_err": 0.0022, "t": 9.05}
+{"wall": 1797123796.3175, "event": "watch", "hz": 101, "rtt_ms_p50": 1.28, "rtt_ms_max": 7.59, "worst_err": 0.0015, "t": 10.06}
+{"wall": 1797123797.3192, "event": "watch", "hz": 100, "rtt_ms_p50": 1.36, "rtt_ms_max": 11.94, "worst_err": 0.00192, "t": 11.06}
+{"wall": 1797123798.3225, "event": "watch", "hz": 100, "rtt_ms_p50": 1.17, "rtt_ms_max": 9.0, "worst_err": 0.00163, "t": 12.07}
+{"wall": 1797123799.3245, "event": "watch", "hz": 100, "rtt_ms_p50": 1.34, "rtt_ms_max": 13.39, "worst_err": 0.00252, "t": 13.07}
+{"wall": 1797123800.3286, "event": "watch", "hz": 100, "rtt_ms_p50": 1.25, "rtt_ms_max": 6.42, "worst_err": 0.00065, "t": 14.07}
+{"wall": 1797123801.3389, "event": "watch", "hz": 101, "rtt_ms_p50": 1.3, "rtt_ms_max": 12.3, "worst_err": 0.00105, "t": 15.08}
+{"wall": 1797123802.3417, "event": "watch", "hz": 100, "rtt_ms_p50": 1.41, "rtt_ms_max": 12.84, "worst_err": 0.00267, "t": 16.09}
+{"wall": 1797123803.3517, "event": "watch", "hz": 101, "rtt_ms_p50": 1.54, "rtt_ms_max": 8.5, "worst_err": 0.00369, "t": 17.1}
+{"wall": 1797123804.3579, "event": "watch", "hz": 100, "rtt_ms_p50": 1.17, "rtt_ms_max": 11.83, "worst_err": 0.00478, "t": 18.1}
+{"wall": 1797123805.3204, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797123805.3048, "reaction_ms": 15.64, "stop_rtt_ms": 15.63}
+{"wall": 1797123805.3208, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797123883.8618, "event": "armed", "points": 755, "duration_s": 37.6921, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 60179)"}
+{"wall": 1797123884.3026, "event": "started", "t_laptop": 5.360000068321824e-05}
+{"wall": 1797123884.3038, "event": "watch", "hz": 92, "rtt_ms_p50": 2.01, "rtt_ms_max": 43.33, "worst_err": 0.00621, "t": 0.0}
+{"wall": 1797123885.3072, "event": "watch", "hz": 100, "rtt_ms_p50": 1.49, "rtt_ms_max": 11.84, "worst_err": 0.0001, "t": 1.0}
+{"wall": 1797123886.3073, "event": "watch", "hz": 100, "rtt_ms_p50": 1.38, "rtt_ms_max": 9.6, "worst_err": 0.00048, "t": 2.0}
+{"wall": 1797123887.3096, "event": "watch", "hz": 100, "rtt_ms_p50": 1.5, "rtt_ms_max": 11.22, "worst_err": 0.00029, "t": 3.01}
+{"wall": 1797123888.3153, "event": "watch", "hz": 100, "rtt_ms_p50": 1.33, "rtt_ms_max": 13.8, "worst_err": 0.00046, "t": 4.01}
+{"wall": 1797123889.3245, "event": "watch", "hz": 100, "rtt_ms_p50": 1.68, "rtt_ms_max": 12.41, "worst_err": 0.00127, "t": 5.02}
+{"wall": 1797123890.3323, "event": "watch", "hz": 101, "rtt_ms_p50": 1.25, "rtt_ms_max": 13.79, "worst_err": 0.00144, "t": 6.03}
+{"wall": 1797123891.3327, "event": "watch", "hz": 100, "rtt_ms_p50": 1.44, "rtt_ms_max": 10.86, "worst_err": 0.00388, "t": 7.03}
+{"wall": 1797123892.3345, "event": "watch", "hz": 100, "rtt_ms_p50": 1.56, "rtt_ms_max": 10.17, "worst_err": 0.00234, "t": 8.03}
+{"wall": 1797123893.3346, "event": "watch", "hz": 100, "rtt_ms_p50": 1.18, "rtt_ms_max": 11.12, "worst_err": 0.00193, "t": 9.03}
+{"wall": 1797123894.3394, "event": "watch", "hz": 100, "rtt_ms_p50": 1.5, "rtt_ms_max": 9.14, "worst_err": 0.00149, "t": 10.04}
+{"wall": 1797123895.3464, "event": "watch", "hz": 101, "rtt_ms_p50": 1.34, "rtt_ms_max": 10.76, "worst_err": 0.00191, "t": 11.04}
+{"wall": 1797123896.348, "event": "watch", "hz": 100, "rtt_ms_p50": 1.33, "rtt_ms_max": 5.91, "worst_err": 0.00255, "t": 12.05}
+{"wall": 1797123897.3577, "event": "watch", "hz": 101, "rtt_ms_p50": 1.25, "rtt_ms_max": 7.46, "worst_err": 0.00163, "t": 13.06}
+{"wall": 1797123898.3693, "event": "watch", "hz": 101, "rtt_ms_p50": 1.11, "rtt_ms_max": 5.79, "worst_err": 0.00103, "t": 14.07}
+{"wall": 1797123899.3765, "event": "watch", "hz": 101, "rtt_ms_p50": 1.2, "rtt_ms_max": 8.81, "worst_err": 0.00129, "t": 15.07}
+{"wall": 1797123900.3831, "event": "watch", "hz": 100, "rtt_ms_p50": 1.23, "rtt_ms_max": 16.38, "worst_err": 0.00208, "t": 16.08}
+{"wall": 1797123901.3883, "event": "watch", "hz": 100, "rtt_ms_p50": 1.68, "rtt_ms_max": 13.71, "worst_err": 0.00543, "t": 17.09}
+{"wall": 1797123902.3973, "event": "watch", "hz": 101, "rtt_ms_p50": 1.44, "rtt_ms_max": 10.15, "worst_err": 0.00514, "t": 18.09}
+{"wall": 1797123903.3982, "event": "watch", "hz": 100, "rtt_ms_p50": 1.28, "rtt_ms_max": 9.13, "worst_err": 0.00391, "t": 19.1}
+{"wall": 1797123904.2907, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797123904.2676, "reaction_ms": 23.06, "stop_rtt_ms": 23.06}
+{"wall": 1797123904.2913, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797124523.4421, "event": "armed", "points": 2, "duration_s": 5.4, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 57270)"}
+{"wall": 1797124523.4726, "event": "started", "t_laptop": 1.7738000678946264e-05}
+{"wall": 1797124523.4903, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797124523.4766, "reaction_ms": 13.67, "stop_rtt_ms": 13.66}
+{"wall": 1797124523.4904, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797124529.5695, "event": "armed", "points": 691, "duration_s": 93.1393, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 57270)"}
+{"wall": 1797124529.5976, "event": "started", "t_laptop": 7.189000825746916e-06}
+{"wall": 1797124529.625, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797124529.5998, "reaction_ms": 25.16, "stop_rtt_ms": 25.15}
+{"wall": 1797124529.6253, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797124529.6254, "event": "start_ignored", "why": "not armed"}
+{"wall": 1797124706.4758, "event": "armed", "points": 2, "duration_s": 5.3998, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 40348)"}
+{"wall": 1797124706.6667, "event": "started", "t_laptop": 6.596999810426496e-06}
+{"wall": 1797124706.67, "event": "watch", "hz": 90, "rtt_ms_p50": 1.63, "rtt_ms_max": 6.07, "worst_err": 0.0046, "t": 0.0}
+{"wall": 1797124707.6799, "event": "watch", "hz": 100, "rtt_ms_p50": 1.44, "rtt_ms_max": 17.6, "worst_err": 1e-05, "t": 1.01}
+{"wall": 1797124708.6878, "event": "watch", "hz": 101, "rtt_ms_p50": 1.38, "rtt_ms_max": 7.53, "worst_err": 1e-05, "t": 2.02}
+{"wall": 1797124709.6959, "event": "watch", "hz": 101, "rtt_ms_p50": 1.05, "rtt_ms_max": 5.28, "worst_err": 1e-05, "t": 3.03}
+{"wall": 1797124710.7071, "event": "watch", "hz": 101, "rtt_ms_p50": 0.95, "rtt_ms_max": 5.65, "worst_err": 1e-05, "t": 4.04}
+{"wall": 1797124711.7186, "event": "watch", "hz": 101, "rtt_ms_p50": 1.31, "rtt_ms_max": 8.92, "worst_err": 1e-05, "t": 5.05}
+{"wall": 1797124712.7267, "event": "watch", "hz": 100, "rtt_ms_p50": 1.47, "rtt_ms_max": 17.99, "worst_err": 1e-05, "t": 6.06}
+{"wall": 1797124712.782, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797124712.754, "reaction_ms": 27.91, "stop_rtt_ms": 27.91}
+{"wall": 1797124712.7821, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797124712.7992, "event": "armed", "points": 209, "duration_s": 28.0239, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 40348)"}
+{"wall": 1797124712.9403, "event": "started", "t_laptop": 2.9009988793404773e-06}
+{"wall": 1797124713.7314, "event": "watch", "hz": 83, "rtt_ms_p50": 1.45, "rtt_ms_max": 6.84, "worst_err": 0.00033, "t": 0.79}
+{"wall": 1797124714.7363, "event": "watch", "hz": 100, "rtt_ms_p50": 1.11, "rtt_ms_max": 13.93, "worst_err": 0.00029, "t": 1.8}
+{"wall": 1797124715.7378, "event": "watch", "hz": 100, "rtt_ms_p50": 1.22, "rtt_ms_max": 12.05, "worst_err": 0.00109, "t": 2.8}
+{"wall": 1797124716.7394, "event": "watch", "hz": 100, "rtt_ms_p50": 1.43, "rtt_ms_max": 11.08, "worst_err": 0.00148, "t": 3.8}
+{"wall": 1797124717.7412, "event": "watch", "hz": 100, "rtt_ms_p50": 1.34, "rtt_ms_max": 9.23, "worst_err": 0.00179, "t": 4.8}
+{"wall": 1797124718.742, "event": "watch", "hz": 100, "rtt_ms_p50": 1.27, "rtt_ms_max": 11.15, "worst_err": 0.00171, "t": 5.81}
+{"wall": 1797124719.7443, "event": "watch", "hz": 100, "rtt_ms_p50": 1.13, "rtt_ms_max": 11.65, "worst_err": 0.00155, "t": 6.81}
+{"wall": 1797124720.7456, "event": "watch", "hz": 100, "rtt_ms_p50": 1.4, "rtt_ms_max": 8.41, "worst_err": 0.00188, "t": 7.81}
+{"wall": 1797124721.7474, "event": "watch", "hz": 100, "rtt_ms_p50": 1.36, "rtt_ms_max": 10.61, "worst_err": 0.00237, "t": 8.81}
+{"wall": 1797124722.7508, "event": "watch", "hz": 100, "rtt_ms_p50": 1.28, "rtt_ms_max": 13.47, "worst_err": 0.00283, "t": 9.81}
+{"wall": 1797124723.7637, "event": "watch", "hz": 101, "rtt_ms_p50": 1.72, "rtt_ms_max": 8.26, "worst_err": 0.00577, "t": 10.83}
+{"wall": 1797124724.7652, "event": "watch", "hz": 100, "rtt_ms_p50": 1.46, "rtt_ms_max": 12.64, "worst_err": 0.0074, "t": 11.83}
+{"wall": 1797124725.773, "event": "watch", "hz": 101, "rtt_ms_p50": 1.08, "rtt_ms_max": 9.23, "worst_err": 0.00743, "t": 12.84}
+{"wall": 1797124726.7764, "event": "watch", "hz": 100, "rtt_ms_p50": 1.19, "rtt_ms_max": 11.43, "worst_err": 0.0061, "t": 13.84}
+{"wall": 1797124727.7768, "event": "watch", "hz": 100, "rtt_ms_p50": 1.54, "rtt_ms_max": 11.52, "worst_err": 0.0104, "t": 14.84}
+{"wall": 1797124728.7866, "event": "watch", "hz": 101, "rtt_ms_p50": 1.17, "rtt_ms_max": 6.93, "worst_err": 0.01007, "t": 15.85}
+{"wall": 1797124729.7914, "event": "watch", "hz": 100, "rtt_ms_p50": 1.36, "rtt_ms_max": 14.2, "worst_err": 0.00649, "t": 16.86}
+{"wall": 1797124730.795, "event": "watch", "hz": 100, "rtt_ms_p50": 1.61, "rtt_ms_max": 11.95, "worst_err": 0.00578, "t": 17.86}
+{"wall": 1797124731.8031, "event": "watch", "hz": 101, "rtt_ms_p50": 1.27, "rtt_ms_max": 9.28, "worst_err": 0.00656, "t": 18.87}
+{"wall": 1797124732.8045, "event": "watch", "hz": 100, "rtt_ms_p50": 1.3, "rtt_ms_max": 7.88, "worst_err": 0.00495, "t": 19.87}
+{"wall": 1797124733.8135, "event": "watch", "hz": 101, "rtt_ms_p50": 1.43, "rtt_ms_max": 9.01, "worst_err": 0.00261, "t": 20.88}
+{"wall": 1797124734.8181, "event": "watch", "hz": 100, "rtt_ms_p50": 1.22, "rtt_ms_max": 13.61, "worst_err": 0.00354, "t": 21.88}
+{"wall": 1797124735.8279, "event": "watch", "hz": 101, "rtt_ms_p50": 1.02, "rtt_ms_max": 7.76, "worst_err": 0.00258, "t": 22.89}
+{"wall": 1797124736.8369, "event": "watch", "hz": 101, "rtt_ms_p50": 1.45, "rtt_ms_max": 8.65, "worst_err": 0.0024, "t": 23.9}
+{"wall": 1797124737.8377, "event": "watch", "hz": 100, "rtt_ms_p50": 1.12, "rtt_ms_max": 9.0, "worst_err": 0.00141, "t": 24.9}
+{"wall": 1797124738.8379, "event": "watch", "hz": 100, "rtt_ms_p50": 1.28, "rtt_ms_max": 7.45, "worst_err": 0.00348, "t": 25.9}
+{"wall": 1797124739.8381, "event": "watch", "hz": 100, "rtt_ms_p50": 1.67, "rtt_ms_max": 9.9, "worst_err": 0.00132, "t": 26.9}
+{"wall": 1797124740.8482, "event": "watch", "hz": 101, "rtt_ms_p50": 1.43, "rtt_ms_max": 7.58, "worst_err": 0.00053, "t": 27.91}
+{"wall": 1797124741.7364, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797124741.6999, "reaction_ms": 36.48, "stop_rtt_ms": 36.48}
+{"wall": 1797124741.7367, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797125567.899, "event": "armed", "points": 2, "duration_s": 18.0, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 33348)"}
+{"wall": 1797125568.0467, "event": "started", "t_laptop": 3.416000254219398e-06}
+{"wall": 1797125568.0481, "event": "watch", "hz": 86, "rtt_ms_p50": 1.26, "rtt_ms_max": 11.51, "worst_err": 0.00021, "t": 0.0}
+{"wall": 1797125569.0508, "event": "watch", "hz": 100, "rtt_ms_p50": 1.58, "rtt_ms_max": 10.95, "worst_err": 1e-05, "t": 1.0}
+{"wall": 1797125570.0604, "event": "watch", "hz": 101, "rtt_ms_p50": 1.97, "rtt_ms_max": 9.56, "worst_err": 1e-05, "t": 2.01}
+{"wall": 1797125571.0605, "event": "watch", "hz": 100, "rtt_ms_p50": 1.36, "rtt_ms_max": 9.29, "worst_err": 1e-05, "t": 3.01}
+{"wall": 1797125572.0642, "event": "watch", "hz": 100, "rtt_ms_p50": 1.55, "rtt_ms_max": 12.58, "worst_err": 1e-05, "t": 4.02}
+{"wall": 1797125573.066, "event": "watch", "hz": 100, "rtt_ms_p50": 1.34, "rtt_ms_max": 10.44, "worst_err": 1e-05, "t": 5.02}
+{"wall": 1797125574.0684, "event": "watch", "hz": 99, "rtt_ms_p50": 1.25, "rtt_ms_max": 16.21, "worst_err": 1e-05, "t": 6.02}
+{"wall": 1797125575.0764, "event": "watch", "hz": 100, "rtt_ms_p50": 1.45, "rtt_ms_max": 12.87, "worst_err": 1e-05, "t": 7.03}
+{"wall": 1797125576.0819, "event": "watch", "hz": 101, "rtt_ms_p50": 1.66, "rtt_ms_max": 12.49, "worst_err": 1e-05, "t": 8.04}
+{"wall": 1797125577.0844, "event": "watch", "hz": 100, "rtt_ms_p50": 1.93, "rtt_ms_max": 11.26, "worst_err": 1e-05, "t": 9.04}
+{"wall": 1797125578.0969, "event": "watch", "hz": 101, "rtt_ms_p50": 1.34, "rtt_ms_max": 11.28, "worst_err": 1e-05, "t": 10.05}
+{"wall": 1797125579.1059, "event": "watch", "hz": 101, "rtt_ms_p50": 1.39, "rtt_ms_max": 11.41, "worst_err": 1e-05, "t": 11.06}
+{"wall": 1797125580.1132, "event": "watch", "hz": 100, "rtt_ms_p50": 1.38, "rtt_ms_max": 16.63, "worst_err": 0.0, "t": 12.07}
+{"wall": 1797125581.1199, "event": "watch", "hz": 100, "rtt_ms_p50": 1.46, "rtt_ms_max": 13.16, "worst_err": 0.0, "t": 13.07}
+{"wall": 1797125582.122, "event": "watch", "hz": 100, "rtt_ms_p50": 1.9, "rtt_ms_max": 12.53, "worst_err": 0.0, "t": 14.08}
+{"wall": 1797125583.1231, "event": "watch", "hz": 100, "rtt_ms_p50": 1.52, "rtt_ms_max": 10.7, "worst_err": 0.0, "t": 15.08}
+{"wall": 1797125584.1263, "event": "watch", "hz": 100, "rtt_ms_p50": 1.37, "rtt_ms_max": 10.96, "worst_err": 0.0, "t": 16.08}
+{"wall": 1797125585.1338, "event": "watch", "hz": 100, "rtt_ms_p50": 1.18, "rtt_ms_max": 15.33, "worst_err": 0.0, "t": 17.09}
+{"wall": 1797125586.1376, "event": "watch", "hz": 100, "rtt_ms_p50": 1.64, "rtt_ms_max": 10.52, "worst_err": 0.0, "t": 18.09}
+{"wall": 1797125586.7556, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797125586.7267, "reaction_ms": 28.94, "stop_rtt_ms": 28.93}
+{"wall": 1797125586.7558, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797125586.7624, "event": "armed", "points": 2, "duration_s": 0.0028, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 33348)"}
+{"wall": 1797125586.9215, "event": "started", "t_laptop": 3.4929998946608976e-06}
+{"wall": 1797125587.1466, "event": "watch", "hz": 81, "rtt_ms_p50": 1.57, "rtt_ms_max": 12.92, "worst_err": 0.0, "t": 0.23}
+{"wall": 1797125587.7632, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797125587.7321, "reaction_ms": 31.04, "stop_rtt_ms": 31.04}
+{"wall": 1797125587.7633, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797125587.7791, "event": "armed", "points": 72, "duration_s": 52.5002, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 33348)"}
+{"wall": 1797125587.9502, "event": "started", "t_laptop": 4.17500086768996e-06}
+{"wall": 1797125588.152, "event": "watch", "hz": 80, "rtt_ms_p50": 1.69, "rtt_ms_max": 11.93, "worst_err": 3e-05, "t": 0.2}
+{"wall": 1797125589.1695, "event": "watch", "hz": 100, "rtt_ms_p50": 1.3, "rtt_ms_max": 18.39, "worst_err": 0.00023, "t": 1.22}
+{"wall": 1797125590.1731, "event": "watch", "hz": 101, "rtt_ms_p50": 1.31, "rtt_ms_max": 7.63, "worst_err": 0.00011, "t": 2.22}
+{"wall": 1797125591.1741, "event": "watch", "hz": 100, "rtt_ms_p50": 1.54, "rtt_ms_max": 11.91, "worst_err": 0.00021, "t": 3.22}
+{"wall": 1797125592.1798, "event": "watch", "hz": 100, "rtt_ms_p50": 1.42, "rtt_ms_max": 15.48, "worst_err": 0.00024, "t": 4.23}
+{"wall": 1797125593.1835, "event": "watch", "hz": 100, "rtt_ms_p50": 1.76, "rtt_ms_max": 11.96, "worst_err": 0.00017, "t": 5.23}
+{"wall": 1797125594.1861, "event": "watch", "hz": 100, "rtt_ms_p50": 1.67, "rtt_ms_max": 11.99, "worst_err": 0.00014, "t": 6.24}
+{"wall": 1797125595.1887, "event": "watch", "hz": 100, "rtt_ms_p50": 1.33, "rtt_ms_max": 8.27, "worst_err": 0.00026, "t": 7.24}
+{"wall": 1797125596.1961, "event": "watch", "hz": 100, "rtt_ms_p50": 1.56, "rtt_ms_max": 11.24, "worst_err": 0.0002, "t": 8.25}
+{"wall": 1797125597.2051, "event": "watch", "hz": 100, "rtt_ms_p50": 1.63, "rtt_ms_max": 17.89, "worst_err": 0.00023, "t": 9.25}
+{"wall": 1797125598.2129, "event": "watch", "hz": 101, "rtt_ms_p50": 1.54, "rtt_ms_max": 7.71, "worst_err": 0.0002, "t": 10.26}
+{"wall": 1797125599.2136, "event": "watch", "hz": 97, "rtt_ms_p50": 1.7, "rtt_ms_max": 25.18, "worst_err": 0.00021, "t": 11.26}
+{"wall": 1797125600.2208, "event": "watch", "hz": 100, "rtt_ms_p50": 1.52, "rtt_ms_max": 12.75, "worst_err": 0.00042, "t": 12.27}
+{"wall": 1797125601.2217, "event": "watch", "hz": 100, "rtt_ms_p50": 1.81, "rtt_ms_max": 9.77, "worst_err": 0.00037, "t": 13.27}
+{"wall": 1797125602.2276, "event": "watch", "hz": 99, "rtt_ms_p50": 1.78, "rtt_ms_max": 17.91, "worst_err": 0.00028, "t": 14.28}
+{"wall": 1797125603.2311, "event": "watch", "hz": 100, "rtt_ms_p50": 1.56, "rtt_ms_max": 18.36, "worst_err": 0.00047, "t": 15.28}
+{"wall": 1797125604.2355, "event": "watch", "hz": 100, "rtt_ms_p50": 1.57, "rtt_ms_max": 13.21, "worst_err": 0.00024, "t": 16.29}
+{"wall": 1797125605.2452, "event": "watch", "hz": 101, "rtt_ms_p50": 1.92, "rtt_ms_max": 11.03, "worst_err": 0.00024, "t": 17.29}
+{"wall": 1797125606.2473, "event": "watch", "hz": 100, "rtt_ms_p50": 1.42, "rtt_ms_max": 7.25, "worst_err": 0.00039, "t": 18.3}
+{"wall": 1797125607.2558, "event": "watch", "hz": 101, "rtt_ms_p50": 1.33, "rtt_ms_max": 9.63, "worst_err": 0.00031, "t": 19.31}
+{"wall": 1797125608.2628, "event": "watch", "hz": 100, "rtt_ms_p50": 1.85, "rtt_ms_max": 15.57, "worst_err": 0.00037, "t": 20.31}
+{"wall": 1797125609.2706, "event": "watch", "hz": 100, "rtt_ms_p50": 1.59, "rtt_ms_max": 14.0, "worst_err": 0.00058, "t": 21.32}
+{"wall": 1797125610.2814, "event": "watch", "hz": 100, "rtt_ms_p50": 1.75, "rtt_ms_max": 19.67, "worst_err": 0.00049, "t": 22.33}
+{"wall": 1797125611.2864, "event": "watch", "hz": 100, "rtt_ms_p50": 1.55, "rtt_ms_max": 13.71, "worst_err": 0.00034, "t": 23.34}
+{"wall": 1797125612.2889, "event": "watch", "hz": 100, "rtt_ms_p50": 1.35, "rtt_ms_max": 9.22, "worst_err": 0.00032, "t": 24.34}
+{"wall": 1797125613.2997, "event": "watch", "hz": 101, "rtt_ms_p50": 1.41, "rtt_ms_max": 7.76, "worst_err": 0.00048, "t": 25.35}
+{"wall": 1797125614.3073, "event": "watch", "hz": 101, "rtt_ms_p50": 1.55, "rtt_ms_max": 10.48, "worst_err": 0.00036, "t": 26.36}
+{"wall": 1797125614.4022, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797125614.3754, "reaction_ms": 26.75, "stop_rtt_ms": 26.75}
+{"wall": 1797125614.4024, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797125836.966, "event": "armed", "points": 2, "duration_s": 26.9256, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 47840)"}
+{"wall": 1797125837.2992, "event": "started", "t_laptop": 5.429001248558052e-06}
+{"wall": 1797125837.3014, "event": "watch", "hz": 7, "rtt_ms_p50": 1.81, "rtt_ms_max": 16.68, "worst_err": 0.00033, "t": 0.0}
+{"wall": 1797125838.3017, "event": "watch", "hz": 100, "rtt_ms_p50": 1.46, "rtt_ms_max": 8.94, "worst_err": 1e-05, "t": 1.0}
+{"wall": 1797125839.308, "event": "watch", "hz": 100, "rtt_ms_p50": 1.5, "rtt_ms_max": 13.06, "worst_err": 1e-05, "t": 2.01}
+{"wall": 1797125840.3135, "event": "watch", "hz": 100, "rtt_ms_p50": 1.64, "rtt_ms_max": 13.39, "worst_err": 1e-05, "t": 3.02}
+{"wall": 1797125841.3273, "event": "watch", "hz": 101, "rtt_ms_p50": 1.44, "rtt_ms_max": 7.97, "worst_err": 1e-05, "t": 4.03}
+{"wall": 1797125842.328, "event": "watch", "hz": 100, "rtt_ms_p50": 1.6, "rtt_ms_max": 9.79, "worst_err": 0.0, "t": 5.03}
+{"wall": 1797125843.3298, "event": "watch", "hz": 97, "rtt_ms_p50": 3.32, "rtt_ms_max": 19.27, "worst_err": 0.0, "t": 6.03}
+{"wall": 1797125844.3339, "event": "watch", "hz": 99, "rtt_ms_p50": 2.57, "rtt_ms_max": 18.04, "worst_err": 0.0, "t": 7.04}
+{"wall": 1797125845.341, "event": "watch", "hz": 99, "rtt_ms_p50": 1.95, "rtt_ms_max": 13.98, "worst_err": 0.0, "t": 8.04}
+{"wall": 1797125846.351, "event": "watch", "hz": 98, "rtt_ms_p50": 2.91, "rtt_ms_max": 17.92, "worst_err": 0.0, "t": 9.05}
+{"wall": 1797125847.3535, "event": "watch", "hz": 98, "rtt_ms_p50": 1.65, "rtt_ms_max": 17.25, "worst_err": 0.0, "t": 10.06}
+{"wall": 1797125848.3548, "event": "watch", "hz": 101, "rtt_ms_p50": 1.19, "rtt_ms_max": 9.34, "worst_err": 0.0, "t": 11.06}
+{"wall": 1797125849.3605, "event": "watch", "hz": 98, "rtt_ms_p50": 1.91, "rtt_ms_max": 31.83, "worst_err": 0.0, "t": 12.06}
+{"wall": 1797125850.3648, "event": "watch", "hz": 100, "rtt_ms_p50": 1.33, "rtt_ms_max": 14.29, "worst_err": 0.0, "t": 13.07}
+{"wall": 1797125851.3649, "event": "watch", "hz": 100, "rtt_ms_p50": 1.79, "rtt_ms_max": 6.62, "worst_err": 0.0, "t": 14.07}
+{"wall": 1797125852.3686, "event": "watch", "hz": 98, "rtt_ms_p50": 1.8, "rtt_ms_max": 26.86, "worst_err": 0.0, "t": 15.07}
+{"wall": 1797125853.3697, "event": "watch", "hz": 100, "rtt_ms_p50": 1.61, "rtt_ms_max": 10.66, "worst_err": 0.0, "t": 16.07}
+{"wall": 1797125854.3811, "event": "watch", "hz": 101, "rtt_ms_p50": 1.5, "rtt_ms_max": 9.18, "worst_err": 0.0, "t": 17.08}
+{"wall": 1797125855.3857, "event": "watch", "hz": 99, "rtt_ms_p50": 2.4, "rtt_ms_max": 16.95, "worst_err": 0.0, "t": 18.09}
+{"wall": 1797125856.3857, "event": "watch", "hz": 100, "rtt_ms_p50": 1.43, "rtt_ms_max": 11.07, "worst_err": 0.0, "t": 19.09}
+{"wall": 1797125857.394, "event": "watch", "hz": 101, "rtt_ms_p50": 1.43, "rtt_ms_max": 8.29, "worst_err": 0.0, "t": 20.1}
+{"wall": 1797125858.4016, "event": "watch", "hz": 100, "rtt_ms_p50": 1.6, "rtt_ms_max": 13.98, "worst_err": 1e-05, "t": 21.1}
+{"wall": 1797125859.4018, "event": "watch", "hz": 100, "rtt_ms_p50": 1.31, "rtt_ms_max": 8.65, "worst_err": 1e-05, "t": 22.1}
+{"wall": 1797125860.4024, "event": "watch", "hz": 100, "rtt_ms_p50": 1.34, "rtt_ms_max": 9.25, "worst_err": 1e-05, "t": 23.1}
+{"wall": 1797125861.4053, "event": "watch", "hz": 99, "rtt_ms_p50": 1.7, "rtt_ms_max": 16.72, "worst_err": 1e-05, "t": 24.11}
+{"wall": 1797125862.4079, "event": "watch", "hz": 100, "rtt_ms_p50": 1.35, "rtt_ms_max": 11.71, "worst_err": 1e-05, "t": 25.11}
+{"wall": 1797125863.4207, "event": "watch", "hz": 100, "rtt_ms_p50": 1.45, "rtt_ms_max": 12.28, "worst_err": 1e-05, "t": 26.12}
+{"wall": 1797125864.4243, "event": "watch", "hz": 100, "rtt_ms_p50": 2.06, "rtt_ms_max": 13.14, "worst_err": 1e-05, "t": 27.13}
+{"wall": 1797125865.0154, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797125864.984, "reaction_ms": 31.4, "stop_rtt_ms": 31.39}
+{"wall": 1797125865.0156, "event": "tripped", "why": "stopped; waiting for the next arm"}
+{"wall": 1797125865.0265, "event": "armed", "points": 23, "duration_s": 14.2408, "band": 0.05, "lag_s": 0.1, "sender": "('192.168.252.104', 47840)"}
+{"wall": 1797125865.4911, "event": "started", "t_laptop": 5.580001015914604e-06}
+{"wall": 1797125865.4928, "event": "watch", "hz": 57, "rtt_ms_p50": 1.5, "rtt_ms_max": 7.68, "worst_err": 1e-05, "t": 0.0}
+{"wall": 1797125866.4981, "event": "watch", "hz": 100, "rtt_ms_p50": 1.51, "rtt_ms_max": 13.94, "worst_err": 0.00033, "t": 1.01}
+{"wall": 1797125867.5014, "event": "watch", "hz": 99, "rtt_ms_p50": 1.53, "rtt_ms_max": 22.23, "worst_err": 0.00029, "t": 2.01}
+{"wall": 1797125868.516, "event": "watch", "hz": 101, "rtt_ms_p50": 1.63, "rtt_ms_max": 8.66, "worst_err": 0.00077, "t": 3.02}
+{"wall": 1797125869.5231, "event": "watch", "hz": 98, "rtt_ms_p50": 1.89, "rtt_ms_max": 26.51, "worst_err": 0.00064, "t": 4.03}
+{"wall": 1797125870.5276, "event": "watch", "hz": 101, "rtt_ms_p50": 1.39, "rtt_ms_max": 11.73, "worst_err": 0.00138, "t": 5.04}
+{"wall": 1797125871.5308, "event": "watch", "hz": 100, "rtt_ms_p50": 1.38, "rtt_ms_max": 12.64, "worst_err": 0.00145, "t": 6.04}
+{"wall": 1797125872.5354, "event": "watch", "hz": 100, "rtt_ms_p50": 1.61, "rtt_ms_max": 13.1, "worst_err": 0.00218, "t": 7.04}
+{"wall": 1797125873.5365, "event": "watch", "hz": 99, "rtt_ms_p50": 1.46, "rtt_ms_max": 16.71, "worst_err": 0.00355, "t": 8.05}
+{"wall": 1797125874.5451, "event": "watch", "hz": 101, "rtt_ms_p50": 1.39, "rtt_ms_max": 8.83, "worst_err": 0.00405, "t": 9.05}
+{"wall": 1797125875.5457, "event": "watch", "hz": 99, "rtt_ms_p50": 1.89, "rtt_ms_max": 18.54, "worst_err": 0.00191, "t": 10.05}
+{"wall": 1797125876.5472, "event": "watch", "hz": 99, "rtt_ms_p50": 1.57, "rtt_ms_max": 13.34, "worst_err": 0.00082, "t": 11.06}
+{"wall": 1797125877.5542, "event": "watch", "hz": 101, "rtt_ms_p50": 1.12, "rtt_ms_max": 9.59, "worst_err": 0.00277, "t": 12.06}
+{"wall": 1797125877.7532, "event": "disarmed", "why": "laptop"}
+{"wall": 1797126015.5951, "event": "exit", "why": "Ctrl-C"}

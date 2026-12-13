@@ -1,0 +1,138 @@
+[run_demo] sim gateway on 127.0.0.1:15560 (log /home/eeschner/duzy-robot/local-only/ui/logs/sim_gateway.log)
+[run_demo] Isaac twin starting (30-40 s; log /home/eeschner/duzy-robot/local-only/ui/logs/isaac_twin.log)
+[run_demo] console on http://127.0.0.1:8090/  (Ctrl-C stops all)
+[ui 02:11:48] INFO  console up; target sim = sim gateway 127.0.0.1:15560; real: enabled
+[ui 02:11:48] OP    resync (server start): twin SimCell restarted at the target's joints [0.0, 0.023, -0.771, 0.0, -0.793, -0.0]
+twin console on http://127.0.0.1:8090/
+[ui 02:12:07] OP    run: pick:sc until pregrasp on sim (speed 0.05 rad/s)
+[ui 02:12:07] OP    resync (run start): twin SimCell restarted at the target's joints [0.0, 0.023, -0.771, 0.0, -0.793, -0.0]
+[ui 02:13:27] INFO  Isaac twin online (http://127.0.0.1:8080)
+[ui 02:13:32] INFO  twin cameras: main, wrist, context (listed in /stats)
+[ui 02:13:42] INFO  planned sc pick in 95.1 s
+[ui 02:13:42] INFO  pick slowed x2.70: joint peak 0.05 rad/s, straight lines 6.7 mm/s, 99 s
+[ui 02:13:42] INFO  twin: plugs back in their holders (before the rehearsal)
+[ui 02:13:42] INFO  plan pick:sc: 98.5 s, 692 points, 2 segments, 1 gripper events, peak joint speed 0.050 rad/s (planned in 95.2 s)
+[ui 02:13:42] INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:15:23] OK    rehearsal done: sim tracking error vs plan max 5.8 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+[ui 02:15:23] INFO  twin: plugs back in their holders (before the replay)
+[ui 02:15:23] INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:15:23] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+[ui 02:15:29] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 691}
+[ui 02:15:44] STOP  replay stopped: operator STOP (segment 'start -> pre-grasp (joint space)'); joint error vs plan max 3.3 mrad, vs rehearsal 0.3 mrad, 207 batches
+[ui 02:15:44] STOP  STOP (claude-test) -> sim: stopped: the servo ended | stop() 5.2 ms, run thread ended 37.6 ms
+[ui 02:16:55] OP    target -> real (real cell UFactory_850_3 192.168.252.29:5560)
+[ui 02:17:09] OP    run: pick:sc until pregrasp on real (speed 0.05 rad/s)
+[ui 02:17:10] OP    resync (run start): twin SimCell restarted at the target's joints [0.149, 0.27, -0.702, -3.077, -0.373, 1.579]
+[ui 02:17:50] INFO  planned sc pick in 40.2 s
+[ui 02:17:50] INFO  pick slowed x2.70: joint peak 0.05 rad/s, straight lines 6.7 mm/s, 33 s
+[ui 02:17:50] INFO  twin: plugs back in their holders (before the rehearsal)
+[ui 02:17:50] INFO  plan pick:sc: 33.4 s, 210 points, 2 segments, 1 gripper events, peak joint speed 0.050 rad/s (planned in 40.3 s)
+[ui 02:17:50] INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:18:25] OK    rehearsal done: sim tracking error vs plan max 5.8 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+[ui 02:18:25] INFO  twin: plugs back in their holders (before the replay)
+[ui 02:18:26] INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.03464, 'holding': False, 'reached_goal': True}
+[ui 02:18:26] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+[ui 02:18:32] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 209}
+[ui 02:19:01] OK    replay done; joint error vs plan max 15.4 mrad, vs rehearsal 9.9 mrad, 348 batches
+[ui 02:23:51] OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+[ui 02:23:51] OP    resync (run start): twin SimCell restarted at the target's joints [-0.037, -0.664, -0.514, -3.174, -0.936, 1.564]
+[ui 02:24:31] INFO  planned sc pick in 39.5 s
+[ui 02:24:31] INFO  pick slowed x9.00: joint peak 0.01 rad/s, straight lines 2.0 mm/s, 71 s
+[ui 02:24:31] INFO  twin: plugs back in their holders (before the rehearsal)
+[ui 02:24:31] INFO  plan pick:sc: 70.5 s, 75 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 39.6 s)
+[ui 02:24:31] INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:25:12] STOP  run ended: rehearsal stopped: operator STOP (segment 'approach along the holder axis (Cartesian)')
+[ui 02:25:12] STOP  STOP (claude-hand-in-cell) -> real: nothing was moving | stop() 79.5 ms, run thread ended 27.3 ms
+[ui 02:25:54] OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+[ui 02:25:54] OP    resync (run start): twin SimCell restarted at the target's joints [-0.037, -0.664, -0.514, -3.174, -0.936, 1.564]
+[ui 02:25:54] INFO  sc pick plan from the cache (same start joints)
+[ui 02:25:54] INFO  pick slowed x9.00: joint peak 0.01 rad/s, straight lines 2.0 mm/s, 71 s
+[ui 02:25:54] INFO  twin: plugs back in their holders (before the rehearsal)
+[ui 02:25:54] INFO  plan pick:sc: 70.5 s, 75 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 0.1 s)
+[ui 02:25:54] INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:27:05] STOP  run ended: rehearsal stopped: operator STOP (segment 'approach along the holder axis (Cartesian)')
+[ui 02:27:05] STOP  STOP (claude-plug-moved) -> real: nothing was moving | stop() 38.4 ms, run thread ended 19.8 ms
+[ui 02:31:34] OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+[ui 02:31:34] OP    resync (run start): twin SimCell restarted at the target's joints [-0.037, -0.664, -0.514, -3.174, -0.936, 1.564]
+[ui 02:31:34] INFO  sc pick plan from the cache (same start joints)
+[ui 02:31:34] INFO  pick slowed x9.00: joint peak 0.01 rad/s, straight lines 2.0 mm/s, 71 s
+[ui 02:31:34] INFO  twin: plugs back in their holders (before the rehearsal)
+[ui 02:31:34] INFO  plan pick:sc: 70.5 s, 75 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 0.1 s)
+[ui 02:31:34] INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:32:47] OK    rehearsal done: sim tracking error vs plan max 0.6 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+[ui 02:32:47] INFO  twin: plugs back in their holders (before the replay)
+[ui 02:32:47] INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.03493, 'holding': False, 'reached_goal': True}
+[ui 02:32:47] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+[ui 02:33:06] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+[ui 02:33:07] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 72}
+[play] servo batch not sent (link), 0.40 s since the last one: again
+[ui 02:33:34] STOP  replay stopped: operator STOP (segment 'approach along the holder axis (Cartesian)'); joint error vs plan max 1.4 mrad, vs rehearsal 0.9 mrad, 461 batches
+[ui 02:33:34] STOP  STOP (claude-test) -> real: stop asked: arm stopped | stop() 94.0 ms, run thread ended 117.6 ms
+[ui 02:34:35] OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+[ui 02:34:35] OP    resync (run start): twin SimCell restarted at the target's joints [-0.034, -0.76, -0.602, -3.172, -0.943, 1.564]
+[ui 02:35:15] INFO  planned sc pick in 39.1 s
+[ui 02:35:15] INFO  pick slowed x13.46: joint peak 0.01 rad/s, straight lines 1.3 mm/s, 119 s
+[ui 02:35:15] INFO  twin: plugs back in their holders (before the rehearsal)
+[ui 02:35:15] INFO  plan pick:sc: 118.6 s, 94 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 39.3 s)
+[ui 02:35:15] INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+[ui 02:37:16] OK    rehearsal done: sim tracking error vs plan max 1.2 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+[ui 02:37:16] INFO  twin: plugs back in their holders (before the replay)
+[ui 02:37:16] INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.03491, 'holding': False, 'reached_goal': True}
+[ui 02:37:16] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+[play] servo batch not sent (link), 0.40 s since the last one: again
+[play] state() not sent (link), 0.42 s since the last one: again
+[play] servo batch not sent (link), 0.40 s since the last one: again
+[play] state() not sent (link), 0.42 s since the last one: again
+[ui 02:37:45] OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 23}
+[play] servo batch not sent (link), 0.40 s since the last one: again
+[play] state() not sent (link), 0.42 s since the last one: again
+[play] servo batch not sent (link), 0.40 s since the last one: again
+[play] state() not sent (link), 0.42 s since the last one: again
+[play] servo batch not sent (link), 0.40 s since the last one: again
+[play] state() not sent (link), 0.42 s since the last one: again
+[play] servo batch not sent (link), 0.40 s since the last one: again
+Traceback (most recent call last):
+  File "/home/eeschner/duzy-robot/code/twin/trajectory.py", line 139, in play
+    state = cell.state()
+            ^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/ui/server.py", line 179, in state
+    s = self._cell.state()
+        ^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 56, in state
+    return self._call("state")
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 187, in _call
+    return parse_reply(self._exchange(command, **args)[0])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 192, in _exchange
+    frames = self._ask(command, timeout, **args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 223, in _ask
+    raise Unreachable(
+cell_api.client.Unreachable: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/eeschner/duzy-robot/code/ui/server.py", line 952, in _run
+    log, outcome = self._play_plan(cell, stream, segs, gevents, monitor, on_state, "replay", arm_l0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/ui/server.py", line 798, in _play_plan
+    log, outcome = play(cell, sub, monitor=lambda t, s, t0=t0: monitor(t + t0, s),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/twin/trajectory.py", line 163, in play
+    cell.stop()  # Ctrl-C or an error: the arm stops at once
+    ^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 78, in stop
+    return self._call("stop")
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 187, in _call
+    return parse_reply(self._exchange(command, **args)[0])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 192, in _exchange
+    frames = self._ask(command, timeout, **args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/eeschner/duzy-robot/code/cell/forgisx-cell-api/cell_api/client.py", line 223, in _ask
+    raise Unreachable(
+cell_api.client.Unreachable: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+[ui 02:37:57] ERR   run failed: Unreachable: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)

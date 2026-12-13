@@ -1,0 +1,35 @@
+run: {'motion': 'pick:sc', 'speed': 0.01, 'until': 'grasp', 'clear': True} {'ok': True}
+   0.0 s  phase sync  jetson disarmed  plan None
+   0.6 s  phase planning  jetson disarmed  plan None
+  39.5 s  phase rehearse  jetson disarmed  plan 118.59337143678869
+guard ok: straight lines 1.3 mm/s <= 6.0
+ 160.4 s  phase replay  jetson disarmed  plan 118.59337143678869
+ 161.1 s  phase replay  jetson arming  plan 118.59337143678869
+ 161.2 s  phase replay  jetson armed (2 points)  plan 118.59337143678869
+ 161.4 s  phase replay  jetson watching  plan 118.59337143678869
+ 189.2 s  phase replay  jetson armed (23 points)  plan 118.59337143678869
+ 189.6 s  phase replay  jetson watching  plan 118.59337143678869
+ 202.0 s  phase error  jetson disarmed  plan 118.59337143678869
+end: phase error sync AGREE mode disabled jetson disarmed
+joints [-0.0368, -0.6694, -0.5188, -3.1739, -0.9359, 1.5639]
+last_result: null
+l0: {'err_rehearsal': 0.0007841105036788809, 'err_plan': 0.001588103786606898, 'latency_p50_ms': 82.6151769997523, 'latency_max_ms': 819.7376349999104}
+  OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+  OP    resync (run start): twin SimCell restarted at the target's joints [-0.034, -0.76, -0.602, -3.172, -0.943, 1.564]
+  INFO  planned sc pick in 39.1 s
+  INFO  pick slowed x13.46: joint peak 0.01 rad/s, straight lines 1.3 mm/s, 119 s
+  INFO  twin: plugs back in their holders (before the rehearsal)
+  INFO  plan pick:sc: 118.6 s, 94 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 39.3 s)
+  INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+  ERR   target real not answering: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+  ERR   target real not answering: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+  OK    rehearsal done: sim tracking error vs plan max 1.2 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+  INFO  twin: plugs back in their holders (before the replay)
+  INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.03491, 'holding': False, 'reached_goal': True}
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+  ERR   target real not answering: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 23}
+  ERR   target real not answering: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+  ERR   target real not answering: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+  ERR   target real not answering: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)
+  ERR   run failed: Unreachable: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)

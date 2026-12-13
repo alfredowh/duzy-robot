@@ -1,0 +1,19 @@
+run: {'motion': 'pick:sc', 'speed': 0.01, 'until': 'grasp', 'clear': True} {'ok': True}
+   0.0 s  phase sync  jetson disarmed  plan None
+   0.1 s  phase planning  jetson disarmed  plan None
+   0.3 s  phase rehearse  jetson disarmed  plan 70.505550235639
+guard ok: straight lines 2.0 mm/s <= 6.0
+  71.3 s  phase stopped  jetson disarmed  plan 70.505550235639
+end: phase stopped sync STOPPED mode disabled jetson disarmed
+joints [-0.0369, -0.6645, -0.5143, -3.174, -0.9355, 1.5639]
+last_result: null
+l0: {'latency_p50_ms': None, 'latency_max_ms': None}
+  OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+  OP    resync (run start): twin SimCell restarted at the target's joints [-0.037, -0.664, -0.514, -3.174, -0.936, 1.564]
+  INFO  sc pick plan from the cache (same start joints)
+  INFO  pick slowed x9.00: joint peak 0.01 rad/s, straight lines 2.0 mm/s, 71 s
+  INFO  twin: plugs back in their holders (before the rehearsal)
+  INFO  plan pick:sc: 70.5 s, 75 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 0.1 s)
+  INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+  STOP  run ended: rehearsal stopped: operator STOP (segment 'approach along the holder axis (Cartesian)')
+  STOP  STOP (claude-plug-moved) -> real: nothing was moving | stop() 38.4 ms, run thread ended 19.8 ms

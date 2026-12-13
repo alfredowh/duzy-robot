@@ -1,0 +1,33 @@
+run: {'motion': 'pick:sc', 'speed': 0.01, 'until': 'grasp', 'clear': True} {'ok': True}
+   0.0 s  phase sync  jetson disarmed  plan None
+   0.2 s  phase planning  jetson disarmed  plan None
+   0.3 s  phase rehearse  jetson disarmed  plan 70.505550235639
+guard ok: straight lines 2.0 mm/s <= 6.0
+  73.2 s  phase replay  jetson disarmed  plan 70.505550235639
+  73.7 s  phase replay  jetson armed (2 points)  plan 70.505550235639
+  73.8 s  phase replay  jetson watching  plan 70.505550235639
+  92.5 s  phase replay  jetson armed (2 points)  plan 70.505550235639
+  92.8 s  phase replay  jetson watching  plan 70.505550235639
+  93.6 s  phase replay  jetson armed (72 points)  plan 70.505550235639
+  93.7 s  phase replay  jetson watching  plan 70.505550235639
+t_plan 44.3: 50% into 'approach along the holder axis (Cartesian)' (18.0-70.5 s)
+STOP sent (50% into approach along the holder axis (Cartesian)): {'ok': True, 'target': 'real', 'source': 'claude-test', 'reply': 'stop asked: arm stopped', 'stop_reply_ms': 94.0, 'run_thread_ended_ms': 117.6}
+end: phase stopped sync STOPPED mode disabled jetson disarmed
+joints [-0.0343, -0.7598, -0.6022, -3.1716, -0.9429, 1.5641]
+last_result: {"outcome": "stopped: operator STOP (segment 'approach along the holder axis (Cartesian)')", "err_plan_max": 0.001384008234685763, "err_rehearsal_max": 0.0008982922092013457, "batches": 461, "contact_monitor": false, "twin_unexpected_collisions": 0}
+l0: {'err_rehearsal': 0.00022579205206785247, 'err_plan': 0.0008078643083336834, 'latency_p50_ms': 48.50619600074424, 'latency_max_ms': 241.15813899879868}
+  OP    run: pick:sc until grasp on real (speed 0.01 rad/s)
+  OP    resync (run start): twin SimCell restarted at the target's joints [-0.037, -0.664, -0.514, -3.174, -0.936, 1.564]
+  INFO  sc pick plan from the cache (same start joints)
+  INFO  pick slowed x9.00: joint peak 0.01 rad/s, straight lines 2.0 mm/s, 71 s
+  INFO  twin: plugs back in their holders (before the rehearsal)
+  INFO  plan pick:sc: 70.5 s, 75 points, 3 segments, 1 gripper events, peak joint speed 0.010 rad/s (planned in 0.1 s)
+  INFO  rehearsal: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.04, 'holding': False, 'reached_goal': True}
+  OK    rehearsal done: sim tracking error vs plan max 0.6 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)
+  INFO  twin: plugs back in their holders (before the replay)
+  INFO  replay: gripper_move 0.04 at plan t=0.00 s -> {'width': 0.03493, 'holding': False, 'reached_goal': True}
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 2}
+  OK    Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 72}
+  STOP  replay stopped: operator STOP (segment 'approach along the holder axis (Cartesian)'); joint error vs plan max 1.4 mrad, vs rehearsal 0.9 mrad, 461 batches
+  STOP  STOP (claude-test) -> real: stop asked: arm stopped | stop() 94.0 ms, run thread ended 117.6 ms

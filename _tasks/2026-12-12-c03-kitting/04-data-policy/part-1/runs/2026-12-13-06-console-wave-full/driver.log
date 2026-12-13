@@ -1,0 +1,29 @@
+run: {'ok': True}
+   0.0 s  phase sync  jetson disarmed  plan None s
+   0.5 s  phase planning  jetson disarmed  plan None s
+   0.5 s  phase rehearse  jetson disarmed  plan 37.69213612888041 s
+  39.2 s  phase replay  jetson arming  plan 37.69213612888041 s
+  59.8 s  phase stopped  jetson disarmed  plan 37.69213612888041 s
+run ended by itself: phase stopped, result {'outcome': "stopped: servo batch refused: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)", 'err_plan_max': 0.014276765931168889, 'err_rehearsal_max': 0.009100862818321342, 'batches': 191, 'contact_monitor': False, 'twin_unexpected_collisions': 0}
+after: mode disabled phase stopped sync HARD jetson disarmed
+last_stop: {'ok': True, 'target': 'real', 'source': 'claude-test', 'reply': 'stop asked: arm stopped', 'stop_reply_ms': 89.8, 'run_thread_ended_ms': 160.4, 'wall': 1797123805.4090686}
+last_result: {"outcome": "stopped: servo batch refused: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?)", "err_plan_max": 0.014276765931168889, "err_rehearsal_max": 0.009100862818321342, "batches": 191, "contact_monitor": false, "twin_unexpected_collisions": 0}
+l0: {'err_rehearsal': 0.003659300164020607, 'err_plan': 0.008996324975047987, 'latency_p50_ms': 73.92615100070543, 'latency_max_ms': 280.26357300041127}
+  event: {'wall': 1797123747.0299532, 'kind': 'OP', 'text': 'run: wave on real (speed 0.05 rad/s)', 'n': 27}
+  event: {'wall': 1797123747.152384, 'kind': 'OP', 'text': "resync (run start): twin SimCell restarted at the target's joints [0.168, 0.112, -0.702, -3.077, -0.373, 1.635]", 'n': 28}
+  event: {'wall': 1797123747.2802434, 'kind': 'INFO', 'text': 'plan wave: 37.7 s, 755 points, 3 segments, 0 gripper events, peak joint speed 0.050 rad/s (planned in 0.1 s)', 'n': 29}
+  event: {'wall': 1797123785.9468496, 'kind': 'OK', 'text': 'rehearsal done: sim tracking error vs plan max 6.1 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)', 'n': 30}
+  event: {'wall': 1797123786.0607436, 'kind': 'OK', 'text': "Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 755}", 'n': 31}
+  event: {'wall': 1797123805.4055686, 'kind': 'STOP', 'text': 'replay stopped: operator STOP; joint error vs plan max 10.7 mrad, vs rehearsal 5.1 mrad, 191 batches', 'n': 32}
+  event: {'wall': 1797123805.409177, 'kind': 'STOP', 'text': 'STOP (claude-test) -> real: stop asked: arm stopped | stop() 89.8 ms, run thread ended 160.4 ms', 'n': 33}
+  event: {'wall': 1797123844.59829, 'kind': 'OP', 'text': 'run: wave on real (speed 0.05 rad/s)', 'n': 35}
+  event: {'wall': 1797123844.7664993, 'kind': 'OP', 'text': "resync (run start): twin SimCell restarted at the target's joints [0.165, 0.192, -0.702, -3.077, -0.373, 1.629]", 'n': 36}
+  event: {'wall': 1797123845.071492, 'kind': 'INFO', 'text': 'plan wave: 37.7 s, 755 points, 3 segments, 0 gripper events, peak joint speed 0.050 rad/s (planned in 0.1 s)', 'n': 37}
+  event: {'wall': 1797123883.76842, 'kind': 'OK', 'text': 'rehearsal done: sim tracking error vs plan max 6.6 mrad; twin: 0 unexpected collision(s) (detection only, not stopped)', 'n': 38}
+  event: {'wall': 1797123884.0969064, 'kind': 'OK', 'text': "Jetson L0 armed at 192.168.252.29: {'ack': 'arm', 'points': 755}", 'n': 39}
+  event: {'wall': 1797123904.3377585, 'kind': 'STOP', 'text': "replay stopped: servo batch refused: the cell at 192.168.252.29:5560 isn't reachable: nothing sent (its address, your Wi-Fi, the cell started?); joint error vs plan max 14.3 mrad, vs rehearsal 9.1 mrad, 191 batches", 'n': 40}
+{"wall": 1797123884.3026, "event": "started", "t_laptop": 5.360000068321824e-05}
+{"wall": 1797123904.2907, "event": "STOP", "why": "robot mode disabled", "stop_ok": true, "stop_reply": "nothing was moving", "seen_wall": 1797123904.2676, "reaction_ms": 23.06, "stop_rtt_ms": 23.06}
+{"wall": 1797123904.2913, "event": "tripped", "why": "stopped; waiting for the next arm"}
+
+[exited with code 0]
