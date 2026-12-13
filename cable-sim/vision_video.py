@@ -47,6 +47,11 @@ class Motion:
         self.frames = data["poses"]
         self.events = {int(i):name for i,name in data["events"]}
         self.success = bool(data["success"])
+        log = path/"results.txt"
+        self.relative_plugs = set()
+        if log.exists():
+            self.relative_plugs = {line.split()[0] for line in log.read_text().splitlines()
+                                   if " wrist " in line and "rotvec " in line}
         self.ops = []
         self.bodies = {}
         for name in data["paths"]:
@@ -147,7 +152,8 @@ def compose(run, canvas, i, label, phase):
     action = phase.removeprefix("RGB ").removeprefix("Ground truth ").capitalize()
     mode = "RGB + CAD" if phase.startswith("RGB") else "Simulation ground truth"
     if phase == "Wrist alignment":
-        mode = "Wrist CNN   /   XY + yaw"
+        mode = ("Wrist CNN   /   XYZ + rotation" if label in run.relative_plugs
+                else "Wrist CNN   /   XY + yaw")
     elif phase == "Axial insertion":
         mode = "CNN alignment   /   TCP feedback"
     elif phase == "Release":

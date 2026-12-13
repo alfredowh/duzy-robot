@@ -1,9 +1,11 @@
 """Align the plug from cam2. Use nominal CAD dimensions for the axial motion."""
 import os
+from relative_servo import checkpoint_kind
 import sys
 import numpy as np
 from pxr import Usd, UsdGeom
 from scipy.spatial.transform import Rotation
+from relative_servo import apply_relative
 from sim_camera import ROOT, WristCrop, cv2
 
 
@@ -24,8 +26,12 @@ class WristServo:
         if device=="cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA is unavailable for wrist inference")
         print(f"Wrist CNN device: {device}, weights: {weights or ROOT/'correction_models_cuda'}", flush=True)
-        self.models = {k: Predictor(k,"jitter256",weights or ROOT/"correction_models_cuda",device=device)
-                       for k in ("SFP","SC")}
+        weights = weights or ROOT/"correction_models_cuda"
+        self.models = {}
+        for plug in ("SFP", "SC"):
+            kind = checkpoint_kind(weights,plug)
+            print(f"{plug} wrist checkpoint: {plug}_{kind}.pt", flush=True)
+            self.models[plug] = Predictor(plug,kind,weights,device=device)
         self.vision = vision
         self.cam = WristCrop(vision.camera.stage)
         self.ref = Usd.Stage.Open(str(ROOT/"cable_station.usdc"))
@@ -54,7 +60,7 @@ class WristServo:
         tip_to_tcp = np.linalg.inv(tip) @ poses["/World/Cell/UF850/WSG50"] @ offset(z=-74)
         return rim, seated @ tip_to_tcp
 
-    def insert(self, arm, label, holder, tcp, phase, perturb):
+    def insert(self, arm, label, holder, tcp, phase, perturb, tilt=(0,0)):
         rim, grip = self.nominal(label,holder)
         phase(label+" / RGB transfer")
         lifted = tcp()
@@ -63,15 +69,40 @@ class WristServo:
         arm.move(rim @ offset(z=70) @ grip)
         phase(label+" / Wrist alignment")
         x,y,yaw = perturb
-        target = rim @ offset(x,y,15,yaw) @ grip
+        approach = offset(x,y,15,yaw)
+        approach[:3,:3] = Rotation.from_euler("xyz",[*tilt,yaw],degrees=True).as_matrix()
+        target = rim @ approach @ grip
         arm.move(target)
         def compensate(goal):
             arm.move(goal @ np.linalg.inv(tcp()) @ arm.fk(arm.q))
         compensate(target)
         for i in range(8):
             bgr = self.cam.render(self.vision.camera)[:,:,::-1].copy()
+            if label == "SC" and getattr(self,"sc_border",None) is not None:
+                cv2.imwrite(str(self.vision.folder/f"SC_raw_{i}.png"),bgr)
+                bgr[:,:24] = self.sc_border
             cv2.imwrite(str(self.vision.folder/f"{label}_wrist_{i}.png"),bgr)
-            dx,dy,angle = self.models[label](bgr).astype(float)
+            prediction = self.models[label](bgr).astype(float)
+            relative = prediction.shape == (6,)
+            if relative:
+                dx,dy,dz,rx,ry,rz = prediction
+                distance = np.linalg.norm(prediction[:3])
+                angle = np.linalg.norm(prediction[3:])
+                print(f"{label} wrist {i}: dx {dx:.3f} dy {dy:.3f} mm, local dz {dz:.3f} mm, "
+                      f"rotvec {rx:.3f} {ry:.3f} {rz:.3f} deg", flush=True)
+                if not np.isfinite(prediction).all() or distance>12 or angle>10 or abs(dz)>3:
+                    raise RuntimeError("Relative wrist correction outside the training range.")
+                if distance<.20 and angle<.22:
+                    break
+                if i==7:
+                    raise RuntimeError("Relative wrist alignment did not converge.")
+                gain = min(.8, 3/max(distance,1e-6), 2/max(angle,1e-6))
+                target = apply_relative(tcp(), grip, prediction, gain)
+                if not 9 < 1000*(np.linalg.inv(rim) @ target @ np.linalg.inv(grip))[2,3] < 21:
+                    raise RuntimeError("Wrist correction exceeded the approach height limits.")
+                compensate(target)
+                continue
+            dx,dy,angle = prediction
             norm = np.hypot(dx,dy)
             print(f"{label} wrist {i}: dx {dx:.3f} dy {dy:.3f} mm, yaw {angle:.3f} deg",flush=True)
             if not np.isfinite(norm+abs(angle)) or norm>11 or abs(angle)>6:
@@ -92,7 +123,7 @@ class WristServo:
             target = rim @ offset(x,y,15,yaw) @ grip
             compensate(target)
         phase(label+" / Axial insertion")
-        aligned = tcp() if i else target
+        aligned = tcp() if i or relative else target
         depth = 40 if label=="SFP" else 14
         for height in [10,6,4,2,*range(0,-depth-1,-2)]:
             goal = aligned.copy()

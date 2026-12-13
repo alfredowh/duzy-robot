@@ -15,9 +15,15 @@ OUT = ROOT / "correction_models"
 cv2.setNumThreads(1)
 
 
-def preprocess(bgr, full=False):
+def preprocess(bgr, full=False, paired=False):
     if bgr.shape == (768,1024,3):
         bgr = bgr[152:408,384:640]
+    if paired:
+        if bgr.shape == (256,256,3):
+            bgr = bgr[48:240,32:224]
+        if bgr.shape != (192,192,3):
+            raise ValueError("Expected a single 192x192 view, 256x256 wrist crop or 1024x768 frame")
+        return cv2.cvtColor(bgr,cv2.COLOR_BGR2GRAY)
     if bgr.shape != (256,256,3):
         raise ValueError("Expected 1024x768 cam2 image or 256x256 crop")
     gray = cv2.cvtColor(bgr,cv2.COLOR_BGR2GRAY)
@@ -26,15 +32,26 @@ def preprocess(bgr, full=False):
     return cv2.resize(gray[32:224,32:224],(64,64),interpolation=cv2.INTER_AREA)
 
 
-def load(plug, splits, full=False, data=DATA, raw=False):
+def load(plug, splits, full=False, data=DATA, raw=False, relative=False, paired=False):
     with (data/"labels.csv").open() as f:
         rows = [r for r in csv.DictReader(f) if r["plug"]==plug and r["split"] in splits]
     rows.sort(key=lambda r:splits.index(r["split"]))
+    def read(row):
+        img = cv2.imread(str(data/row["image"]))
+        if paired:
+            if img.shape != (192,384,3):
+                raise ValueError("relative192 requires a paired v5 dataset")
+            return np.stack([preprocess(v,paired=True) for v in np.hsplit(img,2)])
+        return preprocess(img,full)
     with ThreadPoolExecutor(8) as pool:
-        x = np.stack(list(pool.map(lambda r:preprocess(cv2.imread(str(data/r["image"])),full),rows)))
-    y = torch.tensor([[float(r[k]) for k in ("dx_mm","dy_mm","dyaw_deg","height_mm")] for r in rows])
+        x = np.stack(list(pool.map(read,rows)))
+    fields = ("local_x_mm","local_y_mm","local_z_mm","rx_deg","ry_deg","rz_deg") if relative else ("dx_mm","dy_mm","dyaw_deg")
+    y = torch.tensor([[float(r[k]) for k in (*fields,"height_mm")] for r in rows])
     x = torch.from_numpy(x)
-    return (x if raw else normalize(x)),y[:,:3].contiguous(),y[:,3:]
+    if paired and (not raw or splits!=["train"]):
+        x = x.flatten(0,1)
+        y = y.repeat_interleave(2,dim=0)
+    return (x if raw else normalize(x)),y[:,:-1].contiguous(),y[:,-1:]
 
 
 def normalize(x):
@@ -44,12 +61,16 @@ def normalize(x):
 
 def stats(err):
     xy = err[:,:2].norm(dim=1)
+    if err.shape[1] == 6:
+        rotation = err[:,3:].norm(dim=1)
+        return torch.stack([xy.mean(),xy.median(),xy.quantile(.95),(xy<.5).float().mean(),
+                            rotation.mean(),rotation.quantile(.95),err[:,2].abs().mean()]).cpu().numpy().round(4)
     return torch.stack([xy.mean(),xy.median(),xy.quantile(.95),(xy<.5).float().mean(),
                         err[:,2].abs().mean(),err[:,2].abs().quantile(.95)]).cpu().numpy().round(4)
 
 
 def network(kind):
-    if kind == "jitter256":
+    if kind in ("jitter256","relative256","relative192"):
         # Pack each 4x4 block into 16 channels without discarding pixels.
         layers = [nn.PixelUnshuffle(4)]
         channels = 16
@@ -57,8 +78,8 @@ def network(kind):
             layers.extend([nn.Conv2d(channels,width,3,stride=stride,padding=1,bias=False),
                            nn.BatchNorm2d(width),nn.SiLU()])
             channels = width
-        return nn.Sequential(*layers,nn.Flatten(),nn.Linear(64*8*8,128),
-                             nn.BatchNorm1d(128),nn.SiLU(),nn.Linear(128,3))
+        return nn.Sequential(*layers,nn.Flatten(),nn.Linear(64*(6 if kind=="relative192" else 8)**2,128),
+                             nn.BatchNorm1d(128),nn.SiLU(),nn.Linear(128,6 if kind.startswith("relative") else 3))
     if kind == "mlp":
         return nn.Sequential(nn.Flatten(),nn.Linear(4096,256),nn.BatchNorm1d(256),nn.SiLU(),
                              nn.Linear(256,128),nn.SiLU(),nn.Linear(128,3))
@@ -78,15 +99,21 @@ def train(plug,kind,x,y,val_x,val_y,epochs):
         model.train()
         for ids in torch.randperm(len(x),device=x.device).split(256):
             batch = normalize(x[ids])
-            if kind in ("jitter","jitter256"):
+            if kind in ("jitter","jitter256","relative256","relative192"):
                 # Displace the entire image. The relative correction stays fixed.
-                affine = torch.eye(2,3,device=x.device).repeat(len(ids),1,1)
-                shift = 12/256 if kind=="jitter256" else 2/32  # ±6 native pixels
+                affine = torch.eye(2,3,device=x.device).repeat(len(batch),1,1)
+                shift = 12/batch.shape[-1] if kind!="jitter" else 2/32  # ±6 native pixels
                 affine[:,:,2].uniform_(-shift,shift)
                 grid = nn.functional.affine_grid(affine,batch.shape,align_corners=False)
                 batch = nn.functional.grid_sample(batch,grid,padding_mode="border",align_corners=False)
             pred = model(batch)
-            loss = nn.functional.smooth_l1_loss(pred,y[ids],beta=.25)
+            if kind=="relative192":
+                target = y[ids].repeat_interleave(2,dim=0)
+                supervised = nn.functional.smooth_l1_loss(pred,target,beta=.25)
+                consistency = nn.functional.smooth_l1_loss(pred[0::2],pred[1::2],beta=.25)
+                loss = supervised + .25*consistency
+            else:
+                loss = nn.functional.smooth_l1_loss(pred,y[ids],beta=.25)
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -95,7 +122,7 @@ def train(plug,kind,x,y,val_x,val_y,epochs):
         with torch.no_grad():
             err = torch.cat([model(normalize(b)) for b in val_x.split(128)])-val_y
             metrics = stats(err)
-            score = metrics[0]+.1*metrics[4]
+            score = metrics[0]+(.5*metrics[4]+metrics[6] if kind.startswith("relative") else .1*metrics[4])
             if score < best:
                 best = score
                 torch.save(model.state_dict(),OUT/f"{plug}_{kind}.pt")
@@ -105,7 +132,7 @@ def train(plug,kind,x,y,val_x,val_y,epochs):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--kind",choices=["cnn","mlp","jitter","jitter256"],required=True)
+    parser.add_argument("--kind",choices=["cnn","mlp","jitter","jitter256","relative256","relative192"],required=True)
     parser.add_argument("--epochs",type=int,default=40)
     parser.add_argument("--threads",type=int,default=6)
     parser.add_argument("--device",choices=["cpu","cuda"],default="cpu")
@@ -123,9 +150,11 @@ if __name__ == "__main__":
     torch.set_num_threads(args.threads)
     OUT.mkdir(exist_ok=True)
     for plug in ([args.plug] if args.plug else ["SFP","SC"]):
-        full = args.kind=="jitter256"
-        x,y,_ = load(plug,["train"],full,args.data,raw=True)
-        vx,vy,_ = load(plug,["val"],full,args.data,raw=True)
+        relative = args.kind.startswith("relative")
+        paired = args.kind=="relative192"
+        full = relative or args.kind=="jitter256"
+        x,y,_ = load(plug,["train"],full,args.data,raw=True,relative=relative,paired=paired)
+        vx,vy,_ = load(plug,["val"],full,args.data,raw=True,relative=relative,paired=paired)
         print(f"{plug}: {len(x)} train, {len(vx)} val, {x.shape[1:]} -> {OUT}",flush=True)
         train(plug,args.kind,x.to(args.device),y.to(args.device),
               vx.to(args.device),vy.to(args.device),args.epochs)

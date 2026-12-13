@@ -9,7 +9,7 @@ epochs=${EPOCHS:-300}
 selection=()
 case ${1:-run} in
     run) ;;
-    --resume) [[ $# == 2 && $2 =~ ^wrist-[0-9]+-[0-9]+$ ]] || { echo "Specify the existing wrist instance name" >&2; exit 2; } ;;
+    --prepared|--resume) [[ $# == 2 && $2 =~ ^wrist-[0-9]+-[0-9]+$ ]] || { echo "Specify the existing wrist instance name" >&2; exit 2; } ;;
     --reuse) [[ $# == 2 ]] || { echo "Specify the previous run directory" >&2; exit 2; } ;;
     --smoke|--local-test) selection=(--small); epochs=1 ;;
     *) echo "Usage: $0 [--smoke | --local-test | --reuse DIR | --resume NAME]" >&2; exit 2 ;;
@@ -17,14 +17,22 @@ esac
 [[ $epochs =~ ^[1-9][0-9]{0,5}$ ]] || { echo "Invalid epoch count" >&2; exit 2; }
 name="wrist-$(date +%s)-$RANDOM"
 resume=false
-if [[ ${1:-} == --resume ]]; then
+prepared=false
+if [[ ${1:-} == --prepared ]]; then
+    name=$2
+    prepared=true
+elif [[ ${1:-} == --resume ]]; then
     name=$2
     resume=true
 fi
 remote() { brev --org "$org" "$@"; }
+if [[ $data == correction_data/v4 && -f $data/labels.csv && $resume == false &&
+      $(readlink correction_data || true) == /mnt/Data/forgis_hackathon_2026/duzy-robot/cable-sim/correction_data ]]; then
+    python3 move_data.py --corrections-only
+fi
 mkdir -p correction_data
 out="$(realpath correction_data)/$name"
-if "$resume"; then
+if "$resume" || "$prepared"; then
     [[ -s "$out/input.tar" && -f "$out/input.sha256" ]] || { echo "Missing archive under $out" >&2; exit 1; }
     exec 9>"$out/launcher.lock"
     flock -n 9 || { echo "Launcher already active for $name" >&2; exit 1; }
@@ -32,7 +40,7 @@ else
     mkdir "$out"
 fi
 printf 'Run %s, output %s\n' "$name" "$out"
-if "$resume"; then
+if "$resume" || "$prepared"; then
     read -r digest file < "$out/input.sha256"
     [[ $digest =~ ^[0-9a-f]{64}$ && $file == input.tar ]] || exit 1
     (cd "$out" && sha256sum -c input.sha256)
@@ -49,7 +57,7 @@ else
     python3 brev_dataset.py "$data" "$out" "${selection[@]}"
     digest=$(sha256sum "$out/input.tar" | cut -d" " -f1)
 fi
-if ! "$resume"; then echo "$digest  input.tar" > "$out/input.sha256"; fi
+if ! "$resume" && ! "$prepared"; then echo "$digest  input.tar" > "$out/input.sha256"; fi
 if [[ ${1:-} == --local-test ]]; then
     cd "$out"
     sha256sum -c input.sha256
@@ -91,10 +99,13 @@ else
     # The name is unique to this run. Never stop a pre-existing instance.
     existing=$(remote ls)
     if grep -Fxq "$name" <<< "$existing"; then echo "Name already exists" >&2; exit 1; fi
+    if [[ -n ${BREV_TYPE:-} ]]; then gpus=("$BREV_TYPE"); fi
     for gpu in "${gpus[@]}"; do
+        filter=(--gpu-name "$gpu")
+        if [[ -n ${BREV_TYPE:-} ]]; then filter=(--type "$gpu"); fi
         echo "Requesting a stoppable $gpu VM"
         state=pending
-        if remote create "$name" --mode vm --gpu-name "$gpu" --min-disk 80 --stoppable --detached 2>&1 | tee "$out/create.log"; then
+        if remote create "$name" --mode vm "${filter[@]}" --min-disk 80 --stoppable --detached 2>&1 | tee "$out/create.log"; then
             state=created
             break
         fi
