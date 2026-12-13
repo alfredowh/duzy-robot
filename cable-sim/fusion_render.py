@@ -45,7 +45,15 @@ FLIP_ABOUT_AXIS_DEG = {"SFP": 180.0}
 GRIP_PIVOT_CENTRE_DEG = {"SFP": 26.0, "SC": 0.0}   # SC: the steep grasp is out of the sim arm's reach (joint limits); real SC grasp not measured yet
 GRIP_PIVOT_DEG = 20.0
 GRIP_OTHER_DEG = 3.0
-GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axes
+GRIP_MM = (0.3, 1.5, 2.0)  # along the closing axis, then the other two tool axes (only when GRIP_TIP_MM has no entry)
+# where the plug tip (the plug point at the cage mouth when seated) sits in the FLANGE frame (link6, mm), the real gripper:
+# - the fingers hold the plug off the flange axis: contact midpoint 67 mm from the housing's left edge, 78 from the right
+#   (ruler, 2026-12-13) = 5.5 mm; the seated record says 8.9 mm along flange +x. Centre 7.0, range +-3.5 covers both.
+# - depth: the seated record puts the tip at 178 mm from the flange (fingertips at the cage mouth); the sim's recorded grasp
+#   had it at 211 (fingertips 33 mm short of the cage). y from the record (4.8).
+# SC: not measured; the same finger offset in x, the sim's depth with a wide range until a seated SC record exists.
+GRIP_TIP_MM = {"SFP": (7.0, 4.8, 178.0), "SC": (7.0, -1.4, 194.2)}
+GRIP_TIP_RANGE_MM = {"SFP": (3.5, 4.0, 5.0), "SC": (3.5, 3.0, 8.0)}
 CAM1_JITTER = (0.015, 2.0)  # m, deg: calibration error. The board, not the camera, moves (see BOARD_RANGE)
 CAM1_CLIP = (0.10, 10.0)    # m: the near plane keeps the camera's own case and post out of the image
 BOARD_RANGE = dict(x=(-40, 40), y=(-40, 40), yaw=(-12, 12))   # mm, mm, deg around board_centre
@@ -388,6 +396,10 @@ class FusionScene:
         Fo = self.m.frames[OPEN_FRAME[plug]].transpose(0, 2, 1)
         wsg_o = Fo[self.names.index("WSG50")]
         self.open_jaw = {n: np.linalg.inv(wsg_o) @ Fo[self.names.index(n)] for n in ("LeftJaw", "RightJaw")}
+        # the recorded sim grasp: plug tip in the flange frame (mm), for the finger shift
+        self.jaw_shift = np.eye(4)
+        tip_to_hand = s.rel @ np.linalg.inv(s.rel) @ s.inv_tip @ ref["WSG50"]
+        self.sim_tip_flange = np.linalg.inv(tip_to_hand @ self.hand_to_link6)[:3, 3] * 1000
         self.set_task("port", "insert")
 
     def set_task(self, target, mode):
@@ -457,10 +469,14 @@ class FusionScene:
         pivot = GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0) + rng.uniform(-GRIP_PIVOT_DEG, GRIP_PIVOT_DEG)
         rv = self.pivot_axis() * math.radians(pivot) + np.radians(a) * (1 - np.abs(self.closing))
         other_axes = np.eye(3)[np.argsort(-np.abs(self.closing))]
-        shift = sum(c * rng.uniform(-1, 1) * mm for c, mm in zip(other_axes, GRIP_MM))
-        self.slip = np.eye(4)
-        self.slip[:3, :3] = Rot.from_rotvec(rv).as_matrix()
-        self.slip[:3, 3] = np.asarray(shift) / 1000
+        if self.plug in GRIP_TIP_MM:
+            shift = np.add(GRIP_TIP_MM[self.plug], rng.uniform(-1, 1, 3) * GRIP_TIP_RANGE_MM[self.plug])
+            self.slip = self.grasp_slip(rv, shift)
+        else:
+            shift = sum(c * rng.uniform(-1, 1) * mm for c, mm in zip(other_axes, GRIP_MM))
+            self.slip = np.eye(4)
+            self.slip[:3, :3] = Rot.from_rotvec(rv).as_matrix()
+            self.slip[:3, 3] = np.asarray(shift) / 1000
         if self.plug == "SFP" and self._tex_key is not None:
             i = 0 if rng.random() < 0.15 else int(rng.integers(1, len(self.labels)))
             self.cam.activate()
@@ -558,10 +574,26 @@ class FusionScene:
         return self.closing * (1.0 if self.closing[0] >= 0 else -1.0)
 
     def nominal_slip(self):
-        """the grasp at the centre of the range (the measured real grasp), no shift"""
+        """the grasp at the centre of the range (the measured real grasp)"""
+        rv = self.pivot_axis() * math.radians(GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0))
+        if self.plug in GRIP_TIP_MM:
+            return self.grasp_slip(rv, GRIP_TIP_MM[self.plug])
         S = np.eye(4)
-        S[:3, :3] = Rot.from_rotvec(self.pivot_axis() * math.radians(GRIP_PIVOT_CENTRE_DEG.get(self.plug, 0.0))).as_matrix()
+        S[:3, :3] = Rot.from_rotvec(rv).as_matrix()
         return S
+
+    def grasp_slip(self, rv, tip_flange_mm):
+        """slip for a grasp turned by rotvec rv (tool axes, about the recorded grasp) with the plug tip at tip_flange_mm in
+        the flange frame. Also sets the finger shift: the fingers move with the plug along flange x (the off-centre contact)."""
+        s = self.s
+        R = np.eye(4)
+        R[:3, :3] = Rot.from_rotvec(rv).as_matrix()
+        tip_to_hand = s.rel @ R @ np.linalg.inv(s.rel) @ s.inv_tip @ s.reference["WSG50"]
+        flange_tip = np.linalg.inv(tip_to_hand @ self.hand_to_link6)
+        flange_tip[:3, 3] = np.asarray(tip_flange_mm) / 1000
+        tip_to_hand = np.linalg.inv(flange_tip) @ np.linalg.inv(self.hand_to_link6)
+        self.jaw_shift = pose([tip_flange_mm[0] - self.sim_tip_flange[0], 0, 0])   # flange axes
+        return np.linalg.inv(s.rel) @ tip_to_hand @ np.linalg.inv(s.reference["WSG50"]) @ np.linalg.inv(s.inv_tip) @ s.rel
 
     def _ik(self, base, target6, j):
         """IK with restarts: the nearest recorded frame's joints, the last solution, the other wrist configurations
@@ -621,6 +653,8 @@ class FusionScene:
                 M_j = hand_ik @ self.open_jaw[name]
             else:
                 M_j = hand_ik @ np.linalg.inv(ref["WSG50"]) @ ref[name]
+            if name != "WSG50":            # off-centre fingers (flange axes)
+                M_j = hand_ik @ self.hand_to_link6 @ self.jaw_shift @ np.linalg.inv(self.hand_to_link6) @ np.linalg.inv(hand_ik) @ M_j
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(M_j.T.tolist()))
         s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug]).T.tolist()))
         other = self.board @ s.reference[self.other]
