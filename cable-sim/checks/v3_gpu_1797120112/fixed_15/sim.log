@@ -370,3 +370,30 @@ SC RGB edge support: holder 98.4%, plug 87.7%
 SC holder error: 0.043 mm, 0.035 deg
 SC plug error: 0.590 mm, 0.362 deg
 SC grasp error: 0.631 mm, 0.362 deg
+SC grasp check: 0.63 mm, 0.37 deg, jaw gap 9.90 mm
+SC extraction along holder axis: 65.1 mm
+SC wrist 0: dx -0.159 dy 3.590 mm, yaw -1.828 deg
+SC wrist 1: dx -0.060 dy 0.569 mm, yaw -0.365 deg
+SC wrist 2: dx -0.042 dy 0.119 mm, yaw -0.054 deg
+SC skipped: TCP tracking limit at -8 mm, lag [0.12663026 2.14249489 3.68845478] mm
+SC after release: depth 2.05 mm, lateral error 0.69 mm
+SFP final: not seated, depth -0.03 mm, lateral 0.47 mm, angle 3.33 deg
+SC final: not seated, depth 2.05 mm, lateral 0.69 mm, angle 2.43 deg
+Camera, post or arm-to-socket contact pairs: 0
+2026-12-13T00:16:24Z [11,637ms] [Warning] [omni.usd] Encountered USD Warnings but USD Diagnostics are currently muted. To view USD Warnings, please set the '/persistent/app/usd/muteUsdDiagnostics' setting to false in Preferences page.
+2026-12-13T00:16:24Z [11,637ms] [Warning] [omni.fabric.plugin] Unsupported type encountered during VtValue extraction
+2026-12-13T00:16:24Z [11,638ms] [Warning] [omni.fabric.plugin] Attempting to set an invalid data source to array attribute
+
+2026-12-13T00:16:24Z [11,639ms] [Warning] [omni.fabric.plugin] Warning: attribute material:binding not found for path /World/Cell/UF850/WSG50/Geometry/Looks
+
+2026-12-13T00:16:24Z [11,642ms] [Warning] [omni.fabric.plugin] Unsupported type encountered during VtValue extraction
+2026-12-13T00:16:24Z [11,642ms] [Warning] [omni.fabric.plugin] Attempting to set an invalid data source to array attribute
+
+2026-12-13T00:16:24Z [11,665ms] [Warning] [omni.fabric.plugin] Warning: attribute timeVaryingAttributes not found for bucket id a
+
+2026-12-13T00:16:26Z [13,407ms] [Warning] [omni.physx.plugin] Detected a rigid at /World/Station/Baseplate/ParkedSC with more than 4 velocity iterations being added to a TGS scene.The related behavior changed recently, please consult the changelog. This warning will only print once.
+2026-12-13T00:17:25Z [72,502ms] [Error] [omni.kit.app._impl] [py stderr]: Traceback (most recent call last):
+2026-12-13T00:17:25Z [72,503ms] [Error] [omni.kit.app._impl] [py stderr]:   File "/home/michal/code/forgis_hackathon_2026/duzy-robot/cable-sim/insert_plugs.py", line 393, in <module>
+    raise RuntimeError("The vision run failed.")
+2026-12-13T00:17:25Z [72,503ms] [Error] [omni.kit.app._impl] [py stderr]: RuntimeError: The vision run failed.
+There was an error running python
