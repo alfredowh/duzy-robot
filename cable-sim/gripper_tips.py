@@ -51,11 +51,12 @@ def build_tip_assets():
         mat = UsdShade.Material.Define(stage, path + "/Plastic")
         shader = UsdShade.Shader.Define(stage, path + "/Plastic/Surface")
         shader.CreateIdAttr("UsdPreviewSurface")
-        color = (.055, .056, .060) if name == "Catalog" else (.025, .24, .26)
+        color = (.90, .18, .015)
         shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(color)
         shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(.47)
         mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
         shape = mesh(stage, path, xyz, indices.reshape(-1, 3)[:, ::-1], mat)
+        shape.CreateDisplayColorAttr([color])
         shape.CreateExtentAttr(UsdGeom.PointBased.ComputeExtent(shape.GetPointsAttr().Get()))
     stage.GetRootLayer().Save()
 
