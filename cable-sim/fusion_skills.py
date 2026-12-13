@@ -135,12 +135,13 @@ class Skills:
                     predicted_offset_mm=round(d, 2), predicted_angle_deg=round(a, 2), height_mm=round(mu[5], 1),
                     sigma_mm=round((sg[0] + sg[1]) / 2, 2))
 
-    def align(self, plug, target, confirm=True):
+    def align(self, plug, target, confirm=True, stage="coarse"):
         """look-and-correct until aligned (coarse, then fine at 12 mm). Leaves the arm at the fine height, aligned."""
         key, frames = self._framesfor(plug, target)
         saved = fc.STEP_MAX
         fc.STEP_MAX = self.step_max
         ctl = fc.Controller(gain=self.gain, max_looks=self.max_looks)
+        ctl.reset(stage)
         last = None
         try:
             while ctl.looks < self.max_looks:

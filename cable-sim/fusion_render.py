@@ -41,6 +41,9 @@ STAGES = {
 # the real plug enters its socket turned this much about the socket axis vs the CAD (2026-12-13: on the cell the SFP label
 # faces away from the NIC heatsink; in the CAD it faced the heatsink side). Labels are in the turned socket axes.
 FLIP_ABOUT_AXIS_DEG = {"SFP": 180.0}
+# the plug alone rolled about its own long axis at the port target (hand and camera unchanged): on the cell (2026-12-13,
+# repaired gripper) the SFP label faces the wrist camera in Port A; the run A renders showed the bare side
+PORT_ROLL_DEG = {"SFP": 180.0}
 # plug pivot between the fingers about the jaw closing axis (tool x), relative to the recorded sim grasp. Measured on the cell
 # 2026-12-13 (seated SFP, fusion_dryrun --record-seated): +26.0 deg about tool x (other axes < 1 deg). Range +-20 around it.
 GRIP_PIVOT_CENTRE_DEG = {"SFP": 0.0, "SC": 0.0}   # CAD grasp (2026-12-13 repaired gripper); the old human SFP grasp was +26   # SC: the steep grasp is out of the sim arm's reach (joint limits); real SC grasp not measured yet
@@ -399,6 +402,14 @@ class FusionScene:
                 pts.append((np.linalg.inv(body) @ w @ np.c_[v, np.ones(len(v))].T).T[:, :3])
         pts = np.concatenate(pts)
         self.plug_pts_body, self.plug_body0 = pts, body
+        # the held plug rolled about its own long axis (through the bbox centre) at the port target: on the cell the SFP
+        # enters Port A with its label facing the wrist camera, while the hand/camera keep the turned approach
+        lo, hi = pts.min(0), pts.max(0)
+        ax = np.eye(3)[int(np.argmax(hi - lo))]
+        self.port_roll = np.eye(4)
+        self.port_roll[:3, :3] = Rot.from_rotvec(ax * math.radians(PORT_ROLL_DEG.get(s.plug, 0.0))).as_matrix()
+        cen = (lo + hi) / 2
+        self.port_roll[:3, 3] = cen - self.port_roll[:3, :3] @ cen
         # finger pads (installed tips) in their jaw body frames, for clamping the jaws onto the plug
         self.pads = {}
         for jaw in ("LeftJaw", "RightJaw"):
@@ -776,7 +787,8 @@ class FusionScene:
             elif name != "WSG50":          # closed: the pad touches the plug (set below, once the plug is placed)
                 jaw_pose[name] = M_j
             self.m.ops[self.names.index(name)].Set(Gf.Matrix4d(M_j.T.tolist()))
-        s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug]).T.tolist()))
+        roll = self.port_roll if self.target == "port" else np.eye(4)
+        s.ops[s.plug].Set(Gf.Matrix4d((shift @ s.reference[s.plug] @ roll).T.tolist()))
         if not pick and self.pads.get("LeftJaw") is not None:
             self._clamp(hand_ik, jaw_pose)
         other = self.board @ s.reference[self.other]
