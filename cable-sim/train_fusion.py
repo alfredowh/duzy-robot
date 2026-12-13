@@ -65,6 +65,9 @@ class Pairs(Dataset):
             elif u < 0.25:
                 present[1] = 0          # cam2 missing -> cam1 alone
         c1 = self.load(r["cam1"], rng) if present[0] else np.zeros((fp.OUT, fp.OUT, 3), np.uint8)
+        if present[0] and float(r.get("vis1", 1) or 0) == 0 and int(c1.max()) < 40:   # real look without cam1: a black placeholder
+            present[0] = 0
+            c1 = np.zeros((fp.OUT, fp.OUT, 3), np.uint8)
         c2 = self.load(r["cam2"], rng) if present[1] else np.zeros((fp.OUT, fp.OUT, 3), np.uint8)
         return to_tensor([c1])[0], to_tensor([c2])[0], torch.from_numpy(present), torch.from_numpy(self.y[i])
 

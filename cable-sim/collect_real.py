@@ -47,6 +47,7 @@ def main():
     p.add_argument("--n", type=int, default=150)
     p.add_argument("--speed", type=float, default=0.03)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--fine-share", type=float, default=0.7, help="share of poses in the fine range (the rest coarse)")
     a = p.parse_args()
     key = a.plug
     frames = fc.Frames.load(str(pathlib.Path(__file__).with_name("fusion_frames.json")), {key: str(a.mouth)})
@@ -59,20 +60,38 @@ def main():
         raise SystemExit("arm not ready (freedrive off?)")
     R_S = frames.socket_R(key)
 
+    def settle():
+        for _ in range(50):   # the arm must have stopped before the next command (the cell refuses overlapping motions)
+            st = cell.state()
+            if not st.get("moving"):
+                return
+            time.sleep(0.2)
+
+    def move(T):
+        for k in range(5):
+            settle()
+            try:
+                return cell.move_l(pose_of(T), speed=a.speed)
+            except Exception as e:   # noqa: BLE001
+                if "another motion" not in str(e) or k == 4:
+                    raise
+                print("   cell busy, retrying in 1 s", flush=True)
+                time.sleep(1.0)
+
     def lift_to(h):
         """straight along the socket axis to height h, keeping the current lateral offset and orientation"""
         X = fc.T_from_pose(cell.state()["tcp_pose"])
         t = truth(pose_of(X), mouth, frames, key)
         X2 = X.copy()
         X2[:3, 3] += R_S[:, 2] * (h - t[5]) / 1000
-        cell.move_l(pose_of(X2), speed=a.speed)
+        move(X2)
 
     try:
         t0 = truth(cell.state()["tcp_pose"], mouth, frames, key)
         if t0[5] < SAFE_MM:
             lift_to(SAFE_MM)
         for i in range(a.n):
-            fine = rng.random() < 0.7
+            fine = rng.random() < a.fine_share
             if fine:
                 d, phi, h = rng.uniform(-4, 4, 2), rng.uniform(-5, 5, 3), rng.uniform(4, 20)
             else:
@@ -80,9 +99,9 @@ def main():
             T = target(Xm, frames, key, d, phi, h)
             above = target(Xm, frames, key, d, phi, max(h, SAFE_MM))
             lift_to(SAFE_MM)
-            cell.move_l(pose_of(above), speed=a.speed)
+            move(above)
             if h < SAFE_MM:
-                cell.move_l(pose_of(T), speed=a.speed)
+                move(T)
             time.sleep(0.6)
             st = cell.state()
             tcp = list(st["tcp_pose"])
