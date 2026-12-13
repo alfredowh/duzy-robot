@@ -1,0 +1,77 @@
+{
+ "board_centre_vs_model": [
+  53.0,
+  -144.0,
+  2.7
+ ],
+ "frame": "robot base (state()['tcp_pose']); tool = TCP",
+ "note": "socket z points out of the socket; network d/phi are in these socket axes about the plug tip",
+ "SFP": {
+  "base_R_socket": [
+   [
+    0.047102,
+    0.99889,
+    0.000636
+   ],
+   [
+    -0.998799,
+    0.047106,
+    -0.013493
+   ],
+   [
+    -0.013508,
+    0.0,
+    0.999909
+   ]
+  ],
+  "base_p_socket_m": [
+   0.56614,
+   0.04237,
+   0.1512
+  ],
+  "tool_p_tip_m": [
+   -0.00028,
+   0.00672,
+   0.04678
+  ],
+  "socket_z_in_base": [
+   0.0006,
+   -0.0135,
+   0.9999
+  ]
+ },
+ "SC": {
+  "base_R_socket": [
+   [
+    0.047106,
+    0.99889,
+    0.0
+   ],
+   [
+    -0.99889,
+    0.047106,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "base_p_socket_m": [
+   0.578,
+   -0.04036,
+   0.00022
+  ],
+  "tool_p_tip_m": [
+   -4e-05,
+   -0.00136,
+   0.02217
+  ],
+  "socket_z_in_base": [
+   0.0,
+   0.0,
+   1.0
+  ]
+ }
+}
