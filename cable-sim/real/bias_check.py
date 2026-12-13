@@ -43,7 +43,8 @@ import cv2
 import numpy as np
 
 from real_common import (DEFAULT_WEIGHTS, Gui, Live, Model, action_of, add_cell_args, apply_relative,
-                         connect, fmt, load_grip, matrix_to_pose, out_dir, parser, pose_to_matrix, predict)
+                         connect, fmt, hint, load_grip, make_model, matrix_to_pose, out_dir, parser,
+                         pose_to_matrix, predict)
 
 AXES = ["x", "y", "z", "rx", "ry", "rz"]
 
@@ -200,7 +201,7 @@ def main():
 
     out = out_dir(args, "bias")
     grip = load_grip(args.plug)
-    model = Model(args.plug, args.weights, args.device)
+    model = make_model(args)
     (out / "meta.json").write_text(json.dumps(dict(vars(args), weights=str(args.weights), kind=model.kind,
                                                    grip=grip.tolist()), default=str, indent=2))
     cell = connect(args)
@@ -212,6 +213,8 @@ def main():
         cell.stop()
 
     gui = Gui(f"bias check {args.plug} ({model.kind}, {model.device})", live, model, stop, args.script, args.headless, out / "gui.png")
+    if hasattr(model, "overlay"):
+        gui.overlay = model.overlay
     st = {"entry": None, "A": None, "n": 0}
     fields = (["i", "tag", "name"] + [f"cmd_{a}" for a in AXES] + [f"true_{a}" for a in AXES]
               + [f"pred_{a}" for a in AXES] + [f"std_{a}" for a in AXES] + ["tcp_pose", "frames", "time"])
@@ -242,6 +245,7 @@ def main():
         time.sleep(args.settle)
         tcp = mean_tcp()
         frames = live.fresh_frames(args.frames, after=t + args.settle)
+        hint(model, tcp, grip)
         mean, preds = predict(model, frames)
         true = true_action_level(tcp, st["A"], grip) if st["A"] is not None else np.full(6, np.nan)
         i = st["n"]

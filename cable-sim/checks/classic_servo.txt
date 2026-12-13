@@ -1,0 +1,53 @@
+# Classical wrist servo, offline closed loop on the rendered stand-in (real/sim_cell.py), 2026-12-13
+# Command: python real/test_classic.py --plug P --trials 12 --seed 5
+# Starts: x, y +-2.5 mm, height 13-17 mm, rx, ry +-1 deg, rz +-3 deg. Trials 6-11 add grasp error 0.4 -0.3 0.3 mm, 1 -1 1.5 deg.
+taught pose A, true tip: [-0. -0. 15.]
+teach: 4492 hand pixels, 36 candidate world patches
+teach: 10 patches, fit rms 0.110 px, J condition 23.3
+teach: x: 1.85 px per unit (rms over patches)
+teach: y: 2.16 px per unit (rms over patches)
+teach: z: 1.13 px per unit (rms over patches)
+teach: rx: 1.52 px per unit (rms over patches)
+teach: ry: 0.76 px per unit (rms over patches)
+teach: rz: 1.13 px per unit (rms over patches)
+grasp patch: measured [0.027 0.155] mm for 1 mm grasp change
+grasp gain: None
+{"trial": 0, "start": [1.53, 1.54, 15.06, -0.43, -0.89, -0.7], "grasp": null, "use_grasp": false, "status": "converged in 3 steps", "lateral_mm": 0.18, "x": 0.147, "y": 0.105, "height": 14.93, "tilt_deg": 0.19, "s_per_step": 0.22}
+{"trial": 1, "start": [-0.46, -2.27, 13.2, 1.0, 0.3, -1.59], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.221, "x": -0.155, "y": -0.158, "height": 14.56, "tilt_deg": 0.36, "s_per_step": 0.23}
+{"trial": 2, "start": [-0.33, 2.37, 16.59, 0.69, -0.22, -0.04], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.297, "x": 0.243, "y": 0.17, "height": 15.71, "tilt_deg": 0.2, "s_per_step": 0.23}
+{"trial": 3, "start": [0.88, -2.2, 15.22, -0.46, 0.76, -2.61], "grasp": null, "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.12, "x": -0.083, "y": -0.086, "height": 14.73, "tilt_deg": 0.35, "s_per_step": 0.23}
+{"trial": 4, "start": [0.9, 1.85, 13.91, 0.79, 0.74, -2.89], "grasp": null, "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.07, "x": -0.044, "y": 0.054, "height": 14.81, "tilt_deg": 0.37, "s_per_step": 0.23}
+{"trial": 5, "start": [1.04, -2.49, 15.01, -0.13, -0.59, -1.05], "grasp": null, "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.13, "x": 0.093, "y": -0.091, "height": 15.11, "tilt_deg": 0.14, "s_per_step": 0.23}
+{"trial": 6, "start": [1.53, -0.92, 13.6, 0.4, -0.1, 1.79], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 6 steps", "lateral_mm": 0.347, "x": -0.139, "y": 0.318, "height": 15.63, "tilt_deg": 2.2, "s_per_step": 0.24}
+{"trial": 7, "start": [-1.32, -0.9, 16.2, 0.01, 0.01, -1.58], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.417, "x": -0.275, "y": 0.314, "height": 15.59, "tilt_deg": 1.9, "s_per_step": 0.22}
+{"trial": 8, "start": [-2.43, 2.17, 13.34, 0.69, -0.26, 2.71], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.475, "x": -0.195, "y": 0.433, "height": 15.65, "tilt_deg": 2.12, "s_per_step": 0.23}
+{"trial": 9, "start": [-0.5, 2.18, 15.22, -0.52, 0.48, 1.05], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.501, "x": -0.085, "y": 0.493, "height": 15.87, "tilt_deg": 2.13, "s_per_step": 0.22}
+{"trial": 10, "start": [0.92, -0.18, 13.89, 0.28, -0.79, 1.15], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.418, "x": -0.214, "y": 0.359, "height": 15.38, "tilt_deg": 2.05, "s_per_step": 0.23}
+{"trial": 11, "start": [0.68, -0.62, 16.19, -0.61, -0.22, 1.79], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.328, "x": 0.006, "y": 0.328, "height": 16.0, "tilt_deg": 2.17, "s_per_step": 0.22}
+SC nominal grasp: 6 trials, lateral median 0.155 mm, max 0.297 mm, below 0.5 mm: 6/6
+SC grasp error, not compensated: 6 trials, lateral median 0.417 mm, max 0.501 mm, below 0.5 mm: 5/6
+taught pose A, true tip: [ 0.  0. 15.]
+teach: 4755 hand pixels, 36 candidate world patches
+teach: 12 patches, fit rms 0.056 px, J condition 9.3
+teach: x: 1.67 px per unit (rms over patches)
+teach: y: 1.83 px per unit (rms over patches)
+teach: z: 1.01 px per unit (rms over patches)
+teach: rx: 2.19 px per unit (rms over patches)
+teach: ry: 1.22 px per unit (rms over patches)
+teach: rz: 1.09 px per unit (rms over patches)
+grasp patch: measured [-0.002 -0.158] mm for 1 mm grasp change
+grasp gain: None
+{"trial": 0, "start": [1.53, 1.54, 15.06, -0.43, -0.89, -0.7], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.139, "x": 0.095, "y": 0.101, "height": 14.99, "tilt_deg": 0.12, "s_per_step": 0.23}
+{"trial": 1, "start": [-0.46, -2.27, 13.2, 1.0, 0.3, -1.59], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.148, "x": -0.063, "y": -0.134, "height": 14.93, "tilt_deg": 0.13, "s_per_step": 0.22}
+{"trial": 2, "start": [-0.33, 2.37, 16.59, 0.69, -0.22, -0.04], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.154, "x": -0.029, "y": 0.151, "height": 15.12, "tilt_deg": 0.06, "s_per_step": 0.23}
+{"trial": 3, "start": [0.88, -2.2, 15.22, -0.46, 0.76, -2.61], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.143, "x": 0.047, "y": -0.135, "height": 15.03, "tilt_deg": 0.15, "s_per_step": 0.23}
+{"trial": 4, "start": [0.9, 1.85, 13.91, 0.79, 0.74, -2.89], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.118, "x": 0.045, "y": 0.109, "height": 14.93, "tilt_deg": 0.21, "s_per_step": 0.23}
+{"trial": 5, "start": [1.04, -2.49, 15.01, -0.13, -0.59, -1.05], "grasp": null, "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.154, "x": 0.043, "y": -0.148, "height": 15.03, "tilt_deg": 0.1, "s_per_step": 0.23}
+{"trial": 6, "start": [1.53, -0.92, 13.6, 0.4, -0.1, 1.79], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.364, "x": -0.279, "y": 0.233, "height": 15.41, "tilt_deg": 1.94, "s_per_step": 0.22}
+{"trial": 7, "start": [-1.32, -0.9, 16.2, 0.01, 0.01, -1.58], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.474, "x": -0.41, "y": 0.239, "height": 15.5, "tilt_deg": 1.88, "s_per_step": 0.22}
+{"trial": 8, "start": [-2.43, 2.17, 13.34, 0.69, -0.26, 2.71], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.558, "x": -0.419, "y": 0.367, "height": 15.42, "tilt_deg": 1.99, "s_per_step": 0.23}
+{"trial": 9, "start": [-0.5, 2.18, 15.22, -0.52, 0.48, 1.05], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.53, "x": -0.338, "y": 0.408, "height": 15.41, "tilt_deg": 2.0, "s_per_step": 0.23}
+{"trial": 10, "start": [0.92, -0.18, 13.89, 0.28, -0.79, 1.15], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 5 steps", "lateral_mm": 0.418, "x": -0.297, "y": 0.294, "height": 15.42, "tilt_deg": 1.98, "s_per_step": 0.23}
+{"trial": 11, "start": [0.68, -0.62, 16.19, -0.61, -0.22, 1.79], "grasp": [0.4, -0.3, 0.3, 1.0, -1.0, 1.5], "use_grasp": false, "status": "converged in 4 steps", "lateral_mm": 0.374, "x": -0.274, "y": 0.254, "height": 15.49, "tilt_deg": 1.98, "s_per_step": 0.23}
+SFP nominal grasp: 6 trials, lateral median 0.145 mm, max 0.154 mm, below 0.5 mm: 6/6
+SFP grasp error, not compensated: 6 trials, lateral median 0.446 mm, max 0.558 mm, below 0.5 mm: 4/6

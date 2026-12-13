@@ -109,6 +109,20 @@ class Model:
         return self.predictor(bgr).astype(float)
 
 
+def make_model(args):
+    """The CNN model, or the classical servo when --classic DIR is given."""
+    if getattr(args, "classic", None):
+        from classic_servo import ClassicModel
+        return ClassicModel(args.classic)
+    return Model(args.plug, args.weights, args.device)
+
+
+def hint(model, tcp, grip):
+    """Give the measured pose to models that use it (the classical servo takes rx, ry from it)."""
+    if hasattr(model, "hint"):
+        model.hint = (tcp, grip)
+
+
 def normalize_frame(bgr):
     """Return the 1024 x 768 frame that the wrist calibration and the models use."""
     h, w = bgr.shape[:2]
@@ -168,6 +182,8 @@ def add_cell_args(p):
     p.add_argument("--plug", choices=("SFP", "SC"), required=True)
     p.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     p.add_argument("--device", default="auto", help="auto, cpu or cuda")
+    p.add_argument("--classic", type=Path, help="use the classical servo with this reference folder "
+                   "(from teach_classic.py) in place of the CNN weights")
     p.add_argument("--open-width", type=float, default=0.020, help="open jaw width, m")
     p.add_argument("--force", type=float, default=20.0, help="grip force, N")
     p.add_argument("--speed", type=float, default=0.005, help="linear speed for moves, m/s")

@@ -35,19 +35,19 @@ import time
 import cv2
 import numpy as np
 
-from real_common import (Gui, Live, Model, action_of, add_cell_args, apply_relative, connect, fmt,
-                         load_grip, matrix_to_pose, out_dir, parser, predict)
+from real_common import (Gui, Live, action_of, add_cell_args, apply_relative, connect, fmt, hint,
+                         load_grip, make_model, matrix_to_pose, out_dir, parser, predict)
 
 
 def main():
     p = parser(__doc__)
     add_cell_args(p)
-    p.add_argument("--gain", type=float, default=0.8)
+    p.add_argument("--gain", type=float, default=None, help="default 0.8, or 0.5 with --classic")
     p.add_argument("--max-step-mm", type=float, default=3.0)
     p.add_argument("--max-step-deg", type=float, default=2.0)
     p.add_argument("--tol-mm", type=float, default=0.20)
-    p.add_argument("--tol-deg", type=float, default=0.22)
-    p.add_argument("--max-iter", type=int, default=8)
+    p.add_argument("--tol-deg", type=float, default=None, help="default 0.22, or 0.6 with --classic")
+    p.add_argument("--max-iter", type=int, default=None, help="default 8, or 12 with --classic")
     p.add_argument("--max-total-mm", type=float, default=5.0)
     p.add_argument("--max-total-deg", type=float, default=4.0)
     p.add_argument("--translation-only", action="store_true", help="ignore the predicted rotation")
@@ -56,7 +56,15 @@ def main():
     out = out_dir(args, "align")
     (out / "args.json").write_text(json.dumps(vars(args), default=str, indent=2))
     grip = load_grip(args.plug)
-    model = Model(args.plug, args.weights, args.device)
+    model = make_model(args)
+    # The classical servo measures rotation and height less precisely than lateral position, and
+    # a gain of 0.8 can make it oscillate along the camera ray. It stops on lateral error.
+    if args.tol_deg is None:
+        args.tol_deg = 0.6 if args.classic else 0.22
+    if args.gain is None:
+        args.gain = 0.5 if args.classic else 0.8
+    if args.max_iter is None:
+        args.max_iter = 12 if args.classic else 8
     cell = connect(args)
     live = Live(cell, args.camera)
     abort = threading.Event()
@@ -66,6 +74,8 @@ def main():
         cell.stop()
 
     gui = Gui(f"align {args.plug} ({model.kind}, {model.device})", live, model, stop, args.script, args.headless, out / "gui.png")
+    if hasattr(model, "overlay"):
+        gui.overlay = model.overlay
     log = open(out / "steps.jsonl", "a")
     session = {"start": None, "step": 0, "last": None}
 
@@ -98,6 +108,7 @@ def main():
         time.sleep(args.settle)
         tcp = live.tcp()
         frames = live.fresh_frames(args.frames, after=t + args.settle)
+        hint(model, tcp, grip)
         mean, all_preds = predict(model, frames)
         if args.translation_only:
             mean[3:] = 0
@@ -135,7 +146,13 @@ def main():
         d, r = check(a)
         if session["start"] is None:
             session["start"] = tcp
-        if d < args.tol_mm and r < args.tol_deg:
+        if args.classic:
+            # rx, ry come from the robot pose and are exact: hold them to 0.15 deg. rz comes from the image.
+            done = (np.linalg.norm(a[:2]) < args.tol_mm and abs(a[2]) < 3 * args.tol_mm
+                    and np.linalg.norm(a[3:5]) < 0.15 and abs(a[5]) < args.tol_deg)
+        else:
+            done = d < args.tol_mm and r < args.tol_deg
+        if done:
             record("converged", tcp, frames, a, preds)
             gui.status = f"ALIGNED (prediction below tolerance): {fmt(a)}"
             gui.log(gui.status)
