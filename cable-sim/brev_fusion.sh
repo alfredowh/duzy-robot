@@ -22,6 +22,8 @@ INIT_DIR=${INIT_DIR:-}                # optional: a results folder; every networ
 PATIENCE=${PATIENCE:-5}               # epochs without improvement before a network stops
 CAM1_CAL=${CAM1_CAL:-calibrations/cam1_20261213.json}   # cam1 calibration JSON inside the repo
 BOARD_CENTRE=${BOARD_CENTRE:--4.5,-4,2.7}   # board pose vs the model (x mm, y mm, yaw deg): cam1 fit 53,-144,2.7 minus the arm-base move in the 2026-12-13 cell (-57.5,+140)
+PART_JITTER=${PART_JITTER:-0,0,0}     # run B: per-part socket offsets mm,yaw_deg,tilt_deg (e.g. 10,5,2); 0,0,0 = fixed sockets
+[[ $PART_JITTER =~ ^[0-9.]+,[0-9.]+,[0-9.]+$ ]] || { echo "bad PART_JITTER" >&2; exit 2; }
 PAIRS=${PAIRS:-5000}                  # image pairs per network (plug x stage); 20 pairs per scene group
 EPOCHS=${EPOCHS:-15}
 TRAIN_MINUTES=${TRAIN_MINUTES:-10}    # per network
@@ -74,7 +76,7 @@ if [[ ${1:-} == worker ]]; then
     for stage in coarse fine; do
         t=$SECONDS
         "$py" fusion_generate.py ../data/$stage --stage $stage --plugs SFP SC --groups $groups --per-group $per \
-            --workers $gen_workers $gpu_flag --min-free-gb $min_free ${CAM1_CAL:+--cam1-calibration ../$CAM1_CAL} --board-centre "$BOARD_CENTRE"
+            --workers $gen_workers $gpu_flag --min-free-gb $min_free ${CAM1_CAL:+--cam1-calibration ../$CAM1_CAL} --board-centre="$BOARD_CENTRE" --part-jitter="$PART_JITTER"
         echo "generated $stage in $((SECONDS - t)) s"
     done
     cp ../data/fine/settings.json ../results/generate_settings.json
@@ -148,7 +150,7 @@ cost=$(python3 -c "print(f'{float(\"$MAX_HOURS\")*$MAX_PRICE:.2f}')")
 echo "Plan: $PAIRS pairs x 4 networks, at most $EPOCHS epochs and $TRAIN_MINUTES min per network."
 echo "VM types (first available): $TYPES"
 echo "Hard limit: $MAX_HOURS h -> at most \$$cost of compute (at \$$MAX_PRICE/h)"
-echo "cam1: ${CAM1_CAL:-pose stored in the scene (old position)}; board centre: $BOARD_CENTRE"
+echo "cam1: ${CAM1_CAL:-pose stored in the scene (old position)}; board centre: $BOARD_CENTRE; part jitter: $PART_JITTER"
 if [[ -n $CAM1_CAL ]]; then [[ -f ../$CAM1_CAL ]] || { echo "missing ../$CAM1_CAL" >&2; exit 1; }; fi
 [[ ${1:-} == --estimate ]] && exit 0
 if [[ ${1:-run} == run ]]; then
@@ -245,7 +247,7 @@ done
 # the local timeout ends the session (and the trap stops the VM) at MAX_HOURS
 timeout "$((max_minutes * 60))" brev --org "$org" exec "$name" "set -eu; cd ~; mkdir $name; cd $name; \
     echo '$digest  /tmp/$name.tar' | sha256sum -c -; tar -xf /tmp/$name.tar; rm /tmp/$name.tar; \
-    PAIRS=$PAIRS EPOCHS=$EPOCHS TRAIN_MINUTES=$TRAIN_MINUTES PATIENCE=$PATIENCE MAX_HOURS=$MAX_HOURS CAM1_CAL=$CAM1_CAL BOARD_CENTRE=$BOARD_CENTRE bash cable-sim/brev_fusion.sh worker cloud; \
+    PAIRS=$PAIRS EPOCHS=$EPOCHS TRAIN_MINUTES=$TRAIN_MINUTES PATIENCE=$PATIENCE MAX_HOURS=$MAX_HOURS CAM1_CAL=$CAM1_CAL BOARD_CENTRE=$BOARD_CENTRE PART_JITTER=$PART_JITTER bash cable-sim/brev_fusion.sh worker cloud; \
     mkdir -p /tmp/$name; cp results.tar results.sha256 /tmp/$name/" 2>&1 | tee "$out/run.log"
 for f in results.sha256 results.tar; do
     for attempt in 1 2 3; do remote copy "$name:/tmp/$name/$f" "$out/$f" && break; sleep 3; done
