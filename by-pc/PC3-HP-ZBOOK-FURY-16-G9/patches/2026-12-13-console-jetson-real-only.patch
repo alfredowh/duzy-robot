@@ -1,0 +1,12 @@
+diff -ruN a2/code/ui/server.py b2/code/ui/server.py
+--- a/code/ui/server.py	2026-12-13 02:16:18.065612388 +0100
++++ b/code/ui/server.py	2026-12-13 02:16:18.099612589 +0100
+@@ -878,7 +878,7 @@
+                     return [*q[:5], q[5] + d]
+                 stream = [(t, jam(t, q)) for t, q in traj]
+             arm_l0 = None
+-            if a.jetson_l0:
++            if a.jetson_l0 and target == "real":  # the Jetson watches the REAL arm: never armed for a sim run
+                 from l0_link import JetsonL0
+ 
+                 l0 = JetsonL0(a.jetson_l0)
