@@ -77,3 +77,59 @@ It writes `eval.csv`, `summary.txt` and CAD overlays (green: DOPER, red: ground 
 Compare with [the blur experiment](../checks/holder_blur.txt). Train on multiple board poses and randomize plug seating, exposure, colour, blur, shadows, tape, cable occlusion and camera calibration. Split by scene. Include empty holders as negative examples. Test the first and second picks separately.
 
 Report the number of accepted and rejected frames, holder and grasp errors in mm and degrees, inference time and the run command. Verify a CAD overlay before sending targets to a simulated arm. Keep simulator poses out of inference. Score extraction and final seating separately. Pose alone cannot verify latch engagement or retention.
+
+## Results (2026-12-13, first models)
+
+Models: `work/runs/{sfp,sc}/best.pth`, 60 epochs from scratch, seed 42, upstream `ff539f3`. Validation on Blender renders: SFP keypoint error 6.4 px (epoch 54), SC 10.8 px (epoch 44). On its own render, the SFP model gives score 0.48 and 0.4 px reprojection.
+
+Domain gap. The training renders show free plugs on a plain floor under neutral light. The Isaac Sim overhead frames show upright plugs in their holders under a strong yellow light, with the cable. Without correction, the models detect nothing (best score 0.04). `doper_pose.py` now applies a gray-world white balance to the full frame (on by default, `--no-white-balance` turns it off).
+
+Offline, 155 recorded runs in `../checks` (old overhead camera, plug about 150 px long), tile 640, reprojection gate 20 px, GPU (RTX, 8 GB), log `work/eval.log`, overlays `work/eval/overlays`:
+
+| | accepted | holder median (max) | plug median (max) | grasp median (max) | time |
+|---|---|---|---|---|---|
+| SFP, pick 1 | 155 / 155 | 13.9 mm 7.9° (37.9 mm 22.2°) | 8.8 mm 10.8° (33.9 mm 24.9°) | 5.0 mm 10.8° (29.7 mm 24.9°) | 547 ms |
+| SC, pick 2 | 155 / 155 | 85.4 mm 7.8° (142 mm 175°) | 98.3 mm 6.4° (141 mm 175°) | 99.7 mm 6.4° (140 mm 175°) | 550 ms |
+
+- SFP: the error is a constant bias. On every run DOPER tilts the plug +8 to +13° about the plug x axis and +2 to +6° about z.
+- SC: the pose is on the correct camera ray but too far (575 mm, ground truth 461 mm). The plug points almost along the ray, so small keypoint errors (6–12 px) give a large depth error. Some frames are flipped by about 174° (the connector is almost symmetric).
+
+Simulation, current scene (new overhead camera, plug about 75 px), `~/isaacsim/python.sh doper/sim_run.py --vision <dir> [--board X Y YAW]`, DOPER sets the pick, ground truth insertion, logs in `work/sim/<run>/sim.log`:
+
+| run | SFP | SC |
+|---|---|---|
+| `nominal`, tile 640 | rejected (no detection), skipped | grasp 1.77 mm 5.13°, extraction 65.0 mm, seated by pose: depth 13.98 mm, lateral 0.26 mm, 0.58° |
+| `nominal_tile320`, `DOPER_TILE=320` | grasp 2.85 mm 9.24°, outside the grasp limit (3 mm, 7°), skipped | grasp 7.41 mm 5.76°, skipped |
+| `shifted`, `--board 12 -16 7`, tile 640 | grasp 19.4 mm 22.3°, skipped | approach missed by 69.1 mm, skipped |
+
+The grasp check in `insert_plugs.py` stopped every bad pick. Latch engagement and retention were not tested. DOPER is not ready to replace the edge estimator (SFP grasp 0.49 mm 0.71°, SC 0.12 mm 0.81°). Next step: render training images that match the cell (upright plug in the holder with a cable stub, overhead camera pose and intrinsics, cell backgrounds, warm light), fine-tune both models, and use a symmetry-aware loss or a pose prior for SC.
+
+## Isaac Sim Replicator data (second iteration)
+
+`isaac/generate.py` makes DOPER COCO data with Isaac Sim 6.2 RTX from `cable_cell.usda`. It uses the textured plug, holders, ports, other plug, gripper and the whole station by internal reference. N environments 30 m apart render through one tiled render product. Each frame, each environment selects a mode:
+
+- free: the plug floats in free space (35% near the parked attitude seen from above, else any attitude), with a cable stub, distractors (holders, NIC, SC port, the other plug, the gripper, primitives), occluders in the line of sight, a textured or flat backdrop, and warm or neutral sphere lights;
+- cell (30%): a copy of the station with a board offset and yaw, a camera near the calibrated overhead pose, and the plug parked with a small jitter or lifted.
+
+60% of the images go through a random sensor model (warm colour balance as in `sim_camera.expose`, exposure falloff, vignette, blur, noise). Keypoint visibility comes from the depth image, and the mask from semantic segmentation of the plug.
+
+Checks: keypoint overlays (`--check N`) match the plug in every tile, in free and cell mode, locally (RTX 3070) and on the H200. Two traps of the tiled render product: all tiles use the intrinsics of the first camera (so one focal length per run, `--fx-scale`), and camera moves did not show in the same render, so the cameras stay fixed and the scene moves.
+
+Throughput on one H200, 1024 px tiles (`isaac/bench.sh`, logs `work/bench_*`):
+
+| setting | images/s |
+|---|---|
+| 1 process, 4 / 9 / 16 / 25 / 36 / 49 / 64 envs, 4 subframes | 6.6 / 8.7 / 9.4 / 10.0 / 10.3 / 10.5 / 10.3 |
+| 1 process, 16 envs, 2 / 1 subframes | 12.9 / 15.6 (1 subframe is under-converged) |
+| 2 processes x 16 envs, 4 subframes | 18.2 |
+| 3 processes x 16 envs, 4 subframes | 18.7 |
+| 2 processes x 36 envs, 4 subframes | 11.9 |
+
+Default: 2 processes x 16 envs, 2 subframes. Brev run (one plug per H200, from `~/doper`, with `~/cell` holding the stage files):
+
+```bash
+nohup scripts/brev_isaac_sfp.sh > work/isaac_sfp.log 2>&1 &   # SFP VM
+nohup scripts/brev_isaac_sc.sh  > work/isaac_sc.log  2>&1 &   # SC VM
+```
+
+The pipeline installs Isaac Sim if it is missing, generates 30000 train images in 5 chunks (focal 0.7-1.45x the overhead camera) and 600 val images, merges them (`isaac/merge_coco.py`), and fine-tunes from `work/runs/<label>/best.pth` for 10 epochs at lr 2.5e-4. Output: `work/runs/isaac_<label>/best.pth` and `work/runs_isaac_<label>.tar`. The old Blender SFP renders are in `/mnt/Data/projects/forgis_hackathon_2026/datasets/doper_blender/sfp`.

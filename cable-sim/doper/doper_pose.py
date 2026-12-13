@@ -76,7 +76,7 @@ def gray_world(bgr):
 class DoperPlugEstimator:
     def __init__(self, label, checkpoint, objects=DOPER / "work/objects", device="cuda",
                  score_thr=0.3, kp_score_thr=0.3, max_reproj_px=4.0, min_keypoints=12,
-                 tile=640, stride=320, white_balance=True):
+                 tile=640, stride=None, white_balance=True):
         import cv2  # noqa: F401
         from doper.config import DataConfig, DoperConfig, ModelConfig
         from doper.infer import load_model
@@ -102,7 +102,7 @@ class DoperPlugEstimator:
         # The plug is about 150 px long in the 1920 x 1200 overhead image. A full-frame
         # detection pass (640 px input) sees it at only about 50 px, so run DOPER on
         # overlapping square tiles at full resolution. Set tile=0 for one full-frame pass.
-        self.tile, self.stride = tile, stride
+        self.tile, self.stride = tile, stride or max(tile // 2, 1)
         # The training renders have neutral light. The Isaac Sim overhead frames have a
         # strong yellow cast, and the model then detects nothing. A gray-world white
         # balance on the full frame removes the cast.

@@ -13,6 +13,7 @@ Writes eval.csv, summary.txt and CAD overlays (green: DOPER, red: ground truth).
 import argparse
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -145,9 +146,11 @@ def main():
             meta = run / f"{label}.json"
             if not image.exists() or not meta.exists():
                 continue
-            P = np.array(json.loads(meta.read_text())["projection"])
+            # sim_run.py writes the projection to its own file.
+            alt = run / f"{label}_projection.json"
+            P = np.array(json.loads((alt if alt.exists() else meta).read_text())["projection"])
             rgb = cv2.imread(str(image))[:, :, ::-1]
-            row = dict(run=str(run.relative_to(SIM)), label=label, pick=order, frame=frame,
+            row = dict(run=os.path.relpath(run, SIM), label=label, pick=order, frame=frame,
                        board=" ".join(f"{b:g}" for b in board))
             try:
                 est = estimators[label].estimate(rgb, P)

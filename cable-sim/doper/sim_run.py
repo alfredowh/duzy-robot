@@ -26,13 +26,14 @@ PYTHON = os.environ.get("DOPER_PYTHON", str(DOPER / ".venv/bin/python"))
 
 def observe(self, label):
     rgb = self.camera.overhead(self.P)
-    image = self.folder / (label + ".png")
+    folder = Path(self.folder).resolve()  # The inference process runs in doper/.
+    image = folder / (label + ".png")
     import cv2
     if not cv2.imwrite(str(image), rgb[:, :, ::-1]):
         raise RuntimeError("Cannot save the RGB observation.")
-    projection = self.folder / (label + "_projection.json")
+    projection = folder / (label + "_projection.json")
     projection.write_text(json.dumps({"projection": np.asarray(self.P).tolist()}))
-    out = self.folder / (label + ".json")
+    out = folder / (label + ".json")
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "LD_PRELOAD")}
     result = subprocess.run([PYTHON, str(DOPER / "infer_cli.py"), "--label", label, "--image", str(image),
                              "--projection", str(projection), "--out", str(out)],
