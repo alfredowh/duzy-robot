@@ -7,6 +7,10 @@ compare) and to collect real frames with predictions.
         --weights fusion_runs/<run>/results --looks 5 --save ~/ws/dryrun_sfp
 
 Offline (saved frames): --cam1 a.jpg --cam2 b.jpg --tcp "[x,y,z,qx,qy,qz,qw]"
+
+Real test data / sign check: seat the plug, run with --record-seated seated_SFP.json; then move to offsets (any way you like) and run
+with --seated-tcp seated_SFP.json --save DIR: each look prints the TRUE offset (from the two TCP poses; the plug is rigid in the
+gripper) next to the prediction and saves both, so DIR is a labelled real test set.
 Per look it prints: the stage network, predicted d (mm) and phi (deg) in socket axes with sigma, the controller status, the tool-frame
 move D (mm, deg) and the target TCP pose, and the time for grab and inference.
 """
@@ -34,6 +38,20 @@ def connect():
     return Cell(host, token, port=int(os.environ.get("CELL_PORT", 5560)))
 
 
+def truth(tcp, seated, frames, plug):
+    """the correction that brings the plug from the pose at tcp back onto the seated pose's axis (plug rigid in the gripper):
+    d (mm) and phi (deg) in socket axes about the tip, as the network's labels; height = tip above the SEATED tip along the socket
+    axis (the network's height is above the mouth, so it differs by the seating depth)"""
+    X, Xs = fc.T_from_pose(tcp), fc.T_from_pose(seated)
+    R_S = frames.socket_R(plug)
+    tip = (X @ np.r_[frames.tip_in_tool(plug), 1])[:3]
+    tip_s = (Xs @ np.r_[frames.tip_in_tool(plug), 1])[:3]
+    v = R_S.T @ (tip - tip_s) * 1000
+    dR = X[:3, :3] @ Xs[:3, :3].T                      # plug orientation now relative to seated (base frame)
+    phi = R_S.T @ np.degrees(Rot.from_matrix(dR.T).as_rotvec())
+    return np.r_[-v[:2], phi, v[2]]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--plug", choices=("SFP", "SC"), required=True)
@@ -47,6 +65,8 @@ def main():
     p.add_argument("--cam1")
     p.add_argument("--cam2")
     p.add_argument("--tcp", help="offline TCP pose as JSON list")
+    p.add_argument("--seated-tcp", help="TCP pose (JSON list or file) with the plug SEATED: prints the true offset and the error")
+    p.add_argument("--record-seated", type=pathlib.Path, help="save the current TCP pose as the seated pose and exit")
     a = p.parse_args()
 
     frames = fc.Frames.load(a.frames)
@@ -54,9 +74,17 @@ def main():
     est = {s: Estimator(a.weights / f"{a.plug}_{s}.pt") for s in ("coarse", "fine")}
     ctl = fc.Controller()
     ctl.reset(a.stage)
-    cell = None if a.cam2 else connect()
+    cell = None if (a.cam2 or (a.record_seated and a.tcp)) else connect()
     if a.save:
         a.save.mkdir(parents=True, exist_ok=True)
+    if a.record_seated:
+        tcp = list(cell.state()["tcp_pose"]) if cell else json.loads(a.tcp)
+        a.record_seated.write_text(json.dumps(tcp))
+        print("seated TCP saved to", a.record_seated, tcp)
+        return
+    seated = None
+    if a.seated_tcp:
+        seated = json.loads(pathlib.Path(a.seated_tcp).read_text() if pathlib.Path(a.seated_tcp).is_file() else a.seated_tcp)
     for look in range(a.looks):
         t0 = time.perf_counter()
         if cell is None:
@@ -91,6 +119,13 @@ def main():
                    tcp=np.round(tcp, 5).tolist(), target_tcp=np.round(target, 5).tolist(),
                    grab_ms=round((t1 - t0) * 1e3), infer_ms=round((t2 - t1) * 1e3),
                    frames=[None if c1 is None else list(c1.shape[1::-1]), list(c2.shape[1::-1])])
+        if seated is not None:
+            true = truth(tcp, seated, frames, a.plug)
+            rec["true"] = dict(zip(("dx_mm", "dy_mm", "rx_deg", "ry_deg", "rz_deg", "height_mm"), np.round(true, 3).tolist()))
+            err = np.array(mu[:5]) - true[:5]
+            rec["error"] = dict(lateral_mm=round(float(np.linalg.norm(err[:2])), 3), angle_deg=round(float(np.linalg.norm(err[2:])), 3))
+            print(f"   TRUE d ({true[0]:+.2f}, {true[1]:+.2f}) mm phi ({true[2]:+.2f}, {true[3]:+.2f}, {true[4]:+.2f}) deg "
+                  f"height {true[5]:+.1f} mm vs seated -> error {rec['error']['lateral_mm']:.2f} mm, {rec['error']['angle_deg']:.2f} deg")
         print(f"look {look + 1} [{stage}, {'+'.join(r['views_used'])}]: d ({mu[0]:+.2f}, {mu[1]:+.2f}) mm  phi ({mu[2]:+.2f}, {mu[3]:+.2f}, "
               f"{mu[4]:+.2f}) deg  height {mu[5]:.1f} mm | sigma {sg[0]:.2f}/{sg[1]:.2f} mm {sg[2]:.2f}/{sg[3]:.2f}/{sg[4]:.2f} deg\n"
               f"   -> {act['status']} (next {act['stage']}); tool move {rec['tool_move_mm']} mm, {rec['tool_rot_deg']} deg; "
