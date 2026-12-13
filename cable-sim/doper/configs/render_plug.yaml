@@ -1,0 +1,80 @@
+# DOPER render recipe for one parked plug (SFP or SC) seen by the overhead camera.
+# Relative paths resolve against this file's directory.
+# The object and distractor directories come from scripts/prepare_objects.sh.
+#
+# Overhead camera reference (checks/insertion_clearance/SFP.json):
+#   1920 x 1200 pinhole, fx about 1410 px (36 mm sensor -> about 26 mm focal length),
+#   plug about 0.46 m from the camera, view axis about 28 deg off vertical,
+#   plug long side about 150-170 px (fill factor about 0.08-0.09 of the width).
+# The parked plugs tilt about 42 deg about the guide axis. The arm and the cable can hide parts.
+
+output:
+  resolution: 1024
+  image_format: PNG
+  compression: 15
+  render_masks: true
+  mask_dir: masks
+
+object:
+  mesh_name: object
+  keypoint_prefix: KP_object_
+  num_keypoints: 48
+
+pose:
+  axis_bias:
+    x: 0.25
+    y: 0.25
+    z: 0.25
+  axis_jiggle_deg: 60.0
+  ground_clearance_min: 0.0
+  ground_clearance_max: 0.04
+  xy_jitter: 0.04
+
+camera:
+  auto_distance: true
+  # Cover smaller and larger image scales than the overhead camera gives.
+  fill_factor_min: 0.08
+  fill_factor_max: 0.45
+  distance_min: 0.15
+  distance_max: 1.20
+  image_jitter_min: 0.0
+  image_jitter_max: 0.35
+  top_down_jiggle_deg: 40.0
+  focal_length_mm: 26
+  sensor_width_mm: 36
+
+visibility:
+  min_keypoints: 8
+  fallback_to_random: true
+
+scene:
+  distractor_dir: ../work/distractors/PLUG
+  num_distractors_min: 1
+  num_distractors_max: 4
+  change_hdri_every: 1
+  change_ground_every: 1
+  change_distractors_every: 2
+  change_material_every: 1
+  ground_style: procedural
+  procedural_ground_modes: color,wood,checker
+  procedural_world_background: true
+  world_background_modes: studio,random,dark
+  world_background_value_range: [0.18, 1.0]
+  world_background_saturation_range: [0.0, 0.75]
+  world_background_strength_range: [0.35, 1.5]
+
+# Truncation and capsule occluders stand in for the gripper, the arm and the cable.
+robustness:
+  mode_weights: {easy: 0.45, clipping: 0.15, occlusion: 0.30, combined: 0.10}
+  clipping_fraction: [0.1, 0.3]
+  proxy_count: [1, 3]
+
+material:
+  # Keep the CAD colours and the SFP label texture.
+  object_material_mode: preserve
+
+render:
+  engine: BLENDER_EEVEE
+  use_raytracing: false
+  eevee_samples: 16
+  samples: 16

@@ -1,0 +1,5 @@
+# Dataset export and evaluation only. The model uses its own upstream environment.
+numpy==2.2.6
+scipy==1.15.3
+opencv-python-headless==4.13.0.92
+usd-core==26.11
