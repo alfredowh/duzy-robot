@@ -14,7 +14,7 @@ Runs: `_tasks/2026-12-12-c03-kitting/04-data-policy/part-1/runs/2026-12-13-04..0
 
 ## Open
 1. **Pose offset**: at the SC pre-grasp the fingertips are > 10 mm off the real plug (operator). Across the jaws it looks
-   centred (cam1, wrist, phone); in the phone side views (run 09) the side views put the fingertips ~10-20 mm BELOW the plug axis. Likely cause: the 14.8 mm
+   centred (cam1, wrist, phone); the phone side views (run 09) put the fingertips ~10-20 mm BELOW the plug axis. Likely cause: the 14.8 mm
    --z-source calib height correction (ChArUco thickness estimated). Next: re-plan with --z-source scene, compare.
 2. **Event Wi-Fi**: single connects > 1 s end runs (cell_api opens a new connection per call). `play()` retries a failed
    connection for 0.8 s (patch above); at 02:38 a longer gap still ended a run (ping avg 71 ms, max 444 ms). TODO: a wired
