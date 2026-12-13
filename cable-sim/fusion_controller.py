@@ -100,8 +100,33 @@ class Frames:
         self.data = data
 
     @classmethod
-    def load(cls, path):
-        return cls(json.loads(open(path).read()))
+    def load(cls, path, seated=None):
+        """seated: {plug: seated TCP pose file} recorded on the cell -> calibrate (see calibrate())"""
+        f = cls(json.loads(open(path).read()))
+        for plug, sp in (seated or {}).items():
+            if sp:
+                f.report = f.calibrate(plug, json.loads(open(sp).read()))
+        return f
+
+    def calibrate(self, plug, seated_tcp, tcp_differs_mm=10.0):
+        """with the plug seated the tip sits at the socket frame origin (CAD). Compare where the sim grasp puts the tip:
+        a small difference (< tcp_differs_mm) is the board pose error -> move the socket onto the seated tip;
+        a large one means the cell's TCP is defined differently from the sim's -> take the tip-in-tool from the seated pose."""
+        X = T_from_pose(seated_tcp)
+        d = self.data[plug]
+        tip_sim = (X @ np.r_[d["tool_p_tip_m"], 1])[:3]
+        diff = (tip_sim - np.array(d["base_p_socket_m"])) * 1000
+        rep = {"plug": plug, "tip_vs_socket_mm": diff.round(2).tolist(), "distance_mm": round(float(np.linalg.norm(diff)), 2)}
+        if "base_R_tool_seated" in d:
+            dR = X[:3, :3].T @ np.array(d["base_R_tool_seated"])
+            rep["grasp_rotation_vs_sim_deg"] = round(float(np.degrees(np.linalg.norm(Rot.from_matrix(dR).as_rotvec()))), 2)
+        if np.linalg.norm(diff) < tcp_differs_mm:
+            d["base_p_socket_m"] = tip_sim.tolist()
+            rep["action"] = "board error: socket moved onto the seated tip"
+        else:
+            d["tool_p_tip_m"] = (np.linalg.inv(X) @ np.r_[d["base_p_socket_m"], 1])[:3].tolist()
+            rep["action"] = "TCP differs from the sim: tip-in-tool taken from the seated pose " + str(np.round(np.array(d["tool_p_tip_m"]) * 1000, 1))
+        return rep
 
     def socket_R(self, plug):
         return np.array(self.data[plug]["base_R_socket"])
@@ -169,6 +194,7 @@ def export_frames(out, board_centre=(53.0, -144.0, 2.7), cam1_calibration="../ca
         tool_tip = np.linalg.inv(tool) @ tip
         data[plug] = {"base_R_socket": S[:3, :3].round(6).tolist(), "base_p_socket_m": S[:3, 3].round(5).tolist(),
                       "tool_p_tip_m": tool_tip[:3, 3].round(5).tolist(),
+                      "base_R_tool_seated": (np.linalg.inv(base) @ tool)[:3, :3].round(6).tolist(),
                       "socket_z_in_base": S[:3, 2].round(4).tolist()}
     open(out, "w").write(json.dumps(data, indent=1))
     return data

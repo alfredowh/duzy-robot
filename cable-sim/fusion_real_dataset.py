@@ -4,9 +4,8 @@
     .venv/bin/python train_fusion.py --data <sim data> ~/ws/real_SFP_ds --plug SFP --stage coarse --init $W/SFP_coarse.pt --lr 1e-4 ...
 
 Each saved look becomes one row per stage whose range covers it (coarse: |d| <= 20 mm, |phi| <= 20 deg, height 25-50 mm; fine: 4 mm,
-6 deg, 3-20 mm, with a 25 % margin): the label is the TRUE offset from the TCP poses, the crops are made exactly as on the robot
-(cam1 centred on the projected tip, cam2 fixed). Height above the mouth = height above the seated tip - seating depth, the depth from
-the seated TCP against the CAD socket (auxiliary output only). Split: every 10th pose test, the next val, by capture order.
+6 deg, 3-20 mm, with a 25 % margin): the label is the TRUE offset from the TCP poses (height above the seated tip = the sim's socket origin), the crops are made exactly as on the robot
+(cam1 centred on the projected tip, cam2 fixed). Split: every 10th pose test, the next val, by capture order.
 """
 import argparse
 import csv
@@ -45,10 +44,8 @@ def main():
     frames = fc.Frames.load(a.frames)
     cal = json.loads(open(a.cam1_calibration).read())
     seated = json.loads(pathlib.Path(a.seated_tcp).read_text())
-    Xs = fc.T_from_pose(seated)
-    tip_s = (Xs @ np.r_[frames.tip_in_tool(a.plug), 1])[:3]
-    depth = -float(frames.socket_R(a.plug)[:, 2] @ (tip_s - frames.socket_p(a.plug))) * 1000
-    print(f"seating depth below the CAD mouth: {depth:.1f} mm")
+    print("seated-pose calibration:", frames.calibrate(a.plug, seated))
+    depth = 0.0   # the CAD socket frame origin is the seated tip: the height label is the height above the seated tip
     rows, n = [], 0
     for k, js in enumerate(sorted(a.src.glob("*.json"))):
         rec = json.loads(js.read_text())

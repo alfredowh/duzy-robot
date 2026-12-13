@@ -59,7 +59,9 @@ def main():
     p.add_argument("--frames", default=str(HERE / "fusion_frames.json"))
     p.add_argument("--cam1-calibration", default=str(HERE.parent / "calibrations/cam1_20261213.json"))
     p.add_argument("--stage", choices=("coarse", "fine"), default="coarse", help="network for the first look")
-    p.add_argument("--looks", type=int, default=1)
+    p.add_argument("--looks", type=int, default=1, help="number of looks (capture mode: number of captures)")
+    p.add_argument("--every", type=float, default=0, help="capture mode: one look every N s while the arm stands still "
+                   "(hand-guide it around in freedrive); the controller is reset each look")
     p.add_argument("--no-cam1", action="store_true", help="cam2 only")
     p.add_argument("--save", type=pathlib.Path)
     p.add_argument("--cam1")
@@ -69,7 +71,9 @@ def main():
     p.add_argument("--record-seated", type=pathlib.Path, help="save the current TCP pose as the seated pose and exit")
     a = p.parse_args()
 
-    frames = fc.Frames.load(a.frames)
+    frames = fc.Frames.load(a.frames, {a.plug: a.seated_tcp if a.seated_tcp and pathlib.Path(a.seated_tcp).is_file() else None})
+    if getattr(frames, "report", None):
+        print("seated-pose calibration:", frames.report)
     cal = json.loads(open(a.cam1_calibration).read())
     est = {s: Estimator(a.weights / f"{a.plug}_{s}.pt") for s in ("coarse", "fine")}
     ctl = fc.Controller()
@@ -81,11 +85,13 @@ def main():
         tcp = list(cell.state()["tcp_pose"]) if cell else json.loads(a.tcp)
         a.record_seated.write_text(json.dumps(tcp))
         print("seated TCP saved to", a.record_seated, tcp)
+        print("check:", fc.Frames.load(a.frames).calibrate(a.plug, tcp))
         return
     seated = None
     if a.seated_tcp:
         seated = json.loads(pathlib.Path(a.seated_tcp).read_text() if pathlib.Path(a.seated_tcp).is_file() else a.seated_tcp)
-    for look in range(a.looks):
+    look = -1
+    while look + 1 < a.looks:
         t0 = time.perf_counter()
         if cell is None:
             c2 = cv2.imread(a.cam2)
@@ -95,9 +101,15 @@ def main():
             st = cell.state()
             if st.get("moving"):
                 print("robot is moving: the controller looks only while it stands still")
+            if a.every and (st.get("moving") or np.abs(st.get("velocity") or [0]).max() > 0.002):
+                time.sleep(0.3)
+                continue
             tcp = list(st["tcp_pose"])
+            if a.every and seated is not None:   # capture mode: the network for the true height (fine below 22 mm)
+                ctl.reset("coarse" if truth(tcp, seated, frames, a.plug)[5] > 22 else "fine")
             c2 = cell.image_array("cam2")
             c1 = None if a.no_cam1 else cell.image_array("cam1")
+        look += 1
         t1 = time.perf_counter()
         centre = fc.cam1_centre(tcp, frames, a.plug, cal) if c1 is not None else None
         r = est[ctl.stage].estimate(c2, c1, centre)
@@ -136,7 +148,9 @@ def main():
             if c1 is not None:
                 cv2.imwrite(f"{stem}_cam1.jpg", c1)
             pathlib.Path(f"{stem}.json").write_text(json.dumps(rec, indent=1))
-        if act["status"] in ("aligned", "give_up"):
+        if a.every:
+            time.sleep(a.every)
+        elif act["status"] in ("aligned", "give_up"):
             break
 
 
